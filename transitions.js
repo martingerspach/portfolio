@@ -177,6 +177,8 @@
     inner.style.top = (-window.scrollY) + 'px';
     g.appendChild(inner);
     if (hide) hide.forEach((el) => el && el.setAttribute('data-tr-hide', ''));
+    // a site's capture read halfway down its panel (Aleau): the copy keeps that place (a copy starts at the top)
+    const reads = $$('.pv-shot', src).map((el) => el.scrollTop);
     if (typeof inner.moveBefore === 'function') {
       ctx.layer(g);
       [...src.children].forEach((ch) => inner.moveBefore(ch, null));
@@ -190,6 +192,7 @@
       [...inner.querySelectorAll('[id]')].forEach((e) => e.removeAttribute('id'));
       ctx.layer(g);
     }
+    $$('.pv-shot', inner).forEach((el, i) => { if (reads[i] && el.scrollTop !== reads[i]) el.scrollTop = reads[i]; });
     return g;
   }
   // videos in a copy become pictures of their current frame, at the size they had (the layout never moves);
@@ -575,6 +578,11 @@
     // two lighter greens of the silk, the sage thread, and the apricot kept rare, as on the page (the eyelet, the
     // approvals). Name 12.8, 9.9 and 7.5:1 on the plate tones; darks 1.48:1 apart
     weft: { text: '#EEF0EA', c: [['#1E2B23', .40, 1], ['#2C3E33', .26, 1], ['#3A5142', .14, 1], ['#A9C6A6', .14, 0], ['#ECBF9A', .06, 0]] },
+    // the brand's Nuit and Lagune with a tone between them, the light Lagune of the water and the Soleil kept rare,
+    // as its guidelines want (a point of light); never Écume, the page's own ground, nor the green (a glow only).
+    // Name (Écume) 14.5, 10.3 and 6.3:1 on the plate tones; darks 1.41 and 1.64:1 apart; the light tones 1.73:1 and
+    // more from the page's ground
+    aleau: { text: '#E9EFEC', c: [['#0F1E2E', .40, 1], ['#163B48', .24, 1], ['#1E5F66', .18, 1], ['#7CC3C1', .13, 0], ['#F2A33A', .05, 0]] },
   };
   const PX = {
     across: 22,      // squares across the longer side of the screen (the reference has 14)
@@ -738,6 +746,8 @@
         // curtain waits for it (2.5 s at most once the name has been read)
         const frame = $('.pv-frame', ctx.main);
         if (frame) { ctx.set(frame, 'transition', 'none'); ctx.set(frame, 'opacity', '1'); }
+        const still = $('.pv-shot', ctx.main);      // a site shown as its capture: there at once as well
+        if (still) { ctx.set(still, 'transition', 'none'); ctx.set(still, 'opacity', '1'); }
         // a landing that asks for its cue ('landing:hello', Redline's light box) keeps its entrance until the squares
         // go: it is told to hold, then to start; it is always released, even if the change is cut short
         const post = (type) => { try { if (ctx.cueWin) ctx.cueWin.postMessage({ type }, '*'); } catch (e) { /* gone */ } };

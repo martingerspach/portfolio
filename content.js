@@ -6,6 +6,11 @@ window.CONTENT = {
     "media/coil/topiary-coupe-couverture.webp"
    ]
   },
+  "aleau": {
+   "frames": [
+    "media/coil/aleau-couverture.webp"
+   ]
+  },
   "auvent": {
    "frames": [
     "media/coil/auvent-couverture.webp"
@@ -53,6 +58,54 @@ window.CONTENT = {
   }
  },
  "play": [
+  {
+   "id": "aleau-accueil",
+   "src": "media/play/aleau-accueil.webp",
+   "small": "media/play/aleau-accueil-s.webp",
+   "w": 3840,
+   "h": 2000,
+   "kind": "site",
+   "title": "Aleau, hero",
+   "note": "The home page of aleausolaire.fr: the three trades in photos, over a mist warmed by the real sun of the day, and a card comparing the price of a kWh of electricity and of wood pellets, with its sources. Captured from the live site on 26 November 2026.",
+   "project": "aleau",
+   "sw": 720
+  },
+  {
+   "id": "aleau-utilitaire",
+   "src": "media/play/aleau-utilitaire.webp",
+   "small": "media/play/aleau-utilitaire-s.webp",
+   "w": 1344,
+   "h": 896,
+   "kind": "image",
+   "title": "Aleau, van livery",
+   "note": "A mockup from the Aleau brand guidelines: the logo in matt vinyl on the side of a night-blue van, in the colours of the palette.",
+   "project": "aleau",
+   "sw": 720
+  },
+  {
+   "id": "aleau-appel",
+   "src": "media/play/aleau-appel.webp",
+   "small": "media/play/aleau-appel-s.webp",
+   "w": 3840,
+   "h": 1963,
+   "kind": "site",
+   "title": "Aleau, project form",
+   "note": "The call to action of aleausolaire.fr: the visitor picks a trade before writing, over a current of the brand’s name set in characters. Captured from the live site on 26 November 2026.",
+   "project": "aleau",
+   "sw": 720
+  },
+  {
+   "id": "aleau-papeterie",
+   "src": "media/play/aleau-papeterie.webp",
+   "small": "media/play/aleau-papeterie-s.webp",
+   "w": 1344,
+   "h": 896,
+   "kind": "image",
+   "title": "Aleau, stationery",
+   "note": "A mockup from the Aleau brand guidelines: letterhead, business card front and back, and envelope, on uncoated natural white paper.",
+   "project": "aleau",
+   "sw": 720
+  },
   {
    "id": "banc-hero-loop",
    "src": "media/banc/hero-loop-poster.webp",

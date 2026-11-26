@@ -67,7 +67,9 @@ window.SITE = {
 window.PROJECTS = [
   /* Order of the reel (2026-11-07, the user asked for the most coherent sequence of the ten covers): one loop of colour,
      warm dark and coral (Topiary), green (Weft), black (Iris), night blues (Redline, Auvent), cobalt (Tiroir), whites
-     (Banc, Quart), cream (Understudy), crimson (Glossa), and back to the coral. Topiary stays first: the opening lands on it. */
+     (Banc, Quart), cream (Understudy), crimson (Glossa), and back to the coral. Topiary stays first: the opening lands on it.
+     Aleau (2026-11-26), the one real company of the reel, comes second: its dawn cover, a warm glow over teal mist,
+     carries Topiary's coral on to Weft's green. */
   {
     id: 'topiary',
     name: 'Topiary',
@@ -81,6 +83,28 @@ window.PROJECTS = [
     site: 'topiary/index.html',
     reveal: 'lift',          // the reel shows the brand, not the page: it lifts away instead of dissolving
     film: { tab: 'Motion design', title: 'Méthode, the launch film', src: 'media/methode/methode-1600.mp4', poster: 'media/methode/poster.webp' },
+  },
+  {
+    id: 'aleau',
+    name: 'Aleau',
+    kind: 'Company website',
+    tag: 'Real company, live at aleausolaire.fr',
+    short: 'Solar panels, renovation and river gauges, on a site drawn from real data: the day’s sun, the river’s level, the land.',
+    year: '2026',
+    role: 'Brand refresh, design, code, SEO',
+    scope: ['Brand guidelines', 'Website', 'SEO'],
+    tools: ['Astro', 'Hub’eau and PVGIS', 'IGN terrain data'],
+    site: 'https://aleausolaire.fr/',
+    /* aleausolaire.fr refuses to be shown in a frame (frame-ancestors 'none'): its view shows a capture of the home
+       page, taken from the live site on 2026-11-26, under a link to the site itself. On a phone the project opens the
+       live site, as every project opens its landing there. */
+    shot: {
+      src: 'media/aleau/accueil-1440.webp', src2x: 'media/aleau/accueil-2880.webp', w: 1440, h: 5437,
+      tablet: 'media/aleau/accueil-tablette.webp', tw: 1640, th: 12744,
+      phone: 'media/aleau/accueil-telephone.webp', pw: 780, ph: 14266,
+      alt: 'The home page of aleausolaire.fr, captured on 26 November 2026',
+    },
+    reveal: 'lift',          // its reel frame is the brand cover, not the page
   },
   {
     id: 'weft',

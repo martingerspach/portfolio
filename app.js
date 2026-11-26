@@ -868,9 +868,12 @@
     };
   }
 
-  /* ---------- Project view: the live page itself, from its top, under a thin bar ---------- */
+  /* ---------- Project view: the live page itself, from its top, under a thin bar ----------
+     A site that refuses to be framed (Aleau, p.shot) shows a capture of its home page in the same place, scrolled
+     like the page, and the bar gains a link to the live site. */
   function renderViewer(p, opts) {
     const i = P.indexOf(p), prev = P[(i - 1 + NP) % NP], next = P[(i + 1) % NP];
+    const shot = p.shot;
     let tab = p.film && opts.tab === 'film' ? 'film' : 'site';
     const arriving = opts.via === 'morph';
     main.innerHTML = `
@@ -887,14 +890,23 @@
               <button type="button" role="tab" id="pvTabSite" aria-controls="pvSite">Website</button>
               <button type="button" role="tab" id="pvTabFilm" aria-controls="pvFilm">${esc(p.film.tab)}</button>
             </div>` : ''}
+            ${shot ? `<a class="btn btn--line pv-live" href="${esc(p.site)}" target="_blank" rel="noopener">Visit the site ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a>` : ''}
             <span class="pv-count" aria-hidden="true">${pad2(i + 1)}<span> / ${pad2(NP)}</span></span>
-            <a class="pv-arrow" href="#${prev.id}" aria-label="Previous project: ${esc(prev.name)}">${ico('prev')}</a>
+            <a class="pv-arrow pv-arrow--prev" href="#${prev.id}" aria-label="Previous project: ${esc(prev.name)}">${ico('prev')}</a>
             <a class="pv-arrow" href="#${next.id}" aria-label="Next project: ${esc(next.name)}">${ico('next')}</a>
           </div>
         </header>
         <div class="pv-stage">
           <div class="pv-panel pv-site" id="pvSite"${p.film ? ' role="tabpanel" aria-labelledby="pvTabSite"' : ''}>
-            <iframe class="pv-frame" title="${esc(p.name)}, the live page" allow="autoplay; fullscreen"></iframe>
+            ${shot ? `
+            <div class="pv-shot" tabindex="0" role="region" aria-label="${esc(p.name)}, home page">
+              <picture>
+                <source media="(max-width: 560px)" srcset="${esc(shot.phone)}" width="${shot.pw}" height="${shot.ph}">
+                <source media="(max-width: 1100px)" srcset="${esc(shot.tablet)}" width="${shot.tw}" height="${shot.th}">
+                <img src="${esc(shot.src)}" srcset="${esc(shot.src)} ${shot.w}w, ${esc(shot.src2x)} ${shot.w * 2}w" sizes="100vw" width="${shot.w}" height="${shot.h}" alt="${esc(shot.alt)}" decoding="async">
+              </picture>
+            </div>` : `
+            <iframe class="pv-frame" title="${esc(p.name)}, the live page" allow="autoplay; fullscreen"></iframe>`}
           </div>
           ${p.film ? `
           <div class="pv-panel pv-film is-off" id="pvFilm" role="tabpanel" aria-labelledby="pvTabFilm" inert>
@@ -904,6 +916,7 @@
       </section>`;
     const root = $('.pv');
     const frame = $('.pv-frame', root);
+    const still = $('.pv-shot img', root);
     const film = $('.pv-film video', root);
     // the reel will show this project when we go back to it
     W.rest += shortestP(i - wrapP(W.rest));
@@ -912,7 +925,12 @@
     let loaded = false, waiting = arriving, go = () => {}, watchT = 0;
     const ready = new Promise((res) => {
       go = res;
-      frame.addEventListener('load', () => { loaded = true; root.classList.add('is-loaded'); res(); }, { once: true });
+      const done = () => { loaded = true; root.classList.add('is-loaded'); res(); };
+      if (!still) { frame.addEventListener('load', done, { once: true }); return; }
+      // the capture is in the page from the start: ready once its picture has arrived (or failed), never later than
+      // a slow landing would be
+      if (still.complete && still.naturalWidth) done();
+      else { still.addEventListener('load', done, { once: true }); still.addEventListener('error', done, { once: true }); setTimeout(done, 4500); }
     });
     // the landing shows as soon as its document is parsed (it paints once its styles are in), not once its last film
     // or image has arrived: on a phone network that took seconds, and the page stood white after the curtain left
@@ -924,7 +942,7 @@
     };
     // when the reel's frame is flying in, the page waits for it to land (start), then loads behind it
     const loadSite = () => {
-      if (waiting || frame.getAttribute('src')) return;
+      if (still || waiting || frame.getAttribute('src')) return;
       frame.setAttribute('src', p.site);
       watchT = setTimeout(watch, 80);
       setTimeout(go, 4500);                      // a slow page never holds the transition longer than this
@@ -977,7 +995,7 @@
       removeEventListener('keydown', onKey);
       clearTimeout(watchT);
       if (film) film.pause();
-      if (!loaded) frame.removeAttribute('src');
+      if (!loaded && frame) frame.removeAttribute('src');
     };
   }
 

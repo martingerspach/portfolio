@@ -362,6 +362,14 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .pv-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; transition: opacity .45s var(--ease-soft); }
 .pv.is-loaded .pv-frame { opacity: 1; }
 .pv.is-arriving .pv-frame { opacity: 1; transition: none; }
+/* A site that refuses frames (Aleau): its home page as captured, scrolled in the panel like the page itself, and in
+   the bar a link to the live site */
+.pv-shot { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); opacity: 0; transition: opacity .45s var(--ease-soft); }
+.pv-shot picture, .pv-shot img { display: block; width: 100%; height: auto; }
+.pv-shot:focus-visible { outline-offset: -3px; }
+.pv.is-loaded .pv-shot { opacity: 1; }
+.pv.is-arriving .pv-shot { opacity: 1; transition: none; }
+.pv-live { min-height: 44px; margin-right: 12px; padding: 0 16px; font-size: var(--t-small); }
 .pv-film { display: grid; place-items: center; padding: clamp(16px, 3vw, 48px); background: #0B0B0A; }
 .pv-film video { width: min(100%, calc((100vh - var(--pv-bar) - 2 * clamp(16px, 3vw, 48px)) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; background: #000; }
 .pv-film :focus-visible { outline-color: #F4F2EF; }
@@ -373,7 +381,8 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
   .pv-tabs { margin-right: 4px; gap: 0; }
   .pv-tabs button { padding: 0 8px; }
   .pv-tabs button::after { left: 8px; right: 8px; }
-  .pv-arrow:first-of-type { display: none; }
+  .pv-arrow--prev { display: none; }   /* (by its class: Aleau's link to its site is an a before it) */
+  .pv-live { margin-right: 4px; padding: 0 12px; }
 }
 @media (max-width: 560px) {
   /* Topiary on a phone: its two tabs take the place of its name, which stays for screen readers */

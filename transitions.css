@@ -7,7 +7,7 @@
 .tr-ghost .rise { animation: none !important; opacity: 1 !important; transform: none !important; }
 .tr-ghost .reel__in { animation: none !important; transform: translateY(calc(var(--n) * -1.32em)) !important; }
 .tr-ghost .pv-bar > * { animation: none !important; }
-.tr-ghost .pv-frame { opacity: 1 !important; }
+.tr-ghost .pv-frame, .tr-ghost .pv-shot { opacity: 1 !important; }
 .tr-ghost img.tr-still { object-fit: cover; object-position: 50% 0; }
 
 /* About, the sheet: behind the page that steps back, the page's own colour in shade (no black bands), the

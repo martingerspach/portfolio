@@ -338,30 +338,6 @@ window.CONTENT = {
    "project": "topiary"
   },
   {
-   "id": "saas-regie-bureau",
-   "src": "media/play/saas-regie-bureau.webp",
-   "small": "media/play/saas-regie-bureau-s.webp",
-   "w": 1440,
-   "h": 900,
-   "kind": "site",
-   "title": "Régie, landing page",
-   "note": "One screen where your agents ask before they act. A concept landing page for a fictional AI product, one of twelve designed in parallel at Topiary.",
-   "project": null,
-   "sw": 640
-  },
-  {
-   "id": "mj-10-ikebana-brutaliste",
-   "src": "media/play/mj-10-ikebana-brutaliste.webp",
-   "small": "media/play/mj-10-ikebana-brutaliste-s.webp",
-   "w": 2560,
-   "h": 1440,
-   "kind": "image",
-   "title": "Brutalist ikebana",
-   "note": "A fifteen-metre ikebana in a raw concrete atrium: black pine, red amaryllis and plum blossom over still black water. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
-   "project": null,
-   "sw": 720
-  },
-  {
    "id": "photo-C07-casque-terre-battue",
    "src": "media/play/photo-C07-casque-terre-battue.webp",
    "small": "media/play/photo-C07-casque-terre-battue-s.webp",
@@ -383,30 +359,6 @@ window.CONTENT = {
    "title": "Brayer, brand identity",
    "note": "Prepress software. The mark is three halftone dots, two of them bridged the way dots join on press; the scene prints that mark in two spot inks, screened in a shader. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
    "project": null,
-   "sw": 640
-  },
-  {
-   "id": "mj-11-cyanotype-vitesse",
-   "src": "media/play/mj-11-cyanotype-vitesse.webp",
-   "small": "media/play/mj-11-cyanotype-vitesse-s.webp",
-   "w": 2560,
-   "h": 1440,
-   "kind": "image",
-   "title": "Cyanotype at speed",
-   "note": "A 1960s endurance race car at full speed, printed as a cyanotype with brushed emulsion edges. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
-   "project": null,
-   "sw": 720
-  },
-  {
-   "id": "weft-hero",
-   "src": "media/play/weft-hero.webp",
-   "small": "media/play/weft-hero-s.webp",
-   "w": 2880,
-   "h": 1800,
-   "kind": "site",
-   "title": "Weft, hero",
-   "note": "A satin woven live in WebGL2 under the product. The cards press into the silk, and a request slides out from under the run card when an agent needs a person.",
-   "project": "weft",
    "sw": 640
   },
   {
@@ -677,18 +629,6 @@ window.CONTENT = {
    "note": "One panel cut by hairlines. Pick a team and its four cells replay one weekly job, from the plan to the approval, the saved skill and the report.",
    "project": "weft",
    "sw": 640
-  },
-  {
-   "id": "mj-21-shan-shui-silicium",
-   "src": "media/play/mj-21-shan-shui-silicium.webp",
-   "small": "media/play/mj-21-shan-shui-silicium-s.webp",
-   "w": 2560,
-   "h": 1440,
-   "kind": "image",
-   "title": "Silicon shan shui",
-   "note": "A Song dynasty ink landscape whose mountains are stacks of microchips, with a scholar crossing the bridge below. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
-   "project": null,
-   "sw": 720
   },
   {
    "id": "d-02",

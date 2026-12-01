@@ -12,21 +12,35 @@
   const SPREAD = 14;     // how far the distance field reaches, px at REF
   const ATLAS = 1536;
 
+  // one program per context, kept from one visit to the next (contact.js keeps its context); started ahead of time
+  // (warm), the browser compiles it in the background
+  const kept = new WeakMap();
+  function start(gl, vs, fs) {
+    let m = kept.get(gl);
+    if (!m) kept.set(gl, m = new Map());
+    let x = m.get(vs + fs);
+    if (!x) {
+      const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+      x = { p: gl.createProgram(), v: sh(gl.VERTEX_SHADER, vs), f: sh(gl.FRAGMENT_SHADER, fs), U: null };
+      gl.attachShader(x.p, x.v); gl.attachShader(x.p, x.f); gl.linkProgram(x.p);
+      m.set(vs + fs, x);
+    }
+    return x;
+  }
   function program(gl, vs, fs) {
-    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
-    const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
-    gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(v) || gl.getShaderInfoLog(f) || gl.getProgramInfoLog(p)); gl.deleteProgram(p); return null; }
-    const U = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    const x = start(gl, vs, fs), p = x.p;
+    if (x.U) return x;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(x.v) || gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(p)); return null; }
+    const U = x.U = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); U[u.name] = gl.getUniformLocation(p, u.name); }
-    return { p, U };
+    return x;
   }
   const texParams = (gl, min, mag) => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   };
 
-  /* ---------- One character's distance field (Felzenszwalb, antialiased edge) ---------- */
+  /* ---------- One character's distance field (Felzenszwalb; the edge's texels start from their coverage) ---------- */
   const INF = 1e20;
   function edt1(f, n, d, v, z) {
     let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
@@ -40,14 +54,19 @@
   }
   function dist(a, w, h, inside) {
     const g = new Float32Array(w * h);
-    for (let i = 0; i < g.length; i++) g[i] = (inside ? a[i] < 0.5 : a[i] >= 0.5) ? 0 : INF;
+    for (let i = 0; i < g.length; i++) { const c = inside ? 1 - a[i] : a[i]; g[i] = c >= 1 ? 0 : c <= 0 ? INF : Math.max(0, 0.5 - c) ** 2; }
     const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
     for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
     for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; edt1(f, w, d, v, z); for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(d[x]); }
-    for (let i = 0; i < g.length; i++) g[i] = Math.max(0, g[i] + (inside ? a[i] - 0.5 : 0.5 - a[i]));
     return g;
   }
+  const fields = new Map();   // the characters already drawn, kept from one visit to the next
   function charField(ch, weight) {
+    const key = weight + ch;
+    if (!fields.has(key)) fields.set(key, drawField(ch, weight));
+    return fields.get(key);
+  }
+  function drawField(ch, weight) {
     const m0 = document.createElement('canvas').getContext('2d');
     const font = `${weight} ${REF}px ${FAMILY}`;
     m0.font = font;
@@ -216,11 +235,13 @@ void main() {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return true;
       },
-      dispose() { gl.deleteTexture(atlas); gl.deleteTexture(plate); gl.deleteFramebuffer(fb); gl.deleteBuffer(vbo); gl.deleteVertexArray(vao); gl.deleteProgram(P.p); },
+      dispose() { gl.deleteTexture(atlas); gl.deleteTexture(plate); gl.deleteFramebuffer(fb); gl.deleteBuffer(vbo); gl.deleteVertexArray(vao); },
     };
   }
 
-  /* ---------- The fold ---------- */
+  /* ---------- The fold ----------
+     The sheet's two sides are drawn twice, out of the sun and wholly in it; the window's patch is then laid on the
+     paper where it stands: it slides over the flaps as they rise, and the packet lies in the same light as the desk. */
   const VS_FULL = `#version 300 es
 out vec2 vUv;
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); vUv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -230,30 +251,52 @@ uniform sampler2D uT;
 in vec2 vUv;
 out vec4 o;
 void main() { o = vec4(texture(uT, vUv).rgb, 1.0); }`;
+  const LIGHT = `
+uniform vec4 uGW, uGB, uGP;     // the window, as the sheet's own shader has it
+uniform float uGX, uGPen, uOpen;
+float sst(float x, float r) { return smoothstep(-r, r, x); }
+float band(float x, float w, float r) { return sst(x + w, r) - sst(x - w, r); }
+// the window's patch at a point of the room: p on the desk (css px), z above it
+float patchAt(vec2 p, float z) {
+  float d = (p.y - uGP.x) / uGP.y;
+  if (d <= 0.0) return 0.0;
+  float u = (p.x - uGX) / uGP.y + d * uGP.z, v = d * uGP.w + z / uGP.y, r = d * uGPen + 0.003;
+  vec2 wu = vec2(mix(uGB.x, uGW.x, uOpen), mix(uGB.x, uGW.y, uOpen));
+  float m = band(u - 0.5 * (wu.x + wu.y), 0.5 * (wu.y - wu.x), r) * band(v - 0.5 * (uGW.z + uGW.w), 0.5 * (uGW.w - uGW.z), r);
+  return m * (1.0 - band(u - uGB.x, uGB.y, r)) * (1.0 - band(v - uGB.z, uGB.w, r)) * smoothstep(0.0, 0.3, uOpen);
+}
+vec3 dec(vec3 c) { c = max(c, 0.0); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 enc(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+float noise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+`;
   // the desk: the same light on the same room, a tone under the paper, with the packet's shadow
   const FS_DESK = `#version 300 es
 precision highp float;
-uniform sampler2D uT;
+uniform sampler2D uT0, uT1;
 uniform vec2 uSize, uOff;
 uniform vec4 uBox;       // the packet, css px
 uniform float uSoft, uAmt, uTone;
 in vec2 vUv;
 out vec4 o;
-float sst(float x, float r) { return smoothstep(-r, r, x); }
+${LIGHT}
 float rect(vec2 q, float r) { return (sst(q.x - uBox.x, r) - sst(q.x - uBox.z, r)) * (sst(q.y - uBox.y, r) - sst(q.y - uBox.w, r)); }
 void main() {
   vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uSize;
-  float far = rect(p - uOff, uSoft), near = rect(p - 0.15 * uOff, 5.0);
-  vec3 c = textureLod(uT, vUv, 0.0).rgb * uTone;
-  o = vec4(c * (1.0 - uAmt * far) * (1.0 - 0.5 * uAmt * near), 1.0);
+  float far = rect(p - uOff, uSoft), near = rect(p - 0.12 * uOff, 4.0), amb = rect(p - 0.2 * uOff, 1.5 * uSoft);
+  vec3 c0 = dec(textureLod(uT0, vUv, 0.0).rgb), c1 = dec(textureLod(uT1, vUv, 0.0).rgb);
+  // the sun's shadow takes the patch away; the room's own shadow is wide and soft
+  vec3 c = c0 * (1.0 - 0.55 * uAmt * amb) * (1.0 - 0.8 * uAmt * near) + (c1 - c0) * patchAt(p, 0.0) * (1.0 - min(1.0, 3.4 * uAmt) * max(far, 0.8 * near));
+  vec3 e = enc(c) * uTone;
+  o = vec4(e + (noise(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
 }`;
   const VS_MESH = `#version 300 es
-layout(location = 0) in vec2 aP;     // 0..1 on the sheet, y down
-uniform vec2 uSize, uScreen, uC;     // the sheet, the screen (css px); the sheet's centre on the screen
-uniform vec4 uTh, uRo;               // bottom, top, left, right: angles and bend radii
+layout(location = 0) in vec2 aP;     // css px from the sheet's centre, at rest, y down
+uniform vec2 uScreen, uC;            // the screen (css px); the sheet's centre on it
+uniform vec4 uTh, uRo, uHg;          // bottom, top, left, right: angles, bend radii, how far the hinge is from the centre
 uniform float uS, uF;
-out vec3 vP;
-out vec2 vQ;                         // css px from the sheet's centre, at rest
+out vec3 vX;                         // in the room: css px on the desk, and above it
+out vec3 vN;
+out vec2 vQ;
 // along a flap: the paper bends over a radius, then goes on straight (distance, height, angle there)
 vec3 bend(float t, float th, float r) {
   float L = r * th;
@@ -262,101 +305,141 @@ vec3 bend(float t, float th, float r) {
   return vec3(r * sin(th) + (t - L) * cos(th), r * (1.0 - cos(th)) + (t - L) * sin(th), th);
 }
 void main() {
-  vec2 q = (aP - 0.5) * uSize, h = uSize / 6.0;
+  vec2 q = aP;
   vQ = q;
-  vec3 P = vec3(q, 0.0);
-  if (q.y > h.y) { vec3 b = bend(q.y - h.y, uTh.x, uRo.x); P.y = h.y + b.x; P.z = b.y; }
-  else if (q.y < -h.y) { vec3 b = bend(-q.y - h.y, uTh.y, uRo.y); P.y = -h.y - b.x; P.z = b.y; }
+  vec3 P = vec3(q, 0.0), n = vec3(0.0, 0.0, 1.0);
+  if (q.y > uHg.x) { vec3 b = bend(q.y - uHg.x, uTh.x, uRo.x); P.y = uHg.x + b.x; P.z = b.y; n = vec3(0.0, -sin(b.z), cos(b.z)); }
+  else if (q.y < -uHg.y) { vec3 b = bend(-q.y - uHg.y, uTh.y, uRo.y); P.y = -uHg.y - b.x; P.z = b.y; n = vec3(0.0, sin(b.z), cos(b.z)); }
   float z0 = P.z;
-  if (q.x < -h.x) { vec3 b = bend(-q.x - h.x, uTh.z, uRo.z); P.x = -h.x - (b.x - z0 * sin(b.z)); P.z = b.y + z0 * cos(b.z); }
-  else if (q.x > h.x) { vec3 b = bend(q.x - h.x, uTh.w, uRo.w); P.x = h.x + (b.x - z0 * sin(b.z)); P.z = b.y + z0 * cos(b.z); }
-  vP = P;
-  vec3 X = vec3(uC + P.xy * uS, P.z * uS);
-  vec2 ndc = vec2(X.x, uScreen.y - X.y) / uScreen * 2.0 - 1.0;
-  float w = (uF - X.z) / uF;
-  gl_Position = vec4(ndc, -X.z / (2.0 * uF) * w, w);
+  if (q.x < -uHg.z) { vec3 b = bend(-q.x - uHg.z, uTh.z, uRo.z); P.x = -uHg.z - (b.x - z0 * sin(b.z)); P.z = b.y + z0 * cos(b.z); n = vec3(sin(b.z) * n.z, n.y, cos(b.z) * n.z); }
+  else if (q.x > uHg.w) { vec3 b = bend(q.x - uHg.w, uTh.w, uRo.w); P.x = uHg.w + (b.x - z0 * sin(b.z)); P.z = b.y + z0 * cos(b.z); n = vec3(-sin(b.z) * n.z, n.y, cos(b.z) * n.z); }
+  vN = n;
+  vX = vec3(uC + P.xy * uS, P.z * uS);
+  vec2 ndc = vec2(vX.x, uScreen.y - vX.y) / uScreen * 2.0 - 1.0;
+  float w = (uF - vX.z) / uF;
+  gl_Position = vec4(ndc, -vX.z / (2.0 * uF) * w, w);
 }`;
   const FS_MESH = `#version 300 es
 precision highp float;
-uniform sampler2D uFront, uBack, uBlank;
+uniform sampler2D uFront0, uFront1, uBack0, uBack1, uBlank0, uBlank1;   // each side out of the sun (0) and in it (1)
 uniform vec2 uSize;
-uniform vec4 uTh, uRo;
-uniform vec3 uL;        // toward the light
-uniform float uSides;   // 1: the sides fold too
-uniform float uGain;    // black cotton on a black desk: the packet a little lighter, to stand off it
-in vec3 vP;
+uniform vec4 uTh, uRo, uHg;
+uniform vec3 uSun, uSky;   // toward the sun, toward the room's light
+uniform float uSides;      // 1: the sides fold too
+uniform float uGain;       // black cotton on a black desk: the packet a little lighter, to stand off it
+uniform float uSeal;       // half the seal's box, css px (0: none yet)
+in vec3 vX;
+in vec3 vN;
 in vec2 vQ;
 out vec4 o;
+${LIGHT}
+// the packet is drawn smaller than its sheet: four looks in the pixel, so the print does not sparkle
+vec3 get(sampler2D t, vec2 uv, vec2 dx, vec2 dy) {
+  return 0.25 * (textureLod(t, uv - 0.125 * dx - 0.375 * dy, 0.0).rgb + textureLod(t, uv + 0.375 * dx - 0.125 * dy, 0.0).rgb
+    + textureLod(t, uv + 0.125 * dx + 0.375 * dy, 0.0).rgb + textureLod(t, uv - 0.375 * dx + 0.125 * dy, 0.0).rgb);
+}
 void main() {
-  vec2 h = uSize / 6.0;
-  vec3 n = -normalize(cross(dFdx(vP), dFdy(vP)));
+  vec2 dx = dFdx(vQ) / uSize, dy = dFdy(vQ) / uSize;
   bool front = !gl_FrontFacing;
   // once the bottom and the top are closed, the written side is inside: nothing of it shows at the folds' edges
   if (front && min(uTh.x, uTh.y) > 2.95) discard;
-  vec2 uv;
-  if (front) uv = vQ / uSize + 0.5;
-  else {
-    // where this point lies once the letter is folded: the seal is printed there
-    vec2 r = vQ;
-    if (uSides > 0.5) { if (abs(r.x) > h.x) r.x = sign(r.x) * (2.0 * h.x + 3.14159 * (r.x < 0.0 ? uRo.z : uRo.w)) - r.x; else r.x = -r.x; }
-    else if (abs(r.y) > h.y) r.y = sign(r.y) * (2.0 * h.y + 3.14159 * (r.y < 0.0 ? uRo.y : uRo.x)) - r.y;
-    uv = r / uSize + 0.5;
-  }
-  vec2 tv = vec2(uv.x, 1.0 - uv.y);
-  vec3 c;
-  if (front) c = textureLod(uFront, tv, 0.0).rgb;
-  else {
-    // the blank side takes the room's light in one piece, whatever the flap; the seal is laid over it (what it adds
-    // to or takes from the blank sheet, where it is printed)
-    vec2 q = vec2(0.5 - vQ.x / uSize.x, 0.5 - vQ.y / uSize.y);
-    c = textureLod(uBlank, q, 0.0).rgb;
-    vec2 z = abs(uv - 0.5) * uSize;
-    if (max(z.x, z.y) < 0.3 * max(h.x, h.y) * 2.0) c += textureLod(uBack, tv, 0.0).rgb - textureLod(uBlank, tv, 0.0).rgb;
-  }
-  // the light on the bent paper, against the same paper lying flat
-  vec3 L = normalize(vec3(uL.xy * 0.75, 0.75));
-  float sh = clamp(0.66 + 0.34 * max(dot(n, L), 0.0) / L.z, 0.64, 1.03);
-  if (!front) sh *= 0.985;
-  // the flaps' own shadow on what they are about to cover
+  vec3 n = normalize(vN);
+  if (!front) n = -n;
+  vec3 c0, c1;
+  float sh = 1.0;
+  // how far each flap reaches over what it is about to cover
+  vec4 reach = max(-cos(uTh), 0.0) * 2.0 * uHg + sin(uTh) * 0.7 * uHg;
+  vec4 closing = smoothstep(vec4(0.15), vec4(1.3), uTh);
   if (front) {
-    vec4 e = max(-cos(uTh), 0.0) * vec4(2.0 * h.y, 2.0 * h.y, 2.0 * h.x, 2.0 * h.x) + sin(uTh) * 0.7 * vec4(h.y, h.y, h.x, h.x);
-    vec4 d = vec4(h.y - vQ.y, vQ.y + h.y, vQ.x + h.x, h.x - vQ.x);
-    vec4 k = smoothstep(vec4(0.15), vec4(1.3), uTh) * (1.0 - smoothstep(0.55 * e, 1.15 * e + 26.0, d)) * step(vec4(0.0), d);
+    vec2 tv = vec2(vQ.x / uSize.x + 0.5, 0.5 - vQ.y / uSize.y);
+    vec2 fx = vec2(dx.x, -dx.y), fy = vec2(dy.x, -dy.y);
+    c0 = dec(get(uFront0, tv, fx, fy)); c1 = dec(get(uFront1, tv, fx, fy));
+    vec4 d = vec4(uHg.x - vQ.y, vQ.y + uHg.y, vQ.x + uHg.z, uHg.w - vQ.x);
+    vec4 k = closing * (1.0 - smoothstep(0.55 * reach, 1.15 * reach + 26.0, d)) * step(vec4(0.0), d);
     sh *= 1.0 - 0.26 * max(max(k.x, k.y), max(k.z, k.w) * uSides);
+  } else {
+    // the blank side is one sheet, whatever the flap
+    vec2 q = 0.5 - vQ / uSize;
+    vec3 e0 = get(uBlank0, q, dx, dy), e1 = get(uBlank1, q, dx, dy);
+    // where this point lies once the letter is folded: the seal is printed there (what it adds to the blank sheet)
+    vec2 r = vQ;
+    if (uSides > 0.5) { if (r.x > uHg.w) r.x = 2.0 * uHg.w + 3.14159 * uRo.w - r.x; else if (r.x < -uHg.z) r.x = -(2.0 * uHg.z + 3.14159 * uRo.z) - r.x; else r.x = -r.x; }
+    else if (r.y < -uHg.y) r.y = -(2.0 * uHg.y + 3.14159 * uRo.y) - r.y;
+    else if (r.y > uHg.x) r.y = 2.0 * uHg.x + 3.14159 * uRo.x - r.y;
+    vec2 z = abs(r);
+    if (uSeal > 0.0 && max(z.x, z.y) < uSeal) {
+      vec2 tv = vec2(r.x / uSize.x + 0.5, 0.5 - r.y / uSize.y);
+      e0 += get(uBack0, tv, dx, dy) - get(uBlank0, tv, dx, dy);
+      e1 += get(uBack1, tv, dx, dy) - get(uBlank1, tv, dx, dy);
+    }
+    c0 = dec(e0); c1 = dec(e1);
+    // a flap's shadow on the flap it closes over
+    float d = -1.0, e = 0.0, cl = 0.0;
+    if (uSides > 0.5) {
+      if (vQ.x < -uHg.z) { d = uHg.w - r.x; e = reach.w; cl = closing.w; }
+      else if (vQ.y < -uHg.y && vQ.x < uHg.w) {
+        float kl = closing.z * (1.0 - smoothstep(0.55 * reach.z, 1.15 * reach.z + 26.0, vQ.x + uHg.z));
+        sh *= 1.0 - 0.2 * kl;
+        d = uHg.w - vQ.x; e = reach.w; cl = closing.w;
+      }
+    }
+    if (vQ.y > uHg.x) { d = (2.0 * uHg.x + 3.14159 * uRo.x - vQ.y) + uHg.y; e = reach.y; cl = closing.y; }
+    if (d >= 0.0) sh *= 1.0 - 0.2 * cl * (1.0 - smoothstep(0.55 * e, 1.15 * e + 26.0, d));
   }
-  // the creases: a hair of shade and of light along each hinge, once it has been folded
-  vec4 c4 = vec4(abs(vQ.y - h.y), abs(vQ.y + h.y), abs(vQ.x + h.x), abs(vQ.x - h.x));
+  // the room's light on the bent paper, against the same paper lying flat; the sun by its own angle
+  float amb = clamp(0.7 + 0.3 * max(dot(n, uSky), 0.0) / uSky.z, 0.66, 1.04);
+  float sun = clamp(dot(n, uSun) / uSun.z, 0.0, 1.2);
+  // the creases: a hair of shade along each hinge, once it has been folded
+  vec4 c4 = vec4(abs(vQ.y - uHg.x), abs(vQ.y + uHg.y), abs(vQ.x + uHg.z), abs(vQ.x - uHg.w));
   vec4 cr = smoothstep(vec4(0.2), vec4(2.0), uTh) * exp(-c4 * c4 / 3.0);
-  sh *= 1.0 - 0.13 * max(max(cr.x, cr.y), max(cr.z, cr.w) * uSides);
-  o = vec4(c * sh * uGain, 1.0);
+  sh *= 1.0 - 0.12 * max(max(cr.x, cr.y), max(cr.z, cr.w) * uSides);
+  vec3 c = (c0 * amb + (c1 - c0) * patchAt(vX.xy, vX.z) * sun) * sh;
+  o = vec4(enc(c) * uGain + (noise(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
 }`;
 
-  const N = 72;   // cells per side: the hinges (thirds) fall on grid lines
   const PI = Math.PI;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const seg = (k, a, b) => clamp((k - a) / (b - a), 0, 1);
   const io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const soft = (t) => t * t * (3 - 2 * t);
   const mix = (a, b, t) => a + (b - a) * t;
+  // bend radii, open and closed (bottom, top, left, right), css px on the sheet
+  const RO = [[26, 0.8], [26, 1.6], [30, 3.2], [30, 4.6]];
+  // the mesh's lines along one axis (css px from the centre): close together where the paper bends
+  function axis(L) {
+    const h = L / 6, e = L / 2, a = h - 24, b = Math.min(h + 112, e - 2);
+    const half = [];
+    for (let i = 0; i <= 6; i++) half.push(a * i / 6);
+    for (let i = 1; i <= 32; i++) half.push(a + (b - a) * i / 32);
+    for (let i = 1; i <= 6; i++) half.push(b + (e - b) * i / 6);
+    return [...half.slice(1).reverse().map((x) => -x), ...half];
+  }
 
   function Fold(gl) {
     const A = program(gl, VS_FULL, FS_COPY), D = program(gl, VS_FULL, FS_DESK), M = program(gl, VS_MESH, FS_MESH);
     if (!A || !D || !M) return null;
     const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer();
-    const pts = new Float32Array((N + 1) * (N + 1) * 2), idx = new Uint16Array(N * N * 6);
-    for (let j = 0, i = 0; j <= N; j++) for (let k = 0; k <= N; k++) { pts[i++] = k / N; pts[i++] = j / N; }
-    for (let j = 0, i = 0; j < N; j++) for (let k = 0; k < N; k++) { const a = j * (N + 1) + k; idx.set([a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1], i); i += 6; }
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-    gl.bindVertexArray(null);
+    let count = 0, gw = 0, gh = 0;
+    function grid(w, h) {
+      if (w === gw && h === gh) return;
+      gw = w; gh = h;
+      const X = axis(w), Y = axis(h), nx = X.length, ny = Y.length;
+      const pts = new Float32Array(nx * ny * 2), idx = new Uint16Array((nx - 1) * (ny - 1) * 6);
+      for (let j = 0, i = 0; j < ny; j++) for (let k = 0; k < nx; k++) { pts[i++] = X[k]; pts[i++] = Y[j]; }
+      for (let j = 0, i = 0; j < ny - 1; j++) for (let k = 0; k < nx - 1; k++) { const a = j * nx + k; idx.set([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx], i); i += 6; }
+      count = idx.length;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+    }
     const mk = () => ({ tex: gl.createTexture(), fb: gl.createFramebuffer() });
-    const T = { front: mk(), back: mk(), desk: mk(), flat: mk() };
+    const T = { front0: mk(), front1: mk(), back0: mk(), back1: mk(), desk0: mk(), desk1: mk(), flat: mk() };
     const ms = { fb: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
     let W = 0, H = 0;
     function size(w, h) {
-      if (w === W && h === H) return;
+      if (w === W && h === H) return false;
       W = w; H = h;
       gl.activeTexture(gl.TEXTURE3);
       for (const t of Object.values(T)) {
@@ -372,24 +455,33 @@ void main() {
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms.c);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, ms.d);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return true;
     }
-    const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
+    const bind = (unit, t, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); };
+    const window_ = (U, l) => {
+      gl.uniform4f(U.uGW, ...l.gw); gl.uniform4f(U.uGB, ...l.gb); gl.uniform4f(U.uGP, ...l.gp);
+      gl.uniform1f(U.uGX, l.gx); gl.uniform1f(U.uGPen, l.gpen); gl.uniform1f(U.uOpen, l.open);
+    };
     return {
       size,
       target: (name) => T[name].fb,
-      /* The fold's pose at k (0 flat and full size, 1 folded in its place). o: { W, H (css), sides, to: {x, y, s} } */
+      /* The fold's pose at k (0 flat and full size, 1 folded in its place). o: { W, H (css), sides, to: {x, y, s}, thud } */
       pose(k, o) {
         const th = [io(seg(k, 0.06, 0.40)) * PI, io(seg(k, 0.25, 0.58)) * PI, 0, 0];
         if (o.sides) { th[2] = io(seg(k, 0.50, 0.78)) * PI; th[3] = io(seg(k, 0.64, 0.92)) * PI; }
         const back = soft(seg(k, 0, 0.26)), go = io(seg(k, 0.34, 0.95));
         const mid = o.sides ? 0.64 : 0.8;
+        // the last flap of each pair is a hair longer, so its edge falls on the fold it covers
+        const y = o.H / 6, x = o.W / 6;
         return {
-          th, ro: [[26, 0.8], [26, 1.6], [30, 3.6], [30, 5.4]].map(([a, b], i) => mix(a, b, soft(seg(th[i] / PI, 0.35, 1)))),
-          s: mix(mix(1, mid, back), o.to.s, go), x: mix(o.W / 2, o.to.x, go), y: mix(o.H / 2, o.to.y, go),
+          th, ro: RO.map(([a, b], i) => mix(a, b, soft(seg(th[i] / PI, 0.35, 1)))),
+          hg: [y, y - PI * RO[1][1] / 2 - 0.5, x, o.sides ? x - PI * RO[3][1] / 2 - 1 : x],
+          s: mix(mix(1, mid, back), o.to.s, go) * (1 - 0.011 * (o.thud || 0)), x: mix(o.W / 2, o.to.x, go), y: mix(o.H / 2, o.to.y, go),
         };
       },
       draw(k, o) {
         const q = this.pose(k, o), m = o.H / 6, n = o.W / 6;
+        grid(o.W, o.H);
         const ext = (a, b) => b * (1 + 2 * Math.max(Math.cos(a), 0));
         const box = [q.x - q.s * ext(q.th[2], n), q.y - q.s * ext(q.th[1], m), q.x + q.s * ext(q.th[3], n), q.y + q.s * ext(q.th[0], m)];
         gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
@@ -397,39 +489,55 @@ void main() {
         gl.viewport(0, 0, W, H);
         gl.disable(gl.DEPTH_TEST);
         gl.useProgram(D.p);
-        bind(3, T.desk.tex); gl.uniform1i(D.U.uT, 3);
+        bind(3, T.desk0.tex, D.U.uT0); bind(4, T.desk1.tex, D.U.uT1);
+        window_(D.U, o.win);
         gl.uniform2f(D.U.uSize, o.W, o.H); gl.uniform4f(D.U.uBox, box[0], box[1], box[2], box[3]);
-        const lift = 10 + 26 * Math.sin(PI * seg(k, 0.1, 0.95));
+        const lift = 8 + 28 * Math.sin(PI * seg(k, 0.1, 0.95)) - 3 * (o.thud || 0);
         gl.uniform2f(D.U.uOff, o.shadow[0] * lift, o.shadow[1] * lift);
-        gl.uniform1f(D.U.uSoft, 10 + lift * 0.9); gl.uniform1f(D.U.uAmt, (o.dark ? 0.6 : 0.24) * soft(seg(k, 0, 0.1))); gl.uniform1f(D.U.uTone, mix(1, o.dark ? 0.62 : 0.955, soft(seg(k, 0, 0.2))));
+        gl.uniform1f(D.U.uSoft, 8 + lift * 0.9); gl.uniform1f(D.U.uAmt, (o.dark ? 0.6 : 0.26) * soft(seg(k, 0, 0.1))); gl.uniform1f(D.U.uTone, mix(1, o.dark ? 0.62 : 0.955, soft(seg(k, 0, 0.2))));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
         gl.useProgram(M.p);
-        bind(3, T.front.tex); bind(4, T.back.tex); bind(5, T.desk.tex);
-        gl.uniform1i(M.U.uFront, 3); gl.uniform1i(M.U.uBack, 4); gl.uniform1i(M.U.uBlank, 5);
+        bind(3, T.front0.tex, M.U.uFront0); bind(4, T.front1.tex, M.U.uFront1); bind(5, T.back0.tex, M.U.uBack0); bind(6, T.back1.tex, M.U.uBack1);
+        bind(7, T.desk0.tex, M.U.uBlank0); bind(8, T.desk1.tex, M.U.uBlank1);
+        window_(M.U, o.win);
         gl.uniform2f(M.U.uSize, o.W, o.H); gl.uniform2f(M.U.uScreen, o.W, o.H); gl.uniform2f(M.U.uC, q.x, q.y);
-        gl.uniform4f(M.U.uTh, q.th[0], q.th[1], q.th[2], q.th[3]); gl.uniform4f(M.U.uRo, q.ro[0], q.ro[1], q.ro[2], q.ro[3]);
+        gl.uniform4f(M.U.uTh, ...q.th); gl.uniform4f(M.U.uRo, ...q.ro); gl.uniform4f(M.U.uHg, ...q.hg);
         gl.uniform1f(M.U.uS, q.s); gl.uniform1f(M.U.uF, 2.6 * Math.max(o.W, o.H));
-        gl.uniform3f(M.U.uL, o.light[0], o.light[1], o.light[2]); gl.uniform1f(M.U.uSides, o.sides ? 1 : 0); gl.uniform1f(M.U.uGain, mix(1, o.dark ? 1.45 : 1, soft(seg(k, 0, 0.3))));
+        gl.uniform3f(M.U.uSun, ...o.sun); gl.uniform3f(M.U.uSky, ...o.sky); gl.uniform1f(M.U.uSides, o.sides ? 1 : 0);
+        gl.uniform1f(M.U.uSeal, o.seal || 0);
+        gl.uniform1f(M.U.uGain, mix(1, o.dark ? 1.45 : 1, soft(seg(k, 0, 0.3))));
         gl.bindVertexArray(vao);
-        gl.drawElements(gl.TRIANGLES, N * N * 6, gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
         gl.bindVertexArray(null);
         gl.disable(gl.DEPTH_TEST);
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.flat.fb);
         gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, W, H);
-        gl.useProgram(A.p); bind(3, T.flat.tex); gl.uniform1i(A.U.uT, 3);
+        gl.viewport(0, 0, o.cw, o.ch);
+        gl.useProgram(A.p); bind(3, T.flat.tex, A.U.uT);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
       dispose() {
         for (const t of Object.values(T)) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
         gl.deleteFramebuffer(ms.fb); gl.deleteRenderbuffer(ms.c); gl.deleteRenderbuffer(ms.d);
         gl.deleteBuffer(vb); gl.deleteBuffer(ib); gl.deleteVertexArray(vao);
-        [A, D, M].forEach((x) => gl.deleteProgram(x.p));
       },
     };
   }
 
-  window.ContactLetter = { Press, Fold };
+  /* Ahead of the first letter: the programs compile in the background, the usual characters are drawn at idle. */
+  const USUAL = 'etaoinshrdlucmfwypvbgkjqxzHMIATSWCBDRNPELOGFYVUJKQXZ0123456789.,\'\u2019!?-:;()@&/';
+  function warm(gl, weight, idle) {
+    for (const [vs, fs] of [[VS_TYPE, FS_TYPE], [VS_FULL, FS_COPY], [VS_FULL, FS_DESK], [VS_MESH, FS_MESH]]) start(gl, vs, fs);
+    let i = 0;
+    const more = (dl) => {
+      const t = performance.now();
+      while (i < USUAL.length && performance.now() - t < 5 && (!dl || !dl.timeRemaining || dl.timeRemaining() > 3)) charField(USUAL[i++], weight);
+      if (i < USUAL.length) idle(more);
+    };
+    idle(more);
+  }
+
+  window.ContactLetter = { Press, Fold, warm };
 })();

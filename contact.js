@@ -313,6 +313,9 @@ uniform vec3 uExpo;
 uniform float uKnee, uFine, uCockle, uSheen, uRough;
 uniform float uCovK;         // the covers' part in the reflections
 uniform vec2 uCovO, uCovS;   // where they hang (css px), the size of their wall
+uniform float uGoboK;        // below 0: the window's patch as it falls; 0 or 1: none of it, all of it (for the fold)
+uniform float uWipe;         // the foil's passage along the light: 0 to 1 it leaves the sheet, 0 to -1 it is laid on it
+uniform vec3 uCovZ;          // a small print mirrors the covers from closer: its centre, how much closer
 out vec4 o;
 ${NOISE}
 vec4 plate(vec2 q) {
@@ -425,9 +428,19 @@ void main() {
   vec3 c1 = gnd(p / 300.0 + 4.7), c2 = gnd(R2 * p / 120.0 + 8.1);
   vec2 gc = uCockle * (c1.yz / 300.0 + 0.4 * (transpose(R2) * c2.yz) / 120.0);
   float inAt = inBox(p, uAt);
-  float rag = gnd(p / 1.4 + 17.0).x;
-  float foil = uFoil * inAt * smoothstep(-0.4, 0.4, s + 0.22 * rag);
-  float ink = uInk * (1.0 - inAt) * smoothstep(-0.45, 0.45, s + 0.12 * uBev + 0.1 * rag);
+  // the print's edge: one pixel of the screen, with the faintest tooth of the cotton in it
+  float rag = gnd(p / 2.1 + 17.0).x;
+  float foil = uFoil * inAt * clamp((s + 0.05 * rag) * uDpr + 0.5, 0.0, 1.0);
+  float edge = 0.0;
+  if (uWipe != 0.0 && foil > 0.0) {
+    // it crosses the print along the light, the cotton's tooth breaking its edge
+    vec2 w = (p - uPlate.xy) / uPlate.zw;
+    float front = 0.66 * w.x + 0.34 * w.y + 0.03 * gnd(p / 30.0 + 5.0).x + 0.012 * gnd(p / 5.0 + 9.0).x;
+    float x = front - mix(-0.12, 1.04, abs(uWipe)), k = smoothstep(0.0, 0.09, x);
+    foil *= uWipe > 0.0 ? k : 1.0 - k;
+    edge = 4.0 * k * (1.0 - k);
+  }
+  float ink = uInk * (1.0 - inAt) * clamp((s + 0.1 * uBev + 0.04 * rag) * uDpr * 0.9 + 0.5, 0.0, 1.0);
   // the press flattens the felt; the ink film fills its valleys; the foil irons it down
   float keep = mix(1.0, 0.36, pr);
   keep = mix(keep, 0.5, ink);
@@ -438,7 +451,7 @@ void main() {
   vec3 alb = uPaper * albF * (1.0 - 0.035 * pr);
   // opaque white ink, a little irregular at 1:1: thinner where the felt stands proud, a touch denser at the edges
   float mot = 0.55 * gnd(p / 7.0 + 23.0).x + 0.3 * gnd(R1 * p / 2.4 + 41.0).x;
-  float inkA = ink * clamp(0.94 + 0.06 * mot - 0.1 * smoothstep(0.7, 0.98, feltH) + 0.03 * smoothstep(1.2, 0.2, s), 0.0, 1.0);
+  float inkA = ink * clamp(0.978 + 0.016 * mot - 0.035 * smoothstep(0.75, 0.98, feltH) + 0.02 * smoothstep(1.2, 0.2, s), 0.0, 1.0);
   alb = mix(alb, uInkC, inkA);
   vec3 P3 = vec3(p, h);
   float ao = 1.0 - 0.09 * pr * (1.0 - smoothstep(0.0, 2.6 * uBev, s));
@@ -456,7 +469,7 @@ void main() {
   // the sun through the window
   vec3 sunLit = vec3(0.0);
   if (uSunC.r + uSunC.g + uSunC.b > 0.0) {
-    float g = gobo(p) * smoothstep(0.0, 0.3, uOpen);
+    float g = uGoboK < 0.0 ? gobo(p) * smoothstep(0.0, 0.3, uOpen) : uGoboK;
     if (g > 0.0005) {
       // in the hollows, a sun lower than 12 deg would leave only thin lit wedges between long shadows (it reads as
       // hatching): the hollows' shadows take the sun at 12 deg at least, the paper keeps the true raking light
@@ -490,50 +503,63 @@ void main() {
 
   // ---- the foil: a coral metal mirrors the room, the window or the lamp's shade, and the lights themselves
   if (foil > 0.0) {
-    // its micro-surface: a fine grain drawn along the foil's roll (anisotropic), the felt it irons, a sparse glitter
-    vec3 fa = gnd(vec2(p.x / 3.2, p.y / 0.9) + 31.0);
-    vec2 gG = 0.012 * vec2(fa.y / 3.2, fa.z / 0.9);
-    vec2 cell = floor(p * 1.7);
-    vec2 spark = hash(cell + 71.0) > 0.988 ? (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.45 : vec2(0.0);
-    // the foil takes the cotton's felt under it: soft blotches of reflection, the way a foil on cotton looks
-    vec3 nf = normalize(vec3(-(gm + gc + 0.3 * gf + gG), 1.0));
-    vec3 ng = normalize(vec3(-(gm + gc + 0.3 * gf + gG + spark), 1.0));
     // a photograph of a desk is taken from in front of it: the foil mirrors what lies toward the window
     vec3 V = normalize(vec3(0.0, 0.62, 1.0));
-    vec3 R = reflect(-V, nf);
-    // the room as the foil sees it: the ceiling, darker walls; the window itself on the wall beyond the top edge,
-    // its cross softened by the satin finish (more along the roll's grain); the lamp's shade at night
-    vec3 Ws = normalize(uSkyP - P3);
-    float up = 0.45 + 0.55 * smoothstep(-0.2, 1.0, R.z);
-    vec3 env = uRoom * up * (1.0 + 0.8 * dot(R.xy, normalize(Ws.xy + 1e-5)));
-    if (R.y < -0.02) {
-      float t = (uGP.x - P3.y) / R.y;
-      vec2 q = vec2((P3.x + R.x * t - uGX) / uGP.y, (P3.z + R.z * t) / uGP.y);
-      float r = 0.02 + 0.075 * t / uGP.y;
-      vec2 wu = openU();
-      float wv = band(q.x - 0.5 * (wu.x + wu.y), 0.5 * (wu.y - wu.x), 1.8 * r) * band(q.y - 0.5 * (uGW.z + uGW.w), 0.5 * (uGW.w - uGW.z), r);
-      wv *= (1.0 - band(q.x - uGB.x, uGB.y, 1.8 * r)) * (1.0 - band(q.y - uGB.z, uGB.w, r));
-      env += uSkyC * wv * 2.2;
+    float lit = dot(uRoom, vec3(0.2126, 0.7152, 0.0722));
+    vec3 env = vec3(0.0), spec = vec3(0.0);
+    // four looks inside the pixel: a polished bevel turns so fast that a single one draws saw teeth
+    for (int k = 0; k < 4; k++) {
+      vec2 q = p + (k == 0 ? vec2(-0.125, -0.375) : k == 1 ? vec2(0.375, -0.125) : k == 2 ? vec2(0.125, 0.375) : vec2(-0.375, 0.125)) / uDpr;
+      vec2 gq = uPress * plate(q).yz;
+      float flatK = 1.0 - smoothstep(0.05, 0.6, length(gq));   // the floor of the print, against its walls
+      // the foil lies over the cotton like a skin: long soft swells, a finer orange peel, the felt barely through it
+      vec3 w1 = gnd(q / 34.0 + 31.0), w2 = gnd(R1 * q / 11.0 + 12.0), w3 = gnd(R2 * q / 3.4 + 57.0);
+      vec2 gG = 0.16 * w1.yz / 34.0 + 0.03 * (transpose(R1) * w2.yz) / 11.0 + 0.012 * (transpose(R2) * w3.yz) / 3.4;
+      vec2 gk = gq + gc + (0.35 + 0.65 * flatK) * gG + 0.04 * gf;
+      vec3 nf = normalize(vec3(-gk, 1.0));
+      vec3 R = reflect(-V, nf);
+      // the room as the foil sees it: the ceiling, darker walls; the window itself on the wall beyond the top edge,
+      // its cross softened by the satin finish (more along the roll's grain); the lamp's shade at night
+      vec3 Ws = normalize(uSkyP - P3);
+      float up = 0.45 + 0.55 * smoothstep(-0.2, 1.0, R.z);
+      vec3 e = uRoom * up * (1.0 + 0.8 * dot(R.xy, normalize(Ws.xy + 1e-5)));
+      if (R.y < -0.02) {
+        float t = (uGP.x - P3.y) / R.y;
+        vec2 qw = vec2((P3.x + R.x * t - uGX) / uGP.y, (P3.z + R.z * t) / uGP.y);
+        float r = 0.06 + 0.2 * t / uGP.y;
+        vec2 wu = openU();
+        float wv = band(qw.x - 0.5 * (wu.x + wu.y), 0.5 * (wu.y - wu.x), 1.8 * r) * band(qw.y - 0.5 * (uGW.z + uGW.w), 0.5 * (uGW.w - uGW.z), r);
+        wv *= (1.0 - band(qw.x - uGB.x, uGB.y, 1.8 * r)) * (1.0 - band(qw.y - uGB.z, uGB.w, r));
+        e += uSkyC * wv * 2.2;
+      }
+      if (uLampC.r + uLampC.g + uLampC.b > 0.0) {
+        float aL = acos(clamp(dot(R, Ll), -1.0, 1.0));
+        e += uLampC / dot(uLampP - P3, uLampP - P3) * exp(-aL * aL / 0.07) * 2.6;
+      }
+      // the covers of the reel, hung over the sheet: what the polished foil mirrors, softened along its roll. The metal
+      // keeps its own hue: a cover gives its light, and a part of its colour
+      if (uCovK > 0.0) {
+        vec2 cuv = (uCovZ.xy + (q - uCovZ.xy) * uCovZ.z + R.xy / max(R.z, 0.2) * 420.0 + uCovO) / uCovS;
+        float bl = mix(3.6, 2.7, flatK);
+        vec3 cov = 0.5 * textureLod(uET, cuv, bl).rgb + 0.25 * textureLod(uET, cuv + vec2(0.018, 0.004), bl + 0.5).rgb + 0.25 * textureLod(uET, cuv - vec2(0.018, 0.004), bl + 0.5).rgb;
+        float cl = dot(cov, vec3(0.2126, 0.7152, 0.0722));
+        e = mix(e, e * 0.26 + lit * (0.24 + 3.5 * mix(vec3(cl), cov, 0.7)), uCovK);
+      }
+      env += 0.25 * max(e, 0.0);
+      spec += 0.25 * (sunLit * lobe(nf, uSunL, 0.34, 0.5) + lampLit * lobe(nf, Ll, 0.36, 0.5));
     }
-    if (uLampC.r + uLampC.g + uLampC.b > 0.0) {
-      float aL = acos(clamp(dot(R, Ll), -1.0, 1.0));
-      env += uLampC / dot(uLampP - P3, uLampP - P3) * exp(-aL * aL / 0.05) * 2.6;
+    // a sparse glitter, only where a light strikes it
+    vec2 cell = floor(p * 1.7);
+    if (hash(cell + 71.0) > 0.991) {
+      vec3 ng = normalize(vec3(-(gm + gc + (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.4), 1.0));
+      spec += 0.5 * (sunLit * lobe(ng, uSunL, 0.3, 0.0) + lampLit * lobe(ng, Ll, 0.32, 0.0));
     }
-    // the covers of the reel, hung over the sheet: what the polished foil mirrors, softened along its roll. The metal
-    // keeps its own hue: a cover gives its light, and a part of its colour
-    if (uCovK > 0.0) {
-      vec2 hang = p + R.xy / max(R.z, 0.2) * 420.0 + uCovO;
-      vec2 cuv = hang / uCovS;
-      vec3 cov = 0.5 * textureLod(uET, cuv, 1.5).rgb + 0.25 * textureLod(uET, cuv + vec2(0.012, 0.0), 2.0).rgb + 0.25 * textureLod(uET, cuv - vec2(0.012, 0.0), 2.0).rgb;
-      float cl = dot(cov, vec3(0.2126, 0.7152, 0.0722));
-      vec3 ct = mix(vec3(cl), cov, 0.7);
-      float lit = dot(uRoom, vec3(0.2126, 0.7152, 0.0722));
-      env = mix(env, env * 0.26 + lit * (0.30 + 3.3 * ct), uCovK);
-    }
-    vec3 spec = sunLit * lobe(ng, uSunL, 0.3, 0.7) + lampLit * lobe(ng, Ll, 0.32, 0.7);
+    // a metal's contrast: its darks deeper, its lights kept
+    float eL = dot(env, vec3(0.2126, 0.7152, 0.0722)), pv = 1.05 * lit;
+    env *= pow(max(eL, 1e-4) / max(pv, 1e-4), 0.22);
     // the die squeezes the foil's very edge: a satin, darker rim
-    float rim = 1.0 - 0.22 * smoothstep(1.6, 0.2, s);
-    vec3 fcol = uCoral * (max(env, 0.0) + spec) * rim;
+    float rim = 1.0 - 0.16 * smoothstep(1.8, 0.0, s);
+    vec3 fcol = uCoral * (env + spec) * rim * (1.0 + 0.5 * edge);   // its lifted edge catches the light
     col = mix(col, fcol, foil);
   }
 
@@ -559,14 +585,14 @@ void main() {
       k = 0;
       for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
     }
-    // distance from each texel to the other side of the outline (Felzenszwalb), with the antialiased edge's sub-texel offset
+    // distance from each texel to the other side of the outline (Felzenszwalb); the edge's texels start from their
+    // coverage, so the outline is placed inside the texel and shallow curves keep no stair
     function dist(a, w, h, inside) {
       const g = new Float32Array(w * h);
-      for (let i = 0; i < g.length; i++) g[i] = (inside ? a[i] < 0.5 : a[i] >= 0.5) ? 0 : INF;
+      for (let i = 0; i < g.length; i++) { const c = inside ? 1 - a[i] : a[i]; g[i] = c >= 1 ? 0 : c <= 0 ? INF : Math.max(0, 0.5 - c) ** 2; }
       const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
       for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
       for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; edt1(f, w, d, v, z); for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(d[x]); }
-      for (let i = 0; i < g.length; i++) g[i] = Math.max(0, g[i] + (inside ? a[i] - 0.5 : 0.5 - a[i]));
       return g;
     }
     function blur(a, w, h, sig) {
@@ -588,14 +614,14 @@ void main() {
     for (let i = 0; i < a.length; i++) sd[i] = clampN((din[i] - dout[i]) / S, -lim, lim);
     // the distance field from a thresholded raster keeps one-texel stairs on shallow curves: the foil's edge and the
     // ink's followed them (a jagged @); smoothed once, every iso-line is a clean curve
-    blur(sd, tw, th, 1.1);
+    blur(sd, tw, th, 1.3);
     for (let i = 0; i < a.length; i++) {
       const s = sd[i];
       const px = i % tw, py = (i / tw) | 0;
       const isSig = sg && px >= sg.x0 && px <= sg.x1 && py >= sg.y0 && py <= sg.y1;
       const D = isSig ? sg.depth : job.depth, bv = isSig ? sg.bev : job.bev;
       const lip = (s + 0.75 * bv) / (0.75 * bv);
-      hh[i] = -D * prof(s / bv + 0.5) + 0.04 * D * Math.exp(-lip * lip);
+      hh[i] = -D * prof(s / bv + 0.5) + 0.016 * D * Math.exp(-lip * lip);
     }
     // a light blur: the distance field keeps sub-texel steps that would streak a raking light
     blur(hh, tw, th, Math.max(1.3, 0.15 * job.bev * S));   // at the bevel's scale: inner corners rounded, no crease
@@ -718,7 +744,7 @@ void main() {
     // rim cutting the pool in a soft arc across the lower page
     const lampP = [W * 0.42, -1.25 * Hs, 1.0 * Hs];
     const cutY = Math.max(G.H + 0.2 * Hs, 1.34 * Hs);
-    const lampK = [2.4, cutY, 0.3 / Hs, 0.1 * Hs];
+    const lampK = [1.7, cutY, 0.3 / Hs, 0.1 * Hs];
     const lampFlat = (x, y) => {
       const lv = [lampP[0] - x, lampP[1] - y, lampP[2]];
       const r2 = lv[0] * lv[0] + lv[1] * lv[1] + lv[2] * lv[2], cz = lv[2] / Math.sqrt(r2);
@@ -734,7 +760,7 @@ void main() {
       const k = 1 / L0;
       lampC = lampHue.map((c) => c * k);
       skyC = [0.36, 0.46, 0.78].map((c) => c * 0.1 / fRef);     // the night through the window, faint and cold
-      amb = lampHue.map((c) => c * 0.44);                         // the lamp's light back from the walls
+      amb = lampHue.map((c) => c * 0.36);                         // the lamp's light back from the walls
       room = lampHue.map((c) => c * 0.45);
     } else {
       skyC = skyHue.map((c) => c * skyAbs);
@@ -761,6 +787,38 @@ void main() {
       lampP, lampC, lampK, lampA: 0.03,
       amb, room, expo: ex,
     };
+  }
+
+  /* ---------- The engine, kept ----------
+     The canvas, its context and the compiled programs outlive a visit: made at idle before the first one (prewarm), given
+     to the page when it mounts, taken back when it leaves. No compilation, and no first draw, under the page change. */
+  let POOL = null;
+  const CTX = { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true };
+  function engine() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pe-gl';
+    canvas.width = canvas.height = 4;
+    canvas.setAttribute('aria-hidden', 'true');
+    let gl = null;
+    try { gl = canvas.getContext('webgl2', CTX); } catch (e) { gl = null; }
+    if (!gl) return null;
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const start = (fs) => { const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); return { p, v, f }; };
+    const E = { canvas, gl, par, sheet: start(FS), bake: start(FS_BAKE), U: null, UB: null, failed: false };
+    // compiled in the background when the browser can: asked without blocking; the uniforms are read once
+    E.done = () => {
+      if (E.U) return true;
+      if (E.failed || gl.isContextLost()) { E.failed = true; return true; }
+      if (par && ![E.sheet, E.bake].every((x) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) return false;
+      for (const x of [E.sheet, E.bake]) if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p)); E.failed = true; return true; }
+      const names = (p) => { const m = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); m[u.name] = gl.getUniformLocation(p, u.name); } return m; };
+      E.U = names(E.sheet.p); E.UB = names(E.bake.p);
+      gl.useProgram(E.sheet.p);
+      gl.uniform1i(E.U.uPT, 0); gl.uniform1i(E.U.uFT, 1); gl.uniform1i(E.U.uET, 2);
+      return true;
+    };
+    return E;
   }
 
   /* ---------- The page ----------
@@ -801,9 +859,8 @@ void main() {
           <div class="pe-day">
             <p class="pe-cap" data-caption></p>
             <div class="pe-dial">
-              <button class="pe-now" type="button" hidden>Back to now</button>
-              <label class="sr" for="peHour">Time of day in Metz</label>
-              <input class="pe-hour" id="peHour" type="range" min="0" max="1435" step="5">
+              <span class="pe-slot"><label class="pe-lab" for="peHour">Move the light</label><button class="pe-now" type="button" hidden>Back to now</button></span>
+              <span class="pe-track"><i></i><i></i><input class="pe-hour" id="peHour" type="range" min="0" max="1435" step="5" aria-label="Move the light, time of day in Metz"></span>
             </div>
           </div>
         </div>
@@ -825,7 +882,7 @@ void main() {
         <div class="pe-sealed wrap" hidden>
           <div class="pe-packet" aria-hidden="true"></div>
           <div class="pe-side">
-            <p class="pe-lead" tabindex="-1" data-sealed>Your letter is sealed. It still has to leave: your mail app sends it, or you copy it and write to me your own way.</p>
+            <p class="pe-lead" tabindex="-1" data-sealed><span>Sealed, but not sent yet.</span> <span>Open it in your mail app, or copy it and send it your own way.</span></p>
             <p class="pe-acts pe-acts--row">
               <a class="btn btn--accent pe-send" href="${esc(CK.mailto())}">Open in your mail app</a>
               <button class="btn btn--line pe-copyletter" type="button"><span data-label>Copy the letter</span></button>
@@ -837,10 +894,18 @@ void main() {
       </section>`;
 
     const $ = (s) => stage.querySelector(s);
-    const sec = $('.pe'), canvas = $('.pe-gl');
-    const home = $('.pe-home'), atBox = $('.pe-at'), css = $('.pe-css'), addr = $('.pe-addr');
+    const sec = $('.pe');
+    // the engine made ready beforehand, or a new one
+    let E = null;
+    if (QS.get('gl') !== '0') {
+      E = POOL && !POOL.gl.isContextLost() && !POOL.failed ? POOL : engine();
+      POOL = null;
+      if (E) $('.pe-gl').replaceWith(E.canvas);
+    }
+    const canvas = $('.pe-gl');
+    const home = $('.pe-home'), atBox = $('.pe-at'), side = $('.pe-home .pe-side'), css = $('.pe-css'), addr = $('.pe-addr');
     const btn = $('.pe-copy'), label = $('.pe-copy [data-label]'), live = $('[data-live]'), cap = $('[data-caption]');
-    const hour = $('.pe-hour'), nowBtn = $('.pe-now'), write = $('.pe-write');
+    const hour = $('.pe-hour'), nowBtn = $('.pe-now'), lab = $('.pe-lab'), write = $('.pe-write');
     const form = $('.pe-letter'), page = $('.pe-page'), ta = $('.pe-ta'), mirror = $('.pe-mirror'), note = $('[data-note]');
     const sealed = $('.pe-sealed'), packet = $('.pe-packet'), send = $('.pe-send'), copyLetter = $('.pe-copyletter');
     const reduce = () => CK.REDUCE;
@@ -848,7 +913,7 @@ void main() {
 
     let disposed = false, raf = 0, G = null, bakeT = 0, labelT = 0;
     let state = 'home', view = 'at';      // the page's state; what the canvas shows: 'at', 'letter', 'fold'
-    let press = 0, light = null, full = true, override = QS.get('heure') || null, viewT = null;
+    let press = 0, wipe = 0, light = null, full = true, override = QS.get('heure') || null, viewT = null;
     // the shutters: closed at first, opened once the sheet can be drawn (a page change opens them on its cue)
     let openK = 0, opened = false;
     const mountT = performance.now();
@@ -859,53 +924,31 @@ void main() {
     const now = () => viewT !== null ? viewT : (override && instantOf(override)) || Date.now();
 
     /* ----- WebGL ----- */
-    let gl = null, prog = null, progB = null, ftex = null, etex = null, fbo = null, paperKey = '', tq = null, glReady = false, pending = [];
+    let gl = null, prog = null, progB = null, U = {}, UB = {}, ftex = null, etex = null, fbo = null, paperKey = '', tq = null, glReady = false;
     const plates = { at: null, seal: null }, ptex = {}, plateKey = {}, pendingKey = {};
     let pressGL = null, fold = null, plain = false;
-    const U = {}, UB = {};
     let quality = 0;   // 0: density 2; 1: 1.5; 2: 1
     const gpuTimes = [];
     let slowGpu = 0;
     function initGL() {
-      if (QS.get('gl') === '0') return false;
+      if (!E) return false;
+      gl = E.gl;
       // the drawing buffer at its final size from the start: resizing it at the first frame stalls 20 ms, in the motion
       const sb = sec.getBoundingClientRect(), d0 = Math.min(2, window.devicePixelRatio || 1);
       if (sb.width && sb.height) { canvas.width = Math.round(sb.width * d0); canvas.height = Math.round(sb.height * d0); }
-      try {
-        gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
-      } catch (e) { gl = null; }
-      if (!gl) return false;
-      // the shaders compile in the background when the browser can (KHR_parallel_shader_compile): no long task on the
-      // page; the sheet is drawn once they are ready
-      const par = gl.getExtension('KHR_parallel_shader_compile');
-      const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
-      const start = (fs) => { const p = gl.createProgram(); const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); return { p, v, f }; };
-      pending = [start(FS), start(FS_BAKE)];
-      prog = pending[0].p; progB = pending[1].p;
-      glReady = false;
+      prog = E.sheet.p; progB = E.bake.p;
+      // the sheet is drawn once the programs are ready
       const finish = () => {
         if (disposed || !gl) return;
-        if (par && !pending.every((x) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) { later(finish, 16); return; }
-        for (const x of pending) {
-          if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) {
-            console.error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p));
-            noGL(); return;
-          }
-        }
-        for (const [p, map] of [[prog, U], [progB, UB]]) {
-          const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-          for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); map[u.name] = gl.getUniformLocation(p, u.name); }
-        }
-        gl.useProgram(prog);
-        gl.uniform1i(U.uPT, 0);
-        gl.uniform1i(U.uFT, 1);
-        gl.uniform1i(U.uET, 2);
+        if (!E.done()) { later(finish, 16); return; }
+        if (E.failed) { noGL(); return; }
+        U = E.U; UB = E.UB;
         glReady = true;
         if (MESURE) canvas._readyMs = performance.now() - tInit;
         kick(true);
         if (plates.at) ready();
       };
-      later(finish, par ? 16 : 0);
+      if (E.U) { U = E.U; UB = E.UB; glReady = true; } else later(finish, E.par ? 16 : 0);
       const params = (min = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.activeTexture(gl.TEXTURE0);
@@ -943,7 +986,7 @@ void main() {
       on(canvas, 'webglcontextlost', onLost);
       return true;
     }
-    function noGL() { gl = null; glReady = false; pressGL = null; fold = null; plain = true; openK = 1; canvas.style.opacity = ''; stage.classList.add('is-nogl'); form.classList.add('is-plain'); }
+    function noGL() { gl = null; glReady = false; later(() => refit(true), 0); pressGL = null; fold = null; plain = true; openK = 1; canvas.style.opacity = ''; stage.classList.add('is-nogl'); form.classList.add('is-plain'); }
     function onLost(e) { if (disposed) return; e.preventDefault(); noGL(); if (view === 'fold') showSealed(); }
 
     /* The paper's fine relief, baked at the canvas's pixels (once per size). */
@@ -972,13 +1015,13 @@ void main() {
     /* ----- Layout: the @ fitted to its box ----- */
     const mctx = document.createElement('canvas').getContext('2d');
     // an @ fitted in a rectangle (css px): the plate's description
-    function atLayout(r, cap2 = 4000) {
-      const P = 100, m = measure(mctx, '@', P);
+    function atLayout(r, left = false) {
+      const P = 1000, m = measure(mctx, '@', P);   // drawn large: the box is measured to a thousandth
       const w = m.l + m.r, h = m.a + m.d;
       let size = Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h) * P;
-      size = Math.floor(Math.min(size, cap2) * 4) / 4;
+      size = Math.floor(size * 4) / 4;
       const k = size / P;
-      const x = (r.x0 + r.x1 - w * k) / 2, y = (r.y0 + r.y1 - h * k) / 2;
+      const x = left ? r.x0 : (r.x0 + r.x1 - w * k) / 2, y = (r.y0 + r.y1 - h * k) / 2;
       const ln = { text: '@', x: x + m.l * k, base: y + m.a * k, top: y, bottom: y + h * k };
       return {
         size, lines: [ln], box: { x0: x, y0: y, x1: x + w * k, y1: y + h * k },
@@ -995,7 +1038,8 @@ void main() {
       const g = { W: b.width, H: b.height, Hs, fadeTop: clamp(top * 0.5, 24, 56), at: G ? G.at : null };
       if (state === 'home' || !g.at) {
         const a = atBox.getBoundingClientRect();
-        if (a.width > 10) g.at = atLayout({ x0: a.left - b.left, y0: a.top - b.top, x1: a.right - b.left, y1: a.bottom - b.top });
+        // beside the words, the @ starts on the page's margin; above them, it stands in the middle
+        if (a.width > 10) g.at = atLayout({ x0: a.left - b.left, y0: a.top - b.top, x1: a.right - b.left, y1: a.bottom - b.top }, a.width < 0.7 * b.width && a.right < side.getBoundingClientRect().left);
       }
       g.box = (g.at && g.at.box) || { x0: 0, y0: 0, x1: b.width, y1: Hs };
       // the seal is printed at the middle of the folded letter
@@ -1035,7 +1079,7 @@ void main() {
       f4('uPlate', o.rect);
       f4('uAt', o.foil ? [-9, -9, 99999, 99999] : [-99, -99, -98, -98]);
       f1('uDepth', o.depth); f1('uBev', o.bev); f1('uPress', o.press);
-      f1('uFoil', o.foil ? sstep(0.0, 0.5, o.press) : 0); f1('uInk', o.ink || 0);
+      f1('uFoil', o.foil ? (o.wipe ? 1 : sstep(0.0, 0.5, o.press)) : 0); f1('uInk', o.ink || 0);
       f3('uSunL', l.sunL); f3('uSunC', l.sunC); f1('uSunA', l.sunA);
       f4('uGW', l.gw); f4('uGB', l.gb); f4('uGP', l.gp); f1('uGX', l.gx); f1('uGPen', l.gpen); f1('uOpen', openK);
       f3('uSkyP', l.skyP); f3('uSkyC', l.skyC); f2('uSkyF', l.skyF[0], l.skyF[1]);
@@ -1043,16 +1087,27 @@ void main() {
       f3('uAmb', l.amb); f3('uRoom', l.room); f3('uExpo', l.expo);
       f3('uPaper', m.paper); f3('uDesk', m.desk); f3('uCoral', m.coral); f3('uInkC', m.ink);
       f1('uKnee', m.knee); f1('uFine', m.fine); f1('uCockle', 1.6); f1('uSheen', m.sheen); f1('uRough', m.rough);
+      f1('uGoboK', o.gobo === undefined ? -1 : o.gobo); f1('uWipe', o.wipe || 0); f3('uCovZ', o.near || [0, 0, 1]);
       f1('uCovK', coverK); f2('uCovO', refl.x, refl.y); f2('uCovS', clamp(1.05 * G.W, 900, 2200), clamp(1.05 * G.W, 900, 2200) * 0.515);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const none = () => ({ tex: ptex.none, rect: [-10, -10, 1, 1], depth: 2, bev: 4, press: 0 });
-    const atOpt = () => (plates.at ? { tex: ptex.at, rect: plates.at.rect, depth: plates.at.depth, bev: plates.at.bev, press, foil: true } : none());
+    const atOpt = () => (plates.at ? { tex: ptex.at, rect: plates.at.rect, depth: plates.at.depth, bev: plates.at.bev, press, foil: true, wipe } : none());
     function letterOpt() {
       if (!pressGL || !LT.rect) return none();
       return { tex: pressGL.texture, rect: LT.rect, depth: LT.depth, bev: LT.bev, press: 1, ink: 1 };
     }
-    function density() { return Math.min([2, 1.5, 1][quality], window.devicePixelRatio || 1); }
+    // on a plain screen, when the GPU has room, the sheet is drawn at twice its pixels and averaged: cleaner edges
+    let fine = false;
+    function density() { return Math.min([2, 1.5, 1][quality], Math.max(window.devicePixelRatio || 1, fine ? 2 : 0)); }
+    function refine() {
+      const dpr = window.devicePixelRatio || 1;
+      if (fine || disposed || !gl || quality || dpr >= 1.75 || !G || G.W * G.H > 4.2e6) return;
+      const t = gpuTimes.filter((x) => x.full).slice(-24).map((x) => x.ms).sort((a, b) => a - b);
+      if (t.length < 8) return;
+      if (anims.size || refl.run || LT.busy || view === 'fold') { later(refine, 600); return; }
+      if (t[t.length >> 1] * (4 / (dpr * dpr)) < 6) { fine = true; kick(true); }
+    }
     function draw() {
       if (!gl || !G || disposed || !glReady) return;
       const dpr = density();
@@ -1063,7 +1118,7 @@ void main() {
       const m = mat(), l = lights(m);
       LU = l;
       const wasFull = full;
-      if (view === 'fold') { drawFold(l, m, cw, ch, d); full = false; canvas._renders = ++renders; return; }
+      if (view === 'fold') { drawFold(l, m, cw, ch); full = false; canvas._renders = ++renders; return; }
       const o = view === 'letter' ? letterOpt() : atOpt();
       if (view === 'letter') strikeLetter();
       // what moves stays in the plate's rectangle: the rest of the sheet is kept
@@ -1102,7 +1157,7 @@ void main() {
         if (gpuTimes.length > 400) gpuTimes.shift();
         // two heavy full frames in a row (not one stray spike) lower the density one step
         if (it.full) slowGpu = ms > 16 ? slowGpu + 1 : 0;
-        if (slowGpu >= 2 && quality < 2) { quality++; slowGpu = 0; full = true; kick(true); }
+        if (slowGpu >= 2 && (fine || quality < 2)) { if (fine) fine = false; else quality++; slowGpu = 0; full = true; kick(true); }
       }
       if (tq.pending.length && !pollT) pollT = later(() => { pollT = 0; pollTimes(); }, 60);
     }
@@ -1151,6 +1206,8 @@ void main() {
     function ready() {
       if (opened || disposed || (gl && !glReady) || !plates.at) return;
       opened = true;
+      later(() => { if (!disposed && gl && CL && CL.warm && !pressGL) CL.warm(gl, 500, idle); }, 1700);
+      later(refine, 2600);
       press = 1;
       if (!gl || reduce() || QS.has('arrivee')) { openK = QS.has('arrivee') ? clamp(parseFloat(QS.get('arrivee')) || 0, 0, 1) : 1; canvas.style.opacity = ''; kick(true); return; }
       kick(true);
@@ -1162,15 +1219,41 @@ void main() {
       const go = () => {
         canvas.style.opacity = '1';
         animate(OPEN_MS, (k) => { openK = easeOpen(k); full = true; }, () => { openK = 1; canvas.style.transition = ''; });
+        gild(250);
       };
+      press = 0;
       const wait = mountT + cue - performance.now();
       if (wait > 8) later(go, wait); else go();
+    }
+
+    /* ----- The @ is printed: the die bites the cotton blind, then the foil is laid along the light. It leaves the other
+       way round: the foil lifts off, and the cotton comes back. ----- */
+    function gild(wait, done) {
+      moving = cancel(moving);
+      press = 0; wipe = -1e-3;
+      const T = wait + 1000;
+      moving = animate(T, (k) => {
+        const t = k * T - wait;
+        press = t <= 0 ? 0 : t < 150 ? 1.22 * (t / 150) ** 2 : mix(1.22, 1, easeSoft(clamp((t - 150) / 620, 0, 1)));
+        const w = clamp((t - 70) / 760, 0, 1);
+        wipe = w >= 1 ? 0 : -Math.max(1e-3, w * w * (3 - 2 * w));
+        if (t <= 0) press = 0;
+      }, () => { moving = null; press = 1; wipe = 0; if (done) done(); });
+    }
+    function lift(done) {
+      moving = cancel(moving);
+      const p0 = press, T = 600;
+      moving = animate(T, (k) => {
+        const t = k * T;
+        wipe = Math.max(1e-3, sstep(0, 430, t));
+        press = p0 * (1 - sstep(120, 600, t));
+      }, () => { moving = null; press = 0; wipe = 0; done(); });
     }
 
     /* ----- The @: struck by a click, and a mirror for the covers of the reel, which glide with the pointer ----- */
     let striking = null;
     function strike() {
-      if (reduce() || !gl || !glReady || !plates.at || view !== 'at') return;
+      if (reduce() || !gl || !glReady || !plates.at || view !== 'at' || moving) return;
       striking = cancel(striking);
       const from = press, x0 = refl.tx;
       // the type bites once more, at once, and the cotton settles back; the foil's reflections jump with it
@@ -1211,7 +1294,8 @@ void main() {
       labelT = later(() => { setLabel('Copy the address', 'copy'); live.textContent = ''; }, 2600);
     }
     on(btn, 'click', onCopy);
-    on(atBox, 'click', onCopy);
+    let dragged = 0;
+    on(atBox, 'click', () => { if (performance.now() - dragged > 250) onCopy(); });
 
     /* ----- The light of the day ----- */
     let lightAnim = null;
@@ -1224,8 +1308,9 @@ void main() {
       const w = wall(t);
       hour.value = String(w.h * 60 + w.mi);
       hour.setAttribute('aria-valuetext', `${w.h}:${String(w.mi).padStart(2, '0')} in Metz`);
-      hour.style.setProperty('--rise', next.rise.toFixed(4)); hour.style.setProperty('--set', next.set.toFixed(4));
+      hour.parentNode.style.setProperty('--rise', next.rise.toFixed(4)); hour.parentNode.style.setProperty('--set', next.set.toFixed(4));
       nowBtn.hidden = viewT === null;
+      lab.classList.toggle('is-off', viewT !== null);
       if (!light || !G || !M) { light = next; kick(true); return; }
       // nothing to draw when the light has not moved
       if (LU && near(sceneAt(next, G, M), LU) && Lk >= 1) { light = next; return; }
@@ -1266,7 +1351,7 @@ void main() {
     on(nowBtn, 'click', () => { hour.focus({ preventScroll: true }); backToNow(); });
     let drag = null;
     on(home, 'pointerdown', (e) => {
-      if (state !== 'home' || e.button !== 0 || e.target.closest('a, button, input, p, ul, .pe-at')) return;
+      if (state !== 'home' || e.button !== 0 || e.target.closest('a, button, input, label, p, ul')) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), on: false };
     });
     on(home, 'pointermove', (e) => {
@@ -1281,12 +1366,12 @@ void main() {
       // the patch follows the hand: it crosses the sheet from right to left as the day goes
       setView(drag.t - (dx / Math.max(320, G ? G.W : 1000)) * 8.5 * 3600000);
     });
-    const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; sec.classList.remove('is-drag'); };
+    const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; if (drag.on) dragged = performance.now(); drag = null; sec.classList.remove('is-drag'); };
     on(home, 'pointerup', endDrag); on(home, 'pointercancel', endDrag); on(home, 'lostpointercapture', endDrag);
 
     /* ----- The letter: the characters are laid out by the browser (the mirror has the field's own text box), then
        struck one by one into the plate ----- */
-    const LT = { items: [], ghosts: [], rect: null, depth: 1.4, bev: 2.4, size: 0, S: 2, busy: false, dirty: false, queue: 0 };
+    const LT = { hold: 1, items: [], ghosts: [], rect: null, depth: 1.4, bev: 2.4, size: 0, S: 2, busy: false, dirty: false, queue: 0 };
     const segr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
     const graphemes = (s) => (segr ? [...segr.segment(s)].map((x) => x.segment) : Array.from(s));
     let fitted = -1;
@@ -1343,7 +1428,7 @@ void main() {
       const pad = 10, x0 = pb.left - sb.left - pad, y0 = pb.top - sb.top - pad;
       LT.rect = [Math.floor(x0), Math.floor(y0), Math.ceil(pb.width + 2 * pad), Math.ceil(pb.height + 2 * pad)];
       LT.depth = clamp(0.034 * fitted, 0.9, 2.6); LT.bev = clamp(0.055 * fitted, 1.5, 4.4);
-      LT.S = Math.min(2, Math.max(1.25, density()), 4000 / Math.max(LT.rect[2], LT.rect[3]));
+      LT.S = Math.min(2, 4000 / Math.max(LT.rect[2], LT.rect[3]));
       LT.dirty = LT.busy = true;
       note.textContent = ta.value.length > 520 ? `${600 - ta.value.length} characters left` : '';
       kick();
@@ -1361,12 +1446,12 @@ void main() {
         if (!it.vis) continue;
         const u = red ? 1 : (t - it.t0) / 260;
         if (u < 1) busy = true;
-        out.push({ ch: it.ch, x: it.x, base: it.base, size: it.size, k: red ? 1 : bite(u) });
+        out.push({ ch: it.ch, x: it.x, base: it.base, size: it.size, k: (red ? 1 : bite(u)) * LT.hold });
       }
       if (!pressGL.draw(out, LT.rect, LT.S, LT.depth, LT.bev)) { plain = true; form.classList.add('is-plain'); }
       LT.busy = busy; LT.dirty = busy;
     }
-    on(ta, 'input', () => { placeLetter(false); DRAFT.text = ta.value; });
+    on(ta, 'input', () => { DRAFT.text = ta.value; if (state === 'letter') placeLetter(false); });
     on(ta, 'scroll', () => { if (state === 'letter') placeLetter(false); });
     on(ta, 'keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); seal(); } });
     on(form, 'keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); goHome(); } });
@@ -1400,40 +1485,66 @@ void main() {
       if (!fold) later(() => { if (!disposed && gl && !fold) fold = CL.Fold(gl); }, 400);
     }
     function goLetter() {
-      if (state !== 'home') return;
+      if (state !== 'home' || form.classList.contains('is-coming')) return;
+      // the first seconds of a first visit: the sheet is still being made ready
+      if (gl && !glReady) { later(goLetter, 40); return; }
       prepareLetter();
+      ta.value = DRAFT.text;
+      marks();
       const enter = () => {
         if (disposed) return;
+        form.classList.remove('is-coming');
+        sec.classList.remove('is-leaving', 'is-back');
         view = plain ? 'at' : 'letter';
-        press = 0;
-        LT.items = [];
-        ta.value = DRAFT.text;
-        marks();
+        press = 0; wipe = 0;
+        LT.items = []; LT.ghosts = []; LT.hold = 1;
         setState('letter');
         kick(true);
         placeLetter(true);
-        if (plain) kick(true);
+        keyboard();
       };
       backToNow();
       striking = cancel(striking);
       if (!gl || reduce()) { enter(); ta.focus({ preventScroll: true }); return; }
-      // the cotton lets go of the @, and the sheet is blank; the field takes the focus within the click (the phone's
-      // keyboard only opens then)
+      // the field takes the focus within the click (a phone opens its keyboard only then), unseen under the sheet
+      form.classList.add('is-coming');
+      form.hidden = false;
+      ta.focus({ preventScroll: true });
       sec.classList.add('is-leaving');
-      moving = cancel(moving);
-      moving = animate(380, (k) => { press = 1 - easeSoft(k); }, () => { moving = null; sec.classList.remove('is-leaving'); enter(); ta.focus({ preventScroll: true }); });
+      lift(enter);
     }
     function goHome() {
-      if (state === 'home') return;
-      moving = cancel(moving);
-      sec.classList.remove('is-leaving', 'is-folding');
-      view = 'at'; press = 0;
-      setState('home');
-      write.focus({ preventScroll: true });
-      if (!gl || reduce()) { press = 1; kick(true); return; }
-      full = true;
-      moving = animate(560, (k) => { press = k < 0.2 ? 1.5 * sstep(0, 0.2, k) : mix(1.5, 1, easeSoft((k - 0.2) / 0.8)); }, () => { moving = null; press = 1; });
+      if (state === 'home' || moving) return;
+      const arrive = () => {
+        moving = null;
+        LT.hold = 1;
+        sec.classList.remove('is-leaving', 'is-folding');
+        view = 'at'; press = 0; wipe = 0;
+        if (gl && !reduce()) sec.classList.add('is-back');
+        setState('home');
+        write.focus({ preventScroll: true });
+        if (!gl || reduce()) { press = 1; kick(true); return; }
+        full = true;
+        gild(60);
+        later(() => sec.classList.remove('is-back'), 1200);
+      };
+      if (!gl || reduce() || view !== 'letter') { arrive(); return; }
+      // the cotton lets go of the letters, and the page of its words
+      sec.classList.add('is-folding');
+      moving = animate(280, (k) => { LT.hold = 1 - sstep(0, 1, k); LT.dirty = true; }, arrive);
     }
+    // a phone's keyboard covers the bottom of the sheet: the letter's own room shrinks to what is left
+    const vv = window.visualViewport;
+    let kb = 0;
+    function keyboard() {
+      let h = 0;
+      if (vv && state === 'letter' && vv.scale < 1.05) { h = Math.round(window.innerHeight - vv.height - vv.offsetTop); if (h < 90) h = 0; }
+      if (h === kb) return;
+      kb = h;
+      form.style.setProperty('--kb', kb + 'px');
+      if (state === 'letter') placeLetter(false);
+    }
+    if (vv) { on(vv, 'resize', keyboard); on(vv, 'scroll', keyboard); }
     on(write, 'click', goLetter);
     on($('.pe-back'), 'click', goHome);
 
@@ -1447,27 +1558,43 @@ void main() {
       const b = sec.getBoundingClientRect(), r = packet.getBoundingClientRect();
       [home.hidden, form.hidden, sealed.hidden] = was;
       const pw = G.sides ? G.W / 3 : G.W, ph = G.H / 3;
-      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, s: Math.min(1, r.width / pw, r.height / ph) };
+      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, s: Math.min(G.sides ? 1.1 : 1, r.width / pw, r.height / ph) };
     }
     let foldTarget = null;
-    function drawFold(l, m, cw, ch, d) {
-      fold.size(cw, ch);
+    let thud = 0;                                     // the seal's blow, on the packet
+    function drawFold(l, m, cw, ch) {
+      // the fold keeps six sheets in memory: on a very large screen they are drawn a little smaller
+      const r = Math.min(1, Math.sqrt(9e6 / (cw * ch))), fw = Math.round(cw * r), fh = Math.round(ch * r), d = fw / G.W;
+      if (fold.size(fw, fh)) sheetsStale = true;
       gl.disable(gl.SCISSOR_TEST);
       if (sheetsStale) {
         LT.dirty = true;
         strikeLetter();
-        renderSheet(l, m, cw, ch, d, { ...letterOpt(), fb: fold.target('front'), fade: 1 });
-        renderSheet(l, m, cw, ch, d, { ...none(), fb: fold.target('desk'), fade: 1 });
+        for (const k of [0, 1]) {
+          renderSheet(l, m, fw, fh, d, { ...letterOpt(), fb: fold.target('front' + k), fade: 1, gobo: k });
+          renderSheet(l, m, fw, fh, d, { ...none(), fb: fold.target('desk' + k), fade: 1, gobo: k });
+        }
         sheetsStale = false; sealDone = -1;
       }
-      if (sealDone !== sealK) {
-        const pl = plates.seal;
-        renderSheet(l, m, cw, ch, d, pl ? { tex: ptex.seal, rect: pl.rect, depth: pl.depth, bev: pl.bev, press: sealK, foil: true, fb: fold.target('back'), fade: 1 } : { ...none(), fb: fold.target('back'), fade: 1 });
+      const pl = plates.seal;
+      if (sealDone !== sealK && pl && sealK > 0) {
+        // the seal only: the rest of these two sheets is never read
+        const [x0, y0, w, h] = pl.rect;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.max(0, Math.floor(x0 * d) - 2), Math.max(0, Math.floor(fh - (y0 + h) * d) - 2), Math.ceil(w * d) + 4, Math.ceil(h * d) + 4);
+        for (const k of [0, 1]) renderSheet(l, m, fw, fh, d, { tex: ptex.seal, rect: pl.rect, depth: pl.depth, bev: pl.bev, press: sealK, foil: true, near: [G.W / 2, G.H / 2, 3.4], fb: fold.target('back' + k), fade: 1, gobo: k });
+        gl.disable(gl.SCISSOR_TEST);
         sealDone = sealK;
       }
-      const s = light.night > 0.5 ? [0, -0.6, 0.8] : l.sunL;
-      const sx = -s[0], sy = -s[1], sn = Math.hypot(sx, sy) || 1;
-      fold.draw(foldK, { W: G.W, H: G.H, sides: G.sides, to: foldTarget || { x: G.W / 2, y: G.H / 2, s: 1 }, light: s, shadow: [sx / sn * 0.8, sy / sn * 0.8], dark: m.dark > 0.5 });
+      const s = l.sunL, sx = -s[0], sy = -s[1], sn = Math.hypot(sx, sy) || 1, ry = Math.max(s[2], 0.34);
+      const night = light.night;
+      fold.draw(foldK, {
+        W: G.W, H: G.H, cw, ch, sides: G.sides, to: foldTarget || { x: G.W / 2, y: G.H / 2, s: 1 }, thud,
+        win: { gw: l.gw, gb: l.gb, gp: l.gp, gx: l.gx, gpen: l.gpen, open: openK },
+        sun: [s[0], s[1], Math.max(s[2], 0.2)], sky: [0, -0.6, 0.8],
+        shadow: [mix(sx / sn, 0, night) * 0.8, mix(sy / sn, 0.75, night) * 0.8 * Math.min(1.6, 0.6 / ry + 0.4)],
+        seal: pl && sealK > 0 ? Math.max(pl.rect[2], pl.rect[3]) / 2 - 3 : 0, dark: m.dark > 0.5,
+      });
     }
     function showSealed() {
       sec.classList.remove('is-folding');
@@ -1475,7 +1602,7 @@ void main() {
       setState('sealed');
       const p = $('[data-sealed]');
       p.focus({ preventScroll: true });
-      live.textContent = 'Letter sealed. Open it in your mail app to send it.';
+      live.textContent = 'Letter sealed, not sent yet.';
     }
     function seal() {
       if (state !== 'letter' || moving) return;
@@ -1493,7 +1620,11 @@ void main() {
       sec.classList.add('is-folding');
       moving = animate(2700, (k) => { foldK = k; full = true; }, () => {
         foldK = 1;
-        moving = animate(520, (k) => { sealK = k < 0.12 ? 1.6 * sstep(0, 0.12, k) : mix(1.6, 1, easeSoft((k - 0.12) / 0.88)); full = true; }, () => { sealK = 1; moving = null; });
+        moving = animate(560, (k) => {
+          sealK = k < 0.11 ? 1.6 * sstep(0, 0.11, k) : mix(1.6, 1, easeSoft((k - 0.11) / 0.89));
+          thud = k < 0.11 ? sstep(0, 0.11, k) : 1 - easeSoft((k - 0.11) / 0.89);
+          full = true;
+        }, () => { sealK = 1; thud = 0; moving = null; });
         showSealed();
       });
     }
@@ -1612,9 +1743,14 @@ void main() {
       if (!L) return;
       const moved = !G || G.W !== L.W || G.H !== L.H;
       G = L;
-      if (G.at) css.style.fontSize = 0.9 * G.at.size + 'px';
+      if (G.at && !gl) {
+        // the plain @ stands exactly where the printed one would
+        mctx.font = FONT(1000);
+        const f = mctx.measureText('@'), up = (f.fontBoundingBoxAscent || 970) / 1000, dn = (f.fontBoundingBoxDescent || 305) / 1000, ln = G.at.lines[0], z = G.at.size;
+        css.style.cssText = `font-size:${z}px;left:${ln.x.toFixed(2)}px;top:${(ln.base - z * (0.5 + (up - dn) / 2)).toFixed(2)}px`;
+      }
       if (moved && state === 'letter') placeLetter(false);
-      if (moved && view === 'fold') { if (state === 'sealed') foldTarget = foldTo(); sheetsStale = true; }
+      if (moved && view === 'fold') { foldTarget = foldTo(); sheetsStale = true; }
       if (fontsReady && gl) {
         clearTimeout(bakeT);
         const go = () => { bake('at'); if (state !== 'home') bake('seal'); };
@@ -1661,10 +1797,12 @@ void main() {
           if (pressGL) pressGL.dispose();
           if (fold) fold.dispose();
           Object.values(ptex).forEach((t) => gl.deleteTexture(t));
-          gl.deleteTexture(ftex); gl.deleteTexture(etex); gl.deleteFramebuffer(fbo); gl.deleteProgram(prog); gl.deleteProgram(progB);
+          gl.deleteTexture(ftex); gl.deleteTexture(etex); gl.deleteFramebuffer(fbo);
+          if (tq) tq.pending.forEach((x) => gl.deleteQuery(x.q));
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          // the engine goes back to its place, at its smallest (the page we leave may still show its last image)
+          if (!gl.isContextLost()) { const keep = E; setTimeout(() => { if (POOL) return; keep.canvas.remove(); keep.canvas.style.cssText = ''; keep.canvas.width = keep.canvas.height = 4; POOL = keep; }, 2500); }
         } catch (e) { /* the context may be gone */ }
-        const lose = gl.getExtension('WEBGL_lose_context');
-        if (lose) lose.loseContext();
       }
       gl = null;
     };
@@ -1680,36 +1818,42 @@ void main() {
     mood() { const el = document.querySelector('.page-contact'); const l = (el && el.dataset.light) || 'day'; return l === 'night' ? 'evening' : l; },
     openK() { return window.EMPREINTE && window.EMPREINTE.open ? window.EMPREINTE.open() : 1; },
   };
-  /* The first visit to Contact would compile its shaders while the page changes (a frame of 25 ms in the motion).
-     Compiled once beforehand at idle, in a throwaway context, they come from the browser's shader cache then. */
+  /* The first visit to Contact would compile its shaders while the page changes, and the GPU's driver would finish them
+     at the first draw (a still of a quarter of a second, in the motion). The engine is made at idle, and draws once. */
   function prewarm() {
-    if (document.querySelector('.page-contact')) return;
-    try {
-      const c = document.createElement('canvas');
-      c.width = c.height = 4;
-      const gl = c.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false });
-      if (!gl) return;
-      const progs = [FS, FS_BAKE].map((fs) => {
-        const p = gl.createProgram();
-        for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); }
-        gl.linkProgram(p);
-        return p;
-      });
-      const par = gl.getExtension('KHR_parallel_shader_compile');
-      const done = () => {
-        // one draw each, the way the page draws them (the sheet on screen, the paper into an RGBA8 texture)
-        gl.useProgram(progs[0]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
-        gl.useProgram(progs[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (document.querySelector('.page-contact') || POOL) return;
+    const E = engine();
+    if (!E) return;
+    const { gl } = E;
+    const go = () => {
+      if (document.querySelector('.page-contact')) { if (!POOL && !E.canvas.isConnected) POOL = E; return; }
+      if (!E.done()) { setTimeout(go, 60); return; }
+      if (E.failed) return;
+      try {
+        // the textures as the page has them, the sheet on screen, the paper into an RGBA8 texture
+        const tex = (u, f, t, type, data) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, f, 4, 4, 0, t, type, data); return x; };
+        const one = tex(0, gl.RGBA16F, gl.RGBA, gl.FLOAT, new Float32Array(64)), two = tex(1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null), three = tex(2, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(64)), out = tex(3, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.viewport(0, 0, 4, 4);
+        gl.useProgram(E.sheet.p);
+        const U = E.U, f = (n, ...v) => U[n] && gl['uniform' + v.length + 'f'](U[n], ...v);
+        f('uRes', 4, 4); f('uDpr', 1); f('uFade', 0.5); f('uPlate', 0, 0, 4, 4); f('uAt', -9, -9, 99, 99); f('uPress', 1); f('uFoil', 1); f('uInk', 1); f('uDepth', 4); f('uBev', 4);
+        f('uSunL', 0, -0.7, 0.7); f('uSunC', 1, 1, 1); f('uSunA', 0.01); f('uGoboK', 1); f('uSkyP', 2, -9, 9); f('uSkyC', 1, 1, 1); f('uSkyF', 9, 9); f('uLampP', 2, -9, 9); f('uLampC', 1, 1, 1); f('uLampK', 1, 9, 0, 1);
+        f('uAmb', 1, 1, 1); f('uRoom', 1, 1, 1); f('uExpo', 1, 1, 1); f('uPaper', 1, 1, 1); f('uCoral', 1, 0.2, 0.1); f('uInkC', 0, 0, 0); f('uKnee', 0.7); f('uGP', -1, 4, 0, 0.5); f('uCovK', 1); f('uCovS', 9, 9); f('uCovZ', 0, 0, 1); f('uOpen', 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.useProgram(E.bake.p);
+        gl.uniform1f(E.UB.uDpr, 1); gl.uniform2f(E.UB.uRes, 4, 4);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteFramebuffer(fb); [one, two, three, out].forEach((t) => gl.deleteTexture(t));
         gl.flush();
-        setTimeout(() => { const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); }, 800);
-      };
-      const poll = () => { if (par && !progs.every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) setTimeout(poll, 60); else done(); };
-      poll();
-    } catch (e) { /* no warm-up: the page compiles on its own */ }
+      } catch (e) { /* the context may be gone */ }
+      if (!POOL) POOL = E;
+    };
+    go();
   }
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 3000 }) : (fn) => setTimeout(fn, 600);
   addEventListener('load', () => setTimeout(() => idle(prewarm), 1500), { once: true });

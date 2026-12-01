@@ -176,6 +176,18 @@ window.CONTENT = {
    "project": null
   },
   {
+   "id": "aleau-finitions",
+   "src": "media/play/aleau-finitions.webp",
+   "small": "media/play/aleau-finitions-s.webp",
+   "w": 2480,
+   "h": 2304,
+   "kind": "brand",
+   "title": "Aleau, finishes",
+   "note": "Blind embossing, hot foil, filled engraving on steel, a stamp on kraft, paint on concrete, the logo over water, embroidery, letterpress and the emblem pattern: nine ways to apply the logo from the Aleau brand guidelines.",
+   "project": "aleau",
+   "sw": 720
+  },
+  {
    "id": "mj-02-vallee-fauve",
    "src": "media/play/mj-02-vallee-fauve.webp",
    "small": "media/play/mj-02-vallee-fauve-s.webp",
@@ -237,6 +249,18 @@ window.CONTENT = {
    "title": "Glossa, the launch film",
    "note": "Thirty seconds without a cut: a button overflows in German, Glossa measures it and shortens it, and a person approves. Every frame computed in code and cut to the music; open it for the sound.",
    "project": "glossa"
+  },
+  {
+   "id": "aleau-construction",
+   "src": "media/play/aleau-construction.webp",
+   "small": "media/play/aleau-construction-s.webp",
+   "w": 2480,
+   "h": 2022,
+   "kind": "brand",
+   "title": "Aleau, logo construction",
+   "note": "The company’s original logo, redrawn: an A standing in the ring of the sun, above two blades of water, the first ending in a shoot. Everything is built on one module, g, a fifteenth of the circle’s radius, and the shapes keep one g between them.",
+   "project": "aleau",
+   "sw": 720
   },
   {
    "id": "iris-hero-loop",
@@ -378,6 +402,18 @@ window.CONTENT = {
    "note": "A satin woven live in WebGL2 under the product. The cards press into the silk, and a request slides out from under the run card when an agent needs a person.",
    "project": "weft",
    "sw": 640
+  },
+  {
+   "id": "aleau-couleurs",
+   "src": "media/play/aleau-couleurs.webp",
+   "small": "media/play/aleau-couleurs-s.webp",
+   "w": 2480,
+   "h": 2368,
+   "kind": "brand",
+   "title": "Aleau, colours",
+   "note": "Eight named colours with their values and contrast ratios, and the version of the logo each ground calls for. Green belongs to the shoot of the emblem: never a text, never a ground.",
+   "project": "aleau",
+   "sw": 720
   },
   {
    "id": "auvent-hero-loop",

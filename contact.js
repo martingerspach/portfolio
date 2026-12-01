@@ -1484,10 +1484,13 @@ void main() {
       if (!pressGL) { plain = true; form.classList.add('is-plain'); return; }
       if (!fold) later(() => { if (!disposed && gl && !fold) fold = CL.Fold(gl); }, 400);
     }
+    let waiting = 0;
+    on(window, 'keydown', (e) => { if (e.key === 'Escape' && waiting) { clearTimeout(waiting); waiting = 0; } });
     function goLetter() {
       if (state !== 'home' || form.classList.contains('is-coming')) return;
       // the first seconds of a first visit: the sheet is still being made ready
-      if (gl && !glReady) { later(goLetter, 40); return; }
+      clearTimeout(waiting); waiting = 0;
+      if (gl && !glReady) { waiting = later(goLetter, 40); return; }
       prepareLetter();
       ta.value = DRAFT.text;
       marks();

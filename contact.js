@@ -689,6 +689,27 @@ void main() {
     return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent, adv: m.width };
   }
 
+  /* The @'s drawn box, per pixel of its size, read from its own ink: browsers do not agree on measureText's boxes
+     (Safari's are the font's, not the glyph's). Read once, when the font is there. */
+  let INK = null;
+  function inkBox(loaded) {
+    if (INK && INK.loaded === loaded) return INK;
+    const P = 400, M = 120, N = P + 2 * M;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    x.font = FONT(P); x.fillStyle = '#000';
+    x.fillText('@', M, M + 0.78 * P);
+    const d = x.getImageData(0, 0, N, N).data;
+    const at = (i, j) => d[(j * N + i) * 4 + 3] / 255;
+    // each side to a fraction of a pixel: the strongest coverage of the first row or column that holds ink
+    const side = (n, get) => { for (let i = 0; i < n; i++) { let m = 0; for (let j = 0; j < N; j++) m = Math.max(m, get(i, j)); if (m > 0.04) return i + 1 - m; } return -1; };
+    const l = side(N, (i, j) => at(i, j)), t = side(N, (i, j) => at(j, i)), r = side(N, (i, j) => at(N - 1 - i, j)), b = side(N, (i, j) => at(j, N - 1 - i));
+    if (l < 0) return null;
+    INK = { loaded, l: (M - l) / P, r: (N - r - M) / P, a: (M + 0.78 * P - t) / P, d: (N - b - M - 0.78 * P) / P };
+    return INK;
+  }
+
   /* The characters drawn large: the coverage the distance field is built from. */
   function rasterPlate(L) {
     const S = L.size > 260 ? 1.5 : 2;   // a monumental character needs no finer field: the bevel is as much wider
@@ -962,7 +983,7 @@ void main() {
     const now = () => viewT !== null ? viewT : (override && instantOf(override)) || Date.now();
 
     /* ----- WebGL ----- */
-    let gl = null, prog = null, progB = null, U = {}, UB = {}, ftex = null, etex = null, fbo = null, paperKey = '', tq = null, glReady = false;
+    let gl = null, prog = null, progB = null, U = {}, UB = {}, ftex = null, etex = null, fbo = null, paperKey = '', paper2 = null, tq = null, glReady = false;
     const plates = { at: null, seal: null }, ptex = {}, plateKey = {}, pendingKey = {};
     let pressGL = null, fold = null, plain = false;
     let quality = 0;   // 0: density 2; 1: 1.5; 2: 1
@@ -1031,9 +1052,15 @@ void main() {
     function bakePaper(cw, ch, d) {
       const key = `${cw}x${ch}@${d}`;
       if (key === paperKey) return;
+      // the sheet of the other density is kept beside this one (a slow device goes from one to the other)
+      const was = { key: paperKey, tex: ftex };
+      if (paper2 && paper2.key === key) { ftex = paper2.tex; paper2 = was; paperKey = key; full = true; return; }
+      if (quality) { if (paper2) gl.deleteTexture(paper2.tex); paper2 = was; ftex = gl.createTexture(); }
+      else if (paper2) { gl.deleteTexture(paper2.tex); paper2 = null; }
       paperKey = key;
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, ftex);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0);
@@ -1051,10 +1078,11 @@ void main() {
     }
 
     /* ----- Layout: the @ fitted to its box ----- */
+    let fontsReady = false;
     const mctx = document.createElement('canvas').getContext('2d');
     // an @ fitted in a rectangle (css px): the plate's description
     function atLayout(r, left = false) {
-      const P = 1000, m = measure(mctx, '@', P);   // drawn large: the box is measured to a thousandth
+      const P = 1, m = inkBox(fontsReady) || measure(mctx, '@', P);
       const w = m.l + m.r, h = m.a + m.d;
       let size = Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h) * P;
       size = Math.floor(size * 4) / 4;
@@ -1137,7 +1165,13 @@ void main() {
     }
     // on a plain screen, when the GPU has room, the sheet is drawn at twice its pixels and averaged: cleaner edges
     let fine = FINE;
-    function density() { return Math.min([2, 1.5, 1][quality], Math.max(window.devicePixelRatio || 1, fine ? 2 : 0)); }
+    // a slow device draws fewer pixels while something moves, and all of them once it is still
+    let still = false, stillT = 0;
+    function density() { return Math.min([2, 1.5, 1][still ? 0 : quality], Math.max(window.devicePixelRatio || 1, fine ? 2 : 0)); }
+    function rest() {
+      clearTimeout(stillT);
+      stillT = later(() => { if (!disposed && gl && quality && !still && !anims.size && !refl.run && !LT.busy) { still = true; sheetsStale = true; kick(true); } }, view === 'fold' ? 1200 : 600);
+    }
     function refine() {
       const dpr = window.devicePixelRatio || 1;
       if (fine || disposed || !gl || quality || dpr >= 1.75 || !G || G.W * G.H > 4.2e6) return;
@@ -1209,10 +1243,13 @@ void main() {
     function kick(all) { if (all) full = true; if (!raf && !disposed) raf = requestAnimationFrame(frame); }
     function frame(ts) {
       raf = 0;
+      const t0 = performance.now();
       const moving = anims.size || refl.run || LT.busy;
       const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 1 / 60;
       // without GPU timers: frames that keep coming late also lower the density
-      if (!tq && lastT && moving) { slow = ts - lastT > 28 ? slow + 1 : 0; if (slow >= 4 && quality < 2) { quality++; slow = 0; full = true; } }
+      // (the page change itself may hold a few: more of them are asked for then)
+      if (moving && still) { still = false; full = true; sheetsStale = true; }
+      if (!tq && lastT && moving) { slow = ts - lastT > 28 ? slow + 1 : 0; if (slow >= (t0 - mountT < 1600 ? 8 : 4) && quality < 2) { quality++; slow = 0; full = true; } }
       lastT = moving ? ts : 0;
       const t = performance.now();
       for (const a of [...anims]) {
@@ -1222,7 +1259,7 @@ void main() {
       }
       if (refl.run) glide(dt);
       draw();
-      if (anims.size || refl.run || LT.busy) kick();
+      if (anims.size || refl.run || LT.busy) kick(); else if (quality && !still) rest();
     }
     const bez = (x1, y1, x2, y2) => (x) => {
       let t = x;
@@ -1641,7 +1678,7 @@ void main() {
         win: { gw: l.gw, gb: l.gb, gp: l.gp, gx: l.gx, gpen: l.gpen, open: openK },
         sun: [s[0], s[1], Math.max(s[2], 0.2)], sky: [0, -0.6, 0.8],
         shadow: [mix(sx / sn, 0, night) * 0.8, mix(sy / sn, 0.75, night) * 0.8 * Math.min(1.6, 0.6 / ry + 0.4)],
-        seal: pl && sealK > 0 ? Math.max(pl.rect[2], pl.rect[3]) / 2 - 3 : 0, dark: m.dark > 0.5,
+        seal: pl && sealK > 0 ? [pl.rect[2] / 2 - 3, pl.rect[3] / 2 - 3] : [0, 0], dark: m.dark > 0.5,
       });
     }
     function showSealed() {
@@ -1784,7 +1821,6 @@ void main() {
     }
 
     /* ----- Resize: refit at once, rebake the plates when the size settles ----- */
-    let fontsReady = false;
     function refit(immediate) {
       const L = layout();
       if (!L) return;
@@ -1844,7 +1880,7 @@ void main() {
           if (pressGL) pressGL.dispose();
           if (fold) fold.dispose();
           Object.values(ptex).forEach((t) => gl.deleteTexture(t));
-          gl.deleteTexture(ftex); gl.deleteTexture(etex); gl.deleteFramebuffer(fbo);
+          gl.deleteTexture(ftex); if (paper2) gl.deleteTexture(paper2.tex); gl.deleteTexture(etex); gl.deleteFramebuffer(fbo);
           if (tq) tq.pending.forEach((x) => gl.deleteQuery(x.q));
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           // the engine goes back to its place, at its smallest (the page we leave may still show its last image)

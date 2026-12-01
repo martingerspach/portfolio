@@ -327,7 +327,7 @@ uniform vec4 uTh, uRo, uHg;
 uniform vec3 uSun, uSky;   // toward the sun, toward the room's light
 uniform float uSides;      // 1: the sides fold too
 uniform float uGain;       // black cotton on a black desk: the packet a little lighter, to stand off it
-uniform float uSeal;       // half the seal's box, css px (0: none yet)
+uniform vec2 uSeal;        // half the seal's box, css px (0: none yet)
 in vec3 vX;
 in vec3 vN;
 in vec2 vQ;
@@ -366,8 +366,7 @@ void main() {
     if (uSides > 0.5) { if (r.x > uHg.w) r.x = 2.0 * uHg.w + 3.14159 * uRo.w - r.x; else if (r.x < -uHg.z) r.x = -(2.0 * uHg.z + 3.14159 * uRo.z) - r.x; else r.x = -r.x; }
     else if (r.y < -uHg.y) r.y = -(2.0 * uHg.y + 3.14159 * uRo.y) - r.y;
     else if (r.y > uHg.x) r.y = 2.0 * uHg.x + 3.14159 * uRo.x - r.y;
-    vec2 z = abs(r);
-    if (uSeal > 0.0 && max(z.x, z.y) < uSeal) {
+    if (uSeal.x > 0.0 && abs(r.x) < uSeal.x && abs(r.y) < uSeal.y) {
       vec2 tv = vec2(r.x / uSize.x + 0.5, 0.5 - r.y / uSize.y);
       e0 += get(uBack0, tv, dx, dy) - get(uBlank0, tv, dx, dy);
       e1 += get(uBack1, tv, dx, dy) - get(uBlank1, tv, dx, dy);
@@ -505,7 +504,7 @@ void main() {
         gl.uniform4f(M.U.uTh, ...q.th); gl.uniform4f(M.U.uRo, ...q.ro); gl.uniform4f(M.U.uHg, ...q.hg);
         gl.uniform1f(M.U.uS, q.s); gl.uniform1f(M.U.uF, 2.6 * Math.max(o.W, o.H));
         gl.uniform3f(M.U.uSun, ...o.sun); gl.uniform3f(M.U.uSky, ...o.sky); gl.uniform1f(M.U.uSides, o.sides ? 1 : 0);
-        gl.uniform1f(M.U.uSeal, o.seal || 0);
+        gl.uniform2f(M.U.uSeal, o.seal[0], o.seal[1]);
         gl.uniform1f(M.U.uGain, mix(1, o.dark ? 1.45 : 1, soft(seg(k, 0, 0.3))));
         gl.bindVertexArray(vao);
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);

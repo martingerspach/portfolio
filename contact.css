@@ -106,7 +106,9 @@
 .p-empreinte .pe-hour::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 22%, transparent); transition: box-shadow .25s var(--ease-soft); }
 .p-empreinte .pe-hour:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent); }
 @media (hover: hover) { .p-empreinte .pe-hour:hover:not(:active)::-webkit-slider-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
-.p-empreinte .pe-hour::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); }
+.p-empreinte .pe-hour::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 22%, transparent); transition: box-shadow .25s var(--ease-soft); }
+.p-empreinte .pe-hour:active::-moz-range-thumb { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent); }
+@media (hover: hover) { .p-empreinte .pe-hour:hover:not(:active)::-moz-range-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
 
 /* leaving home: the texts go first, the cotton lets go of the @ */
 .p-empreinte :is(.pe-home, .pe-letter, .pe-sealed) > * { transition: opacity .24s var(--ease-soft); }
@@ -164,15 +166,16 @@
 .p-empreinte .pe-packet { align-self: center; justify-self: center; width: min(100%, 900px); height: min(66%, 600px); }
 .p-empreinte .pe-sealed .pe-lead { margin-top: 0; }
 .p-empreinte .pe-unfold { margin-top: 10px; }
-.p-empreinte.is-nogl .pe-sealed { grid-template-columns: minmax(0, 1fr); }
-.p-empreinte.is-nogl .pe-packet { display: none; }
+/* without WebGL the sealed letter is drawn plainly */
+.p-empreinte.is-nogl .pe-packet { display: grid; place-items: center; width: min(100%, 528px); height: auto; aspect-ratio: 8 / 5; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 1px 2px var(--pe-lo), 0 14px 30px -18px var(--pe-lo); }
+.p-empreinte.is-nogl .pe-packet::after { content: "@"; font-size: clamp(64px, 9vw, 128px); line-height: 1; font-weight: 600; color: var(--accent); }
 
 @media (max-width: 860px) and (min-height: 561px), (max-width: 599px) {
   .p-empreinte .pe-home, .p-empreinte .pe-sealed { grid-template-columns: minmax(0, 1fr); }
   .p-empreinte .pe-home { grid-template-rows: auto auto auto; align-content: start; }
   .p-empreinte .pe-at { height: clamp(220px, min(76vw, 42svh), 460px); margin-bottom: clamp(16px, 3svh, 32px); }
   .p-empreinte .pe-addr { font-size: clamp(22px, 6.9vw, 48px); }
-  .p-empreinte .pe-facts p { max-width: none; }
+  .p-empreinte .pe-facts p { max-width: 42ch; }
   .p-empreinte .pe-cap { text-wrap: balance; }
   .p-empreinte .pe-day { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 20px; padding: 28px 0 max(24px, env(safe-area-inset-bottom, 0px)); }
   .p-empreinte .pe-dial { display: contents; }

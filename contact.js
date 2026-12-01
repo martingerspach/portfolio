@@ -792,7 +792,7 @@ void main() {
   /* ---------- The engine, kept ----------
      The canvas, its context and the compiled programs outlive a visit: made at idle before the first one (prewarm), given
      to the page when it mounts, taken back when it leaves. No compilation, and no first draw, under the page change. */
-  let POOL = null;
+  let POOL = null, FINE = false;   // the engine at rest; whether this GPU draws the sheet at twice a plain screen's pixels
   const CTX = { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true };
   function engine() {
     const canvas = document.createElement('canvas');
@@ -934,7 +934,7 @@ void main() {
       if (!E) return false;
       gl = E.gl;
       // the drawing buffer at its final size from the start: resizing it at the first frame stalls 20 ms, in the motion
-      const sb = sec.getBoundingClientRect(), d0 = Math.min(2, window.devicePixelRatio || 1);
+      const sb = sec.getBoundingClientRect(), d0 = Math.min(2, Math.max(window.devicePixelRatio || 1, FINE ? 2 : 0));
       if (sb.width && sb.height) { canvas.width = Math.round(sb.width * d0); canvas.height = Math.round(sb.height * d0); }
       prog = E.sheet.p; progB = E.bake.p;
       // the sheet is drawn once the programs are ready
@@ -1098,7 +1098,7 @@ void main() {
       return { tex: pressGL.texture, rect: LT.rect, depth: LT.depth, bev: LT.bev, press: 1, ink: 1 };
     }
     // on a plain screen, when the GPU has room, the sheet is drawn at twice its pixels and averaged: cleaner edges
-    let fine = false;
+    let fine = FINE;
     function density() { return Math.min([2, 1.5, 1][quality], Math.max(window.devicePixelRatio || 1, fine ? 2 : 0)); }
     function refine() {
       const dpr = window.devicePixelRatio || 1;
@@ -1106,7 +1106,7 @@ void main() {
       const t = gpuTimes.filter((x) => x.full).slice(-24).map((x) => x.ms).sort((a, b) => a - b);
       if (t.length < 8) return;
       if (anims.size || refl.run || LT.busy || view === 'fold') { later(refine, 600); return; }
-      if (t[t.length >> 1] * (4 / (dpr * dpr)) < 6) { fine = true; kick(true); }
+      if (t[t.length >> 1] * (4 / (dpr * dpr)) < 6) { fine = FINE = true; kick(true); }
     }
     function draw() {
       if (!gl || !G || disposed || !glReady) return;
@@ -1157,7 +1157,7 @@ void main() {
         if (gpuTimes.length > 400) gpuTimes.shift();
         // two heavy full frames in a row (not one stray spike) lower the density one step
         if (it.full) slowGpu = ms > 16 ? slowGpu + 1 : 0;
-        if (slowGpu >= 2 && (fine || quality < 2)) { if (fine) fine = false; else quality++; slowGpu = 0; full = true; kick(true); }
+        if (slowGpu >= 2 && (fine || quality < 2)) { if (fine) fine = FINE = false; else quality++; slowGpu = 0; full = true; kick(true); }
       }
       if (tq.pending.length && !pollT) pollT = later(() => { pollT = 0; pollTimes(); }, 60);
     }
@@ -1502,6 +1502,7 @@ void main() {
         kick(true);
         placeLetter(true);
         keyboard();
+        if (wantHome) { wantHome = false; goHome(); }
       };
       backToNow();
       striking = cancel(striking);
@@ -1513,7 +1514,9 @@ void main() {
       sec.classList.add('is-leaving');
       lift(enter);
     }
+    let wantHome = false;
     function goHome() {
+      if (form.classList.contains('is-coming')) { wantHome = true; return; }
       if (state === 'home' || moving) return;
       const arrive = () => {
         moving = null;
@@ -1801,7 +1804,7 @@ void main() {
           if (tq) tq.pending.forEach((x) => gl.deleteQuery(x.q));
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           // the engine goes back to its place, at its smallest (the page we leave may still show its last image)
-          if (!gl.isContextLost()) { const keep = E; setTimeout(() => { if (POOL) return; keep.canvas.remove(); keep.canvas.style.cssText = ''; keep.canvas.width = keep.canvas.height = 4; POOL = keep; }, 2500); }
+          if (!gl.isContextLost()) { const keep = E; setTimeout(() => { keep.canvas.remove(); keep.canvas.style.cssText = ''; keep.canvas.width = keep.canvas.height = 4; if (!POOL) POOL = keep; else { const x = keep.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }, 2500); }
         } catch (e) { /* the context may be gone */ }
       }
       gl = null;

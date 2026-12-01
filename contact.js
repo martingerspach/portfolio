@@ -578,50 +578,80 @@ void main() {
     function edt1(f, n, d, v, z) {
       let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
       for (let q = 1; q < n; q++) {
-        let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-        while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+        const fq = f[q] + q * q;
+        let r = v[k], s = (fq - f[r] - r * r) / (2 * (q - r));
+        while (s <= z[k]) { k--; r = v[k]; s = (fq - f[r] - r * r) / (2 * (q - r)); }
         k++; v[k] = q; z[k] = s; z[k + 1] = INF;
       }
       k = 0;
-      for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+      for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const r = v[k], e = q - r; d[q] = e * e + f[r]; }
     }
+    // every pass reads along the rows (a pass down the columns waits for memory, not for the processor)
+    function turn(a, w, h) { const t = new Float32Array(a.length); for (let y = 0; y < h; y++) { const o = y * w; for (let x = 0; x < w; x++) t[x * h + y] = a[o + x]; } return t; }
     // distance from each texel to the other side of the outline (Felzenszwalb); the edge's texels start from their
     // coverage, so the outline is placed inside the texel and shallow curves keep no stair
     function dist(a, w, h, inside) {
-      const g = new Float32Array(w * h);
-      for (let i = 0; i < g.length; i++) { const c = inside ? 1 - a[i] : a[i]; g[i] = c >= 1 ? 0 : c <= 0 ? INF : Math.max(0, 0.5 - c) ** 2; }
+      let g = new Float32Array(w * h);
+      for (let i = 0; i < g.length; i++) { const c = inside ? 1 - a[i] : a[i], e = 0.5 - c; g[i] = c >= 1 ? 0 : c <= 0 ? INF : e > 0 ? e * e : 0; }
       const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
-      for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
-      for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; edt1(f, w, d, v, z); for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(d[x]); }
+      const rows = (w, h) => {
+        for (let y = 0, o = 0; y < h; y++, o += w) {
+          // a row with nothing to measure from keeps its infinity
+          let any = false;
+          for (let x = 0; x < w; x++) { const e = g[o + x]; f[x] = e; if (e < INF) any = true; }
+          if (!any) continue;
+          edt1(f, w, d, v, z);
+          for (let x = 0; x < w; x++) g[o + x] = d[x];
+        }
+      };
+      rows(w, h);
+      g = turn(g, w, h);
+      rows(h, w);
+      g = turn(g, h, w);
+      for (let i = 0; i < g.length; i++) g[i] = Math.sqrt(g[i]);
       return g;
     }
+    // a gaussian along the rows: three running means (the same to the eye, at any radius, for the price of one)
+    function smooth(a, w, h, sig) {
+      const ideal = Math.sqrt(4 * sig * sig + 1);
+      let lo = Math.floor(ideal); if (lo % 2 === 0) lo--;
+      const m = Math.round((12 * sig * sig - 3 * lo * lo - 12 * lo - 9) / (-4 * lo - 4));
+      const line = new Float32Array(w);
+      for (let k = 0; k < 3; k++) {
+        const r = ((k < m ? lo : lo + 2) - 1) / 2, q = 1 / (2 * r + 1);
+        if (r < 1) continue;
+        for (let y = 0, o = 0; y < h; y++, o += w) {
+          for (let x = 0; x < w; x++) line[x] = a[o + x];
+          const first = line[0], last = line[w - 1];
+          let sum = first * (r + 1);
+          for (let x = 0; x < r; x++) sum += x < w ? line[x] : last;
+          for (let x = 0; x < w; x++) { sum += (x + r < w ? line[x + r] : last) - (x - r - 1 >= 0 ? line[x - r - 1] : first); a[o + x] = sum * q; }
+        }
+      }
+    }
     function blur(a, w, h, sig) {
-      const r = Math.ceil(sig * 3), k = [];
-      let sum = 0;
-      for (let i = -r; i <= r; i++) { const x = Math.exp(-(i * i) / (2 * sig * sig)); k.push(x); sum += x; }
-      for (let i = 0; i < k.length; i++) k[i] /= sum;
-      const t = new Float32Array(a.length);
-      for (let y = 0; y < h; y++) { const o = y * w; for (let x = 0; x < w; x++) { let v = 0; for (let j = -r; j <= r; j++) v += k[j + r] * a[o + clampN(x + j, 0, w - 1)]; t[o + x] = v; } }
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let j = -r; j <= r; j++) v += k[j + r] * t[clampN(y + j, 0, h - 1) * w + x]; a[y * w + x] = v; }
+      smooth(a, w, h, sig);
+      const t = turn(a, w, h);
+      smooth(t, h, w, sig);
+      for (let x = 0; x < w; x++) { const o = x * h; for (let y = 0; y < h; y++) a[y * w + x] = t[o + y]; }
     }
     // the bevel's profile across the edge (u: 0 where the paper breaks, 1 on the floor): a clean break at the top, then
     // a curve easing into a soft fillet (a constant ramp shades as a flat grey band, like a drawn outline); the paper pushed
     // aside rises in a low lip just outside the break
     const prof = (u) => { u = clampN(u, 0, 1); const v = 1 - u; return 0.5 * u * u * u * (u * (6 * u - 15) + 10) + 0.5 * (1 - v * v * v); };
-    const { a, tw, th, S, lim, sg } = job;
+    const { a, tw, th, S, lim } = job;
     const din = dist(a, tw, th, true), dout = dist(a, tw, th, false);
     const sd = new Float32Array(tw * th), hh = new Float32Array(tw * th);
     for (let i = 0; i < a.length; i++) sd[i] = clampN((din[i] - dout[i]) / S, -lim, lim);
     // the distance field from a thresholded raster keeps one-texel stairs on shallow curves: the foil's edge and the
     // ink's followed them (a jagged @); smoothed once, every iso-line is a clean curve
-    blur(sd, tw, th, 1.3);
+    blur(sd, tw, th, 1.35);
+    const D = job.depth, bv = job.bev;
     for (let i = 0; i < a.length; i++) {
       const s = sd[i];
-      const px = i % tw, py = (i / tw) | 0;
-      const isSig = sg && px >= sg.x0 && px <= sg.x1 && py >= sg.y0 && py <= sg.y1;
-      const D = isSig ? sg.depth : job.depth, bv = isSig ? sg.bev : job.bev;
+      if (s >= bv) { hh[i] = -D; continue; }
       const lip = (s + 0.75 * bv) / (0.75 * bv);
-      hh[i] = -D * prof(s / bv + 0.5) + 0.016 * D * Math.exp(-lip * lip);
+      hh[i] = (s > -0.5 * bv ? -D * prof(s / bv + 0.5) : 0) + (lip > -3 && lip < 3 ? 0.016 * D * Math.exp(-lip * lip) : 0);
     }
     // a light blur: the distance field keeps sub-texel steps that would streak a raking light
     blur(hh, tw, th, Math.max(1.3, 0.15 * job.bev * S));   // at the bevel's scale: inner corners rounded, no crease
@@ -638,6 +668,15 @@ void main() {
       }
     }
     return { data: out, tw, th, rect: job.rect, key: job.key, id: job.id };
+  }
+  let WORKER = null, jobs0 = 0;
+  function plateWorker() {
+    if (!WORKER) {
+      const url = URL.createObjectURL(new Blob([`const computePlate = ${computePlate.toString()};\nself.onmessage = (e) => { const r = computePlate(e.data); self.postMessage(r, [r.data.buffer]); };`], { type: 'text/javascript' }));
+      WORKER = new Worker(url);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    return WORKER;
   }
   const hasLS = (() => { try { return 'letterSpacing' in document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
   const FONT = (px, wt = 600) => `${wt} ${px}px Onest, "Segoe UI", system-ui, sans-serif`;
@@ -668,8 +707,7 @@ void main() {
     const all = x.getImageData(0, 0, tw, th).data;
     const a = new Float32Array(tw * th);
     for (let i = 0; i < a.length; i++) a[i] = all[i * 4 + 3] / 255;
-    const sg = null;
-    return { a, tw, th, S, lim: L.bev * 1.6 + 5, sg, depth: L.depth, bev: L.bev, rect: [x0, y0, w, h] };
+    return { a, tw, th, S, lim: L.bev * 1.6 + 5, depth: L.depth, bev: L.bev, rect: [x0, y0, w, h] };
   }
 
   /* ---------- Materials, per theme ---------- */
@@ -946,7 +984,7 @@ void main() {
         glReady = true;
         if (MESURE) canvas._readyMs = performance.now() - tInit;
         kick(true);
-        if (plates.at) ready();
+        ready();
       };
       if (E.U) { U = E.U; UB = E.UB; glReady = true; } else later(finish, E.par ? 16 : 0);
       const params = (min = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
@@ -1204,7 +1242,7 @@ void main() {
        the sun's panes widen across it (no patch popping in with the first frame). Under a page change
        (transitions.js « contact ») they open on its cue, 300 ms after the click, while the room's shade lifts. */
     function ready() {
-      if (opened || disposed || (gl && !glReady) || !plates.at) return;
+      if (opened || disposed || (gl && !glReady) || !fontsReady) return;
       opened = true;
       later(() => { if (!disposed && gl && CL && CL.warm && !pressGL) CL.warm(gl, 500, idle); }, 1700);
       later(refine, 2600);
@@ -1219,12 +1257,15 @@ void main() {
       const go = () => {
         canvas.style.opacity = '1';
         animate(OPEN_MS, (k) => { openK = easeOpen(k); full = true; }, () => { openK = 1; canvas.style.transition = ''; });
-        gild(250);
+        print(250);
       };
       press = 0;
       const wait = mountT + cue - performance.now();
       if (wait > 8) later(go, wait); else go();
     }
+
+    let toPrint = false;
+    function print(wait) { if (plates.at) gild(wait); else toPrint = true; }
 
     /* ----- The @ is printed: the die bites the cotton blind, then the foil is laid along the light. It leaves the other
        way round: the foil lifts off, and the cotton comes back. ----- */
@@ -1511,6 +1552,7 @@ void main() {
       striking = cancel(striking);
       if (!gl || reduce()) { enter(); ta.focus({ preventScroll: true }); return; }
       // the field takes the focus within the click (a phone opens its keyboard only then), unseen under the sheet
+      toPrint = false;
       form.classList.add('is-coming');
       form.hidden = false;
       ta.focus({ preventScroll: true });
@@ -1705,13 +1747,12 @@ void main() {
     }));
 
     /* ----- The plates' distance fields are computed in a worker: the page never blocks on them ----- */
-    let worker = null, workerUrl = '', jobId = 0;
+    let worker = null;
     const jobs = new Map();
     try {
-      workerUrl = URL.createObjectURL(new Blob([`const computePlate = ${computePlate.toString()};\nself.onmessage = (e) => { const r = computePlate(e.data); self.postMessage(r, [r.data.buffer]); };`], { type: 'text/javascript' }));
-      worker = new Worker(workerUrl);
+      worker = plateWorker();
       worker.onmessage = (e) => { if (!disposed) applyPlate(e.data); };
-      worker.onerror = () => { worker = null; for (const k in pendingKey) pendingKey[k] = ''; if (!disposed) refit(true); };
+      worker.onerror = () => { worker = WORKER = null; for (const k in pendingKey) pendingKey[k] = ''; if (!disposed) refit(true); };
     } catch (e) { worker = null; }
     function applyPlate(r) {
       const j = jobs.get(r.id);
@@ -1728,7 +1769,7 @@ void main() {
       }
       if (j.kind === 'seal') sealDone = -1;
       kick(true);
-      if (j.kind === 'at') ready();
+      if (j.kind === 'at' && toPrint) { toPrint = false; if (view === 'at' && state === 'home' && !moving) gild(0); }
     }
     function bake(kind) {
       const L = G && G[kind];
@@ -1736,7 +1777,7 @@ void main() {
       const key = keyOf(L);
       if (key === plateKey[kind] || key === pendingKey[kind]) return;
       const job = rasterPlate(L);
-      job.key = key; job.id = ++jobId;
+      job.key = key; job.id = ++jobs0;
       pendingKey[kind] = key;
       jobs.set(job.id, { kind, depth: L.depth, bev: L.bev, t0: performance.now() });
       if (worker) worker.postMessage(job, [job.a.buffer]); else applyPlate(computePlate(job));
@@ -1784,6 +1825,7 @@ void main() {
       if (disposed) return;
       fontsReady = true;
       refit(true);
+      ready();
     });
 
     return () => {
@@ -1795,8 +1837,7 @@ void main() {
       timers.clear();
       ro.disconnect();
       offs.forEach((f) => f());
-      if (worker) worker.terminate();
-      if (workerUrl) URL.revokeObjectURL(workerUrl);
+      if (worker) worker.onmessage = worker.onerror = null;
       if (window.EMPREINTE && window.EMPREINTE.setHeure === setHeure) delete window.EMPREINTE;
       if (gl) {
         try {
@@ -1831,6 +1872,7 @@ void main() {
     const E = engine();
     if (!E) return;
     const { gl } = E;
+    try { plateWorker(); } catch (e) { /* the page computes by itself */ }
     const go = () => {
       if (document.querySelector('.page-contact')) { if (!POOL && !E.canvas.isConnected) POOL = E; return; }
       if (!E.done()) { setTimeout(go, 60); return; }

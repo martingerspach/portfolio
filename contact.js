@@ -315,6 +315,9 @@ uniform float uCovK;         // the covers' part in the reflections
 uniform vec2 uCovO, uCovS;   // where they hang (css px), the size of their wall
 uniform float uGoboK;        // below 0: the window's patch as it falls; 0 or 1: none of it, all of it (for the fold)
 uniform float uWipe;         // the foil's passage along the light: 0 to 1 it leaves the sheet, 0 to -1 it is laid on it
+uniform vec4 uWet[24];       // the characters just struck: left, right, baseline (css px), how fresh
+uniform int uWetN;
+uniform float uWetS;         // their size
 uniform vec3 uCovZ;          // a small print mirrors the covers from closer: its centre, how much closer
 out vec4 o;
 ${NOISE}
@@ -405,6 +408,7 @@ float lobe(vec3 n, vec3 L, float rough, float an) {
   float G = (nl / (nl * (1.0 - kk) + kk)) * (nv / (nv * (1.0 - kk) + kk));
   return D * G / (4.0 * nv);
 }
+float lum3(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 // a long shoulder above the knee: the sun's patch keeps its grain instead of burning to white
 vec3 tone(vec3 x) { vec3 k = vec3(uKnee); vec3 u = max(x - k, 0.0); return mix(x, k + u / (1.0 + u / (1.0 - k)), step(k, x)); }
 vec3 enc(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -452,7 +456,14 @@ void main() {
   // opaque white ink, a little irregular at 1:1: thinner where the felt stands proud, a touch denser at the edges
   float mot = 0.55 * gnd(p / 7.0 + 23.0).x + 0.3 * gnd(R1 * p / 2.4 + 41.0).x;
   float inkA = ink * clamp(0.978 + 0.016 * mot - 0.035 * smoothstep(0.75, 0.98, feltH) + 0.02 * smoothstep(1.2, 0.2, s), 0.0, 1.0);
-  alb = mix(alb, uInkC, inkA);
+  // fresh ink is darker, and wet
+  float wet = 0.0;
+  if (inkA > 0.01) for (int i = 0; i < 24; i++) {
+    if (i >= uWetN) break;
+    vec4 c = uWet[i];
+    wet = max(wet, c.w * step(c.x, p.x) * step(p.x, c.y) * step(c.z - 0.98 * uWetS, p.y) * step(p.y, c.z + 0.34 * uWetS));
+  }
+  alb = mix(alb, uInkC * (1.0 - 0.5 * wet * step(lum3(uInkC), 0.3)), inkA);
   vec3 P3 = vec3(p, h);
   float ao = 1.0 - 0.09 * pr * (1.0 - smoothstep(0.0, 2.6 * uBev, s));
 
@@ -496,8 +507,13 @@ void main() {
   }
   // the cotton's sheen (black cotton shows its relief by it), the ink's slight gloss
   vec3 nF = normalize(vec3(-(gm + gc + 0.5 * gF), 1.0));
-  float rough = mix(uRough, 0.64, inkA);
-  float sheen = mix(uSheen, 0.35, inkA);
+  float rough = mix(uRough, mix(0.64, 0.34, wet), inkA);
+  float sheen = mix(uSheen, mix(0.35, 0.22, wet), inkA);
+  // the window, or the lamp, in the wet ink: along its bevels, as they turn to it
+  if (wet > 0.0) {
+    vec3 hv = normalize(normalize(uSkyP - P3) + vec3(0.0, 0.25, 1.0)), hl = normalize(Ll + vec3(0.0, 0.25, 1.0));
+    S += wet * inkA * (9.0 * uSkyC * skyFall(p) * pow(max(dot(nF, hv), 0.0), 34.0) + (dot(lampLit, vec3(1.0)) > 0.0 ? 7.0 * lampLit * pow(max(dot(nF, hl), 0.0), 34.0) : vec3(0.0)));
+  }
   S += sunLit * lobe(nF, uSunL, rough, 0.0) + lampLit * lobe(nF, Ll, rough, 0.0);
   vec3 col = alb * E + 0.04 * sheen * S;
 
@@ -1153,7 +1169,10 @@ void main() {
       f3('uAmb', l.amb); f3('uRoom', l.room); f3('uExpo', l.expo);
       f3('uPaper', m.paper); f3('uDesk', m.desk); f3('uCoral', m.coral); f3('uInkC', m.ink);
       f1('uKnee', m.knee); f1('uFine', m.fine); f1('uCockle', 1.6); f1('uSheen', m.sheen); f1('uRough', m.rough);
-      f1('uGoboK', o.gobo === undefined ? -1 : o.gobo); f1('uWipe', o.wipe || 0); f3('uCovZ', o.near || [0, 0, 1]);
+      f1('uGoboK', o.gobo === undefined ? -1 : o.gobo); const wet = o.wet || [];
+      if (U.uWetN) gl.uniform1i(U.uWetN, wet.length / 4);
+      if (wet.length && U['uWet[0]']) { gl.uniform4fv(U['uWet[0]'], wet); f1('uWetS', LT.size); }
+      f1('uWipe', o.wipe || 0); f3('uCovZ', o.near || [0, 0, 1]);
       f1('uCovK', coverK); f2('uCovO', refl.x, refl.y); f2('uCovS', clamp(1.05 * G.W, 900, 2200), clamp(1.05 * G.W, 900, 2200) * 0.515);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -1161,7 +1180,7 @@ void main() {
     const atOpt = () => (plates.at ? { tex: ptex.at, rect: plates.at.rect, depth: plates.at.depth, bev: plates.at.bev, press, foil: true, wipe } : none());
     function letterOpt() {
       if (!pressGL || !LT.rect) return none();
-      return { tex: pressGL.texture, rect: LT.rect, depth: LT.depth, bev: LT.bev, press: 1, ink: 1 };
+      return { tex: pressGL.texture, rect: LT.rect, depth: LT.depth, bev: LT.bev, press: 1, ink: 1, wet: LT.wet };
     }
     // on a plain screen, when the GPU has room, the sheet is drawn at twice its pixels and averaged: cleaner edges
     let fine = FINE;
@@ -1250,6 +1269,7 @@ void main() {
       // (the page change itself may hold a few: more of them are asked for then)
       if (moving && still) { still = false; full = true; sheetsStale = true; }
       if (!tq && lastT && moving) { slow = ts - lastT > 28 ? slow + 1 : 0; if (slow >= (t0 - mountT < 1600 ? 8 : 4) && quality < 2) { quality++; slow = 0; full = true; } }
+      if (view === 'fold' && lastT && moving) { foldLate = ts - lastT > 25 ? foldLate + 1 : Math.max(0, foldLate - 0.25); if (foldLate >= 5 && foldQ < 2) { foldQ++; foldLate = 0; } }
       lastT = moving ? ts : 0;
       const t = performance.now();
       for (const a of [...anims]) {
@@ -1449,7 +1469,7 @@ void main() {
 
     /* ----- The letter: the characters are laid out by the browser (the mirror has the field's own text box), then
        struck one by one into the plate ----- */
-    const LT = { hold: 1, items: [], ghosts: [], rect: null, depth: 1.4, bev: 2.4, size: 0, S: 2, busy: false, dirty: false, queue: 0 };
+    const LT = { hold: 1, wet: [], items: [], ghosts: [], rect: null, depth: 1.4, bev: 2.4, size: 0, S: 2, busy: false, dirty: false, queue: 0 };
     const segr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
     const graphemes = (s) => (segr ? [...segr.segment(s)].map((x) => x.segment) : Array.from(s));
     let fitted = -1;
@@ -1489,7 +1509,7 @@ void main() {
         const a = i; i += ch.length;
         let r = null;
         if (ch.trim()) { range.setStart(node, a); range.setEnd(node, i); r = range.getClientRects()[0]; }
-        next.push({ ch, x: r ? r.left - sb.left : 0, base: r ? r.top - sb.top + asc - scroll : 0, size: fitted, t0: 0, vis: !!r });
+        next.push({ ch, x: r ? r.left - sb.left : 0, base: r ? r.top - sb.top + asc - scroll : 0, w: r ? r.width : 0, size: fitted, t0: 0, vis: !!r });
       }
       // what the keystroke changed: the characters before and after it stay struck
       const old = LT.items;
@@ -1517,16 +1537,20 @@ void main() {
       if (!pressGL || !LT.rect || !LT.dirty) return;
       const t = performance.now(), red = reduce();
       let busy = false;
-      const out = [];
+      const out = [], wet = [];
+      LT.size = fitted;
       for (const g of LT.ghosts) { const k = 1 - clamp((t - g.out) / 150, 0, 1); if (k > 0) { busy = true; out.push({ ch: g.ch, x: g.x, base: g.base, size: g.size, k }); } }
       LT.ghosts = LT.ghosts.filter((g) => t - g.out < 150);
       for (const it of LT.items) {
         if (!it.vis) continue;
         const u = red ? 1 : (t - it.t0) / 260;
         if (u < 1) busy = true;
+        // it dries in a second
+        if (!red && it.t0 && t > it.t0 && t - it.t0 < 1100 && view === 'letter') { busy = true; wet.push([it.x - 0.04 * it.size, it.x + it.w, it.base, (1 - (t - it.t0) / 1100) ** 1.6, it.t0]); }
         out.push({ ch: it.ch, x: it.x, base: it.base, size: it.size, k: (red ? 1 : bite(u)) * LT.hold });
       }
       if (!pressGL.draw(out, LT.rect, LT.S, LT.depth, LT.bev)) { plain = true; form.classList.add('is-plain'); }
+      LT.wet = wet.sort((a, b) => b[4] - a[4]).slice(0, 24).flatMap((v) => v.slice(0, 4));
       LT.busy = busy; LT.dirty = busy;
     }
     on(ta, 'input', () => { DRAFT.text = ta.value; if (state === 'letter') placeLetter(false); });
@@ -1560,7 +1584,14 @@ void main() {
       if (!CL) { plain = true; form.classList.add('is-plain'); return; }
       if (!pressGL) pressGL = CL.Press(gl, 500);
       if (!pressGL) { plain = true; form.classList.add('is-plain'); return; }
-      if (!fold) later(() => { if (!disposed && gl && !fold) fold = CL.Fold(gl); }, 400);
+      if (!fold) later(() => idle(() => {
+        if (disposed || !gl || fold || state !== 'letter') return;
+        fold = CL.Fold(gl);
+        if (!fold || !LU || !G) return;
+        foldPace();
+        fold.size(...foldSize(canvas.width, canvas.height));
+        idle(() => { if (!disposed && gl && fold && view === 'letter') { fold.draw(0.5, { ...foldOpts(LU, mat(), canvas.width, canvas.height), dry: true }); sheetsStale = true; } });
+      }), 900);
     }
     let waiting = 0;
     on(window, 'keydown', (e) => { if (e.key === 'Escape' && waiting) { clearTimeout(waiting); waiting = 0; } });
@@ -1646,10 +1677,30 @@ void main() {
       return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, s: Math.min(G.sides ? 1.1 : 1, r.width / pw, r.height / ph) };
     }
     let foldTarget = null;
-    let thud = 0;                                     // the seal's blow, on the packet
+    // the fold keeps six sheets in memory and casts its shadows: bounded on a large screen, smaller on a slow GPU (its
+    // first full frames told, or its late ones)
+    let foldQ = 0, foldLate = 0;
+    const FOLD_PX = [5.2e6, 2.6e6, 1.4e6];
+    function foldSize(cw, ch) { const r = Math.min(1, Math.sqrt(FOLD_PX[foldQ] / (cw * ch))); return [2 * Math.round(cw * r / 2), 2 * Math.round(ch * r / 2)]; }
+    function foldPace() {
+      const t = gpuTimes.filter((x) => x.full).slice(-30).map((x) => x.ms).sort((a, b) => a - b), m = t.length > 4 ? t[t.length >> 1] : 0;
+      foldQ = Math.max(foldQ, quality, m > 9 ? 2 : m > 5 ? 1 : 0);
+    }
+    function foldOpts(l, m, cw, ch) {
+      // the light that casts: the sun (never lower than 27 degrees here, or a flap's shadow would cross the room), or the lamp
+      const s = l.sunL, night = light.night, z = Math.max(s[2], 0.5), n1 = Math.hypot(s[0], s[1], z), pl = plates.seal;
+      const lv = [l.lampP[0] - G.W / 2, l.lampP[1] - G.H / 2, l.lampP[2]], ln = Math.hypot(...lv);
+      const L = [0, 1, 2].map((i) => mix([s[0], s[1], z][i] / n1, lv[i] / ln, night)), lz = Math.max(L[2], 0.5), far = Math.hypot(L[0], L[1]) / lz, kl = Math.min(1, 1.3 / Math.max(far, 1e-3)) / lz;
+      return {
+        W: G.W, H: G.H, cw, ch, sides: G.sides, to: foldTarget || { x: G.W / 2, y: G.H / 2, s: 1 }, thud, die, dieR: pl ? Math.max(pl.rect[2], pl.rect[3]) : 0,
+        win: { gw: l.gw, gb: l.gb, gp: l.gp, gx: l.gx, gpen: l.gpen, open: openK },
+        sun: [L[0], L[1], Math.max(L[2], 0.2)], sky: [0, -0.6, 0.8], slant: [L[0] * kl, L[1] * kl], lamp: night,
+        seal: pl && sealK > 0 ? [pl.rect[2] / 2 - 3, pl.rect[3] / 2 - 3] : [0, 0], dark: m.dark > 0.5,
+      };
+    }
+    let thud = 0, sealW = 0, die = 0;                 // the seal's blow on the packet, its foil's passage, the die coming down
     function drawFold(l, m, cw, ch) {
-      // the fold keeps six sheets in memory: on a very large screen they are drawn a little smaller
-      const r = Math.min(1, Math.sqrt(9e6 / (cw * ch))), fw = Math.round(cw * r), fh = Math.round(ch * r), d = fw / G.W;
+      const [fw, fh] = foldSize(cw, ch), d = fw / G.W;
       if (fold.size(fw, fh)) sheetsStale = true;
       gl.disable(gl.SCISSOR_TEST);
       if (sheetsStale) {
@@ -1661,25 +1712,17 @@ void main() {
         }
         sheetsStale = false; sealDone = -1;
       }
-      const pl = plates.seal;
-      if (sealDone !== sealK && pl && sealK > 0) {
+      const pl = plates.seal, mark = sealK + 10 * sealW;
+      if (sealDone !== mark && pl && sealK > 0) {
         // the seal only: the rest of these two sheets is never read
         const [x0, y0, w, h] = pl.rect;
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(Math.max(0, Math.floor(x0 * d) - 2), Math.max(0, Math.floor(fh - (y0 + h) * d) - 2), Math.ceil(w * d) + 4, Math.ceil(h * d) + 4);
-        for (const k of [0, 1]) renderSheet(l, m, fw, fh, d, { tex: ptex.seal, rect: pl.rect, depth: pl.depth, bev: pl.bev, press: sealK, foil: true, near: [G.W / 2, G.H / 2, 3.4], fb: fold.target('back' + k), fade: 1, gobo: k });
+        for (const k of [0, 1]) renderSheet(l, m, fw, fh, d, { tex: ptex.seal, rect: pl.rect, depth: pl.depth, bev: pl.bev, press: sealK, foil: true, wipe: sealW, near: [G.W / 2, G.H / 2, 3.4], fb: fold.target('back' + k), fade: 1, gobo: k });
         gl.disable(gl.SCISSOR_TEST);
-        sealDone = sealK;
+        sealDone = mark;
       }
-      const s = l.sunL, sx = -s[0], sy = -s[1], sn = Math.hypot(sx, sy) || 1, ry = Math.max(s[2], 0.34);
-      const night = light.night;
-      fold.draw(foldK, {
-        W: G.W, H: G.H, cw, ch, sides: G.sides, to: foldTarget || { x: G.W / 2, y: G.H / 2, s: 1 }, thud,
-        win: { gw: l.gw, gb: l.gb, gp: l.gp, gx: l.gx, gpen: l.gpen, open: openK },
-        sun: [s[0], s[1], Math.max(s[2], 0.2)], sky: [0, -0.6, 0.8],
-        shadow: [mix(sx / sn, 0, night) * 0.8, mix(sy / sn, 0.75, night) * 0.8 * Math.min(1.6, 0.6 / ry + 0.4)],
-        seal: pl && sealK > 0 ? [pl.rect[2] / 2 - 3, pl.rect[3] / 2 - 3] : [0, 0], dark: m.dark > 0.5,
-      });
+      fold.draw(foldK, foldOpts(l, m, cw, ch));
     }
     function showSealed() {
       sec.classList.remove('is-folding');
@@ -1696,23 +1739,44 @@ void main() {
       ta.blur();
       if (!plain && gl && !fold && CL) fold = CL.Fold(gl);
       if (plain || !gl || !fold) { showSealed(); return; }
+      foldPace();
+      foldLate = 0;
       foldTarget = foldTo();
       for (const it of LT.items) it.t0 = 0;
       LT.ghosts = [];
       sheetsStale = true; sealK = 0; foldK = 0;
       view = 'fold';
       if (reduce()) { foldK = 1; sealK = 1; showSealed(); kick(true); return; }
+      sealW = die = thud = 0;
       sec.classList.add('is-folding');
-      moving = animate(2700, (k) => { foldK = k; full = true; }, () => {
-        foldK = 1;
-        moving = animate(560, (k) => {
-          sealK = k < 0.11 ? 1.6 * sstep(0, 0.11, k) : mix(1.6, 1, easeSoft((k - 0.11) / 0.89));
-          thud = k < 0.11 ? sstep(0, 0.11, k) : 1 - easeSoft((k - 0.11) / 0.89);
-          full = true;
-        }, () => { sealK = 1; thud = 0; moving = null; });
-        showSealed();
-      });
+      moving = animate(G.sides ? 3100 : 2500, (k) => { foldK = k; full = true; }, () => { foldK = 1; showSealed(); stamp(); });
     }
+    // the die comes down (its shadow first), strikes the packet blind, and the foil is laid along the light
+    function stamp() {
+      const T = 1080, hit = 170;
+      moving = animate(T, (k) => {
+        const t = k * T;
+        die = t < hit ? (t / hit) ** 1.6 : 1 - sstep(hit, hit + 120, t);
+        sealK = t < hit ? 0.0021 * (t > 0) : t < hit + 55 ? 1.45 * sstep(hit, hit + 55, t) : mix(1.45, 1, easeSoft(clamp((t - hit - 55) / 520, 0, 1)));
+        thud = t < hit ? 0 : t < hit + 55 ? sstep(hit, hit + 55, t) : 1 - easeSoft(clamp((t - hit - 55) / 420, 0, 1));
+        const w = clamp((t - hit - 60) / 620, 0, 1);
+        sealW = t < hit + 60 ? -1e-3 : w >= 1 ? 0 : -Math.max(1e-3, w * w * (3 - 2 * w));
+        full = true;
+      }, () => { sealK = 1; sealW = die = thud = 0; moving = null; });
+    }
+    // seen already, or in a hurry: a click or a key ends the fold at once, without cutting it
+    function hurry() {
+      const a = moving;
+      if (!a || !sec.classList.contains('is-folding') || a.hurried) return;
+      const t = performance.now();
+      if (t - a.t0 < 260) return;   // the gesture that started it is not over
+      const k = clamp((t - a.t0) / a.dur, 0, 0.999), left = a.dur * (1 - k);
+      if (left < 420) return;
+      a.hurried = true;
+      a.dur = 420 / (1 - k); a.t0 = t - k * a.dur;
+    }
+    on(sec, 'pointerdown', hurry);
+    on(document, 'keydown', (e) => { if (!e.repeat && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') && sec.classList.contains('is-folding') && moving) { e.preventDefault(); hurry(); } });
     on(form, 'submit', (e) => { e.preventDefault(); seal(); });
     function unfold() {
       if (state !== 'sealed') return;
@@ -1722,6 +1786,7 @@ void main() {
         view = plain ? 'at' : 'letter';
         press = 0;
         sec.classList.remove('is-folding');
+        sealK = sealW = 0;
         setState('letter');
         kick(true);
         placeLetter(false);
@@ -1731,8 +1796,17 @@ void main() {
       if (plain || !gl || !fold || reduce()) { back(); return; }
       sealed.hidden = true;
       sec.classList.add('is-folding');
-      const s0 = sealK;
-      moving = animate(1500, (k) => { sealK = s0 * (1 - sstep(0, 0.12, k)); foldK = 1 - sstep(0.08, 1, k); full = true; }, back);
+      const s0 = sealK, T = G.sides ? 2100 : 1800;
+      die = thud = 0;
+      moving = animate(T, (k) => {
+        const t = k * T;
+        sealW = t < 300 ? Math.max(1e-3, sstep(0, 300, t)) : 1;
+        sealK = s0 * (1 - sstep(140, 380, t));
+        // it opens the way it closed, the other way round, a little faster than it was folded
+        const u = clamp((t - 260) / (T - 260), 0, 1);
+        foldK = 1 - (u < 0.5 ? 0.5 * (2 * u) ** 1.35 : 1 - 0.5 * (2 - 2 * u) ** 1.5);
+        full = true;
+      }, () => { sealW = 0; back(); });
     }
     on($('.pe-unfold'), 'click', unfold);
     on(copyLetter, 'click', async () => {
@@ -1770,7 +1844,8 @@ void main() {
         return { ms: ns / 1e6 / n, w: canvas.width, h: canvas.height, disjoint: gl.getParameter(tq.ext.GPU_DISJOINT_EXT) };
       };
       // one frame of the fold at k, for frame-by-frame films
-      window.EMPREINTE.pli = (k, s = 0) => { if (!fold) fold = CL.Fold(gl); moving = cancel(moving); if (view !== 'fold') { foldTarget = foldTo(); view = 'fold'; sheetsStale = true; for (const it of LT.items) it.t0 = 0; sec.classList.add('is-folding'); } foldK = k; sealK = s; full = true; draw(); };
+      window.EMPREINTE.poincon = (d, s, w) => { die = d; sealK = s; sealW = w; thud = 0; full = true; draw(); };
+      window.EMPREINTE.pli = (k, s = 0) => { sealW = die = thud = 0; if (!fold) fold = CL.Fold(gl); moving = cancel(moving); if (view !== 'fold') { foldTarget = foldTo(); view = 'fold'; sheetsStale = true; for (const it of LT.items) it.t0 = 0; sec.classList.add('is-folding'); } foldK = k; sealK = s; full = true; draw(); };
     }
 
     /* ----- Theme: the paper changes with the page, at the page's pace ----- */

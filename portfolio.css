@@ -399,14 +399,20 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .play-note { margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; max-width: 30ch; }
 .play-grid { columns: 3; column-gap: 14px; padding-top: 40px; }
 .play-grid figure { margin: 0 0 14px; break-inside: avoid; background: var(--surface); overflow: hidden; position: relative; }
-.play-grid button { position: relative; display: block; width: 100%; cursor: zoom-in; }
-.play-pause { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font-size: var(--t-small); color: var(--ink-2); transition: color .3s; }
+.play-grid button { position: relative; display: block; width: 100%; cursor: zoom-in; scroll-margin: calc(var(--top) + 12px) 0 24px; }
+/* the tile crops what it holds (the hover's scale), the ring of its button too: the tile wears it instead */
+.play-grid button:focus-visible { outline-offset: -4px; }
+@supports selector(:has(a)) {
+  .play-grid button:focus-visible { outline: none; }
+  .play-grid figure:has(button:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+}
+.play-pause { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--t-small); color: var(--ink-2); transition: color .3s; }
 .play-pause:hover { color: var(--ink); }
 .play-pause .ico { width: 18px; height: 18px; stroke-width: 2; }
 .play-pause[hidden] { display: none; }
 .play-grid img, .play-grid video { width: 100%; height: auto; transition: transform .9s var(--ease); }
 @media (hover: hover) { .play-grid button:hover img, .play-grid button:hover video { transform: scale(1.025); } }
-@media (max-width: 1100px) { .play { grid-template-columns: minmax(0, 1fr); gap: 0; } .play-aside__in { position: static; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 20px 32px; padding-top: 40px; } .play-grid { columns: 2; } }
+@media (max-width: 1100px) { .play { grid-template-columns: minmax(0, 1fr); gap: 0; } .play-aside__in { position: static; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 20px 32px; padding-top: 40px; } .play-note { max-width: 44ch; } .play-grid { columns: 2; } }
 @media (max-width: 560px) { .play-grid { columns: 1; } .play-aside__in { grid-template-columns: minmax(0, 1fr); } }
 
 /* Zoom: the piece alone, centred on a dark veil; it travels from its tile and back (app.js, openZoom). */
@@ -415,6 +421,7 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .zoom__media { position: fixed; transform-origin: 0 0; will-change: transform; cursor: zoom-out; }
 .zoom__media img, .zoom__media video { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .zoom__media video[controls] { cursor: auto; }
+.zoom__media .zoom__full { position: absolute; inset: 0; }   /* the large image, over the one it opened with */
 .zoom__media .zoom__hd { position: absolute; inset: 0; opacity: 0; }   /* the sharper loop, shown once it holds the same frame */
 .zoom__media .zoom__hd.is-on { opacity: 1; }
 .zoom__close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: #F4F2EF; transition: background-color .3s var(--ease-soft); }
@@ -469,4 +476,5 @@ html.on-play.is-zoomed { background-color: var(--scrim-flat); }
   .w-item, .w-meta, .btn, .lnk, .nav__line, .call::before, .call span, .pv-tabs button::after { transition: none; }
   .menu nav a, .menu__foot, .menu.is-open nav a, .menu.is-open .menu__foot { transition: none; transform: none; }
   .chrome::before, html.on-play { transition: none; }
+  .play-grid img, .play-grid video, .play-grid button:hover img, .play-grid button:hover video { transform: none; transition: none; }
 }

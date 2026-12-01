@@ -179,13 +179,16 @@ window.CONTENT = {
    "id": "aleau-finitions",
    "src": "media/play/aleau-finitions.webp",
    "small": "media/play/aleau-finitions-s.webp",
-   "w": 2480,
+   "mid": "media/play/aleau-finitions-m.webp",
+   "w": 2484,
    "h": 2304,
    "kind": "brand",
    "title": "Aleau, finishes",
+   "alt": "Nine tiles of the Aleau logo: embossed on cream paper, gold foil on navy, engraved in steel, stamped on kraft, painted on concrete, over water, embroidered, letterpress on orange, and on the emblem pattern.",
    "note": "Blind embossing, hot foil, filled engraving on steel, a stamp on kraft, paint on concrete, the logo over water, embroidery, letterpress and the emblem pattern: nine ways to apply the logo from the Aleau brand guidelines.",
    "project": "aleau",
-   "sw": 720
+   "sw": 828,
+   "mw": 1242
   },
   {
    "id": "mj-02-vallee-fauve",
@@ -254,13 +257,16 @@ window.CONTENT = {
    "id": "aleau-construction",
    "src": "media/play/aleau-construction.webp",
    "small": "media/play/aleau-construction-s.webp",
-   "w": 2480,
-   "h": 2022,
+   "mid": "media/play/aleau-construction-m.webp",
+   "w": 3072,
+   "h": 2688,
    "kind": "brand",
    "title": "Aleau, logo construction",
+   "alt": "The Aleau emblem drawn on a grid: ring, rays, A, crescent, two waves and the shoot, with their radii, angles and widths marked in g.",
    "note": "The company’s original logo, redrawn: an A standing in the ring of the sun, above two blades of water, the first ending in a shoot. Everything is built on one module, g, a fifteenth of the circle’s radius, and the shapes keep one g between them.",
    "project": "aleau",
-   "sw": 720
+   "sw": 768,
+   "mw": 1536
   },
   {
    "id": "iris-hero-loop",
@@ -405,15 +411,18 @@ window.CONTENT = {
   },
   {
    "id": "aleau-couleurs",
-   "src": "media/play/aleau-couleurs.webp",
-   "small": "media/play/aleau-couleurs-s.webp",
-   "w": 2480,
-   "h": 2368,
+   "src": "media/play/aleau-couleurs.png",
+   "small": "media/play/aleau-couleurs-s.png",
+   "mid": "media/play/aleau-couleurs-m.png",
+   "w": 2728,
+   "h": 2728,
    "kind": "brand",
    "title": "Aleau, colours",
-   "note": "Eight named colours with their values and contrast ratios, and the version of the logo each ground calls for. Green belongs to the shoot of the emblem: never a text, never a ground.",
+   "alt": "Eight colour swatches with their names and values in French, above the Aleau logo on eight grounds, from white and cream to teal, night blue and black.",
+   "note": "Eight named colours with their values and, greens aside, their contrast ratios, then the version of the logo for each ground. Green is kept for the shoot of the emblem.",
    "project": "aleau",
-   "sw": 720
+   "sw": 744,
+   "mw": 1240
   },
   {
    "id": "auvent-hero-loop",

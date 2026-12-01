@@ -1023,13 +1023,21 @@
               <button type="button" data-i="${i}" aria-label="Enlarge: ${esc(x.title)}">
                 ${x.video
                   ? `<video src="${esc(x.video)}" poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
-                  : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${esc(x.src)} ${x.w}w" sizes="${PLAY_SIZES}"` : ''} alt="${esc(x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
+                  : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${x.mid ? `${esc(x.mid)} ${x.mw}w, ` : ''}${esc(x.src)} ${x.w}w" sizes="${PLAY_SIZES}"` : ''} alt="${esc(x.alt || x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
               </button>
             </figure>`).join('')}
         </div>
       </section>`;
     const grid = $('#playGrid');
     grid.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openZoom(+b.dataset.i, b); });
+    // the large image is fetched as the visitor settles on a piece, or presses it, so that the zoom opens on it
+    let dwell = 0;
+    const ahead = (e) => { const b = e.target.closest('button[data-i]'), x = b && items[+b.dataset.i]; if (!x || x.video || saveData()) return null; return () => { new Image().src = x.src; }; };
+    const settle = (e) => { clearTimeout(dwell); const get = e.pointerType === 'touch' ? null : ahead(e); if (get) dwell = setTimeout(get, 180); };
+    grid.addEventListener('pointerover', settle);
+    grid.addEventListener('pointerleave', () => clearTimeout(dwell));
+    grid.addEventListener('focusin', settle);
+    grid.addEventListener('pointerdown', (e) => { const get = e.pointerType === 'touch' ? null : ahead(e); if (get) get(); });
     const vids = $$('video[data-auto]', grid);
     const ready = new Set();          // on screen enough to play
     const once = (v) => v.dataset.once !== undefined;
@@ -1061,16 +1069,19 @@
     pauseBtn.addEventListener('click', () => { playPaused = !playPaused; paintPause(); vids.forEach(sync); });
     const onReveal = () => vids.forEach(sync);
     document.addEventListener('mg:reveal', onReveal);
-    return () => { vio.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); };
+    return () => { clearTimeout(dwell); vio.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); };
   }
   let playSync = () => {};
 
   /* Zoom: the piece leaves its place in the grid and grows, alone, to the middle of the screen; it goes back the same way. */
   let lb = null, lbReturn = null;
+  const saveData = () => !!(navigator.connection && navigator.connection.saveData);
   const ZOOM_IN = 'cubic-bezier(.22, 1, .36, 1)', ZOOM_OUT = 'cubic-bezier(.5, 0, .2, 1)';
   function zoomRect(w, h) {
-    const vw = html.clientWidth, vh = innerHeight, m = vw < 760 ? 16 : 64;
-    const s = Math.min((vw - 2 * m) / w, (vh - 2 * m) / h);
+    // a phone on its side: the height is what it lacks, the width keeps the close button clear of the piece
+    const vw = html.clientWidth, vh = innerHeight, low = vh < 560 && vw > vh;
+    const mx = vw < 760 && !low ? 16 : 64, my = vw < 760 || low ? 16 : 64;
+    const s = Math.min((vw - 2 * mx) / w, (vh - 2 * my) / h);
     return { x: (vw - w * s) / 2, y: (vh - h * s) / 2, w: w * s, h: h * s };
   }
   const flip = (from, to) => `translate(${from.left - to.x}px, ${from.top - to.y}px) scale(${from.width / to.w}, ${from.height / to.h})`;
@@ -1088,7 +1099,8 @@
     lb.innerHTML = `<div class="zoom__scrim"></div><div class="zoom__media"></div><button class="zoom__close" type="button" aria-label="Close">${ico('close')}</button>`;
     const box = $('.zoom__media', lb);
     const film = x.video && x.loop === false;   // a film with its sound (also one that plays once in the grid)
-    let media;
+    let media, rest;
+    const el = lb, opened = new Promise((r) => { rest = r; });
     if (x.video) {
       media = document.createElement('video');
       media.playsInline = true;
@@ -1101,27 +1113,39 @@
       tile.pause();
     } else {
       media = new Image();
-      media.alt = x.title;
-      media.src = x.small;                               // already on screen: the zoom starts at once
-      const full = new Image();
-      full.src = x.src;
-      full.decode().then(() => { if (media.isConnected) media.src = x.src; }).catch(() => {});
+      media.alt = x.alt || x.title;
+      const shown = tile.complete && tile.naturalWidth ? tile.currentSrc : '';
+      media.src = shown || x.small;                      // the file already on screen: the zoom starts at once
+      if (shown !== new URL(x.src, document.baseURI).href) {
+        const full = new Image();                        // the large one settles over it, decoded and the piece at rest
+        full.className = 'zoom__full';
+        full.alt = '';
+        full.fetchPriority = 'high';
+        full.src = x.src;
+        Promise.all([full.decode(), opened]).then(() => {
+          if (!media.isConnected || lb !== el) return;
+          box.appendChild(full);
+          if (!REDUCE) full.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'linear' });
+        }).catch(() => {});
+      }
     }
     box.appendChild(media);
-    const place = () => { const r = zoomRect(x.w, x.h); box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; return r; };
+    const place = () => { const r = lb._rect = zoomRect(x.w, x.h); box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; return r; };
     const to = place();
-    const saveData = navigator.connection && navigator.connection.saveData;
-    if (x.hd && !film && !saveData && to.w * (devicePixelRatio || 1) > x.w * 1.2) sharpen(box, media, x.hd);
+    if (x.hd && !film && !saveData() && to.w * (devicePixelRatio || 1) > x.w * 1.2) sharpen(box, media, x.hd);
     document.body.appendChild(lb);
     document.body.classList.add('is-locked');
     html.classList.add('is-zoomed');                      // the scrollbar's gutter takes the veil's tone (portfolio.css)
     tile.style.visibility = 'hidden';                     // the piece itself leaves the grid
     const dur = REDUCE ? 0 : 680;
     if (dur) {
-      box.animate([{ transform: flip(from, to) }, { transform: 'none' }], { duration: dur, easing: ZOOM_IN });
+      // under the pointer the piece is a little larger than its tile, which crops it: it leaves with that crop
+      const f = btn.getBoundingClientRect(), k = to.w / from.width;
+      const crop = [f.top - from.top, from.right - f.right, from.bottom - f.bottom, f.left - from.left].map((v) => `${Math.max(0, v * k)}px`).join(' ');
+      box.animate([{ transform: flip(from, to), clipPath: `inset(${crop})` }, { transform: 'none', clipPath: 'inset(0px)' }], { duration: dur, easing: ZOOM_IN }).finished.then(rest, rest);
       $('.zoom__scrim', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.75, easing: 'linear', fill: 'both' });
       $('.zoom__close', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: dur * 0.55, easing: 'linear', fill: 'both' });
-    }
+    } else rest();
     if (x.video && (film || !REDUCE)) media.play().catch(() => {});   // opened by a click: a film starts with its sound
     lb.addEventListener('click', (e) => { if (film && e.target === media) return; closeZoom(); });
     lb._resize = () => place();
@@ -1168,21 +1192,27 @@
     document.removeEventListener('keydown', zoomKeys);
     removeEventListener('resize', el._resize);
     const tile = btn && btn.isConnected ? btn.querySelector('img, video') : null;
-    const box = $('.zoom__media', el);
-    const done = () => {
-      el.remove();
+    const box = $('.zoom__media', el), scrim = $('.zoom__scrim', el), shut = $('.zoom__close', el);
+    const land = () => {
       document.body.classList.remove('is-locked');
       if (tile) tile.style.visibility = '';
       playSync();
     };
+    const done = () => { el.remove(); land(); };
     if (!silent && btn && btn.isConnected) btn.focus({ preventScroll: true });
     if (silent || REDUCE || !tile) { done(); return; }
-    const from = tile.getBoundingClientRect(), b = box.getBoundingClientRect();
-    const to = { x: b.left, y: b.top, w: b.width, h: b.height };
+    // it starts from where it is, also when it is closed before it has finished opening, and lands on the tile at rest
+    const now = getComputedStyle(box), veil = getComputedStyle(scrim).opacity, cross = getComputedStyle(shut).opacity;
     const dur = 560;
-    box.animate([{ transform: 'none' }, { transform: flip(from, to) }], { duration: dur, easing: ZOOM_OUT, fill: 'forwards' }).finished.then(done, done);
-    $('.zoom__scrim', el).animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
-    $('.zoom__close', el).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' });
+    // once landed, the piece in the grid takes over under it (it may be behind the header's fade)
+    const over = () => {
+      land();
+      el.style.pointerEvents = 'none';
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
+    };
+    box.animate([{ transform: now.transform, clipPath: now.clipPath === 'none' ? 'inset(0px)' : now.clipPath }, { transform: flip(btn.getBoundingClientRect(), el._rect), clipPath: 'inset(0px)' }], { duration: dur, easing: ZOOM_OUT, fill: 'forwards' }).finished.then(over, done);
+    scrim.animate([{ opacity: veil }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
+    shut.animate([{ opacity: cross }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' });
   }
   const closeLightbox = (silent) => closeZoom(silent);
 

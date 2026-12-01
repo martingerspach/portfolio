@@ -278,7 +278,7 @@ void main() {
 }`;
   const FS_MESH = `#version 300 es
 precision highp float;
-uniform sampler2D uFront, uBack;
+uniform sampler2D uFront, uBack, uBlank;
 uniform vec2 uSize;
 uniform vec4 uTh, uRo;
 uniform vec3 uL;        // toward the light
@@ -303,7 +303,16 @@ void main() {
     uv = r / uSize + 0.5;
   }
   vec2 tv = vec2(uv.x, 1.0 - uv.y);
-  vec3 c = front ? textureLod(uFront, tv, 0.0).rgb : textureLod(uBack, tv, 0.0).rgb;
+  vec3 c;
+  if (front) c = textureLod(uFront, tv, 0.0).rgb;
+  else {
+    // the blank side takes the room's light in one piece, whatever the flap; the seal is laid over it (what it adds
+    // to or takes from the blank sheet, where it is printed)
+    vec2 q = vec2(0.5 - vQ.x / uSize.x, 0.5 - vQ.y / uSize.y);
+    c = textureLod(uBlank, q, 0.0).rgb;
+    vec2 z = abs(uv - 0.5) * uSize;
+    if (max(z.x, z.y) < 0.3 * max(h.x, h.y) * 2.0) c += textureLod(uBack, tv, 0.0).rgb - textureLod(uBlank, tv, 0.0).rgb;
+  }
   // the light on the bent paper, against the same paper lying flat
   vec3 L = normalize(vec3(uL.xy * 0.75, 0.75));
   float sh = clamp(0.66 + 0.34 * max(dot(n, L), 0.0) / L.z, 0.64, 1.03);
@@ -396,8 +405,8 @@ void main() {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
         gl.useProgram(M.p);
-        bind(3, T.front.tex); bind(4, T.back.tex);
-        gl.uniform1i(M.U.uFront, 3); gl.uniform1i(M.U.uBack, 4);
+        bind(3, T.front.tex); bind(4, T.back.tex); bind(5, T.desk.tex);
+        gl.uniform1i(M.U.uFront, 3); gl.uniform1i(M.U.uBack, 4); gl.uniform1i(M.U.uBlank, 5);
         gl.uniform2f(M.U.uSize, o.W, o.H); gl.uniform2f(M.U.uScreen, o.W, o.H); gl.uniform2f(M.U.uC, q.x, q.y);
         gl.uniform4f(M.U.uTh, q.th[0], q.th[1], q.th[2], q.th[3]); gl.uniform4f(M.U.uRo, q.ro[0], q.ro[1], q.ro[2], q.ro[3]);
         gl.uniform1f(M.U.uS, q.s); gl.uniform1f(M.U.uF, 2.6 * Math.max(o.W, o.H));

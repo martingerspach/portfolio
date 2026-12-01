@@ -1457,7 +1457,7 @@ void main() {
         LT.dirty = true;
         strikeLetter();
         renderSheet(l, m, cw, ch, d, { ...letterOpt(), fb: fold.target('front'), fade: 1 });
-        renderSheet(l, m, cw, ch, d, { ...none(), fb: fold.target('desk') });
+        renderSheet(l, m, cw, ch, d, { ...none(), fb: fold.target('desk'), fade: 1 });
         sheetsStale = false; sealDone = -1;
       }
       if (sealDone !== sealK) {

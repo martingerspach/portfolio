@@ -96,6 +96,9 @@
     $('#themeBtn').setAttribute('aria-label', dark ? 'Switch to the light theme' : 'Switch to the dark theme');
     $('#themeBtn svg').innerHTML = dark ? ICONS.sun : ICONS.moon;
     $$('[data-theme-label]').forEach((e) => { e.textContent = dark ? 'Light theme' : 'Dark theme'; });
+    // the browser's own bar (a phone's address bar, an installed app's title bar) takes the page's ground
+    const tc = $('meta[name="theme-color"]');
+    if (tc) tc.content = getComputedStyle(html).getPropertyValue('--bg').trim() || tc.content;
   }
   function setTheme(t) {
     html.setAttribute('data-theme', t);
@@ -263,6 +266,8 @@
   let pendingPop = false, pendingNav = null;
   async function navigate(token, opts = {}) {
     const r = routeOf(token);
+    // an address typed by hand that names nothing is Work's
+    if (opts.pop && location.hash.length > 1 && r.token !== location.hash.slice(1)) setHash(r.token, true);
     setMenu(false);
     // during a page change, the browser's back and forward are played once it ends (the address already moved), and
     // so is the last link pressed: a visitor who changes their mind mid-change is not ignored
@@ -373,12 +378,17 @@
       SP = clamp(vh * 0.25, 140, 168);   // a short window brings the neighbours closer, clear of the button
     } else {
       cx = vw / 2; cy = vh / 2;
-      Rr = clamp(Math.min(cx - 300, vw - 380 - cx, vh * 0.385) - 14, 180, 440);
+      // a large screen (portfolio.css, 2200 px): the texts are larger and their columns wider, the reel may be too
+      const big = vw >= 2200 && vh >= 1100;
+      Rr = clamp(Math.min(cx - (big ? 400 : 300), vw - (big ? 540 : 380) - cx, vh * 0.385) - 14, 180, big ? 600 : 440);
       fade = [vh * 0.07, vh * 0.25, vh * 0.78, vh * 0.95];
-      STEP = clamp(vh * 0.24, 170, 270);
-      SP = clamp(vh * 0.25, 140, 176);
+      STEP = clamp(vh * 0.24, 170, big ? 320 : 270);
+      SP = clamp(vh * 0.25, 140, big ? 216 : 176);
     }
-    return { vw, vh, mode, dpr, cx, cy, R: Rr, fade, STEP, SP };
+    // a low window (a phone on its side): one title at a time, like the phone's, or its neighbours meet the header and the button
+    const solo = mode !== 'phone' && vh < 520;
+    if (solo) { cy = vh * 0.5 + 8; Rr = clamp(Math.min(Rr, vh * 0.33), 110, 340); fade = [vh * 0.16, vh * 0.3, vh * 0.72, vh * 0.86]; }
+    return { vw, vh, mode, dpr, cx, cy, R: Rr, fade, STEP, SP, solo };
   }
 
   function renderWork(opts) {
@@ -421,7 +431,7 @@
     const items = $$('.w-item');
     const canvas = $('#reel');
     const tag = $('#cursorTag');
-    let vw = 0, vh = 0, STEP = 200, MID = 0, LOOP = 0, SP = 170, mode = 'wide';
+    let vw = 0, vh = 0, STEP = 200, MID = 0, LOOP = 0, SP = 170, mode = 'wide', solo = false;
     let raf = 0, snapT = 0, liveT = 0, last = performance.now();
     let shown = -1, lastPos = NaN, lastState = '';
     let entrance = null;
@@ -435,7 +445,7 @@
 
     function measure() {
       const g = reelGeom();
-      vw = g.vw; vh = g.vh; mode = g.mode; STEP = g.STEP; SP = g.SP;
+      vw = g.vw; vh = g.vh; mode = g.mode; STEP = g.STEP; SP = g.SP; solo = g.solo;
       if (R) R.layout({ vw, vh, cx: g.cx, cy: g.cy, R: g.R, fade: g.fade, dpr: g.dpr });
       LOOP = NP * STEP;
       MID = LOOP * 6;
@@ -582,7 +592,7 @@
         const dd = shortestP(i - e);
         const ad = Math.abs(dd);
         const f = (1 - ease5(0, 1, ad)).toFixed(3);
-        const o = (mode === 'phone' ? fadeAt(dd) : 1 - ease5(1.15, 1.75, ad)).toFixed(3);
+        const o = (mode === 'phone' || solo ? fadeAt(dd) : 1 - ease5(1.15, 1.75, ad)).toFixed(3);
         const g = (mode === 'phone' ? calm : fadeAt(dd) * calm).toFixed(3);   // category, rule, description
         const c = cache[i], it = items[i];
         const y = (mode === 'phone' ? dd * 56 : dd * SP).toFixed(2);
@@ -999,6 +1009,13 @@
     };
   }
 
+  /* ---------- The end of a page that scrolls: one line, and the way to Contact (the path always goes on) ---------- */
+  const pageEnd = () => `
+    <footer class="page-end">
+      <p class="page-end__line">Tell me what you need. I reply with questions, then a plan.</p>
+      <a class="page-end__go" href="#contact"><span>Get in touch</span>${ico('arrow')}</a>
+    </footer>`;
+
   /* ---------- Playground ----------
      One mixed grid, no categories. Loops play while on screen; a piece that animates when a visitor reaches it
      (a footer, a hero's entrance) is a film that plays from its start each time it comes into view, then rests on
@@ -1027,6 +1044,7 @@
               </button>
             </figure>`).join('')}
         </div>
+        ${pageEnd()}
       </section>`;
     const grid = $('#playGrid');
     grid.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openZoom(+b.dataset.i, b); });
@@ -1077,12 +1095,13 @@
   let lb = null, lbReturn = null;
   const saveData = () => !!(navigator.connection && navigator.connection.saveData);
   const ZOOM_IN = 'cubic-bezier(.22, 1, .36, 1)', ZOOM_OUT = 'cubic-bezier(.5, 0, .2, 1)';
-  function zoomRect(w, h) {
+  function zoomRect(w, h, below = 0) {
     // a phone on its side: the height is what it lacks, the width keeps the close button clear of the piece
     const vw = html.clientWidth, vh = innerHeight, low = vh < 560 && vw > vh;
-    const mx = vw < 760 && !low ? 16 : 64, my = vw < 760 || low ? 16 : 64;
-    const s = Math.min((vw - 2 * mx) / w, (vh - 2 * my) / h);
-    return { x: (vw - w * s) / 2, y: (vh - h * s) / 2, w: w * s, h: h * s };
+    const mx = vw < 760 && !low ? 16 : low ? 80 : 64, top = vw < 760 && !low ? 64 : low ? 16 : 56, bottom = (vw < 760 || low ? 16 : 40) + below;
+    const s = Math.min((vw - 2 * mx) / w, (vh - top - bottom) / h);
+    // the piece and its caption sit together in the middle of what the close button leaves
+    return { x: (vw - w * s) / 2, y: top + (vh - top - bottom - h * s) / 2, w: w * s, h: h * s };
   }
   const flip = (from, to) => `translate(${from.left - to.x}px, ${from.top - to.y}px) scale(${from.width / to.w}, ${from.height / to.h})`;
   function openZoom(i, btn) {
@@ -1096,8 +1115,13 @@
     lb.setAttribute('role', 'dialog');
     lb.setAttribute('aria-modal', 'true');
     lb.setAttribute('aria-label', x.title);
-    lb.innerHTML = `<div class="zoom__scrim"></div><div class="zoom__media"></div><button class="zoom__close" type="button" aria-label="Close">${ico('close')}</button>`;
-    const box = $('.zoom__media', lb);
+    // what the piece is, under it: its title, a note, and the way to its project
+    const proj = x.project && P.find((p) => p.id === x.project);
+    lb.setAttribute('aria-describedby', 'zoomNote');
+    lb.innerHTML = `<div class="zoom__scrim"></div><div class="zoom__media"></div>
+      <div class="zoom__cap"><p class="zoom__title">${esc(x.title)}</p><p class="zoom__note" id="zoomNote">${esc(x.note || '')}</p>${proj ? `<a class="zoom__proj" href="#${proj.id}">View ${esc(proj.name)}</a>` : ''}</div>
+      <button class="zoom__close" type="button" aria-label="Close">${ico('close')}</button>`;
+    const box = $('.zoom__media', lb), cap = $('.zoom__cap', lb);
     const film = x.video && x.loop === false;   // a film with its sound (also one that plays once in the grid)
     let media, rest;
     const el = lb, opened = new Promise((r) => { rest = r; });
@@ -1105,7 +1129,7 @@
       media = document.createElement('video');
       media.playsInline = true;
       media.poster = tile.poster || x.small;
-      media.src = x.video;
+      media.src = film && x.full ? x.full : x.video;   // the grid plays a light, silent cut; opened, the film itself
       if (film) media.controls = true;
       else { media.muted = true; media.loop = !x.once; }
       media.setAttribute('aria-label', x.title);
@@ -1130,10 +1154,23 @@
       }
     }
     box.appendChild(media);
-    const place = () => { const r = lb._rect = zoomRect(x.w, x.h); box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; return r; };
+    document.body.appendChild(lb);
+    // the caption is measured first (its width is the screen's, up to a reading measure), the piece takes the room left
+    const place = () => {
+      const vw = html.clientWidth, low = innerHeight < 560 && vw > innerHeight, m = vw < 760 ? 16 : 64;
+      cap.hidden = low;
+      cap.style.width = Math.min(vw - 2 * m, 680) + 'px';
+      const ch = low ? 0 : cap.offsetHeight + 18;
+      const r = lb._rect = zoomRect(x.w, x.h, ch);
+      box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+      // under the piece, on its left edge; a narrow piece has it centred under it
+      const cw = cap.offsetWidth;
+      cap.style.left = Math.round(r.w >= cw ? r.x : clamp(r.x + (r.w - cw) / 2, m, vw - m - cw)) + 'px';
+      cap.style.top = Math.round(r.y + r.h + 18) + 'px';
+      return r;
+    };
     const to = place();
     if (x.hd && !film && !saveData() && to.w * (devicePixelRatio || 1) > x.w * 1.2) sharpen(box, media, x.hd);
-    document.body.appendChild(lb);
     document.body.classList.add('is-locked');
     html.classList.add('is-zoomed');                      // the scrollbar's gutter takes the veil's tone (portfolio.css)
     tile.style.visibility = 'hidden';                     // the piece itself leaves the grid
@@ -1145,9 +1182,16 @@
       box.animate([{ transform: flip(from, to), clipPath: `inset(${crop})` }, { transform: 'none', clipPath: 'inset(0px)' }], { duration: dur, easing: ZOOM_IN }).finished.then(rest, rest);
       $('.zoom__scrim', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.75, easing: 'linear', fill: 'both' });
       $('.zoom__close', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: dur * 0.55, easing: 'linear', fill: 'both' });
+      cap.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: dur * 0.5, easing: ZOOM_IN, fill: 'both' });
     } else rest();
     if (x.video && (film || !REDUCE)) media.play().catch(() => {});   // opened by a click: a film starts with its sound
-    lb.addEventListener('click', (e) => { if (film && e.target === media) return; closeZoom(); });
+    lb.addEventListener('click', (e) => {
+      if (film && e.target === media) return;
+      const a = e.target.closest('.zoom__proj');
+      // to the project: the veil goes at once, the page change takes over
+      if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); closeZoom(true); navigate(a.getAttribute('href').slice(1)); return; }
+      closeZoom();
+    });
     lb._resize = () => place();
     addEventListener('resize', lb._resize);
     document.addEventListener('keydown', zoomKeys);
@@ -1178,7 +1222,7 @@
     if (!lb) return;
     if (e.key === 'Escape') { e.preventDefault(); closeZoom(); }
     else if (e.key === 'Tab') {
-      const f = $$('button, video[controls]', lb);
+      const f = $$('video[controls], a[href], button', lb);
       const k = f.indexOf(document.activeElement);
       e.preventDefault();
       f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
@@ -1192,7 +1236,7 @@
     document.removeEventListener('keydown', zoomKeys);
     removeEventListener('resize', el._resize);
     const tile = btn && btn.isConnected ? btn.querySelector('img, video') : null;
-    const box = $('.zoom__media', el), scrim = $('.zoom__scrim', el), shut = $('.zoom__close', el);
+    const box = $('.zoom__media', el), scrim = $('.zoom__scrim', el), shut = $('.zoom__close', el), note = $('.zoom__cap', el);
     const land = () => {
       document.body.classList.remove('is-locked');
       if (tile) tile.style.visibility = '';
@@ -1213,12 +1257,13 @@
     box.animate([{ transform: now.transform, clipPath: now.clipPath === 'none' ? 'inset(0px)' : now.clipPath }, { transform: flip(btn.getBoundingClientRect(), el._rect), clipPath: 'inset(0px)' }], { duration: dur, easing: ZOOM_OUT, fill: 'forwards' }).finished.then(over, done);
     scrim.animate([{ opacity: veil }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
     shut.animate([{ opacity: cross }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' });
+    if (note) note.animate([{ opacity: getComputedStyle(note).opacity }, { opacity: 0 }], { duration: 140, easing: 'linear', fill: 'forwards' });
   }
   const closeLightbox = (silent) => closeZoom(silent);
 
   /* ---------- About: the wiring (about.js; the page before 2026-11-03 is in archive/about-v1/) ---------- */
   function renderAbout() {
-    return window.AboutPage.mount(main, { ico, copyEmail });
+    return window.AboutPage.mount(main, { ico, copyEmail, pageEnd });
   }
 
   /* ---------- Contact: « L’empreinte » (contact.js; the page before 2026-11-05 is in archive/contact-v1/) ---------- */
@@ -1256,6 +1301,8 @@
   /* ---------- Boot ---------- */
   try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
   let first = routeOf(location.hash);
+  // an address that names nothing (a mistyped or outdated link) is Work, and says so
+  if (location.hash.length > 1 && first.token !== location.hash.slice(1)) setHash(first.token, true);
   // back from a project opened as a page (phones): the reel shows that project again
   try {
     const k = sessionStorage.getItem('mg-reel');

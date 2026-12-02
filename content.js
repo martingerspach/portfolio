@@ -69,7 +69,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Aleau Connect, the launch film",
-   "note": "Thirty seconds to launch Aleau Connect, the app I built for the company’s field teams and its office. Visits, photos, quotes and invoices are drawn as currents that meet in one interface. Every frame computed in code and cut to the music; open it for the sound.",
+   "note": "Thirty seconds to launch Aleau Connect, the app I design and build for Aleau’s team, in the field and at the office. Visits, photos, quotes and invoices are drawn as currents that meet in one interface. Every frame computed in code and cut to the music.",
    "project": "aleau"
   },
   {
@@ -274,7 +274,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Glossa, the launch film",
-   "note": "Thirty seconds without a cut: a button overflows in German, Glossa measures it and shortens it, and a person approves. Every frame computed in code and cut to the music; open it for the sound.",
+   "note": "Thirty seconds without a cut: a button overflows in German, Glossa measures it and shortens it, and a person approves. Every frame computed in code and cut to the music.",
    "project": "glossa"
   },
   {
@@ -360,7 +360,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "motion",
    "title": "Méthode, the launch film",
-   "note": "Thirty seconds from a brief typed at night to a site online. Every frame computed in code; open it for the sound.",
+   "note": "Thirty seconds from a brief typed at night to a site online. Every frame computed in code.",
    "project": "topiary"
   },
   {
@@ -524,7 +524,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "JCD Groupe, end card",
-   "note": "Five seconds that close JCD Groupe’s company films: a line of light runs through liquid glass, the glass settles into the logo and the light breaks into the group’s seven colours. Every frame computed in WebGL2; open it for the sound.",
+   "note": "Five seconds that close JCD Groupe’s company films: a line of light runs through liquid glass, the glass settles into the logo and the light breaks into the group’s seven colours. Every frame computed in WebGL2.",
    "project": null,
    "end": "media/play/jcd-signature-end.webp",
    "once": true
@@ -563,7 +563,7 @@ window.CONTENT = {
    "h": 1200,
    "kind": "brand",
    "title": "Heed, the mark",
-   "note": "The H set on a crossing of dicing streets, on the same wafer. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
+   "note": "The H set on a crossing of dicing streets, on the wafer of the Heed identity. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
    "project": null,
    "sw": 512
   },
@@ -577,7 +577,7 @@ window.CONTENT = {
    "h": 540,
    "kind": "motion",
    "title": "JCD Groupe in 2054",
-   "note": "A two-minute film for JCD Groupe: the group’s trades imagined on an orbital station in 2054, made with AI video and closed by the liquid-glass end card. Open it for the sound.",
+   "note": "A two-minute film for JCD Groupe: the group’s trades imagined on an orbital station in 2054, made with AI video and closed by the liquid-glass end card.",
    "project": null
   },
   {
@@ -727,7 +727,7 @@ window.CONTENT = {
    "h": 1200,
    "kind": "brand",
    "title": "Brayer, the mark",
-   "note": "The mark beside its own bridge, seen up close in the same two-ink halftone. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
+   "note": "The mark beside its own bridge, seen up close in the two-ink halftone of the Brayer identity. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
    "project": null,
    "sw": 512
   },

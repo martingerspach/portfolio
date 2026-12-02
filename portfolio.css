@@ -28,6 +28,9 @@
   --tool-line: #E0DED9;
   --wire: #C9C6C0;        /* About: the wires at rest */
   --c-webgl: #990000;     /* WebGL's red, lifted on the night ground */
+  --c-react: #087EA4;     /* React's blue as react.dev sets it on white; its cyan #61DAFB by night */
+  --c-dolibarr: #263C5C;  /* Dolibarr's navy, lifted by night */
+  --warn: #A8382A;        /* About, a warning written in text: the coral has no 4.5:1 on the page */
 
   --f-sans: "Onest", "Onest repli Segoe", "Onest repli Arial", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --t-small: 15px;
@@ -45,7 +48,7 @@
     --bg: #121311; --surface: #1B1C1A; --ink: #EFEDE8; --ink-2: #A2A19C; --ink-3: #74736E;
     --line: #2C2D2A; --accent: #FF7360; --on-accent: #141414; --panel: #F4F2EF; --on-panel: #1F201E;
     --scrim: rgba(10, 11, 10, .95); --scrim-flat: color-mix(in srgb, rgb(10 11 10) 95%, var(--bg)); --count-a: #FF7360; --count-b: #5A2E27; --tile: #1E1F1C;
-    --tool-bg: #1C1D1B; --tool-line: #2E2F2C; --wire: #3A3B38; --c-webgl: #E5534B;
+    --tool-bg: #1C1D1B; --tool-line: #2E2F2C; --wire: #3A3B38; --c-webgl: #E5534B; --c-react: #61DAFB; --c-dolibarr: #8FA9D6; --warn: #FF9A8B;
     color-scheme: dark;
   }
 }
@@ -53,7 +56,7 @@
   --bg: #121311; --surface: #1B1C1A; --ink: #EFEDE8; --ink-2: #A2A19C; --ink-3: #74736E;
   --line: #2C2D2A; --accent: #FF7360; --on-accent: #141414; --panel: #F4F2EF; --on-panel: #1F201E;
   --scrim: rgba(10, 11, 10, .95); --scrim-flat: color-mix(in srgb, rgb(10 11 10) 95%, var(--bg)); --count-a: #FF7360; --count-b: #5A2E27; --tile: #1E1F1C;
-  --tool-bg: #1C1D1B; --tool-line: #2E2F2C; --wire: #3A3B38; --c-webgl: #E5534B;
+  --tool-bg: #1C1D1B; --tool-line: #2E2F2C; --wire: #3A3B38; --c-webgl: #E5534B; --c-react: #61DAFB; --c-dolibarr: #8FA9D6; --warn: #FF9A8B;
   color-scheme: dark;
 }
 @media (max-width: 1100px) { :root { --pad: 24px; --top: 84px; } }

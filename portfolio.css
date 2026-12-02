@@ -1,6 +1,13 @@
 /* Martin Gerspach, portfolio.
    Layout: one fixed stage for the reel, chrome pinned to the four corners, every other page scrolls under it.
    Palette and type come from Topiary v4.1 (Lin, ink, Corail, Onest); the night theme is drawn as carefully as the day. */
+/* Until Onest arrives, the system's own face stands in at Onest's measure (average width, ascent and descent, measured
+   on this site's texts on 2 December 2026): when the font lands, no line breaks elsewhere and nothing moves. */
+@font-face { font-family: "Onest repli Segoe"; src: local("Segoe UI"); font-weight: 300 450; size-adjust: 105.6%; ascent-override: 91.9%; descent-override: 29.4%; line-gap-override: 0%; }
+@font-face { font-family: "Onest repli Segoe"; src: local("Segoe UI Semibold"); font-weight: 451 700; size-adjust: 104.1%; ascent-override: 93.2%; descent-override: 29.8%; line-gap-override: 0%; }
+@font-face { font-family: "Onest repli Arial"; src: local("Arial"); font-weight: 300 550; size-adjust: 105.4%; ascent-override: 92%; descent-override: 29.4%; line-gap-override: 0%; }
+@font-face { font-family: "Onest repli Arial"; src: local("Arial Bold"); font-weight: 551 700; size-adjust: 99.9%; ascent-override: 97.1%; descent-override: 31%; line-gap-override: 0%; }
+
 :root {
   --bg: #F4F2EF;          /* Lin */
   --surface: #EAE8E4;     /* image wells, before a picture lands */
@@ -22,7 +29,7 @@
   --wire: #C9C6C0;        /* About: the wires at rest */
   --c-webgl: #990000;     /* WebGL's red, lifted on the night ground */
 
-  --f-sans: "Onest", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-sans: "Onest", "Onest repli Segoe", "Onest repli Arial", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --t-small: 15px;
   --t-body: 17px;
   --t-lead: clamp(20px, 1.2vw + 8px, 24px);
@@ -151,8 +158,8 @@ html.is-scrolled:not(.on-work):not(.on-project) .chrome::before { opacity: 1; }
 .theme-btn .ico { width: 17px; height: 17px; }
 .menu-btn { display: none; font-size: 16px; font-weight: 500; padding: 10px 0; }
 /* what a finger aims at: 44 px, without moving the line */
-.theme-btn, .menu-btn { position: relative; }
-.theme-btn::after, .menu-btn::after { content: ""; position: absolute; inset: 50% -6px auto; height: 44px; transform: translateY(-50%); }
+.theme-btn, .menu-btn, .brand { position: relative; }
+.theme-btn::after, .menu-btn::after, .brand::after { content: ""; position: absolute; inset: 50% -6px auto; height: 44px; transform: translateY(-50%); }
 
 @media (max-width: 1100px) { .brand span { display: none; } .clock { display: none; } }
 @media (max-width: 760px) {
@@ -278,6 +285,20 @@ html.work-touch.on-work #reel, html.work-touch.on-work .stage { touch-action: no
 }
 .cursor-tag.is-on { opacity: 1; }
 
+/* A large screen (2560 px and more): the reel grows (app.js, reelGeom), and the texts around it with it. */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .stage { --t-small: 17px; font-size: 19px; }
+  .w-meta { width: 380px; gap: 38px; }
+  .w-meta__row { grid-template-columns: 104px 1fr; gap: 18px; }
+  .w-list, .w-cta { width: 460px; right: max(56px, env(safe-area-inset-right, 0px)); }
+  .w-title { font-size: calc(32px + var(--f) * 34px); }
+  .w-rule { width: 22px; margin: 18px auto 14px; }
+  .w-count { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); gap: 20px; }
+  .w-count__num { font-size: 136px; }
+  .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); }
+  .w-cta .btn { min-height: 54px; padding: 0 26px; font-size: 18px; }
+  .w-hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+}
 /* A short window (a laptop with its browser bars): the meta column hangs under the header, tighter, clear of the counter. */
 @media (min-width: 1101px) and (max-height: 740px) {
   .w-meta { top: calc(var(--top) + 4px); transform: none; gap: 16px; }
@@ -311,6 +332,29 @@ html.work-touch.on-work #reel, html.work-touch.on-work .stage { touch-action: no
   .w-cta { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); justify-content: space-between; }
   .w-open { display: inline-flex; pointer-events: auto; }
   .w-hint { display: none; }
+  /* the two buttons never touch: the project's name gives way first */
+  .w-cta { gap: 10px; }
+  .w-cta .btn--accent { flex: none; }
+  .w-open { flex: 0 1 auto; min-width: 0; }
+  .w-open span { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 360px) {
+  .w-cta .btn { padding: 0 14px; }
+  .w-cta .btn--accent .ico { display: none; }
+}
+/* A low window (a phone on its side): one project at a time between the header and the button (app.js, reelGeom: solo). */
+@media (min-width: 761px) and (max-height: 519px) {
+  .w-list { top: calc(50% + 6px); }
+  .w-title { font-size: calc(22px + var(--f) * 18px); }
+  .w-rule { margin: 10px auto 8px; }
+  .w-count { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+  .w-count__num { font-size: 52px; }
+  .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .w-hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+}
+/* A finger aims at 44 px: the neighbours' titles keep their size, their hit area grows. */
+@media (pointer: coarse) {
+  .w-item a::after { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; transform: translateY(-50%); }
 }
 
 /* The old intro (slot-machine letters, loader) is in archive/intro-v1/intro.css; the opening is opening.css. */
@@ -325,6 +369,15 @@ main.is-waiting .rise { animation-play-state: paused; }
 .rise { opacity: 0; transform: translateY(14px); animation: rise .9s var(--ease) forwards; animation-delay: calc(var(--k, 0) * 70ms + var(--d0, 0ms)); }
 @keyframes rise { to { opacity: 1; transform: none; } }
 .lbl { font-size: var(--t-small); color: var(--ink-2); font-weight: 400; margin: 0; }
+/* The end of a page that scrolls: the same action as everywhere, at the size of the phone menu's lines. */
+.page-end { margin-top: clamp(72px, 14vh, 160px); padding-top: 28px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 48px; }
+.page-end__go { order: -1; display: inline-flex; align-items: center; gap: .2em; font-weight: 600; font-size: clamp(44px, 6.4vw, 104px); line-height: 1.05; letter-spacing: -0.045em; color: var(--ink); }
+.page-end__go .ico { width: .56em; height: .56em; stroke-width: 2.6; transition: transform .5s var(--ease); }
+@media (hover: hover) { .page-end__go:hover .ico { transform: translate(.05em, -.05em); } }
+.page-end__line { margin: 0; color: var(--ink-2); font-size: var(--t-body); max-width: 32ch; }
+/* the Playground keeps its own button in sight beside the wall; under 1100 px that column is gone, the end takes over */
+.play .page-end { grid-column: 1 / -1; display: none; }
+@media (max-width: 1100px) { .play .page-end { display: flex; } }
 
 /* ---------- Project view ----------
    The live page itself, from its top, under one thin bar: back to the work, the name, and the way to the
@@ -427,6 +480,15 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .zoom__media .zoom__full { position: absolute; inset: 0; }   /* the large image, over the one it opened with */
 .zoom__media .zoom__hd { position: absolute; inset: 0; opacity: 0; }   /* the sharper loop, shown once it holds the same frame */
 .zoom__media .zoom__hd.is-on { opacity: 1; }
+/* what the piece is: under it, in the veil's own light tones (13.9:1 and 7.9:1 on the scrim) */
+.zoom__cap { position: fixed; display: grid; gap: 6px; justify-items: start; color: #F4F2EF; cursor: zoom-out; }
+.zoom__cap[hidden] { display: none; }
+.zoom__title { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.012em; line-height: 1.3; }
+.zoom__note { margin: 0; font-size: 15px; line-height: 1.5; color: #B9B7B1; text-wrap: pretty; }
+.zoom__proj { margin-top: 4px; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; text-decoration: underline 1px; text-underline-offset: 5px; cursor: pointer; }
+.zoom__proj:focus-visible { outline-color: #F4F2EF; }
+@media (hover: hover) { .zoom__proj:hover { text-decoration-thickness: 2px; } }
+@media (max-width: 760px) { .zoom__note { font-size: 16px; } }
 .zoom__close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: #F4F2EF; transition: background-color .3s var(--ease-soft); }
 .zoom__close:hover { background: rgba(244, 242, 239, .1); }
 .zoom__close .ico { width: 20px; height: 20px; }

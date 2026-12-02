@@ -59,16 +59,32 @@ window.CONTENT = {
  },
  "play": [
   {
+   "id": "play-aleau-connect-film",
+   "src": "media/play/aleau-connect-film-poster.webp",
+   "small": "media/play/aleau-connect-film-poster-s.webp",
+   "video": "media/play/aleau-connect-apercu.mp4",
+   "full": "media/play/aleau-connect-film.mp4",
+   "loop": false,
+   "w": 1920,
+   "h": 1080,
+   "kind": "motion",
+   "title": "Aleau Connect, the launch film",
+   "note": "Thirty seconds to launch Aleau Connect, the app I built for the company’s field teams and its office. Visits, photos, quotes and invoices are drawn as currents that meet in one interface. Every frame computed in code and cut to the music; open it for the sound.",
+   "project": "aleau"
+  },
+  {
    "id": "aleau-accueil",
    "src": "media/play/aleau-accueil.webp",
    "small": "media/play/aleau-accueil-s.webp",
+   "mid": "media/play/aleau-accueil-m.webp",
    "w": 3840,
    "h": 2000,
    "kind": "site",
    "title": "Aleau, hero",
    "note": "The home page of aleausolaire.fr: the three trades in photos, over a mist warmed by the real sun of the day, and a card comparing the price of a kWh of electricity and of wood pellets, with its sources. Captured from the live site on 26 November 2026.",
    "project": "aleau",
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "aleau-utilitaire",
@@ -86,13 +102,15 @@ window.CONTENT = {
    "id": "aleau-appel",
    "src": "media/play/aleau-appel.webp",
    "small": "media/play/aleau-appel-s.webp",
+   "mid": "media/play/aleau-appel-m.webp",
    "w": 3840,
    "h": 1963,
    "kind": "site",
    "title": "Aleau, project form",
    "note": "The call to action of aleausolaire.fr: the visitor picks a trade before writing, over a current of the brand’s name set in characters. Captured from the live site on 26 November 2026.",
    "project": "aleau",
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "aleau-papeterie",
@@ -124,13 +142,15 @@ window.CONTENT = {
    "id": "mj-01-chevalerie-ascii",
    "src": "media/play/mj-01-chevalerie-ascii.webp",
    "small": "media/play/mj-01-chevalerie-ascii-s.webp",
+   "mid": "media/play/mj-01-chevalerie-ascii-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Knights in ASCII",
    "note": "A charging knight from a fourteenth-century chronicle, set entirely in typed characters on vellum, with a gold-leaf initial. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "topiary-v1-parterre",
@@ -194,13 +214,15 @@ window.CONTENT = {
    "id": "mj-02-vallee-fauve",
    "src": "media/play/mj-02-vallee-fauve.webp",
    "small": "media/play/mj-02-vallee-fauve-s.webp",
+   "mid": "media/play/mj-02-vallee-fauve-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Fauve valley, white dishes",
    "note": "An alpine valley painted the Fauvist way, vermilion larches and cobalt shadows, around a field of white ceramic radio telescopes. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "tiroir-hero-loop",
@@ -232,13 +254,15 @@ window.CONTENT = {
    "id": "mj-08-verre-thermique",
    "src": "media/play/mj-08-verre-thermique.webp",
    "small": "media/play/mj-08-verre-thermique-s.webp",
+   "mid": "media/play/mj-08-verre-thermique-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Glass flowers, thermal",
    "note": "Nineteenth-century glass botanical models seen through a thermal camera’s false colours. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "play-glossa-film",
@@ -301,13 +325,15 @@ window.CONTENT = {
    "id": "mj-09-grille-suisse-foret",
    "src": "media/play/mj-09-grille-suisse-foret.webp",
    "small": "media/play/mj-09-grille-suisse-foret-s.webp",
+   "mid": "media/play/mj-09-grille-suisse-foret-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Swiss grid, rainforest",
    "note": "A Müller-Brockmann grid cuts a rainforest photograph into circles and strips, overprinted in signal red and black. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "anim-relais-pied",
@@ -442,37 +468,43 @@ window.CONTENT = {
    "id": "reb-hero-verdure",
    "src": "media/play/reb-hero-verdure.webp",
    "small": "media/play/reb-hero-verdure-s.webp",
+   "mid": "media/play/reb-hero-verdure-m.webp",
    "w": 1920,
    "h": 1200,
    "kind": "site",
    "title": "Hero study, tapestry",
    "note": "A hero background for Topiary, drawn live in code like an Aubusson tapestry: foliage in the foreground, a formal garden alley behind.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "mj-14-vitrail-rave",
    "src": "media/play/mj-14-vitrail-rave.webp",
    "small": "media/play/mj-14-vitrail-rave-s.webp",
+   "mid": "media/play/mj-14-vitrail-rave-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Rave in stained glass",
    "note": "A Gothic window in the Chartres manner showing a 1990s warehouse rave: raised arms, a DJ at the altar, lasers in ruby glass. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "glossa-hero",
    "src": "media/play/glossa-hero.webp",
    "small": "media/play/glossa-hero-s.webp",
+   "mid": "media/play/glossa-hero-m.webp",
    "w": 2880,
    "h": 1800,
    "kind": "site",
    "title": "Glossa, hero",
    "note": "A pixel font redrawn from Geist, over an engraving screened live in WebGL that develops like a print when the page opens.",
    "project": "glossa",
-   "sw": 640
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "redline-hero-loop",
@@ -507,13 +539,15 @@ window.CONTENT = {
    "id": "mj-15-meissen-techwear",
    "src": "media/play/mj-15-meissen-techwear.webp",
    "small": "media/play/mj-15-meissen-techwear-s.webp",
+   "mid": "media/play/mj-15-meissen-techwear-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Meissen in techwear",
    "note": "An eighteenth-century Meissen porcelain courtier wearing a black ripstop shell with orange taped seams. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "topiary-labyrinthe-tirage",
@@ -547,13 +581,15 @@ window.CONTENT = {
    "id": "mj-17-friedrich-lidar",
    "src": "media/play/mj-17-friedrich-lidar.webp",
    "small": "media/play/mj-17-friedrich-lidar-s.webp",
+   "mid": "media/play/mj-17-friedrich-lidar-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Friedrich in LiDAR",
    "note": "The wanderer above the sea of fog, with the landscape scanned as a point cloud and only the figure painted in oil. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "objet-tiroir",
@@ -596,13 +632,15 @@ window.CONTENT = {
    "id": "mj-19-constructivisme-potager",
    "src": "media/play/mj-19-constructivisme-potager.webp",
    "small": "media/play/mj-19-constructivisme-potager-s.webp",
+   "mid": "media/play/mj-19-constructivisme-potager-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Cabbage propaganda",
    "note": "A constructivist poster for a vegetable garden: a grandmother raises a giant cabbage while carrots fan out like searchlights. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "heed-hero",
@@ -620,25 +658,29 @@ window.CONTENT = {
    "id": "glossa-dashboard",
    "src": "media/play/glossa-dashboard.webp",
    "small": "media/play/glossa-dashboard-s.webp",
+   "mid": "media/play/glossa-dashboard-m.webp",
    "w": 2880,
    "h": 1800,
    "kind": "site",
    "title": "Glossa, dashboard",
    "note": "The product on one screen: coverage of 24 languages, words shipped each week and the review queue, in crimson and white.",
    "project": "glossa",
-   "sw": 640
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "mj-20-la-tour-ecran",
    "src": "media/play/mj-20-la-tour-ecran.webp",
    "small": "media/play/mj-20-la-tour-ecran-s.webp",
+   "mid": "media/play/mj-20-la-tour-ecran-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "La Tour by screenlight",
    "note": "A Georges de La Tour night scene where the only light comes from a phone. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "quart-hero-loop",
@@ -658,25 +700,29 @@ window.CONTENT = {
    "id": "understudy-hero",
    "src": "media/play/understudy-hero.webp",
    "small": "media/play/understudy-hero-s.webp",
+   "mid": "media/play/understudy-hero-m.webp",
    "w": 2880,
    "h": 1800,
    "kind": "site",
    "title": "Understudy, hero",
    "note": "An office before anyone is in. On the old screen, the routine types itself in the photograph’s own ink.",
    "project": "understudy",
-   "sw": 640
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "weft-produit",
    "src": "media/play/weft-produit.webp",
    "small": "media/play/weft-produit-s.webp",
+   "mid": "media/play/weft-produit-m.webp",
    "w": 2880,
    "h": 1800,
    "kind": "site",
    "title": "Weft, product",
    "note": "One panel cut by hairlines. Pick a team and its four cells replay one weekly job, from the plan to the approval, the saved skill and the report.",
    "project": "weft",
-   "sw": 640
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "mj-21-shan-shui-silicium",
@@ -694,13 +740,15 @@ window.CONTENT = {
    "id": "d-02",
    "src": "media/topiary/d-02.webp",
    "small": "media/topiary/d-02-s.webp",
+   "mid": "media/topiary/d-02-m.webp",
    "w": 1920,
    "h": 1200,
    "kind": "site",
    "title": "Topiary, the film capsule",
    "note": "Under the hero, the studio film plays in its own capsule: the maze from above, with one coral chair.",
    "project": "topiary",
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "anim-jcd-pied",
@@ -721,13 +769,15 @@ window.CONTENT = {
    "id": "mj-22-lune-tricotee",
    "src": "media/play/mj-22-lune-tricotee.webp",
    "small": "media/play/mj-22-lune-tricotee-s.webp",
+   "mid": "media/play/mj-22-lune-tricotee-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Knitted moon",
    "note": "An Apollo lunar module and its astronaut hand-knitted in chunky wool, on a felt moon. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "brayer-symbol",
@@ -745,37 +795,43 @@ window.CONTENT = {
    "id": "glossa-pricing",
    "src": "media/play/glossa-pricing.webp",
    "small": "media/play/glossa-pricing-s.webp",
+   "mid": "media/play/glossa-pricing-m.webp",
    "w": 2880,
    "h": 1800,
    "kind": "site",
    "title": "Glossa, pricing",
    "note": "One price per word shipped, with October’s bill laid over Hermes, god of messengers and interpreters, in halftone.",
    "project": "glossa",
-   "sw": 640
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "understudy-pied",
    "src": "media/play/understudy-pied.webp",
    "small": "media/play/understudy-pied-s.webp",
+   "mid": "media/play/understudy-pied-m.webp",
    "w": 2880,
    "h": 1616,
    "kind": "site",
    "title": "Understudy, footer",
    "note": "The box office later that morning: the sun through the office blinds crosses the ticket, and the credits read like a cast list.",
    "project": "understudy",
-   "sw": 640
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "mj-25-nympheas-radar",
    "src": "media/play/mj-25-nympheas-radar.webp",
    "small": "media/play/mj-25-nympheas-radar-s.webp",
+   "mid": "media/play/mj-25-nympheas-radar-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "Radar water lilies",
    "note": "Water lilies painted in the colour scale of a weather radar map. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "anim-banc-pied",
@@ -826,13 +882,15 @@ window.CONTENT = {
    "id": "mj-29-broderie-rayons-x",
    "src": "media/play/mj-29-broderie-rayons-x.webp",
    "small": "media/play/mj-29-broderie-rayons-x-s.webp",
+   "mid": "media/play/mj-29-broderie-rayons-x-m.webp",
    "w": 2560,
    "h": 1440,
    "kind": "image",
    "title": "X-ray goldwork",
    "note": "Goldwork embroidery on black velvet of an X-ray: the bones of a hand holding a phone, its circuit in gold wire. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
    "project": null,
-   "sw": 720
+   "sw": 720,
+   "mw": 1280
   },
   {
    "id": "anim-topiary-pied",

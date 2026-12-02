@@ -1724,8 +1724,16 @@ void main() {
       }
       fold.draw(foldK, foldOpts(l, m, cw, ch));
     }
+    /* The hand-over: the mail app takes the letter, and the page says so (it cannot know whether one opened). */
+    const sealedLead = $('[data-sealed]'), SEALED = sealedLead.innerHTML;
+    on(send, 'click', () => later(() => {
+      if (disposed || state !== 'sealed') return;
+      sealedLead.innerHTML = '<span>Handed to your mail app.</span> <span>If nothing opened, copy the letter: my address goes with it.</span>';
+      live.textContent = 'Handed to your mail app. If nothing opened, copy the letter.';
+    }, 700));
     function showSealed() {
       sec.classList.remove('is-folding');
+      sealedLead.innerHTML = SEALED;
       send.href = mailHref();
       setState('sealed');
       const p = $('[data-sealed]');

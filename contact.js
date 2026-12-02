@@ -1,16 +1,16 @@
-/* The portfolio's Contact page, built by outils/contact-build.py from the review piste « L’empreinte »
-   (contact-pistes/p-empreinte.js): edit the piste, then rebuild.
-   « L’empreinte », v2: the address as a letterpress impression, in the light of Metz at this moment.
-   The page is a sheet of thick mould-made cotton. The address is debossed across it (blind on white cotton, opaque
-   white ink on black cotton) and the @ is hot-foil stamped in Corail metal. The sheet lies on a desk by a south window,
-   beyond the top of the screen: the sun (NOAA position, real azimuth and elevation) throws the window's patch across it,
-   crossed by the soft shadows of the mullion and the transom; the sky lights the rest, cooler. After sunset the twilight,
-   then the blue hour; after civil dusk a desk lamp, its pool cut by the shade. The impression is the Copy button: the
-   platen comes down again.
-   WebGL2, drawn on demand only (arrival, strike, theme, resize, the light once a minute): no frame at rest. The paper's
-   fine relief is baked once per canvas size; each frame only lights it.
-   Capture parameters, read only by this piste: ?heure=HH:MM forces Metz's time, ?arrivee=0..1 freezes the arrival,
-   ?gl=0 shows the CSS fallback, ?mesure=1 records GPU times. Review: window.EMPREINTE.setHeure('HH:MM' | null). */
+/* The portfolio's Contact page, « L'empreinte », v3 (December 2026). Edited here directly; contact-letter.js holds the
+   letter's press and the fold.
+   The page is a sheet of thick mould-made cotton on a desk by a south window, in the light of Metz: the sun (NOAA
+   position) throws the window's patch across it, hour by hour; after dusk a desk lamp takes over. The visitor can take
+   that light and move it through the day.
+   home: a monumental @ hot-foil stamped in Corail metal, which mirrors the covers of the reel (media/contact/reflets.webp,
+   built by outils/reflets.mjs). A click strikes it and copies the address.
+   letter: the cotton lets go of the @, the visitor writes on the sheet, each character is struck in ink.
+   sealed: the sheet folds like a locked letter, the @ seals it; the mail app (or the clipboard) takes it from there.
+   WebGL2, drawn on demand only: no frame at rest. The paper's fine relief is baked once per canvas size.
+   Without WebGL the same page works in CSS, the letter as plain text. Nothing is sent or stored by the page.
+   Capture parameters: ?heure=HH:MM forces Metz's time, ?arrivee=0..1 freezes the shutters, ?gl=0 shows the CSS fallback,
+   ?mesure=1 records GPU times. Review: window.EMPREINTE.setHeure('HH:MM' | null). */
 (function () {
   'use strict';
 
@@ -49,7 +49,6 @@
     return { esc, ico, ICONS, get REDUCE() { return mqReduce.matches; }, toast, copy, mailto, isDark, onTheme, token };
   })();
 
-  const ID = 'empreinte';
   const QS = new URLSearchParams(location.search);
   const LAT = 49.1193, LON = 6.1757;
   const RAD = Math.PI / 180;
@@ -134,7 +133,6 @@
   const offsetMin = (ms) => { const w = wall(ms); return Math.round((Date.UTC(w.y, w.m - 1, w.d, w.h, w.mi, w.s) - ms) / 60000); };
   // a time in a sentence, kept on the line of the word before it
   const hm = (ms) => { const w = wall(ms); return ` ${w.h}:${String(w.mi).padStart(2, '0')}`; };
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /* 'HH:MM' -> today's instant in Metz at that time. */
   function instantOf(hhmm) {
     const q = /^(\d{1,2})[:h](\d{2})$/.exec(hhmm || '');
@@ -143,26 +141,55 @@
     const guess = Date.UTC(w.y, w.m - 1, w.d, +q[1], +q[2]);
     return guess - offsetMin(guess) * 60000;
   }
-  const hhmmOf = (ms) => { const w = wall(ms); return `${String(w.h).padStart(2, '0')}:${String(w.mi).padStart(2, '0')}`; };
+  // midnight in Metz, that day
+  const instantOf0 = (w) => { const g = Date.UTC(w.y, w.m - 1, w.d); return g - offsetMin(g) * 60000; };
 
-  /* ---------- The light at an instant: two scenes only, the day and the evening ----------
-     Both keep the window's two panes of light across the sheet; the page is never left in the dark. Metz's real
-     sunrise and sunset choose the scene. */
-  const SCENES = {
-    day: { az: 222, el: 10 },       // a clear afternoon sun: the two panes slanted, a light warmth
-    evening: { az: 240, el: 2.2 },  // the last sun of the day: long rosy panes
-  };
+  /* ---------- The light at an instant: the sun's course over Metz, then the desk lamp ----------
+     The patch follows the sun's real azimuth and elevation. Two liberties: around the solstice the sun rises and sets
+     behind the window's wall, so the day's arc is eased to the 66 degrees the window sees on either side (the panes
+     never leave the sheet by day); and the last sun stays at 2.2 degrees while the twilight hands over to the lamp. */
+  const ARC = 66, LAST = 2.2;
   function lightAt(t) {
-    const w = wall(t);
-    const ev = eventsOn(w.y, w.m, w.d);
-    const isDay = ev.rise != null && ev.set != null ? t >= ev.rise && t <= ev.set : sunAt(t).el > -0.833;
-    const mode = isDay ? 'day' : 'evening';
-    let rise = ev.rise;
-    if (rise != null && t > rise) { const n = wall(t + 86400000); rise = eventsOn(n.y, n.m, n.d).rise; }
-    const caption = isDay
-      ? `This page is lit by the sun over Metz. It sets at${hm(ev.set)}.`
-      : `The sun has set over Metz, but this page keeps its last light. It rises at${hm(rise)}.`;
-    return { t, mode, pm: !isDay, az: SCENES[mode].az, el: SCENES[mode].el, caption };
+    const w = wall(t), ev = eventsOn(w.y, w.m, w.d), s = sunAt(t);
+    const half = ev.rise != null ? Math.max(Math.abs(sunAt(ev.rise).az - 180), Math.abs(sunAt(ev.set).az - 180)) : 90;
+    const az = 180 + clamp((s.az - 180) * Math.min(1, ARC / half), -ARC, ARC);
+    const night = sstep(-1.2, -6.2, s.el);
+    const day0 = instantOf0(w);
+    const frac = (x) => (x == null ? 0 : clamp((x - day0) / 86400000, 0, 1));
+    return { t, mode: s.el > -0.833 ? 'day' : night < 0.5 ? 'evening' : 'night', az, el: Math.max(s.el, LAST), night, ev, rise: frac(ev.rise), set: ev.set == null ? 1 : frac(ev.set) };
+  }
+  function nextRise(t, ev) {
+    if (ev.rise == null || t <= ev.rise) return ev.rise;
+    const n = wall(t + 86400000);
+    return eventsOn(n.y, n.m, n.d).rise;
+  }
+  function captionOf(t, L, isNow) {
+    const rise = nextRise(t, L.ev);
+    const up = rise == null ? '' : ` The sun rises at${hm(rise)}.`;
+    let s;
+    if (L.mode === 'day') s = `${isNow ? 'Lit by the sun over Metz as it stands now.' : `Metz today at${hm(t)}.`} It sets at${hm(L.ev.set)}.`;
+    else if (!isNow) s = `Metz today at${hm(t)}${L.mode === 'night' ? ', by the desk lamp' : ''}.${up}`;
+    else if (L.mode === 'night') s = `It is dark in Metz, so the desk lamp is on.${up}`;
+    else s = t < L.ev.rise ? `The sun is about to rise over Metz, at${hm(L.ev.rise)}.` : `The sun has just set over Metz.${up}`;
+    // a visitor on another clock: theirs and mine, side by side
+    if (isNow && offsetMin(t) !== -new Date(t).getTimezoneOffset()) {
+      const d = new Date(t);
+      s += ` It is ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} for you,${hm(t)} here.`;
+    }
+    return s;
+  }
+  const lerpObj = (a, b, t) => { const o = {}; for (const k in b) o[k] = Array.isArray(b[k]) ? b[k].map((v, i) => mix(a[k][i], v, t)) : mix(a[k], b[k], t); return o; };
+  // a scene whose exposure is already in its lights: two of them can be crossed without burning the sheet
+  function exposed(s) {
+    for (const k of ['sunC', 'skyC', 'lampC', 'amb', 'room']) s[k] = s[k].map((c, i) => c * s.expo[i]);
+    s.expo = [1, 1, 1];
+    return s;
+  }
+  // the day's light and the lamp's, crossed by the twilight
+  function sceneAt(Lt, G, M) {
+    if (Lt.night <= 0) return exposed(scene({ ...Lt, lamp: 0 }, G, M));
+    if (Lt.night >= 1) return exposed(scene({ ...Lt, lamp: 1 }, G, M));
+    return lerpObj(exposed(scene({ ...Lt, lamp: 0 }, G, M)), exposed(scene({ ...Lt, lamp: 1 }, G, M)), Lt.night);
   }
 
   /* ---------- Shaders ---------- */
@@ -262,11 +289,12 @@ void main() {
 precision highp float;
 precision highp int;
 uniform sampler2D uPT;   // the plate: height at full press (css px), its slope x and y, signed distance (css px, > 0 inside)
+uniform sampler2D uET;   // the covers of the reel, blurred (the foil mirrors them)
 uniform sampler2D uFT;   // the paper's fine relief, baked at the canvas's pixels
 uniform vec2 uRes;
 uniform float uDpr;
 uniform vec4 uPlate;     // the plate texture's rectangle, css px: x0 y0 w h
-uniform vec4 uAt, uSig;  // the foil's box, the signature's box (css px: x0 y0 x1 y1)
+uniform vec4 uAt;        // the foil's box (css px: x0 y0 x1 y1)
 uniform float uFade;     // the sheet fades into the page under the header (css px)
 uniform float uPress, uFoil, uInk, uDepth, uBev;
 uniform vec3 uSunL, uSunC;   // toward the sun (x right, y down, z up); colour x intensity
@@ -280,12 +308,17 @@ uniform vec3 uLampP, uLampC;  // the lamp: its bulb (css px, z above the sheet),
 uniform vec4 uLampK;          // its reflector throws forward (1/cos^k); the shade's rim cuts the pool: y at the lamp's x, curvature, softness
 uniform float uLampA;
 uniform vec3 uAmb, uRoom;    // the room's bounce; what the foil mirrors overhead
-uniform vec4 uPlaten;        // the platen's footprint (css px: x0 y0 x1 y1)
-uniform vec2 uPlZ;           // its height above the sheet (css px), its weight
-uniform vec3 uPlO;           // its shadow's shift per unit of height (away from the main light), its blur per unit of height
 uniform vec3 uPaper, uDesk, uCoral, uInkC;
 uniform vec3 uExpo;
 uniform float uKnee, uFine, uCockle, uSheen, uRough;
+uniform float uCovK;         // the covers' part in the reflections
+uniform vec2 uCovO, uCovS;   // where they hang (css px), the size of their wall
+uniform float uGoboK;        // below 0: the window's patch as it falls; 0 or 1: none of it, all of it (for the fold)
+uniform float uWipe;         // the foil's passage along the light: 0 to 1 it leaves the sheet, 0 to -1 it is laid on it
+uniform vec4 uWet[24];       // the characters just struck: left, right, baseline (css px), how fresh
+uniform int uWetN;
+uniform float uWetS;         // their size
+uniform vec3 uCovZ;          // a small print mirrors the covers from closer: its centre, how much closer
 out vec4 o;
 ${NOISE}
 vec4 plate(vec2 q) {
@@ -342,7 +375,7 @@ float vis(vec2 p, float h, vec3 L, float tanA) {
   }
   float res = 1e3;
   // fine steps, started on a fixed lattice along the ray so neighbouring pixels sample the wall alike (no stair-steps)
-  float dt = 0.22;
+  float dt = 0.22 * max(1.0, uBev / 7.0);   // a deep impression: longer steps, the wall is as much wider
   t = max(0.0, floor(t / dt) * dt - dt);
   for (int i = 0; i < 48; i++) {
     float hr = h + rise * t;
@@ -375,6 +408,7 @@ float lobe(vec3 n, vec3 L, float rough, float an) {
   float G = (nl / (nl * (1.0 - kk) + kk)) * (nv / (nv * (1.0 - kk) + kk));
   return D * G / (4.0 * nv);
 }
+float lum3(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 // a long shoulder above the knee: the sun's patch keeps its grain instead of burning to white
 vec3 tone(vec3 x) { vec3 k = vec3(uKnee); vec3 u = max(x - k, 0.0); return mix(x, k + u / (1.0 + u / (1.0 - k)), step(k, x)); }
 vec3 enc(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -397,10 +431,20 @@ void main() {
   // the sheet's cockle: long low waves, seen only when the light rakes
   vec3 c1 = gnd(p / 300.0 + 4.7), c2 = gnd(R2 * p / 120.0 + 8.1);
   vec2 gc = uCockle * (c1.yz / 300.0 + 0.4 * (transpose(R2) * c2.yz) / 120.0);
-  float inAt = inBox(p, uAt), inSig = inBox(p, uSig);
-  float rag = gnd(p / 1.4 + 17.0).x;
-  float foil = uFoil * inAt * smoothstep(-0.4, 0.4, s + 0.22 * rag);
-  float ink = uInk * (1.0 - inAt) * (1.0 - inSig) * smoothstep(-0.6, 0.6, s + 0.3 * uBev + 0.1 * rag);
+  float inAt = inBox(p, uAt);
+  // the print's edge: one pixel of the screen, with the faintest tooth of the cotton in it
+  float rag = gnd(p / 2.1 + 17.0).x;
+  float foil = uFoil * inAt * clamp((s + 0.05 * rag) * uDpr + 0.5, 0.0, 1.0);
+  float edge = 0.0;
+  if (uWipe != 0.0 && foil > 0.0) {
+    // it crosses the print along the light, the cotton's tooth breaking its edge
+    vec2 w = (p - uPlate.xy) / uPlate.zw;
+    float front = 0.66 * w.x + 0.34 * w.y + 0.03 * gnd(p / 30.0 + 5.0).x + 0.012 * gnd(p / 5.0 + 9.0).x;
+    float x = front - mix(-0.12, 1.04, abs(uWipe)), k = smoothstep(0.0, 0.09, x);
+    foil *= uWipe > 0.0 ? k : 1.0 - k;
+    edge = 4.0 * k * (1.0 - k);
+  }
+  float ink = uInk * (1.0 - inAt) * clamp((s + 0.1 * uBev + 0.04 * rag) * uDpr * 0.9 + 0.5, 0.0, 1.0);
   // the press flattens the felt; the ink film fills its valleys; the foil irons it down
   float keep = mix(1.0, 0.36, pr);
   keep = mix(keep, 0.5, ink);
@@ -411,17 +455,17 @@ void main() {
   vec3 alb = uPaper * albF * (1.0 - 0.035 * pr);
   // opaque white ink, a little irregular at 1:1: thinner where the felt stands proud, a touch denser at the edges
   float mot = 0.55 * gnd(p / 7.0 + 23.0).x + 0.3 * gnd(R1 * p / 2.4 + 41.0).x;
-  float inkA = ink * clamp(0.94 + 0.06 * mot - 0.1 * smoothstep(0.7, 0.98, feltH) + 0.03 * smoothstep(1.2, 0.2, s), 0.0, 1.0);
-  alb = mix(alb, uInkC, inkA);
+  float inkA = ink * clamp(0.978 + 0.016 * mot - 0.035 * smoothstep(0.75, 0.98, feltH) + 0.02 * smoothstep(1.2, 0.2, s), 0.0, 1.0);
+  // fresh ink is darker, and wet
+  float wet = 0.0;
+  if (inkA > 0.01) for (int i = 0; i < 24; i++) {
+    if (i >= uWetN) break;
+    vec4 c = uWet[i];
+    wet = max(wet, c.w * step(c.x, p.x) * step(p.x, c.y) * step(c.z - 0.98 * uWetS, p.y) * step(p.y, c.z + 0.34 * uWetS));
+  }
+  alb = mix(alb, uInkC * (1.0 - 0.5 * wet * step(lum3(uInkC), 0.3)), inkA);
   vec3 P3 = vec3(p, h);
   float ao = 1.0 - 0.09 * pr * (1.0 - smoothstep(0.0, 2.6 * uBev, s));
-
-  // ---- the platen's shadow, from each light
-  // one soft shadow, cast away from the main light: it sharpens and darkens as the platen comes down
-  float occ = 0.0;
-  if (uPlZ.y > 0.0) occ = uPlZ.y * rectSoft(p - uPlO.xy * uPlZ.x, uPlaten, 18.0 + uPlZ.x * uPlO.z);
-  // a direct light is dimmed more than the sky and the room
-  float occS = min(1.0, 1.5 * occ), occL = occS, occK = occ, occA = occ;
 
   // ---- light
   vec3 E = vec3(0.0), S = vec3(0.0);
@@ -430,13 +474,13 @@ void main() {
   // a window's sky is a broad but directional light: it models the walls like a portrait lit by a window
   float skyN = (0.12 + 0.88 * max(dot(nS, Ls), 0.0)) / (0.12 + 0.88 * Ls.z);
   float skyV = h < -0.02 ? mix(1.0, vis(p, h, Ls, 0.28), 0.75) : 1.0;
-  E += uSkyC * skyFall(p) * skyN * skyV * fineMod(gF, Ls, 0.14) * ao * (1.0 - occK);
+  E += uSkyC * skyFall(p) * skyN * skyV * fineMod(gF, Ls, 0.14) * ao;
   // the room's bounce
-  E += uAmb * ao * (0.8 + 0.2 * nS.z) * (1.0 - occA);
+  E += uAmb * ao * (0.8 + 0.2 * nS.z);
   // the sun through the window
   vec3 sunLit = vec3(0.0);
   if (uSunC.r + uSunC.g + uSunC.b > 0.0) {
-    float g = gobo(p) * (1.0 - occS) * smoothstep(0.0, 0.3, uOpen);
+    float g = uGoboK < 0.0 ? gobo(p) * smoothstep(0.0, 0.3, uOpen) : uGoboK;
     if (g > 0.0005) {
       // in the hollows, a sun lower than 12 deg would leave only thin lit wedges between long shadows (it reads as
       // hatching): the hollows' shadows take the sun at 12 deg at least, the paper keeps the true raking light
@@ -457,52 +501,81 @@ void main() {
     float beam = pow(max(Ll.z, 0.05), -uLampK.x) * smoothstep(yc + uLampK.w, yc - uLampK.w, p.y);
     if (beam > 0.0) {
       float v = vis(p, h, Ll, uLampA);
-      lampLit = uLampC * beam / r2 * v * (1.0 - occL);
+      lampLit = uLampC * beam / r2 * v;
       E += lampLit * max(dot(n, Ll), 0.0) * fineMod(gF, Ll, 0.38);
     }
   }
   // the cotton's sheen (black cotton shows its relief by it), the ink's slight gloss
   vec3 nF = normalize(vec3(-(gm + gc + 0.5 * gF), 1.0));
-  float rough = mix(uRough, 0.64, inkA);
-  float sheen = mix(uSheen, 0.35, inkA);
+  float rough = mix(uRough, mix(0.64, 0.34, wet), inkA);
+  float sheen = mix(uSheen, mix(0.35, 0.22, wet), inkA);
+  // the window, or the lamp, in the wet ink: along its bevels, as they turn to it
+  if (wet > 0.0) {
+    vec3 hv = normalize(normalize(uSkyP - P3) + vec3(0.0, 0.25, 1.0)), hl = normalize(Ll + vec3(0.0, 0.25, 1.0));
+    S += wet * inkA * (9.0 * uSkyC * skyFall(p) * pow(max(dot(nF, hv), 0.0), 34.0) + (dot(lampLit, vec3(1.0)) > 0.0 ? 7.0 * lampLit * pow(max(dot(nF, hl), 0.0), 34.0) : vec3(0.0)));
+  }
   S += sunLit * lobe(nF, uSunL, rough, 0.0) + lampLit * lobe(nF, Ll, rough, 0.0);
   vec3 col = alb * E + 0.04 * sheen * S;
 
   // ---- the foil: a coral metal mirrors the room, the window or the lamp's shade, and the lights themselves
   if (foil > 0.0) {
-    // its micro-surface: a fine grain drawn along the foil's roll (anisotropic), the felt it irons, a sparse glitter
-    vec3 fa = gnd(vec2(p.x / 3.2, p.y / 0.9) + 31.0);
-    vec2 gG = 0.012 * vec2(fa.y / 3.2, fa.z / 0.9);
-    vec2 cell = floor(p * 1.7);
-    vec2 spark = hash(cell + 71.0) > 0.988 ? (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.45 : vec2(0.0);
-    // the foil takes the cotton's felt under it: soft blotches of reflection, the way a foil on cotton looks
-    vec3 nf = normalize(vec3(-(gm + gc + 0.3 * gf + gG), 1.0));
-    vec3 ng = normalize(vec3(-(gm + gc + 0.3 * gf + gG + spark), 1.0));
     // a photograph of a desk is taken from in front of it: the foil mirrors what lies toward the window
     vec3 V = normalize(vec3(0.0, 0.62, 1.0));
-    vec3 R = reflect(-V, nf);
-    // the room as the foil sees it: the ceiling, darker walls; the window itself on the wall beyond the top edge,
-    // its cross softened by the satin finish (more along the roll's grain); the lamp's shade at night
-    vec3 Ws = normalize(uSkyP - P3);
-    float up = 0.45 + 0.55 * smoothstep(-0.2, 1.0, R.z);
-    vec3 env = uRoom * up * (1.0 + 0.8 * dot(R.xy, normalize(Ws.xy + 1e-5)));
-    if (R.y < -0.02) {
-      float t = (uGP.x - P3.y) / R.y;
-      vec2 q = vec2((P3.x + R.x * t - uGX) / uGP.y, (P3.z + R.z * t) / uGP.y);
-      float r = 0.02 + 0.075 * t / uGP.y;
-      vec2 wu = openU();
-      float wv = band(q.x - 0.5 * (wu.x + wu.y), 0.5 * (wu.y - wu.x), 1.8 * r) * band(q.y - 0.5 * (uGW.z + uGW.w), 0.5 * (uGW.w - uGW.z), r);
-      wv *= (1.0 - band(q.x - uGB.x, uGB.y, 1.8 * r)) * (1.0 - band(q.y - uGB.z, uGB.w, r));
-      env += uSkyC * wv * 2.2 * (1.0 - occK);
+    float lit = dot(uRoom, vec3(0.2126, 0.7152, 0.0722));
+    vec3 env = vec3(0.0), spec = vec3(0.0);
+    // four looks inside the pixel: a polished bevel turns so fast that a single one draws saw teeth
+    for (int k = 0; k < 4; k++) {
+      vec2 q = p + (k == 0 ? vec2(-0.125, -0.375) : k == 1 ? vec2(0.375, -0.125) : k == 2 ? vec2(0.125, 0.375) : vec2(-0.375, 0.125)) / uDpr;
+      vec2 gq = uPress * plate(q).yz;
+      float flatK = 1.0 - smoothstep(0.05, 0.6, length(gq));   // the floor of the print, against its walls
+      // the foil lies over the cotton like a skin: long soft swells, a finer orange peel, the felt barely through it
+      vec3 w1 = gnd(q / 34.0 + 31.0), w2 = gnd(R1 * q / 11.0 + 12.0), w3 = gnd(R2 * q / 3.4 + 57.0);
+      vec2 gG = 0.16 * w1.yz / 34.0 + 0.03 * (transpose(R1) * w2.yz) / 11.0 + 0.012 * (transpose(R2) * w3.yz) / 3.4;
+      vec2 gk = gq + gc + (0.35 + 0.65 * flatK) * gG + 0.04 * gf;
+      vec3 nf = normalize(vec3(-gk, 1.0));
+      vec3 R = reflect(-V, nf);
+      // the room as the foil sees it: the ceiling, darker walls; the window itself on the wall beyond the top edge,
+      // its cross softened by the satin finish (more along the roll's grain); the lamp's shade at night
+      vec3 Ws = normalize(uSkyP - P3);
+      float up = 0.45 + 0.55 * smoothstep(-0.2, 1.0, R.z);
+      vec3 e = uRoom * up * (1.0 + 0.8 * dot(R.xy, normalize(Ws.xy + 1e-5)));
+      if (R.y < -0.02) {
+        float t = (uGP.x - P3.y) / R.y;
+        vec2 qw = vec2((P3.x + R.x * t - uGX) / uGP.y, (P3.z + R.z * t) / uGP.y);
+        float r = 0.06 + 0.2 * t / uGP.y;
+        vec2 wu = openU();
+        float wv = band(qw.x - 0.5 * (wu.x + wu.y), 0.5 * (wu.y - wu.x), 1.8 * r) * band(qw.y - 0.5 * (uGW.z + uGW.w), 0.5 * (uGW.w - uGW.z), r);
+        wv *= (1.0 - band(qw.x - uGB.x, uGB.y, 1.8 * r)) * (1.0 - band(qw.y - uGB.z, uGB.w, r));
+        e += uSkyC * wv * 2.2;
+      }
+      if (uLampC.r + uLampC.g + uLampC.b > 0.0) {
+        float aL = acos(clamp(dot(R, Ll), -1.0, 1.0));
+        e += uLampC / dot(uLampP - P3, uLampP - P3) * exp(-aL * aL / 0.07) * 2.6;
+      }
+      // the covers of the reel, hung over the sheet: what the polished foil mirrors, softened along its roll. The metal
+      // keeps its own hue: a cover gives its light, and a part of its colour
+      if (uCovK > 0.0) {
+        vec2 cuv = (uCovZ.xy + (q - uCovZ.xy) * uCovZ.z + R.xy / max(R.z, 0.2) * 420.0 + uCovO) / uCovS;
+        float bl = mix(3.6, 2.7, flatK);
+        vec3 cov = 0.5 * textureLod(uET, cuv, bl).rgb + 0.25 * textureLod(uET, cuv + vec2(0.018, 0.004), bl + 0.5).rgb + 0.25 * textureLod(uET, cuv - vec2(0.018, 0.004), bl + 0.5).rgb;
+        float cl = dot(cov, vec3(0.2126, 0.7152, 0.0722));
+        e = mix(e, e * 0.26 + lit * (0.24 + 3.5 * mix(vec3(cl), cov, 0.7)), uCovK);
+      }
+      env += 0.25 * max(e, 0.0);
+      spec += 0.25 * (sunLit * lobe(nf, uSunL, 0.34, 0.5) + lampLit * lobe(nf, Ll, 0.36, 0.5));
     }
-    if (uLampC.r + uLampC.g + uLampC.b > 0.0) {
-      float aL = acos(clamp(dot(R, Ll), -1.0, 1.0));
-      env += uLampC / dot(uLampP - P3, uLampP - P3) * exp(-aL * aL / 0.05) * 2.6 * (1.0 - occL);
+    // a sparse glitter, only where a light strikes it
+    vec2 cell = floor(p * 1.7);
+    if (hash(cell + 71.0) > 0.991) {
+      vec3 ng = normalize(vec3(-(gm + gc + (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.4), 1.0));
+      spec += 0.5 * (sunLit * lobe(ng, uSunL, 0.3, 0.0) + lampLit * lobe(ng, Ll, 0.32, 0.0));
     }
-    vec3 spec = sunLit * lobe(ng, uSunL, 0.3, 0.7) + lampLit * lobe(ng, Ll, 0.32, 0.7);
+    // a metal's contrast: its darks deeper, its lights kept
+    float eL = dot(env, vec3(0.2126, 0.7152, 0.0722)), pv = 1.05 * lit;
+    env *= pow(max(eL, 1e-4) / max(pv, 1e-4), 0.22);
     // the die squeezes the foil's very edge: a satin, darker rim
-    float rim = 1.0 - 0.22 * smoothstep(1.6, 0.2, s);
-    vec3 fcol = uCoral * (max(env, 0.0) * (1.0 - occA) + spec) * rim;
+    float rim = 1.0 - 0.16 * smoothstep(1.8, 0.0, s);
+    vec3 fcol = uCoral * (env + spec) * rim * (1.0 + 0.5 * edge);   // its lifted edge catches the light
     col = mix(col, fcol, foil);
   }
 
@@ -521,50 +594,80 @@ void main() {
     function edt1(f, n, d, v, z) {
       let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
       for (let q = 1; q < n; q++) {
-        let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-        while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+        const fq = f[q] + q * q;
+        let r = v[k], s = (fq - f[r] - r * r) / (2 * (q - r));
+        while (s <= z[k]) { k--; r = v[k]; s = (fq - f[r] - r * r) / (2 * (q - r)); }
         k++; v[k] = q; z[k] = s; z[k + 1] = INF;
       }
       k = 0;
-      for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+      for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const r = v[k], e = q - r; d[q] = e * e + f[r]; }
     }
-    // distance from each texel to the other side of the outline (Felzenszwalb), with the antialiased edge's sub-texel offset
+    // every pass reads along the rows (a pass down the columns waits for memory, not for the processor)
+    function turn(a, w, h) { const t = new Float32Array(a.length); for (let y = 0; y < h; y++) { const o = y * w; for (let x = 0; x < w; x++) t[x * h + y] = a[o + x]; } return t; }
+    // distance from each texel to the other side of the outline (Felzenszwalb); the edge's texels start from their
+    // coverage, so the outline is placed inside the texel and shallow curves keep no stair
     function dist(a, w, h, inside) {
-      const g = new Float32Array(w * h);
-      for (let i = 0; i < g.length; i++) g[i] = (inside ? a[i] < 0.5 : a[i] >= 0.5) ? 0 : INF;
+      let g = new Float32Array(w * h);
+      for (let i = 0; i < g.length; i++) { const c = inside ? 1 - a[i] : a[i], e = 0.5 - c; g[i] = c >= 1 ? 0 : c <= 0 ? INF : e > 0 ? e * e : 0; }
       const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
-      for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = g[y * w + x]; edt1(f, h, d, v, z); for (let y = 0; y < h; y++) g[y * w + x] = d[y]; }
-      for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = g[y * w + x]; edt1(f, w, d, v, z); for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(d[x]); }
-      for (let i = 0; i < g.length; i++) g[i] = Math.max(0, g[i] + (inside ? a[i] - 0.5 : 0.5 - a[i]));
+      const rows = (w, h) => {
+        for (let y = 0, o = 0; y < h; y++, o += w) {
+          // a row with nothing to measure from keeps its infinity
+          let any = false;
+          for (let x = 0; x < w; x++) { const e = g[o + x]; f[x] = e; if (e < INF) any = true; }
+          if (!any) continue;
+          edt1(f, w, d, v, z);
+          for (let x = 0; x < w; x++) g[o + x] = d[x];
+        }
+      };
+      rows(w, h);
+      g = turn(g, w, h);
+      rows(h, w);
+      g = turn(g, h, w);
+      for (let i = 0; i < g.length; i++) g[i] = Math.sqrt(g[i]);
       return g;
     }
+    // a gaussian along the rows: three running means (the same to the eye, at any radius, for the price of one)
+    function smooth(a, w, h, sig) {
+      const ideal = Math.sqrt(4 * sig * sig + 1);
+      let lo = Math.floor(ideal); if (lo % 2 === 0) lo--;
+      const m = Math.round((12 * sig * sig - 3 * lo * lo - 12 * lo - 9) / (-4 * lo - 4));
+      const line = new Float32Array(w);
+      for (let k = 0; k < 3; k++) {
+        const r = ((k < m ? lo : lo + 2) - 1) / 2, q = 1 / (2 * r + 1);
+        if (r < 1) continue;
+        for (let y = 0, o = 0; y < h; y++, o += w) {
+          for (let x = 0; x < w; x++) line[x] = a[o + x];
+          const first = line[0], last = line[w - 1];
+          let sum = first * (r + 1);
+          for (let x = 0; x < r; x++) sum += x < w ? line[x] : last;
+          for (let x = 0; x < w; x++) { sum += (x + r < w ? line[x + r] : last) - (x - r - 1 >= 0 ? line[x - r - 1] : first); a[o + x] = sum * q; }
+        }
+      }
+    }
     function blur(a, w, h, sig) {
-      const r = Math.ceil(sig * 3), k = [];
-      let sum = 0;
-      for (let i = -r; i <= r; i++) { const x = Math.exp(-(i * i) / (2 * sig * sig)); k.push(x); sum += x; }
-      for (let i = 0; i < k.length; i++) k[i] /= sum;
-      const t = new Float32Array(a.length);
-      for (let y = 0; y < h; y++) { const o = y * w; for (let x = 0; x < w; x++) { let v = 0; for (let j = -r; j <= r; j++) v += k[j + r] * a[o + clampN(x + j, 0, w - 1)]; t[o + x] = v; } }
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let j = -r; j <= r; j++) v += k[j + r] * t[clampN(y + j, 0, h - 1) * w + x]; a[y * w + x] = v; }
+      smooth(a, w, h, sig);
+      const t = turn(a, w, h);
+      smooth(t, h, w, sig);
+      for (let x = 0; x < w; x++) { const o = x * h; for (let y = 0; y < h; y++) a[y * w + x] = t[o + y]; }
     }
     // the bevel's profile across the edge (u: 0 where the paper breaks, 1 on the floor): a clean break at the top, then
     // a curve easing into a soft fillet (a constant ramp shades as a flat grey band, like a drawn outline); the paper pushed
     // aside rises in a low lip just outside the break
     const prof = (u) => { u = clampN(u, 0, 1); const v = 1 - u; return 0.5 * u * u * u * (u * (6 * u - 15) + 10) + 0.5 * (1 - v * v * v); };
-    const { a, tw, th, S, lim, sg } = job;
+    const { a, tw, th, S, lim } = job;
     const din = dist(a, tw, th, true), dout = dist(a, tw, th, false);
     const sd = new Float32Array(tw * th), hh = new Float32Array(tw * th);
     for (let i = 0; i < a.length; i++) sd[i] = clampN((din[i] - dout[i]) / S, -lim, lim);
     // the distance field from a thresholded raster keeps one-texel stairs on shallow curves: the foil's edge and the
     // ink's followed them (a jagged @); smoothed once, every iso-line is a clean curve
-    blur(sd, tw, th, 1.1);
+    blur(sd, tw, th, 1.35);
+    const D = job.depth, bv = job.bev;
     for (let i = 0; i < a.length; i++) {
       const s = sd[i];
-      const px = i % tw, py = (i / tw) | 0;
-      const isSig = sg && px >= sg.x0 && px <= sg.x1 && py >= sg.y0 && py <= sg.y1;
-      const D = isSig ? sg.depth : job.depth, bv = isSig ? sg.bev : job.bev;
+      if (s >= bv) { hh[i] = -D; continue; }
       const lip = (s + 0.75 * bv) / (0.75 * bv);
-      hh[i] = -D * prof(s / bv + 0.5) + 0.04 * D * Math.exp(-lip * lip);
+      hh[i] = (s > -0.5 * bv ? -D * prof(s / bv + 0.5) : 0) + (lip > -3 && lip < 3 ? 0.016 * D * Math.exp(-lip * lip) : 0);
     }
     // a light blur: the distance field keeps sub-texel steps that would streak a raking light
     blur(hh, tw, th, Math.max(1.3, 0.15 * job.bev * S));   // at the bevel's scale: inner corners rounded, no crease
@@ -582,6 +685,15 @@ void main() {
     }
     return { data: out, tw, th, rect: job.rect, key: job.key, id: job.id };
   }
+  let WORKER = null, jobs0 = 0;
+  function plateWorker() {
+    if (!WORKER) {
+      const url = URL.createObjectURL(new Blob([`const computePlate = ${computePlate.toString()};\nself.onmessage = (e) => { const r = computePlate(e.data); self.postMessage(r, [r.data.buffer]); };`], { type: 'text/javascript' }));
+      WORKER = new Worker(url);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    return WORKER;
+  }
   const hasLS = (() => { try { return 'letterSpacing' in document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
   const FONT = (px, wt = 600) => `${wt} ${px}px Onest, "Segoe UI", system-ui, sans-serif`;
   const TRACK = 0.004;   // a hair open: the bevels need room between the letters
@@ -593,14 +705,34 @@ void main() {
     return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent, adv: m.width };
   }
 
-  /* The address (and the proof's signature) drawn at 2x: the coverage the distance field is built from. */
+  /* The @'s drawn box, per pixel of its size, read from its own ink: browsers do not agree on measureText's boxes
+     (Safari's are the font's, not the glyph's). Read once, when the font is there. */
+  let INK = null;
+  function inkBox(loaded) {
+    if (INK && INK.loaded === loaded) return INK;
+    const P = 400, M = 120, N = P + 2 * M;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    x.font = FONT(P); x.fillStyle = '#000';
+    x.fillText('@', M, M + 0.78 * P);
+    const d = x.getImageData(0, 0, N, N).data;
+    const at = (i, j) => d[(j * N + i) * 4 + 3] / 255;
+    // each side to a fraction of a pixel: the strongest coverage of the first row or column that holds ink
+    const side = (n, get) => { for (let i = 0; i < n; i++) { let m = 0; for (let j = 0; j < N; j++) m = Math.max(m, get(i, j)); if (m > 0.04) return i + 1 - m; } return -1; };
+    const l = side(N, (i, j) => at(i, j)), t = side(N, (i, j) => at(j, i)), r = side(N, (i, j) => at(N - 1 - i, j)), b = side(N, (i, j) => at(j, N - 1 - i));
+    if (l < 0) return null;
+    INK = { loaded, l: (M - l) / P, r: (N - r - M) / P, a: (M + 0.78 * P - t) / P, d: (N - b - M - 0.78 * P) / P };
+    return INK;
+  }
+
+  /* The characters drawn large: the coverage the distance field is built from. */
   function rasterPlate(L) {
-    const S = 2;
+    const S = L.size > 260 ? 1.5 : 2;   // a monumental character needs no finer field: the bevel is as much wider
     const pad = Math.ceil(L.bev * 1.6 + 6);
     const B = { x0: L.box.x0, y0: L.box.y0, x1: L.box.x1, y1: L.box.y1 };
-    if (L.sig) { B.x0 = Math.min(B.x0, L.sig.x0); B.y0 = Math.min(B.y0, L.sig.y0); B.x1 = Math.max(B.x1, L.sig.x1); B.y1 = Math.max(B.y1, L.sig.y1); }
     const x0 = Math.floor(B.x0 - pad), y0 = Math.floor(B.y0 - pad);
-    const w = Math.ceil(B.x1 + pad) - x0, h = Math.ceil(B.y1 + pad) - y0;
+    const w = 2 * Math.ceil((B.x1 + pad - x0) / 2), h = 2 * Math.ceil((B.y1 + pad - y0) / 2);   // whole texels at 1.5x
     const tw = w * S, th = h * S;
     const cv = document.createElement('canvas');
     cv.width = tw; cv.height = th;
@@ -609,16 +741,10 @@ void main() {
     x.font = FONT(L.size * S);
     if (hasLS) x.letterSpacing = (TRACK * L.size * S) + 'px';
     for (const ln of L.lines) x.fillText(ln.text, (ln.x - x0) * S, (ln.base - y0) * S);
-    if (L.sig) {
-      x.font = FONT(L.sig.px * S, 500);
-      if (hasLS) x.letterSpacing = (0.01 * L.sig.px * S) + 'px';
-      x.fillText(L.sig.text, (L.sig.x - x0) * S, (L.sig.base - y0) * S);
-    }
     const all = x.getImageData(0, 0, tw, th).data;
     const a = new Float32Array(tw * th);
     for (let i = 0; i < a.length; i++) a[i] = all[i * 4 + 3] / 255;
-    const sg = L.sig ? { x0: (L.sig.x0 - 3 - x0) * S, y0: (L.sig.y0 - 3 - y0) * S, x1: (L.sig.x1 + 3 - x0) * S, y1: (L.sig.y1 + 3 - y0) * S, depth: L.sig.depth, bev: L.sig.bev } : null;
-    return { a, tw, th, S, lim: L.bev * 1.6 + 5, sg, depth: L.depth, bev: L.bev, rect: [x0, y0, w, h] };
+    return { a, tw, th, S, lim: L.bev * 1.6 + 5, depth: L.depth, bev: L.bev, rect: [x0, y0, w, h] };
   }
 
   /* ---------- Materials, per theme ---------- */
@@ -670,7 +796,7 @@ void main() {
     if (el >= 2) skyHue = mix3([0.9, 0.95, 1.09], [0.94, 0.97, 1.05], sstep(4, 30, el));
     else if (el >= -1) skyHue = mix3([1.04, 0.88, 0.98], [0.9, 0.95, 1.09], sstep(-0.5, 2, el));
     else skyHue = mix3([0.44, 0.6, 1.0], [1.04, 0.88, 0.98], sstep(-4.6, -1, el));
-    const lampOn = Lt.mode === 'night' ? 1 : 0;
+    const lampOn = Lt.lamp ? 1 : 0;
 
     // the window: its foot on the wall just beyond the sheet's top, its centre over the sheet's middle
     const unit = Hs, wallY = -0.1 * Hs, xc = W * 0.54;
@@ -692,8 +818,8 @@ void main() {
     // the lamp: a desk lamp beyond the top edge, its reflector throwing the light forward over the sheet, its shade's
     // rim cutting the pool in a soft arc across the lower page
     const lampP = [W * 0.42, -1.25 * Hs, 1.0 * Hs];
-    const cutY = Math.max(G.inkBottom + 0.3 * Hs, 1.0 * Hs);
-    const lampK = [2.4, cutY, 0.3 / Hs, 0.1 * Hs];
+    const cutY = Math.max(G.H + 0.2 * Hs, 1.34 * Hs);
+    const lampK = [1.7, cutY, 0.3 / Hs, 0.1 * Hs];
     const lampFlat = (x, y) => {
       const lv = [lampP[0] - x, lampP[1] - y, lampP[2]];
       const r2 = lv[0] * lv[0] + lv[1] * lv[1] + lv[2] * lv[2], cz = lv[2] / Math.sqrt(r2);
@@ -709,7 +835,7 @@ void main() {
       const k = 1 / L0;
       lampC = lampHue.map((c) => c * k);
       skyC = [0.36, 0.46, 0.78].map((c) => c * 0.1 / fRef);     // the night through the window, faint and cold
-      amb = lampHue.map((c) => c * 0.44);                         // the lamp's light back from the walls
+      amb = lampHue.map((c) => c * 0.36);                         // the lamp's light back from the walls
       room = lampHue.map((c) => c * 0.45);
     } else {
       skyC = skyHue.map((c) => c * skyAbs);
@@ -719,12 +845,6 @@ void main() {
       const iDir = R * skyAbs * fRef / Math.max(Math.sin(elR), 0.07);
       sunC = sunHue.map((c) => c * iDir);
     }
-    // the platen's shadow falls away from the main light: the sun, else the lamp, else the window
-    const cx = (G.box.x0 + G.box.x1) / 2, cy = (G.box.y0 + G.box.y1) / 2;
-    const toward = (P) => { const v = [P[0] - cx, P[1] - cy, P[2]]; const n = Math.hypot(...v); return v.map((c) => c / n); };
-    const dom = lampOn ? toward(lampP) : on > 0.3 ? sunL : toward(skyP);
-    const sh = Math.min(1.6, Math.hypot(dom[0], dom[1]) / Math.max(dom[2], 0.05)) / Math.max(Math.hypot(dom[0], dom[1]), 1e-4);
-    const plO = [-dom[0] * sh, -dom[1] * sh, lampOn ? 0.3 : on > 0.3 ? 0.14 : 0.4];
     const Eref = [0, 1, 2].map((i) => skyC[i] * fRef + amb[i] + (lampOn ? lampC[i] * lampFlat(ref[0], ref[1]) : 0));
     // the exposure brings the top of the sheet to the paper's own tone (it meets the page under the header); the
     // white balance follows the light only in part, so dusk stays blue and the lamp warm
@@ -740,136 +860,223 @@ void main() {
       gw, gb, gp, gx: xc, gpen: pen,
       skyP, skyC, skyF,
       lampP, lampC, lampK, lampA: 0.03,
-      amb, room, expo: ex, plO,
+      amb, room, expo: ex,
     };
   }
 
-  /* ---------- The piste ---------- */
+  /* ---------- The engine, kept ----------
+     The canvas, its context and the compiled programs outlive a visit: made at idle before the first one (prewarm), given
+     to the page when it mounts, taken back when it leaves. No compilation, and no first draw, under the page change. */
+  let POOL = null, FINE = false;   // the engine at rest; whether this GPU draws the sheet at twice a plain screen's pixels
+  const CTX = { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true };
+  function engine() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pe-gl';
+    canvas.width = canvas.height = 4;
+    canvas.setAttribute('aria-hidden', 'true');
+    let gl = null;
+    try { gl = canvas.getContext('webgl2', CTX); } catch (e) { gl = null; }
+    if (!gl) return null;
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const start = (fs) => { const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); return { p, v, f }; };
+    const E = { canvas, gl, par, sheet: start(FS), bake: start(FS_BAKE), U: null, UB: null, failed: false };
+    // compiled in the background when the browser can: asked without blocking; the uniforms are read once
+    E.done = () => {
+      if (E.U) return true;
+      if (E.failed || gl.isContextLost()) { E.failed = true; return true; }
+      if (par && ![E.sheet, E.bake].every((x) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) return false;
+      for (const x of [E.sheet, E.bake]) if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p)); E.failed = true; return true; }
+      const names = (p) => { const m = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); m[u.name] = gl.getUniformLocation(p, u.name); } return m; };
+      E.U = names(E.sheet.p); E.UB = names(E.bake.p);
+      gl.useProgram(E.sheet.p);
+      gl.uniform1i(E.U.uPT, 0); gl.uniform1i(E.U.uFT, 1); gl.uniform1i(E.U.uET, 2);
+      return true;
+    };
+    return E;
+  }
+
+  /* ---------- The page ----------
+     Three states on one sheet: home (the @ in hot foil, the address, the light of the day), letter (the visitor
+     writes, each character is struck into the cotton) and sealed (the sheet folds, the @ seals it). */
+  const OPENERS = [
+    { label: 'A job', subject: 'A role', text: 'Hello Martin,\nI am writing about a role.' },
+    { label: 'A project', subject: 'A project', text: 'Hello Martin,\nI have a project in mind.' },
+    { label: 'A question', subject: 'A question', text: 'Hello Martin,\nI have a question.' },
+  ];
+  let DRAFT = { text: '', subject: '' };   // kept while the visitor moves around the site
+
   function mount(stage) {
     const SITE = window.SITE;
+    const CL = window.ContactLetter || null;
     const { esc, ico } = CK;
     const email = SITE.email;
-    const [user, domain] = email.split('@');
     stage.innerHTML = `
-      <section class="pe" aria-labelledby="peTitle">
+      <section class="pe" data-state="home" aria-labelledby="peTitle">
         <canvas class="pe-gl" aria-hidden="true"></canvas>
         <h1 class="sr" id="peTitle">Contact</h1>
-        <div class="pe-top wrap">
-          <div class="pe-zone">
-            <span class="pe-css" aria-hidden="true"><span>${esc(user)}</span><span><b>@</b>${esc(domain)}</span></span>
-            <p class="pe-ink">
-              <span class="pe-addr" id="peAddr">${esc(email)}</span>
-              <button class="pe-copy" type="button" aria-describedby="peAddr">${ico('copy')}<span data-label>Copy the address</span></button>
-            </p>
+        <div class="pe-home wrap">
+          <div class="pe-at" aria-hidden="true"><span class="pe-css">@</span></div>
+          <div class="pe-side">
+            <p class="pe-ink"><a class="pe-addr" id="peAddr" href="${esc(CK.mailto())}">${esc(email)}</a></p>
+            <p class="pe-acts"><button class="pe-copy" type="button" aria-describedby="peAddr">${ico('copy')}<span data-label>Copy the address</span></button></p>
+            <p class="pe-lead">Tell me what you need, by when, and what you already have. I&nbsp;reply with questions, then a plan.</p>
+            <p class="pe-acts"><button class="btn btn--accent pe-write" type="button">Write on this sheet</button></p>
+            <div class="pe-more">
+              <div class="pe-facts">
+                <p>${esc(SITE.availability)}</p>
+                <p>${esc(SITE.where)}</p>
+                <p>I work in French and English.</p>
+              </div>
+              <ul class="pe-links">${SITE.links.map((l) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${ico('arrow')}</a></li>`).join('')}</ul>
+            </div>
+          </div>
+          <div class="pe-day">
+            <p class="pe-cap" data-caption></p>
+            <div class="pe-dial">
+              <span class="pe-slot"><label class="pe-lab" for="peHour">Move the light</label><button class="pe-now" type="button" hidden>Back to now</button></span>
+              <span class="pe-track"><i></i><i></i><input class="pe-hour" id="peHour" type="range" min="0" max="1435" step="5" aria-label="Move the light, time of day in Metz"></span>
+            </div>
           </div>
         </div>
-        <div class="pe-below wrap">
-          <p class="pe-cap" data-caption></p>
-          <div class="pe-foot">
-            <div class="pe-ask">
-              <p class="pe-lead">Tell me what you need, by when, and what you already have. I&nbsp;reply with questions, then a plan.</p>
-              <a class="btn btn--accent pe-write" href="${esc(CK.mailto())}">Write to me ${ico('arrow')}</a>
-            </div>
-            <div class="pe-facts">
-              <p>${esc(SITE.availability)}</p>
-              <p>${esc(SITE.where)}</p>
-              <p>I work in French and English.</p>
-            </div>
-            <ul class="pe-links">${SITE.links.map((l) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${ico('arrow')}</a></li>`).join('')}</ul>
+        <form class="pe-letter wrap" novalidate hidden>
+          <div class="pe-bar">
+            <div class="pe-open" role="group" aria-label="Start the letter with">${OPENERS.map((o, i) => `<button type="button" data-open="${i}">${esc(o.label)}</button>`).join('')}</div>
+            <button class="pe-back" type="button">Back</button>
+          </div>
+          <div class="pe-page">
+            <label class="sr" for="peText">Your letter to Martin</label>
+            <textarea class="pe-ta" id="peText" maxlength="600" spellcheck="false" autocapitalize="sentences" placeholder="Write here"></textarea>
+            <div class="pe-mirror" aria-hidden="true"></div>
+          </div>
+          <div class="pe-bar pe-bar--end">
+            <p class="pe-note" data-note></p>
+            <button class="btn btn--accent pe-fold" type="submit">Fold and seal</button>
+          </div>
+        </form>
+        <div class="pe-sealed wrap" hidden>
+          <div class="pe-packet" aria-hidden="true"></div>
+          <div class="pe-side">
+            <p class="pe-lead" tabindex="-1" data-sealed><span>Sealed, but not sent yet.</span> <span>Open it in your mail app, or copy it and send it your own way.</span></p>
+            <p class="pe-acts pe-acts--row">
+              <a class="btn btn--accent pe-send" href="${esc(CK.mailto())}">Open in your mail app</a>
+              <button class="btn btn--line pe-copyletter" type="button"><span data-label>Copy the letter</span></button>
+            </p>
+            <p class="pe-acts"><button class="pe-unfold" type="button">Unfold and edit</button></p>
           </div>
         </div>
         <p class="sr" role="status" data-live></p>
       </section>`;
 
     const $ = (s) => stage.querySelector(s);
-    const sec = $('.pe'), zone = $('.pe-zone'), canvas = $('.pe-gl'), ink = $('.pe-ink');
-    const addr = $('.pe-addr');
-    const btn = $('.pe-copy'), label = $('[data-label]'), live = $('[data-live]'), cap = $('[data-caption]'), css = $('.pe-css');
+    const sec = $('.pe');
+    // the engine made ready beforehand, or a new one
+    let E = null;
+    if (QS.get('gl') !== '0') {
+      E = POOL && !POOL.gl.isContextLost() && !POOL.failed ? POOL : engine();
+      POOL = null;
+      if (E) $('.pe-gl').replaceWith(E.canvas);
+    }
+    const canvas = $('.pe-gl');
+    const home = $('.pe-home'), atBox = $('.pe-at'), side = $('.pe-home .pe-side'), css = $('.pe-css'), addr = $('.pe-addr');
+    const btn = $('.pe-copy'), label = $('.pe-copy [data-label]'), live = $('[data-live]'), cap = $('[data-caption]');
+    const hour = $('.pe-hour'), nowBtn = $('.pe-now'), lab = $('.pe-lab'), write = $('.pe-write');
+    const form = $('.pe-letter'), page = $('.pe-page'), ta = $('.pe-ta'), mirror = $('.pe-mirror'), note = $('[data-note]');
+    const sealed = $('.pe-sealed'), packet = $('.pe-packet'), send = $('.pe-send'), copyLetter = $('.pe-copyletter');
     const reduce = () => CK.REDUCE;
     const MESURE = QS.get('mesure') === '1';
 
-    let disposed = false, raf = 0, G = null, plate = null, plateKey = '', bakeT = 0, labelT = 0;
-    let press = 0, light = null, full = true, override = QS.get('heure') || null, visitT = 0;
-    let platenZ = 0, platenW = 0;
+    let disposed = false, raf = 0, G = null, bakeT = 0, labelT = 0;
+    let state = 'home', view = 'at';      // the page's state; what the canvas shows: 'at', 'letter', 'fold'
+    let press = 0, wipe = 0, light = null, full = true, override = QS.get('heure') || null, viewT = null;
     // the shutters: closed at first, opened once the sheet can be drawn (a page change opens them on its cue)
     let openK = 0, opened = false;
     const mountT = performance.now();
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
-    const now = () => (override && instantOf(override)) || Date.now();
+    const offs = [];
+    const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
+    const now = () => viewT !== null ? viewT : (override && instantOf(override)) || Date.now();
 
     /* ----- WebGL ----- */
-    let gl = null, prog = null, progB = null, tex = null, ftex = null, fbo = null, paperKey = '', tq = null, glReady = false, pending = [];
-    const U = {}, UB = {};
+    let gl = null, prog = null, progB = null, U = {}, UB = {}, ftex = null, etex = null, fbo = null, paperKey = '', paper2 = null, tq = null, glReady = false;
+    const plates = { at: null, seal: null }, ptex = {}, plateKey = {}, pendingKey = {};
+    let pressGL = null, fold = null, plain = false;
     let quality = 0;   // 0: density 2; 1: 1.5; 2: 1
     const gpuTimes = [];
     let slowGpu = 0;
     function initGL() {
-      if (QS.get('gl') === '0') return false;
+      if (!E) return false;
+      gl = E.gl;
       // the drawing buffer at its final size from the start: resizing it at the first frame stalls 20 ms, in the motion
-      const sb = sec.getBoundingClientRect(), d0 = Math.min(2, window.devicePixelRatio || 1);
+      const sb = sec.getBoundingClientRect(), d0 = Math.min(2, Math.max(window.devicePixelRatio || 1, FINE ? 2 : 0));
       if (sb.width && sb.height) { canvas.width = Math.round(sb.width * d0); canvas.height = Math.round(sb.height * d0); }
-      try {
-        gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
-      } catch (e) { gl = null; }
-      if (!gl) return false;
-      // the shaders compile in the background when the browser can (KHR_parallel_shader_compile): no long task on the
-      // page; the sheet is drawn once they are ready
-      const par = gl.getExtension('KHR_parallel_shader_compile');
-      const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
-      const start = (fs) => { const p = gl.createProgram(); const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); return { p, v, f }; };
-      pending = [start(FS), start(FS_BAKE)];
-      prog = pending[0].p; progB = pending[1].p;
-      glReady = false;
+      prog = E.sheet.p; progB = E.bake.p;
+      // the sheet is drawn once the programs are ready
       const finish = () => {
         if (disposed || !gl) return;
-        if (par && !pending.every((x) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) { later(finish, 16); return; }
-        for (const x of pending) {
-          if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) {
-            console.error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p));
-            gl = null; openK = 1; stage.classList.add('is-nogl'); placeCss(); return;
-          }
-        }
-        for (const [p, map] of [[prog, U], [progB, UB]]) {
-          const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-          for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i); map[u.name] = gl.getUniformLocation(p, u.name); }
-        }
-        gl.useProgram(prog);
-        gl.uniform1i(U.uPT, 0);
-        gl.uniform1i(U.uFT, 1);
+        if (!E.done()) { later(finish, 16); return; }
+        if (E.failed) { noGL(); return; }
+        U = E.U; UB = E.UB;
         glReady = true;
         if (MESURE) canvas._readyMs = performance.now() - tInit;
         kick(true);
-        if (plate) ready();
+        ready();
       };
-      later(finish, par ? 16 : 0);
-      const params = () => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
+      if (E.U) { U = E.U; UB = E.UB; glReady = true; } else later(finish, E.par ? 16 : 0);
+      const params = (min = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      tex = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      params();
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array([0, 0, 0, -64]));
+      for (const k of ['at', 'seal', 'none']) {
+        ptex[k] = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, ptex[k]);
+        params();
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array([0, 0, 0, -64]));
+      }
       ftex = gl.createTexture();
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, ftex);
       params();
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 128]));
+      // the covers the foil mirrors, hung over the sheet
+      etex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, etex);
+      params(gl.LINEAR_MIPMAP_LINEAR, gl.MIRRORED_REPEAT);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([150, 150, 150, 255]));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      const im = new Image();
+      im.onload = () => {
+        if (disposed || !gl) return;
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, etex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        if (opened && !reduce()) animate(900, (k) => { coverK = easeSoft(k); }); else { coverK = 1; kick(); }
+      };
+      im.src = 'media/contact/reflets.webp';
       fbo = gl.createFramebuffer();
       const tqe = gl.getExtension('EXT_disjoint_timer_query_webgl2');
       if (tqe) tq = { ext: tqe, pending: [] };
-      canvas.addEventListener('webglcontextlost', onLost);
+      on(canvas, 'webglcontextlost', onLost);
       return true;
     }
-    function onLost(e) { if (disposed) return; e.preventDefault(); gl = null; openK = 1; stage.classList.add('is-nogl'); placeCss(); }
+    function noGL() { gl = null; glReady = false; later(() => refit(true), 0); pressGL = null; fold = null; plain = true; openK = 1; canvas.style.opacity = ''; stage.classList.add('is-nogl'); form.classList.add('is-plain'); }
+    function onLost(e) { if (disposed) return; e.preventDefault(); noGL(); if (view === 'fold') showSealed(); }
 
     /* The paper's fine relief, baked at the canvas's pixels (once per size). */
     function bakePaper(cw, ch, d) {
       const key = `${cw}x${ch}@${d}`;
       if (key === paperKey) return;
+      // the sheet of the other density is kept beside this one (a slow device goes from one to the other)
+      const was = { key: paperKey, tex: ftex };
+      if (paper2 && paper2.key === key) { ftex = paper2.tex; paper2 = was; paperKey = key; full = true; return; }
+      if (quality) { if (paper2) gl.deleteTexture(paper2.tex); paper2 = was; ftex = gl.createTexture(); }
+      else if (paper2) { gl.deleteTexture(paper2.tex); paper2 = null; }
       paperKey = key;
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, ftex);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0);
@@ -883,141 +1090,141 @@ void main() {
       gl.uniform1f(UB.uFib, 0.085);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.useProgram(prog);
       full = true;
     }
 
-    /* ----- Layout: the zone above the ink line, the address fitted to it ----- */
+    /* ----- Layout: the @ fitted to its box ----- */
+    let fontsReady = false;
     const mctx = document.createElement('canvas').getContext('2d');
-    function layout() {
-      const b = sec.getBoundingClientRect(), z = zone.getBoundingClientRect(), k = ink.getBoundingClientRect();
-      if (b.width < 10 || z.width < 10) return null;
-      const Z = { x0: z.left - b.left, y0: z.top - b.top, x1: z.right - b.left, y1: z.bottom - b.top };
-      const pt = parseFloat(getComputedStyle(zone).paddingTop) || 0;
-      const area = { x0: Z.x0, x1: Z.x1, y0: Z.y0 + pt, y1: k.top - b.top - clamp(0.06 * (Z.y1 - Z.y0), 22, 48) };
-      const aw = area.x1 - area.x0, ah = Math.max(40, area.y1 - area.y0);
-      const one = z.width >= 860;
-      const texts = one ? [email] : [user, '@' + domain];
-      const P = 100;
-      const ms = texts.map((t) => measure(mctx, t, P));
-      const inkW = Math.max(...ms.map((m) => m.l + m.r));
-      const gap = 0.12 * P;
-      const blockH = ms.reduce((h, m, i) => h + m.a + m.d + (i ? gap : 0), 0);
-      let size = Math.min(aw / inkW * P, ah / blockH * P, 200);
+    // an @ fitted in a rectangle (css px): the plate's description
+    function atLayout(r, left = false) {
+      const P = 1, m = inkBox(fontsReady) || measure(mctx, '@', P);
+      const w = m.l + m.r, h = m.a + m.d;
+      let size = Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h) * P;
       size = Math.floor(size * 4) / 4;
-      const k2 = size / P;
-      let y = area.y0 + (ah - blockH * k2) * 0.86;
-      const lines = [];
-      ms.forEach((m, i) => {
-        if (i) y += gap * k2;
-        const base = y + m.a * k2;
-        lines.push({ text: texts[i], x: area.x0 + m.l * k2, base, top: y, bottom: base + m.d * k2 });
-        y = base + m.d * k2;
-      });
-      // the @: its own box, between the gaps that part it from its neighbours
-      const ln = one ? lines[0] : lines[1];
-      const pre = one ? user : '';
-      const a0 = pre ? measure(mctx, pre, size).adv : 0;
-      const a1 = measure(mctx, pre + '@', size).adv;
-      const at = { x0: ln.x + a0 - (pre ? 0.03 * size : 0.2 * size), x1: ln.x + a1 + 0.03 * size, y0: ln.top - 0.2 * size, y1: ln.bottom + 0.2 * size };
-      // on two lines the box must stop short of the line above, or the foil gilds the feet of « mar » (phone, 2026-11-05):
-      // its top goes halfway between that line's baseline and the top of the @
-      if (!one) at.y0 = Math.max(at.y0, (lines[0].base + ln.base - measure(mctx, '@', size).a) / 2);
-      const box = { x0: area.x0, y0: lines[0].top, x1: area.x0 + inkW * k2, y1: lines[lines.length - 1].bottom };
-      const sig = null;   // the dated proof line was dropped (user, 2026-11-05)
-      const vh = window.innerHeight || b.height;
-      const Hs = clamp(vh - Math.max(0, b.top + (window.scrollY || 0)), 320, Math.max(320, b.height));
+      const k = size / P;
+      const x = left ? r.x0 : (r.x0 + r.x1 - w * k) / 2, y = (r.y0 + r.y1 - h * k) / 2;
+      const ln = { text: '@', x: x + m.l * k, base: y + m.a * k, top: y, bottom: y + h * k };
       return {
-        W: b.width, H: b.height, Hs, zone: Z, size, lines, at, box, one, sig,
-        fadeTop: clamp(Z.y0 + 8, 24, 56), inkBottom: k.bottom - b.top,
-        depth: Math.max(1.2, 0.022 * size), bev: Math.max(2.4, 0.052 * size),
+        size, lines: [ln], box: { x0: x, y0: y, x1: x + w * k, y1: y + h * k },
+        depth: clamp(0.022 * size, 1.2, 13), bev: clamp(0.046 * size, 2.4, 26),
       };
     }
-    const keyOf = (L) => [L.size, L.one, L.sig ? L.sig.text + L.sig.x.toFixed(1) : '', ...L.lines.map((l) => `${l.x.toFixed(2)},${l.base.toFixed(2)}`)].join('|');
-
-    function uploadPlate(p) {
-      if (!gl) return;
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, p.tw, p.th, 0, gl.RGBA, gl.FLOAT, p.data);
-    }
-
-    /* The CSS fallback: the same lines, debossed by inner shadows. */
-    function placeCss() {
-      if (!G || !stage.classList.contains('is-nogl')) return;
-      css.style.fontSize = G.size + 'px';
-      css.style.left = (G.box.x0 - G.zone.x0) + 'px';
-      css.style.top = (G.lines[0].top - G.zone.y0 - 0.2 * G.size) + 'px';
-      css.classList.toggle('is-one', G.one);
+    const keyOf = (L) => [L.size, ...L.lines.map((l) => `${l.x.toFixed(2)},${l.base.toFixed(2)}`)].join('|');
+    function layout() {
+      const b = sec.getBoundingClientRect();
+      if (b.width < 10) return null;
+      const vh = window.innerHeight || b.height;
+      const Hs = clamp(vh - Math.max(0, b.top + (window.scrollY || 0)), 320, Math.max(320, b.height));
+      const top = parseFloat(getComputedStyle(sec).paddingTop) || 0;
+      const g = { W: b.width, H: b.height, Hs, fadeTop: clamp(top * 0.5, 24, 56), at: G ? G.at : null };
+      if (state === 'home' || !g.at) {
+        const a = atBox.getBoundingClientRect();
+        // beside the words, the @ starts on the page's margin; above them, it stands in the middle
+        if (a.width > 10) g.at = atLayout({ x0: a.left - b.left, y0: a.top - b.top, x1: a.right - b.left, y1: a.bottom - b.top }, a.width < 0.7 * b.width && a.right < side.getBoundingClientRect().left);
+      }
+      g.box = (g.at && g.at.box) || { x0: 0, y0: 0, x1: b.width, y1: Hs };
+      // the seal is printed at the middle of the folded letter
+      const sides = b.width / b.height > 1.15;
+      const ph = b.height / 3, pw = sides ? b.width / 3 : b.width, sz = Math.min(ph, pw) * 0.42;
+      g.sides = sides;
+      g.seal = atLayout({ x0: b.width / 2 - sz / 2, y0: b.height / 2 - sz / 2, x1: b.width / 2 + sz / 2, y1: b.height / 2 + sz / 2 });
+      return g;
     }
 
     /* ----- Uniforms ----- */
     let M = null, Mfrom = null, Mk = 1;
     let Lfrom = null, Lk = 1, LU = null;
-    const lerpObj = (a, b, t) => { const o = {}; for (const k in b) o[k] = Array.isArray(b[k]) ? b[k].map((v, i) => mix(a[k][i], v, t)) : mix(a[k], b[k], t); return o; };
-    const platenRect = () => {
-      if (!G) return [0, 0, 0, 0];
-      const m = 0.16 * G.size;
-      return [G.box.x0 - m, G.box.y0 - m, G.box.x1 + m, G.box.y1 + m];
-    };
-
+    let coverK = 0;                                   // the covers' part in the foil's reflections
+    const refl = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, run: false };
+    const mat = () => (Mk < 1 && Mfrom ? lerpObj(Mfrom, M, Mk) : M);
+    function lights(m) {
+      const target = sceneAt(light, G, m);
+      return Lk < 1 && Lfrom ? lerpObj(Lfrom, target, Lk) : target;
+    }
     let renders = 0;
-    function draw() {
-      if (!gl || !G || disposed || !glReady) return;
-      const cap2 = [2, 1.5, 1][quality];
-      const dpr = Math.min(cap2, window.devicePixelRatio || 1);
-      const cw = Math.max(1, Math.round(G.W * dpr)), ch = Math.max(1, Math.round(G.H * dpr));
-      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; full = true; }
-      const d = cw / G.W;
-      bakePaper(cw, ch, d);
+    /* The sheet, lit, into a framebuffer. o: plate texture and rectangle, its depth and bevel, press, foil, ink. */
+    function renderSheet(l, m, cw, ch, d, o) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, o.fb || null);
       gl.viewport(0, 0, cw, ch);
-      const m = Mk < 1 && Mfrom ? lerpObj(Mfrom, M, Mk) : M;
-      const target = scene(light, G, m);
-      const l = Lk < 1 && Lfrom ? lerpObj(Lfrom, target, Lk) : target;
-      LU = l;
-      const pl = platenRect();
-      // a strike changes the plate and the platen's shadow only: redraw their rectangle, keep the rest of the sheet
-      if (!full && plate) {
-        const [x0, y0, w, h] = plate.rect;
-        let r = [x0, y0, x0 + w, y0 + h];
-        if (platenW > 0) {
-          const zz = platenZ;
-          const sx = l.plO[0] * zz, sy = l.plO[1] * zz;
-          const g = 8 + zz * l.plO[2] * 2.2;
-          r = [Math.min(r[0], pl[0] + Math.min(0, sx) - g), Math.min(r[1], pl[1] + Math.min(0, sy) - g), Math.max(r[2], pl[2] + Math.max(0, sx) + g), Math.max(r[3], pl[3] + Math.max(0, sy) + g)];
-        }
-        const sx0 = clamp(Math.floor(r[0] * d) - 2, 0, cw), sx1 = clamp(Math.ceil(r[2] * d) + 2, 0, cw);
-        const sy0 = clamp(Math.floor(ch - r[3] * d) - 2, 0, ch), sy1 = clamp(Math.ceil(ch - r[1] * d) + 2, 0, ch);
-        gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(sx0, sy0, Math.max(0, sx1 - sx0), Math.max(0, sy1 - sy0));
-      } else gl.disable(gl.SCISSOR_TEST);
-      const wasFull = full;
-      full = false;
+      gl.useProgram(prog);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ftex);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, etex);
       const f1 = (n, v) => U[n] && gl.uniform1f(U[n], v);
       const f2 = (n, a, b) => U[n] && gl.uniform2f(U[n], a, b);
       const f3 = (n, v) => U[n] && gl.uniform3f(U[n], v[0], v[1], v[2]);
       const f4 = (n, v) => U[n] && gl.uniform4f(U[n], v[0], v[1], v[2], v[3]);
       f2('uRes', cw, ch);
       f1('uDpr', d);
-      f1('uFade', G.fadeTop);
-      f4('uPlate', plate ? plate.rect : [-10, -10, 1, 1]);
-      const at = (plate && plate.at) || G.at;   // while a resized plate bakes, the old one keeps its own box
-      f4('uAt', [at.x0, at.y0, at.x1, at.y1]);
-      f4('uSig', G.sig ? [G.sig.x0 - 3, G.sig.y0 - 3, G.sig.x1 + 3, G.sig.y1 + 3] : [-9, -9, -8, -8]);
-      f1('uDepth', G.depth); f1('uBev', G.bev); f1('uPress', press);
-      f1('uFoil', sstep(0.0, 0.5, press)); f1('uInk', m.dark * sstep(0.02, 0.45, press));
+      f1('uFade', o.fade === undefined ? G.fadeTop : o.fade);
+      f4('uPlate', o.rect);
+      f4('uAt', o.foil ? [-9, -9, 99999, 99999] : [-99, -99, -98, -98]);
+      f1('uDepth', o.depth); f1('uBev', o.bev); f1('uPress', o.press);
+      f1('uFoil', o.foil ? (o.wipe ? 1 : sstep(0.0, 0.5, o.press)) : 0); f1('uInk', o.ink || 0);
       f3('uSunL', l.sunL); f3('uSunC', l.sunC); f1('uSunA', l.sunA);
       f4('uGW', l.gw); f4('uGB', l.gb); f4('uGP', l.gp); f1('uGX', l.gx); f1('uGPen', l.gpen); f1('uOpen', openK);
       f3('uSkyP', l.skyP); f3('uSkyC', l.skyC); f2('uSkyF', l.skyF[0], l.skyF[1]);
       f3('uLampP', l.lampP); f3('uLampC', l.lampC); f4('uLampK', l.lampK); f1('uLampA', l.lampA);
       f3('uAmb', l.amb); f3('uRoom', l.room); f3('uExpo', l.expo);
-      f4('uPlaten', pl); f2('uPlZ', platenZ, 0.3 * platenW); f3('uPlO', l.plO);
       f3('uPaper', m.paper); f3('uDesk', m.desk); f3('uCoral', m.coral); f3('uInkC', m.ink);
       f1('uKnee', m.knee); f1('uFine', m.fine); f1('uCockle', 1.6); f1('uSheen', m.sheen); f1('uRough', m.rough);
+      f1('uGoboK', o.gobo === undefined ? -1 : o.gobo); const wet = o.wet || [];
+      if (U.uWetN) gl.uniform1i(U.uWetN, wet.length / 4);
+      if (wet.length && U['uWet[0]']) { gl.uniform4fv(U['uWet[0]'], wet); f1('uWetS', LT.size); }
+      f1('uWipe', o.wipe || 0); f3('uCovZ', o.near || [0, 0, 1]);
+      f1('uCovK', coverK); f2('uCovO', refl.x, refl.y); f2('uCovS', clamp(1.05 * G.W, 900, 2200), clamp(1.05 * G.W, 900, 2200) * 0.515);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    const none = () => ({ tex: ptex.none, rect: [-10, -10, 1, 1], depth: 2, bev: 4, press: 0 });
+    const atOpt = () => (plates.at ? { tex: ptex.at, rect: plates.at.rect, depth: plates.at.depth, bev: plates.at.bev, press, foil: true, wipe } : none());
+    function letterOpt() {
+      if (!pressGL || !LT.rect) return none();
+      return { tex: pressGL.texture, rect: LT.rect, depth: LT.depth, bev: LT.bev, press: 1, ink: 1, wet: LT.wet };
+    }
+    // on a plain screen, when the GPU has room, the sheet is drawn at twice its pixels and averaged: cleaner edges
+    let fine = FINE;
+    // a slow device draws fewer pixels while something moves, and all of them once it is still
+    let still = false, stillT = 0;
+    function density() { return Math.min([2, 1.5, 1][still ? 0 : quality], Math.max(window.devicePixelRatio || 1, fine ? 2 : 0)); }
+    function rest() {
+      clearTimeout(stillT);
+      stillT = later(() => { if (!disposed && gl && quality && !still && !anims.size && !refl.run && !LT.busy) { still = true; sheetsStale = true; kick(true); } }, view === 'fold' ? 1200 : 600);
+    }
+    function refine() {
+      const dpr = window.devicePixelRatio || 1;
+      if (fine || disposed || !gl || quality || dpr >= 1.75 || !G || G.W * G.H > 4.2e6) return;
+      const t = gpuTimes.filter((x) => x.full).slice(-24).map((x) => x.ms).sort((a, b) => a - b);
+      if (t.length < 8) return;
+      if (anims.size || refl.run || LT.busy || view === 'fold') { later(refine, 600); return; }
+      if (t[t.length >> 1] * (4 / (dpr * dpr)) < 6) { fine = FINE = true; kick(true); }
+    }
+    function draw() {
+      if (!gl || !G || disposed || !glReady) return;
+      const dpr = density();
+      const cw = Math.max(1, Math.round(G.W * dpr)), ch = Math.max(1, Math.round(G.H * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; full = true; }
+      const d = cw / G.W;
+      bakePaper(cw, ch, d);
+      const m = mat(), l = lights(m);
+      LU = l;
+      const wasFull = full;
+      if (view === 'fold') { drawFold(l, m, cw, ch); full = false; canvas._renders = ++renders; return; }
+      const o = view === 'letter' ? letterOpt() : atOpt();
+      if (view === 'letter') strikeLetter();
+      // what moves stays in the plate's rectangle: the rest of the sheet is kept
+      if (!full && o.rect[2] > 2) {
+        const [x0, y0, w, h] = o.rect;
+        const sx0 = clamp(Math.floor(x0 * d) - 2, 0, cw), sx1 = clamp(Math.ceil((x0 + w) * d) + 2, 0, cw);
+        const sy0 = clamp(Math.floor(ch - (y0 + h) * d) - 2, 0, ch), sy1 = clamp(Math.ceil(ch - y0 * d) + 2, 0, ch);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(sx0, sy0, Math.max(0, sx1 - sx0), Math.max(0, sy1 - sy0));
+      } else gl.disable(gl.SCISSOR_TEST);
+      full = false;
       let q = null;
       if (tq && tq.pending.length < 4) { q = gl.createQuery(); gl.beginQuery(tq.ext.TIME_ELAPSED_EXT, q); }
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (q) { gl.endQuery(tq.ext.TIME_ELAPSED_EXT); tq.pending.push({ q, full: wasFull, px: wasFull ? cw * ch : 0 }); }
+      renderSheet(l, m, cw, ch, d, o);
+      if (q) { gl.endQuery(tq.ext.TIME_ELAPSED_EXT); tq.pending.push({ q, full: wasFull }); }
       canvas._renders = ++renders;
       // read back later, outside the frame: a query read in the frame that issued the draw waits for the GPU
       if (tq && tq.pending.length && !pollT) pollT = later(() => { pollT = 0; pollTimes(); }, 60);
@@ -1036,12 +1243,12 @@ void main() {
         const ns = gl.getQueryParameter(it.q, gl.QUERY_RESULT);
         gl.deleteQuery(it.q);
         if (disjoint) continue;
-        const ms = ns / 1e6 + (MESURE && window.EMPREINTE && window.EMPREINTE.lent ? 20 : 0);
+        const ms = ns / 1e6;
         gpuTimes.push({ ms, full: it.full });
         if (gpuTimes.length > 400) gpuTimes.shift();
         // two heavy full frames in a row (not one stray spike) lower the density one step
         if (it.full) slowGpu = ms > 16 ? slowGpu + 1 : 0;
-        if (slowGpu >= 2 && quality < 2) { quality++; slowGpu = 0; full = true; kick(true); }
+        if (slowGpu >= 2 && (fine || quality < 2)) { if (fine) fine = FINE = false; else quality++; slowGpu = 0; full = true; kick(true); }
       }
       if (tq.pending.length && !pollT) pollT = later(() => { pollT = 0; pollTimes(); }, 60);
     }
@@ -1051,20 +1258,28 @@ void main() {
     const anims = new Set();
     let lastT = 0, slow = 0;
     function animate(dur, fn, done) { const a = { t0: performance.now(), dur, fn, done }; anims.add(a); fn(0); kick(); return a; }
+    const cancel = (a) => { if (a) anims.delete(a); return null; };
     function kick(all) { if (all) full = true; if (!raf && !disposed) raf = requestAnimationFrame(frame); }
     function frame(ts) {
       raf = 0;
+      const t0 = performance.now();
+      const moving = anims.size || refl.run || LT.busy;
+      const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 1 / 60;
       // without GPU timers: frames that keep coming late also lower the density
-      if (!tq && lastT && anims.size) { slow = ts - lastT > 28 ? slow + 1 : 0; if (slow >= 4 && quality < 2) { quality++; slow = 0; full = true; } }
-      lastT = anims.size ? ts : 0;
+      // (the page change itself may hold a few: more of them are asked for then)
+      if (moving && still) { still = false; full = true; sheetsStale = true; }
+      if (!tq && lastT && moving) { slow = ts - lastT > 28 ? slow + 1 : 0; if (slow >= (t0 - mountT < 1600 ? 8 : 4) && quality < 2) { quality++; slow = 0; full = true; } }
+      if (view === 'fold' && lastT && moving) { foldLate = ts - lastT > 25 ? foldLate + 1 : Math.max(0, foldLate - 0.25); if (foldLate >= 5 && foldQ < 2) { foldQ++; foldLate = 0; } }
+      lastT = moving ? ts : 0;
       const t = performance.now();
       for (const a of [...anims]) {
         const k = clamp((t - a.t0) / a.dur, 0, 1);
         a.fn(k);
         if (k >= 1) { anims.delete(a); if (a.done) a.done(); }
       }
+      if (refl.run) glide(dt);
       draw();
-      if (anims.size) kick();
+      if (anims.size || refl.run || LT.busy) kick(); else if (quality && !still) rest();
     }
     const bez = (x1, y1, x2, y2) => (x) => {
       let t = x;
@@ -1076,40 +1291,20 @@ void main() {
       }
       return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
     };
-    const easeDown = bez(0.45, 0, 0.85, 0.6);   // the platen comes down, gathering speed
-    const easeUp = bez(0.2, 0.6, 0.3, 1);       // and lifts away
     const easeSoft = bez(0.22, 0.7, 0.18, 1);
-
-    /* ----- The gesture: the platen's shadow approaches, it strikes, it lifts; the paper settles ----- */
-    // one stroke over k in [0, 1]: z0 the platen's starting height, deep the press at the stroke, from the press before it
-    function stroke(k, z0, deep, from, tc) {
-      if (k < tc) {
-        const u = k / tc;
-        platenZ = z0 * (1 - easeDown(u));
-        platenW = sstep(0, 0.25, u);
-        press = from;
-      } else {
-        const u = (k - tc) / (1 - tc);
-        const up = easeUp(clamp(u / 0.75, 0, 1));
-        platenZ = z0 * 0.8 * up;
-        platenW = 1 - sstep(0.35, 1, u);
-        // the type bites at once, then the sheet takes back a little of it: no rebound
-        press = u < 0.08 ? mix(from, deep, sstep(0, 0.08, u)) : mix(deep, 1, easeSoft((u - 0.08) / 0.92));
-      }
-    }
-    // the platen starts high enough for its shadow to come from the side of the light, softly
-    const z0Of = () => (G ? 0.2 * G.Hs : 120);
-    /* ----- The light comes in: the sheet fades up already printed, then the shutters fold back from the mullion and
-       the sun's panes widen across it, raking the impression into relief (no patch popping in with the first frame,
-       no platen on arrival: the platen is the Copy gesture). Under a page change (transitions.js « contact ») they
-       open on its cue, 300 ms after the click, while the room's shade lifts. */
     const easeOpen = bez(0.55, 0, 0.2, 1);
     const OPEN_MS = 900;
+
+    /* ----- The light comes in: the sheet fades up already printed, then the shutters fold back from the mullion and
+       the sun's panes widen across it (no patch popping in with the first frame). Under a page change
+       (transitions.js « contact ») they open on its cue, 300 ms after the click, while the room's shade lifts. */
     function ready() {
-      if (opened || disposed || (gl && !glReady) || !plate) return;
+      if (opened || disposed || (gl && !glReady) || !fontsReady) return;
       opened = true;
-      if (!gl || reduce() || QS.has('arrivee')) { openK = 1; canvas.style.opacity = ''; kick(true); arrive(); return; }
-      arrived = true; press = 1; platenW = 0; platenZ = 0;
+      later(() => { if (!disposed && gl && CL && CL.warm && !pressGL) CL.warm(gl, 500, idle); }, 1700);
+      later(refine, 2600);
+      press = 1;
+      if (!gl || reduce() || QS.has('arrivee')) { openK = QS.has('arrivee') ? clamp(parseFloat(QS.get('arrivee')) || 0, 0, 1) : 1; canvas.style.opacity = ''; kick(true); return; }
       kick(true);
       canvas.style.transition = 'opacity .6s cubic-bezier(.22, .7, .18, 1)';
       // under a page change the print waits for the page we leave to be gone (never both at once)
@@ -1119,33 +1314,69 @@ void main() {
       const go = () => {
         canvas.style.opacity = '1';
         animate(OPEN_MS, (k) => { openK = easeOpen(k); full = true; }, () => { openK = 1; canvas.style.transition = ''; });
+        print(250);
       };
+      press = 0;
       const wait = mountT + cue - performance.now();
       if (wait > 8) later(go, wait); else go();
     }
-    let arrived = false, arriving = null;
-    function arrive() {
-      if (arrived) return;
-      if (gl && !glReady) return;   // the shaders call it again once they are ready
-      arrived = true;
-      const fixed = QS.has('arrivee') ? clamp(parseFloat(QS.get('arrivee')) || 0, 0, 1) : null;
-      const z0 = z0Of(LU || (G && light ? scene(light, G, M) : null));
-      if (fixed !== null) { stroke(fixed, z0, 1.14, 0, 0.5); if (fixed >= 1) { press = 1; platenW = 0; } kick(true); return; }
-      if (reduce()) { press = 1; platenW = 0; kick(); return; }
-      later(() => {
-        arriving = animate(1050, (k) => stroke(k, z0, 1.14, 0, 0.5), () => { arriving = null; press = 1; platenW = 0; platenZ = 0; });
-      }, 160);
+
+    let toPrint = false;
+    function print(wait) { if (plates.at) gild(wait); else toPrint = true; }
+
+    /* ----- The @ is printed: the die bites the cotton blind, then the foil is laid along the light. It leaves the other
+       way round: the foil lifts off, and the cotton comes back. ----- */
+    function gild(wait, done) {
+      moving = cancel(moving);
+      press = 0; wipe = -1e-3;
+      const T = wait + 1000;
+      moving = animate(T, (k) => {
+        const t = k * T - wait;
+        press = t <= 0 ? 0 : t < 150 ? 1.22 * (t / 150) ** 2 : mix(1.22, 1, easeSoft(clamp((t - 150) / 620, 0, 1)));
+        const w = clamp((t - 70) / 760, 0, 1);
+        wipe = w >= 1 ? 0 : -Math.max(1e-3, w * w * (3 - 2 * w));
+        if (t <= 0) press = 0;
+      }, () => { moving = null; press = 1; wipe = 0; if (done) done(); });
     }
+    function lift(done) {
+      moving = cancel(moving);
+      const p0 = press, T = 600;
+      moving = animate(T, (k) => {
+        const t = k * T;
+        wipe = Math.max(1e-3, sstep(0, 430, t));
+        press = p0 * (1 - sstep(120, 600, t));
+      }, () => { moving = null; press = 0; wipe = 0; done(); });
+    }
+
+    /* ----- The @: struck by a click, and a mirror for the covers of the reel, which glide with the pointer ----- */
     let striking = null;
     function strike() {
-      if (reduce() || !gl || !glReady || !plate) return;
-      if (arriving) { anims.delete(arriving); arriving = null; }
-      if (striking) anims.delete(striking);
-      const from = Math.max(press, 1);
-      // no platen over the sheet (its rectangular shadow read as a box popping up): the type bites once more, at once,
-      // and the cotton settles back
-      striking = animate(480, (k) => { stroke(k, 0, 1.3, from, 0.001); platenW = 0; platenZ = 0; }, () => { striking = null; press = 1; platenW = 0; platenZ = 0; });
+      if (reduce() || !gl || !glReady || !plates.at || view !== 'at' || moving) return;
+      striking = cancel(striking);
+      const from = press, x0 = refl.tx;
+      // the type bites once more, at once, and the cotton settles back; the foil's reflections jump with it
+      striking = animate(620, (k) => {
+        press = k < 0.09 ? mix(from, 1.75, sstep(0, 0.09, k)) : mix(1.75, 1, easeSoft((k - 0.09) / 0.91));
+        refl.y = refl.ty + 70 * (press - 1);
+      }, () => { striking = null; press = 1; });
+      refl.tx = x0;
     }
+    function glide(dt) {
+      const w = 7, step = (p, v, T) => { const c = p - T, e = Math.exp(-w * dt), q = v + w * c; return [T + (c + q * dt) * e, (v - q * w * dt) * e]; };
+      [refl.x, refl.vx] = step(refl.x, refl.vx, refl.tx);
+      if (!striking) [refl.y, refl.vy] = step(refl.y, refl.vy, refl.ty);
+      if (Math.abs(refl.x - refl.tx) + Math.abs(refl.y - refl.ty) < 0.15 && Math.abs(refl.vx) + Math.abs(refl.vy) < 1) refl.run = false;
+    }
+    function onPointer(e) {
+      if (view !== 'at' || !gl || !opened || reduce()) return;
+      const b = sec.getBoundingClientRect();
+      refl.tx = (0.5 - (e.clientX - b.left) / b.width) * 0.62 * Math.min(b.width, 1600);
+      refl.ty = (0.5 - (e.clientY - b.top) / Math.max(1, G ? G.Hs : b.height)) * 320;
+      if (!refl.run) { refl.run = true; kick(); }
+    }
+    on(sec, 'pointermove', onPointer, { passive: true });
+    on(window, 'scroll', () => { if (view === 'at' && gl && opened && !reduce()) { refl.ty = -0.6 * window.scrollY; if (!refl.run) { refl.run = true; kick(); } } }, { passive: true });
+
     function setLabel(text, icon) {
       label.textContent = text;
       const svg = btn.querySelector('svg');
@@ -1154,38 +1385,438 @@ void main() {
     async function onCopy() {
       strike();
       const ok = await CK.copy(email, { select: addr, quiet: true });
-      const show = () => {
-        if (disposed) return;
-        setLabel(ok ? 'Copied' : 'Selected, press Ctrl+C', ok ? 'check' : 'copy');
-        live.textContent = ok ? 'Email address copied.' : 'Address selected: press Ctrl+C to copy.';
-        clearTimeout(labelT);
-        labelT = later(() => { setLabel('Copy the address', 'copy'); live.textContent = ''; }, 2600);
-      };
-      if (reduce() || !gl) show(); else later(show, 60);
+      if (disposed) return;
+      setLabel(ok ? 'Copied' : 'Selected, press Ctrl+C', ok ? 'check' : 'copy');
+      live.textContent = ok ? 'Email address copied.' : 'Address selected: press Ctrl+C to copy.';
+      clearTimeout(labelT);
+      labelT = later(() => { setLabel('Copy the address', 'copy'); live.textContent = ''; }, 2600);
     }
-    btn.addEventListener('click', onCopy);
+    on(btn, 'click', onCopy);
+    let dragged = 0;
+    on(atBox, 'click', () => { if (performance.now() - dragged > 250) onCopy(); });
 
-    /* ----- The light, once a minute: a slow, short transition, then rest ----- */
+    /* ----- The light of the day ----- */
     let lightAnim = null;
     const near = (a, b) => { for (const k in a) { const x = a[k], y = b[k]; if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > 1e-4 * (1 + Math.abs(x[i]))) return false; } else if (Math.abs(x - y) > 1e-4 * (1 + Math.abs(x))) return false; } return true; };
     function updateLight(animated, dur = 1600) {
-      const next = lightAt(now());
-      if (cap.textContent !== next.caption) cap.textContent = next.caption;
+      const t = now(), next = lightAt(t);
+      const text = captionOf(t, next, viewT === null);
+      if (cap.textContent !== text) cap.textContent = text;
       stage.dataset.light = next.mode;
+      const w = wall(t);
+      hour.value = String(w.h * 60 + w.mi);
+      hour.setAttribute('aria-valuetext', `${w.h}:${String(w.mi).padStart(2, '0')} in Metz`);
+      hour.parentNode.style.setProperty('--rise', next.rise.toFixed(4)); hour.parentNode.style.setProperty('--set', next.set.toFixed(4));
+      nowBtn.hidden = viewT === null;
+      lab.classList.toggle('is-off', viewT !== null);
       if (!light || !G || !M) { light = next; kick(true); return; }
-      // nothing to draw when the light has not moved (the lamp at night, a fixed review hour)
-      if (LU && near(scene(next, G, M), LU) && Lk >= 1) { light = next; return; }
+      // nothing to draw when the light has not moved
+      if (LU && near(sceneAt(next, G, M), LU) && Lk >= 1) { light = next; return; }
+      lightAnim = cancel(lightAnim);
+      if (view === 'fold') sheetsStale = true;
       if (animated && !reduce() && LU) {
         Lfrom = LU; Lk = 0; light = next;
-        if (lightAnim) anims.delete(lightAnim);
-        lightAnim = animate(dur, (k) => { Lk = easeSoft(k); full = true; }, () => { Lfrom = null; Lk = 1; lightAnim = null; });
+        lightAnim = animate(dur, (k) => { Lk = easeSoft(k); full = true; if (view === 'fold') sheetsStale = true; }, () => { Lfrom = null; Lk = 1; lightAnim = null; });
       } else { light = next; Lfrom = null; Lk = 1; kick(true); }
     }
     function scheduleMinute() {
-      later(() => { updateLight(true); scheduleMinute(); }, 60000 - (Date.now() % 60000) + 80);
+      later(() => { if (viewT === null) updateLight(true); scheduleMinute(); }, 60000 - (Date.now() % 60000) + 80);
     }
-    function onVisible() { if (document.visibilityState === 'visible') updateLight(true); }
-    document.addEventListener('visibilitychange', onVisible);
+    on(document, 'visibilitychange', () => { if (document.visibilityState === 'visible' && viewT === null) updateLight(true); });
+
+    /* The visitor takes the light and moves it: the slider, or the sheet itself, dragged. Left alone, it goes home. */
+    let homeT = 0, glideBack = null;
+    const base = () => (override && instantOf(override)) || Date.now();
+    function setView(ms) {
+      const w = wall(base()), day0 = instantOf('00:00');
+      glideBack = cancel(glideBack);
+      viewT = clamp(ms, day0, day0 + (24 * 60 - 1) * 60000);
+      if (wall(viewT).d !== w.d) viewT = day0;
+      updateLight(false);
+      clearTimeout(homeT);
+      homeT = later(backToNow, 14000);
+    }
+    function backToNow() {
+      clearTimeout(homeT);
+      if (viewT === null) return;
+      const from = viewT, to = base();
+      const end = () => { glideBack = null; viewT = null; updateLight(false); };
+      if (reduce()) { end(); return; }
+      glideBack = cancel(glideBack);
+      glideBack = animate(1100, (k) => { if (k < 1) { viewT = mix(from, to, easeOpen(k)); updateLight(false); } }, end);
+    }
+    on(hour, 'input', () => setView(instantOf('00:00') + (+hour.value) * 60000));
+    on(nowBtn, 'click', () => { hour.focus({ preventScroll: true }); backToNow(); });
+    let drag = null;
+    on(home, 'pointerdown', (e) => {
+      if (state !== 'home' || e.button !== 0 || e.target.closest('a, button, input, label, p, ul')) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), on: false };
+    });
+    on(home, 'pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.on) {
+        if (Math.abs(dx) < 6) return;
+        drag.on = true;
+        try { home.setPointerCapture(drag.id); } catch (x) { /* the pointer may be gone */ }
+        sec.classList.add('is-drag');
+      }
+      // the patch follows the hand: it crosses the sheet from right to left as the day goes
+      setView(drag.t - (dx / Math.max(320, G ? G.W : 1000)) * 8.5 * 3600000);
+    });
+    const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; if (drag.on) dragged = performance.now(); drag = null; sec.classList.remove('is-drag'); };
+    on(home, 'pointerup', endDrag); on(home, 'pointercancel', endDrag); on(home, 'lostpointercapture', endDrag);
+
+    /* ----- The letter: the characters are laid out by the browser (the mirror has the field's own text box), then
+       struck one by one into the plate ----- */
+    const LT = { hold: 1, wet: [], items: [], ghosts: [], rect: null, depth: 1.4, bev: 2.4, size: 0, S: 2, busy: false, dirty: false, queue: 0 };
+    const segr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
+    const graphemes = (s) => (segr ? [...segr.segment(s)].map((x) => x.segment) : Array.from(s));
+    let fitted = -1;
+    function fitText() {
+      const b = page.getBoundingClientRect();
+      if (b.height < 20) return false;
+      const phone = b.width < 620;
+      const max = phone ? clamp(b.width * 0.086, 24, 40) : clamp(b.width * 0.052, 34, 92), min = phone ? 17 : 22;
+      mirror.textContent = ta.value + '​';
+      let size = max;
+      for (;;) {
+        mirror.style.fontSize = size + 'px';
+        if (mirror.scrollHeight <= b.height + 1 || size <= min) break;
+        size = Math.max(min, size * 0.9);
+      }
+      size = Math.round(size * 2) / 2;
+      mirror.style.fontSize = ta.style.fontSize = size + 'px';
+      fitted = size;
+      return true;
+    }
+    function placeLetter(cascade) {
+      if (!fitText()) return;
+      mirror.scrollTop = 0;
+      const sb = sec.getBoundingClientRect(), pb = page.getBoundingClientRect();
+      const scroll = ta.scrollTop;
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display:inline-block;width:0;height:0';
+      const node = mirror.firstChild, range = document.createRange();
+      range.setStart(node, 0); range.setEnd(node, 1);
+      mirror.insertBefore(probe, node);
+      const asc = probe.getBoundingClientRect().bottom - range.getBoundingClientRect().top;
+      probe.remove();
+      const t = performance.now();
+      const next = [];
+      let i = 0;
+      for (const ch of graphemes(ta.value)) {
+        const a = i; i += ch.length;
+        let r = null;
+        if (ch.trim()) { range.setStart(node, a); range.setEnd(node, i); r = range.getClientRects()[0]; }
+        next.push({ ch, x: r ? r.left - sb.left : 0, base: r ? r.top - sb.top + asc - scroll : 0, w: r ? r.width : 0, size: fitted, t0: 0, vis: !!r });
+      }
+      // what the keystroke changed: the characters before and after it stay struck
+      const old = LT.items;
+      let p = 0;
+      while (p < old.length && p < next.length && old[p].ch === next[p].ch) { next[p].t0 = old[p].t0; p++; }
+      let q = 0;
+      while (q < old.length - p && q < next.length - p && old[old.length - 1 - q].ch === next[next.length - 1 - q].ch) { next[next.length - 1 - q].t0 = old[old.length - 1 - q].t0; q++; }
+      const gone = old.slice(p, old.length - q).filter((x) => x.vis);
+      if (!reduce() && gone.length < 120) LT.ghosts.push(...gone.map((x) => ({ ...x, out: t })));
+      let n = 0;
+      const step = cascade ? 26 : Math.min(26, 300 / Math.max(1, next.length - p - q));
+      for (let j = p; j < next.length - q; j++) next[j].t0 = t + (next[j].vis ? n++ : n) * step;
+      LT.items = next;
+      const pad = 10, x0 = pb.left - sb.left - pad, y0 = pb.top - sb.top - pad;
+      LT.rect = [Math.floor(x0), Math.floor(y0), Math.ceil(pb.width + 2 * pad), Math.ceil(pb.height + 2 * pad)];
+      LT.depth = clamp(0.034 * fitted, 0.9, 2.6); LT.bev = clamp(0.055 * fitted, 1.5, 4.4);
+      LT.S = Math.min(2, 4000 / Math.max(LT.rect[2], LT.rect[3]));
+      LT.dirty = LT.busy = true;
+      note.textContent = ta.value.length > 520 ? `${600 - ta.value.length} characters left` : '';
+      kick();
+    }
+    // a character's press: it bites, then the cotton gives a little of it back
+    const bite = (u) => (u <= 0 ? 0 : u < 0.2 ? 1.45 * sstep(0, 0.2, u) : mix(1.45, 1, easeSoft(clamp((u - 0.2) / 0.8, 0, 1))));
+    function strikeLetter() {
+      if (!pressGL || !LT.rect || !LT.dirty) return;
+      const t = performance.now(), red = reduce();
+      let busy = false;
+      const out = [], wet = [];
+      LT.size = fitted;
+      for (const g of LT.ghosts) { const k = 1 - clamp((t - g.out) / 150, 0, 1); if (k > 0) { busy = true; out.push({ ch: g.ch, x: g.x, base: g.base, size: g.size, k }); } }
+      LT.ghosts = LT.ghosts.filter((g) => t - g.out < 150);
+      for (const it of LT.items) {
+        if (!it.vis) continue;
+        const u = red ? 1 : (t - it.t0) / 260;
+        if (u < 1) busy = true;
+        // it dries in a second
+        if (!red && it.t0 && t > it.t0 && t - it.t0 < 1100 && view === 'letter') { busy = true; wet.push([it.x - 0.04 * it.size, it.x + it.w, it.base, (1 - (t - it.t0) / 1100) ** 1.6, it.t0]); }
+        out.push({ ch: it.ch, x: it.x, base: it.base, size: it.size, k: (red ? 1 : bite(u)) * LT.hold });
+      }
+      if (!pressGL.draw(out, LT.rect, LT.S, LT.depth, LT.bev)) { plain = true; form.classList.add('is-plain'); }
+      LT.wet = wet.sort((a, b) => b[4] - a[4]).slice(0, 24).flatMap((v) => v.slice(0, 4));
+      LT.busy = busy; LT.dirty = busy;
+    }
+    on(ta, 'input', () => { DRAFT.text = ta.value; if (state === 'letter') placeLetter(false); });
+    on(ta, 'scroll', () => { if (state === 'letter') placeLetter(false); });
+    on(ta, 'keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); seal(); } });
+    on(form, 'keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); goHome(); } });
+    form.querySelectorAll('[data-open]').forEach((b) => on(b, 'click', () => {
+      const o = OPENERS[+b.dataset.open], cur = ta.value;
+      const used = OPENERS.find((x) => cur.startsWith(x.text));
+      // the opener replaces another opener; whatever was written after it stays
+      ta.value = (o.text + (used ? cur.slice(used.text.length) : cur.trim() ? '\n' + cur : '')).slice(0, 600);
+      DRAFT = { text: ta.value, subject: o.subject };
+      marks();
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      placeLetter(true);
+    }));
+    function marks() { form.querySelectorAll('[data-open]').forEach((b) => b.setAttribute('aria-pressed', String(OPENERS[+b.dataset.open].subject === DRAFT.subject))); }
+
+    /* ----- From one state to another ----- */
+    let moving = null;
+    function setState(s) {
+      state = s;
+      sec.dataset.state = s;
+      home.hidden = s !== 'home'; form.hidden = s !== 'letter'; sealed.hidden = s !== 'sealed';
+      window.scrollTo(0, 0);
+      refit(true);
+    }
+    function prepareLetter() {
+      if (!gl || !glReady || plain) { plain = true; form.classList.add('is-plain'); return; }
+      if (!CL) { plain = true; form.classList.add('is-plain'); return; }
+      if (!pressGL) pressGL = CL.Press(gl, 500);
+      if (!pressGL) { plain = true; form.classList.add('is-plain'); return; }
+      if (!fold) later(() => idle(() => {
+        if (disposed || !gl || fold || state !== 'letter') return;
+        fold = CL.Fold(gl);
+        if (!fold || !LU || !G) return;
+        foldPace();
+        fold.size(...foldSize(canvas.width, canvas.height));
+        idle(() => { if (!disposed && gl && fold && view === 'letter') { fold.draw(0.5, { ...foldOpts(LU, mat(), canvas.width, canvas.height), dry: true }); sheetsStale = true; } });
+      }), 900);
+    }
+    let waiting = 0;
+    on(window, 'keydown', (e) => { if (e.key === 'Escape' && waiting) { clearTimeout(waiting); waiting = 0; } });
+    function goLetter() {
+      if (state !== 'home' || form.classList.contains('is-coming')) return;
+      // the first seconds of a first visit: the sheet is still being made ready
+      clearTimeout(waiting); waiting = 0;
+      if (gl && !glReady) { waiting = later(goLetter, 40); return; }
+      prepareLetter();
+      ta.value = DRAFT.text;
+      marks();
+      const enter = () => {
+        if (disposed) return;
+        form.classList.remove('is-coming');
+        sec.classList.remove('is-leaving', 'is-back');
+        view = plain ? 'at' : 'letter';
+        press = 0; wipe = 0;
+        LT.items = []; LT.ghosts = []; LT.hold = 1;
+        setState('letter');
+        kick(true);
+        placeLetter(true);
+        keyboard();
+        if (wantHome) { wantHome = false; goHome(); }
+      };
+      backToNow();
+      striking = cancel(striking);
+      if (!gl || reduce()) { enter(); ta.focus({ preventScroll: true }); return; }
+      // the field takes the focus within the click (a phone opens its keyboard only then), unseen under the sheet
+      toPrint = false;
+      form.classList.add('is-coming');
+      form.hidden = false;
+      ta.focus({ preventScroll: true });
+      sec.classList.add('is-leaving');
+      lift(enter);
+    }
+    let wantHome = false;
+    function goHome() {
+      if (form.classList.contains('is-coming')) { wantHome = true; return; }
+      if (state === 'home' || moving) return;
+      const arrive = () => {
+        moving = null;
+        LT.hold = 1;
+        sec.classList.remove('is-leaving', 'is-folding');
+        view = 'at'; press = 0; wipe = 0;
+        if (gl && !reduce()) sec.classList.add('is-back');
+        setState('home');
+        write.focus({ preventScroll: true });
+        if (!gl || reduce()) { press = 1; kick(true); return; }
+        full = true;
+        gild(60);
+        later(() => sec.classList.remove('is-back'), 1200);
+      };
+      if (!gl || reduce() || view !== 'letter') { arrive(); return; }
+      // the cotton lets go of the letters, and the page of its words
+      sec.classList.add('is-folding');
+      moving = animate(280, (k) => { LT.hold = 1 - sstep(0, 1, k); LT.dirty = true; }, arrive);
+    }
+    // a phone's keyboard covers the bottom of the sheet: the letter's own room shrinks to what is left
+    const vv = window.visualViewport;
+    let kb = 0;
+    function keyboard() {
+      let h = 0;
+      if (vv && state === 'letter' && vv.scale < 1.05) { h = Math.round(window.innerHeight - vv.height - vv.offsetTop); if (h < 90) h = 0; }
+      if (h === kb) return;
+      kb = h;
+      form.style.setProperty('--kb', kb + 'px');
+      if (state === 'letter') placeLetter(false);
+    }
+    if (vv) { on(vv, 'resize', keyboard); on(vv, 'scroll', keyboard); }
+    on(write, 'click', goLetter);
+    on($('.pe-back'), 'click', goHome);
+
+    /* ----- The fold ----- */
+    let foldK = 0, sealK = 0, sheetsStale = true, sealDone = -1;
+    const mailHref = () => `mailto:${email}?subject=${encodeURIComponent(DRAFT.subject || 'A letter from your portfolio')}&body=${encodeURIComponent(ta.value.trim().replace(/\n/g, '\r\n'))}`;
+    function foldTo() {
+      // the packet's box, measured where the sealed state will show it
+      const was = [home.hidden, form.hidden, sealed.hidden];
+      home.hidden = form.hidden = true; sealed.hidden = false;
+      const b = sec.getBoundingClientRect(), r = packet.getBoundingClientRect();
+      [home.hidden, form.hidden, sealed.hidden] = was;
+      const pw = G.sides ? G.W / 3 : G.W, ph = G.H / 3;
+      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, s: Math.min(G.sides ? 1.1 : 1, r.width / pw, r.height / ph) };
+    }
+    let foldTarget = null;
+    // the fold keeps six sheets in memory and casts its shadows: bounded on a large screen, smaller on a slow GPU (its
+    // first full frames told, or its late ones)
+    let foldQ = 0, foldLate = 0;
+    const FOLD_PX = [5.2e6, 2.6e6, 1.4e6];
+    function foldSize(cw, ch) { const r = Math.min(1, Math.sqrt(FOLD_PX[foldQ] / (cw * ch))); return [2 * Math.round(cw * r / 2), 2 * Math.round(ch * r / 2)]; }
+    function foldPace() {
+      const t = gpuTimes.filter((x) => x.full).slice(-30).map((x) => x.ms).sort((a, b) => a - b), m = t.length > 4 ? t[t.length >> 1] : 0;
+      foldQ = Math.max(foldQ, quality, m > 9 ? 2 : m > 5 ? 1 : 0);
+    }
+    function foldOpts(l, m, cw, ch) {
+      // the light that casts: the sun (never lower than 27 degrees here, or a flap's shadow would cross the room), or the lamp
+      const s = l.sunL, night = light.night, z = Math.max(s[2], 0.5), n1 = Math.hypot(s[0], s[1], z), pl = plates.seal;
+      const lv = [l.lampP[0] - G.W / 2, l.lampP[1] - G.H / 2, l.lampP[2]], ln = Math.hypot(...lv);
+      const L = [0, 1, 2].map((i) => mix([s[0], s[1], z][i] / n1, lv[i] / ln, night)), lz = Math.max(L[2], 0.5), far = Math.hypot(L[0], L[1]) / lz, kl = Math.min(1, 1.3 / Math.max(far, 1e-3)) / lz;
+      return {
+        W: G.W, H: G.H, cw, ch, sides: G.sides, to: foldTarget || { x: G.W / 2, y: G.H / 2, s: 1 }, thud, die, dieR: pl ? Math.max(pl.rect[2], pl.rect[3]) : 0,
+        win: { gw: l.gw, gb: l.gb, gp: l.gp, gx: l.gx, gpen: l.gpen, open: openK },
+        sun: [L[0], L[1], Math.max(L[2], 0.2)], sky: [0, -0.6, 0.8], slant: [L[0] * kl, L[1] * kl], lamp: night,
+        seal: pl && sealK > 0 ? [pl.rect[2] / 2 - 3, pl.rect[3] / 2 - 3] : [0, 0], dark: m.dark > 0.5,
+      };
+    }
+    let thud = 0, sealW = 0, die = 0;                 // the seal's blow on the packet, its foil's passage, the die coming down
+    function drawFold(l, m, cw, ch) {
+      const [fw, fh] = foldSize(cw, ch), d = fw / G.W;
+      if (fold.size(fw, fh)) sheetsStale = true;
+      gl.disable(gl.SCISSOR_TEST);
+      if (sheetsStale) {
+        LT.dirty = true;
+        strikeLetter();
+        for (const k of [0, 1]) {
+          renderSheet(l, m, fw, fh, d, { ...letterOpt(), fb: fold.target('front' + k), fade: 1, gobo: k });
+          renderSheet(l, m, fw, fh, d, { ...none(), fb: fold.target('desk' + k), fade: 1, gobo: k });
+        }
+        sheetsStale = false; sealDone = -1;
+      }
+      const pl = plates.seal, mark = sealK + 10 * sealW;
+      if (sealDone !== mark && pl && sealK > 0) {
+        // the seal only: the rest of these two sheets is never read
+        const [x0, y0, w, h] = pl.rect;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.max(0, Math.floor(x0 * d) - 2), Math.max(0, Math.floor(fh - (y0 + h) * d) - 2), Math.ceil(w * d) + 4, Math.ceil(h * d) + 4);
+        for (const k of [0, 1]) renderSheet(l, m, fw, fh, d, { tex: ptex.seal, rect: pl.rect, depth: pl.depth, bev: pl.bev, press: sealK, foil: true, wipe: sealW, near: [G.W / 2, G.H / 2, 3.4], fb: fold.target('back' + k), fade: 1, gobo: k });
+        gl.disable(gl.SCISSOR_TEST);
+        sealDone = mark;
+      }
+      fold.draw(foldK, foldOpts(l, m, cw, ch));
+    }
+    function showSealed() {
+      sec.classList.remove('is-folding');
+      send.href = mailHref();
+      setState('sealed');
+      const p = $('[data-sealed]');
+      p.focus({ preventScroll: true });
+      live.textContent = 'Letter sealed, not sent yet.';
+    }
+    function seal() {
+      if (state !== 'letter' || moving) return;
+      if (!ta.value.trim()) { ta.focus(); note.textContent = 'Write a line first.'; live.textContent = 'Write a line first.'; return; }
+      DRAFT.text = ta.value;
+      ta.blur();
+      if (!plain && gl && !fold && CL) fold = CL.Fold(gl);
+      if (plain || !gl || !fold) { showSealed(); return; }
+      foldPace();
+      foldLate = 0;
+      foldTarget = foldTo();
+      for (const it of LT.items) it.t0 = 0;
+      LT.ghosts = [];
+      sheetsStale = true; sealK = 0; foldK = 0;
+      view = 'fold';
+      if (reduce()) { foldK = 1; sealK = 1; showSealed(); kick(true); return; }
+      sealW = die = thud = 0;
+      sec.classList.add('is-folding');
+      moving = animate(G.sides ? 3100 : 2500, (k) => { foldK = k; full = true; }, () => { foldK = 1; showSealed(); stamp(); });
+    }
+    // the die comes down (its shadow first), strikes the packet blind, and the foil is laid along the light
+    function stamp() {
+      const T = 1080, hit = 170;
+      moving = animate(T, (k) => {
+        const t = k * T;
+        die = t < hit ? (t / hit) ** 1.6 : 1 - sstep(hit, hit + 120, t);
+        sealK = t < hit ? 0.0021 * (t > 0) : t < hit + 55 ? 1.45 * sstep(hit, hit + 55, t) : mix(1.45, 1, easeSoft(clamp((t - hit - 55) / 520, 0, 1)));
+        thud = t < hit ? 0 : t < hit + 55 ? sstep(hit, hit + 55, t) : 1 - easeSoft(clamp((t - hit - 55) / 420, 0, 1));
+        const w = clamp((t - hit - 60) / 620, 0, 1);
+        sealW = t < hit + 60 ? -1e-3 : w >= 1 ? 0 : -Math.max(1e-3, w * w * (3 - 2 * w));
+        full = true;
+      }, () => { sealK = 1; sealW = die = thud = 0; moving = null; });
+    }
+    // seen already, or in a hurry: a click or a key ends the fold at once, without cutting it
+    function hurry() {
+      const a = moving;
+      if (!a || !sec.classList.contains('is-folding') || a.hurried) return;
+      const t = performance.now();
+      if (t - a.t0 < 260) return;   // the gesture that started it is not over
+      const k = clamp((t - a.t0) / a.dur, 0, 0.999), left = a.dur * (1 - k);
+      if (left < 420) return;
+      a.hurried = true;
+      a.dur = 420 / (1 - k); a.t0 = t - k * a.dur;
+    }
+    on(sec, 'pointerdown', hurry);
+    on(document, 'keydown', (e) => { if (!e.repeat && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') && sec.classList.contains('is-folding') && moving) { e.preventDefault(); hurry(); } });
+    on(form, 'submit', (e) => { e.preventDefault(); seal(); });
+    function unfold() {
+      if (state !== 'sealed') return;
+      moving = cancel(moving);
+      const back = () => {
+        moving = null;
+        view = plain ? 'at' : 'letter';
+        press = 0;
+        sec.classList.remove('is-folding');
+        sealK = sealW = 0;
+        setState('letter');
+        kick(true);
+        placeLetter(false);
+        for (const it of LT.items) it.t0 = 0;
+        ta.focus({ preventScroll: true });
+      };
+      if (plain || !gl || !fold || reduce()) { back(); return; }
+      sealed.hidden = true;
+      sec.classList.add('is-folding');
+      const s0 = sealK, T = G.sides ? 2100 : 1800;
+      die = thud = 0;
+      moving = animate(T, (k) => {
+        const t = k * T;
+        sealW = t < 300 ? Math.max(1e-3, sstep(0, 300, t)) : 1;
+        sealK = s0 * (1 - sstep(140, 380, t));
+        // it opens the way it closed, the other way round, a little faster than it was folded
+        const u = clamp((t - 260) / (T - 260), 0, 1);
+        foldK = 1 - (u < 0.5 ? 0.5 * (2 * u) ** 1.35 : 1 - 0.5 * (2 - 2 * u) ** 1.5);
+        full = true;
+      }, () => { sealW = 0; back(); });
+    }
+    on($('.pe-unfold'), 'click', unfold);
+    on(copyLetter, 'click', async () => {
+      const sp = copyLetter.querySelector('[data-label]');
+      const ok = await CK.copy(`${ta.value.trim()}\n\n${email}`, { quiet: true });
+      if (disposed) return;
+      sp.textContent = ok ? 'Copied' : 'Copy failed';
+      live.textContent = ok ? 'Letter copied, with my address under it.' : 'The browser refused the copy.';
+      later(() => { sp.textContent = 'Copy the letter'; }, 2600);
+    });
 
     /* ----- Review: force an hour of the day (kept in memory: the artifact keeps only the #hash) ----- */
     function setHeure(v) {
@@ -1193,7 +1824,7 @@ void main() {
       updateLight(true, 1100);
       return override;
     }
-    window.EMPREINTE = { setHeure, get heure() { return override; }, open: () => openK };
+    window.EMPREINTE = { setHeure, get heure() { return override; }, open: () => openK, get etat() { return { state, view, plain, size: fitted, items: LT.items.length, quality, foldK, sealK }; } };
     if (MESURE) {
       // GPU cost of n frames, full sheet or the plate only (ms per frame)
       window.EMPREINTE.mesure = async (n = 30, all = true) => {
@@ -1202,7 +1833,7 @@ void main() {
         gl.finish();
         gl.beginQuery(tq.ext.TIME_ELAPSED_EXT, q);
         const keepTq = tq; tq = null;
-        for (let i = 0; i < n; i++) { full = all; draw(); }
+        for (let i = 0; i < n; i++) { full = all; if (view === 'fold') sealDone = -1; draw(); }
         tq = keepTq;
         gl.endQuery(tq.ext.TIME_ELAPSED_EXT);
         for (let i = 0; i < 200; i++) {
@@ -1212,98 +1843,90 @@ void main() {
         const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
         return { ms: ns / 1e6 / n, w: canvas.width, h: canvas.height, disjoint: gl.getParameter(tq.ext.GPU_DISJOINT_EXT) };
       };
-      // GPU cost of baking the paper once (ms)
-      window.EMPREINTE.mesureBake = async () => {
-        if (!gl || !tq) return null;
-        const q = gl.createQuery();
-        gl.finish();
-        gl.beginQuery(tq.ext.TIME_ELAPSED_EXT, q);
-        paperKey = '';
-        bakePaper(canvas.width, canvas.height, canvas.width / G.W);
-        gl.endQuery(tq.ext.TIME_ELAPSED_EXT);
-        for (let i = 0; i < 200; i++) {
-          await new Promise((r) => requestAnimationFrame(r));
-          if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
-        }
-        return gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
-      };
-      window.EMPREINTE.press = (v, z = 0, w = 0) => { press = v; platenZ = z; platenW = w; full = true; draw(); };
-      // one frame of the arrival (which = 'a') or of the strike ('f') at k in [0, 1], for frame-by-frame films
-      window.EMPREINTE.geste = (k, which = 'a') => {
-        anims.clear();
-        if (which === 'a') stroke(k, z0Of(LU), 1.14, 0, 0.5); else stroke(k, 0.5 * z0Of(LU), 1.3, 1, 0.36);
-        full = true; draw();
-      };
+      // one frame of the fold at k, for frame-by-frame films
+      window.EMPREINTE.poincon = (d, s, w) => { die = d; sealK = s; sealW = w; thud = 0; full = true; draw(); };
+      window.EMPREINTE.pli = (k, s = 0) => { sealW = die = thud = 0; if (!fold) fold = CL.Fold(gl); moving = cancel(moving); if (view !== 'fold') { foldTarget = foldTo(); view = 'fold'; sheetsStale = true; for (const it of LT.items) it.t0 = 0; sec.classList.add('is-folding'); } foldK = k; sealK = s; full = true; draw(); };
     }
 
     /* ----- Theme: the paper changes with the page, at the page's pace ----- */
-    const offTheme = CK.onTheme(() => {
+    offs.push(CK.onTheme(() => {
       const next = material(stage);
-      if (reduce() || !M) { M = next; Mfrom = null; Mk = 1; kick(true); return; }
+      const stale = () => { if (view === 'fold') sheetsStale = true; };
+      if (reduce() || !M) { M = next; Mfrom = null; Mk = 1; stale(); kick(true); return; }
       Mfrom = Mk < 1 && Mfrom ? lerpObj(Mfrom, M, Mk) : M;
       M = next; Mk = 0;
-      animate(500, (k) => { Mk = easeSoft(k); full = true; }, () => { Mfrom = null; Mk = 1; });
-    });
+      animate(500, (k) => { Mk = easeSoft(k); full = true; stale(); }, () => { Mfrom = null; Mk = 1; stale(); kick(true); });
+    }));
 
-    /* ----- The plate's distance field is computed in a worker: the page never blocks on it ----- */
-    let worker = null, workerUrl = '', jobId = 0, pendingKey = '', jobT0 = 0;
-    const atOf = new Map();
+    /* ----- The plates' distance fields are computed in a worker: the page never blocks on them ----- */
+    let worker = null;
+    const jobs = new Map();
     try {
-      workerUrl = URL.createObjectURL(new Blob([`const computePlate = ${computePlate.toString()};\nself.onmessage = (e) => { const r = computePlate(e.data); self.postMessage(r, [r.data.buffer]); };`], { type: 'text/javascript' }));
-      worker = new Worker(workerUrl);
-      worker.onmessage = (e) => { if (!disposed && e.data.id === jobId) { e.data.t0 = jobT0; applyPlate(e.data); } };
-      worker.onerror = () => { worker = null; pendingKey = ''; if (!disposed) refit(true); };
+      worker = plateWorker();
+      worker.onmessage = (e) => { if (!disposed) applyPlate(e.data); };
+      worker.onerror = () => { worker = WORKER = null; for (const k in pendingKey) pendingKey[k] = ''; if (!disposed) refit(true); };
     } catch (e) { worker = null; }
     function applyPlate(r) {
-      pendingKey = '';
-      plate = r; plateKey = r.key;
-      plate.at = atOf.get(r.id) || (G && G.at); atOf.clear();
-      if (MESURE) { canvas._bakeMs = performance.now() - r.t0; canvas._worker = !!worker; }
-      uploadPlate(plate);
+      const j = jobs.get(r.id);
+      jobs.delete(r.id);
+      if (!j || pendingKey[j.kind] !== r.key) return;   // a newer layout is on its way
+      pendingKey[j.kind] = ''; plateKey[j.kind] = r.key;
+      plates[j.kind] = { rect: r.rect, depth: j.depth, bev: j.bev };
+      if (MESURE) canvas._bakeMs = performance.now() - j.t0;
+      if (gl) {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, ptex[j.kind]);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, r.tw, r.th, 0, gl.RGBA, gl.FLOAT, r.data);
+      }
+      if (j.kind === 'seal') sealDone = -1;
       kick(true);
-      ready();
+      if (j.kind === 'at' && toPrint) { toPrint = false; if (view === 'at' && state === 'home' && !moving) gild(0); }
     }
-    function bakeNow() {
-      if (disposed || !G) return;
-      const key = keyOf(G);
-      if (key === plateKey || key === pendingKey) return;
-      const job = rasterPlate(G);
-      job.key = key; job.id = ++jobId;
-      atOf.set(job.id, G.at);   // the foil's box goes with the plate it gilds, not with a newer layout
-      const t0 = performance.now();
-      if (worker) { pendingKey = key; worker.postMessage(job, [job.a.buffer]); jobT0 = t0; }
-      else { const r = computePlate(job); r.t0 = t0; applyPlate(r); }
+    function bake(kind) {
+      const L = G && G[kind];
+      if (disposed || !L) return;
+      const key = keyOf(L);
+      if (key === plateKey[kind] || key === pendingKey[kind]) return;
+      const job = rasterPlate(L);
+      job.key = key; job.id = ++jobs0;
+      pendingKey[kind] = key;
+      jobs.set(job.id, { kind, depth: L.depth, bev: L.bev, t0: performance.now() });
+      if (worker) worker.postMessage(job, [job.a.buffer]); else applyPlate(computePlate(job));
     }
 
-    /* ----- Resize: refit at once, rebake the plate when the size settles ----- */
-    let fontsReady = false;
+    /* ----- Resize: refit at once, rebake the plates when the size settles ----- */
     function refit(immediate) {
       const L = layout();
       if (!L) return;
+      const moved = !G || G.W !== L.W || G.H !== L.H;
       G = L;
-      placeCss();
-      if (!fontsReady) { kick(true); return; }
-      const key = keyOf(L);
-      if (key !== plateKey) {
+      if (G.at && !gl) {
+        // the plain @ stands exactly where the printed one would
+        mctx.font = FONT(1000);
+        const f = mctx.measureText('@'), up = (f.fontBoundingBoxAscent || 970) / 1000, dn = (f.fontBoundingBoxDescent || 305) / 1000, ln = G.at.lines[0], z = G.at.size;
+        css.style.cssText = `font-size:${z}px;left:${ln.x.toFixed(2)}px;top:${(ln.base - z * (0.5 + (up - dn) / 2)).toFixed(2)}px`;
+      }
+      if (moved && state === 'letter') placeLetter(false);
+      if (moved && view === 'fold') { foldTarget = foldTo(); sheetsStale = true; }
+      if (fontsReady && gl) {
         clearTimeout(bakeT);
-        if (immediate || !plate) bakeNow(); else { bakeT = later(bakeNow, 160); kick(true); }
-      } else kick(true);
+        const go = () => { bake('at'); if (state !== 'home') bake('seal'); };
+        if (immediate || !plates.at) go(); else bakeT = later(go, 160);
+      }
+      kick(true);
     }
     const ro = new ResizeObserver(() => refit(false));
 
     /* ----- Start ----- */
-    visitT = now();
     M = material(stage);
     const tInit = performance.now();
-    if (!initGL()) { stage.classList.add('is-nogl'); openK = 1; }
+    if (!initGL()) noGL();
     else if (!reduce() && !QS.has('arrivee')) canvas.style.opacity = '0';   // until the sheet and its print are ready
     if (MESURE) canvas._initMs = performance.now() - tInit;
     G = layout();
     updateLight(false);
-    placeCss();
-    const tDraw = performance.now();
-    draw();
-    if (MESURE) canvas._firstDrawMs = performance.now() - tDraw;
+    refit(false);
     ro.observe(sec);
     scheduleMinute();
     Promise.race([
@@ -1313,6 +1936,7 @@ void main() {
       if (disposed) return;
       fontsReady = true;
       refit(true);
+      ready();
     });
 
     return () => {
@@ -1323,17 +1947,20 @@ void main() {
       for (const t of timers) clearTimeout(t);
       timers.clear();
       ro.disconnect();
-      offTheme();
-      document.removeEventListener('visibilitychange', onVisible);
-      btn.removeEventListener('click', onCopy);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      if (worker) worker.terminate();
-      if (workerUrl) URL.revokeObjectURL(workerUrl);
+      offs.forEach((f) => f());
+      if (worker) worker.onmessage = worker.onerror = null;
       if (window.EMPREINTE && window.EMPREINTE.setHeure === setHeure) delete window.EMPREINTE;
       if (gl) {
-        try { gl.deleteTexture(tex); gl.deleteTexture(ftex); gl.deleteFramebuffer(fbo); gl.deleteProgram(prog); gl.deleteProgram(progB); } catch (e) { /* the context may be gone */ }
-        const lose = gl.getExtension('WEBGL_lose_context');
-        if (lose) lose.loseContext();
+        try {
+          if (pressGL) pressGL.dispose();
+          if (fold) fold.dispose();
+          Object.values(ptex).forEach((t) => gl.deleteTexture(t));
+          gl.deleteTexture(ftex); if (paper2) gl.deleteTexture(paper2.tex); gl.deleteTexture(etex); gl.deleteFramebuffer(fbo);
+          if (tq) tq.pending.forEach((x) => gl.deleteQuery(x.q));
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          // the engine goes back to its place, at its smallest (the page we leave may still show its last image)
+          if (!gl.isContextLost()) { const keep = E; setTimeout(() => { keep.canvas.remove(); keep.canvas.style.cssText = ''; keep.canvas.width = keep.canvas.height = 4; if (!POOL) POOL = keep; else { const x = keep.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }, 2500); }
+        } catch (e) { /* the context may be gone */ }
       }
       gl = null;
     };
@@ -1346,39 +1973,46 @@ void main() {
       return mount(main.firstElementChild);
     },
     // for the page change (transitions.js « contact »): the scene of the moment, and how far the shutters are open
-    mood() { const el = document.querySelector('.page-contact'); return (el && el.dataset.light) || 'day'; },
+    mood() { const el = document.querySelector('.page-contact'); const l = (el && el.dataset.light) || 'day'; return l === 'night' ? 'evening' : l; },
     openK() { return window.EMPREINTE && window.EMPREINTE.open ? window.EMPREINTE.open() : 1; },
   };
-  /* The first visit to Contact would compile its shaders while the page changes (a frame of 25 ms in the motion).
-     Compiled once beforehand at idle, in a throwaway context, they come from the browser's shader cache then. */
+  /* The first visit to Contact would compile its shaders while the page changes, and the GPU's driver would finish them
+     at the first draw (a still of a quarter of a second, in the motion). The engine is made at idle, and draws once. */
   function prewarm() {
-    if (document.querySelector('.page-contact')) return;
-    try {
-      const c = document.createElement('canvas');
-      c.width = c.height = 4;
-      const gl = c.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false });
-      if (!gl) return;
-      const progs = [FS, FS_BAKE].map((fs) => {
-        const p = gl.createProgram();
-        for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); }
-        gl.linkProgram(p);
-        return p;
-      });
-      const par = gl.getExtension('KHR_parallel_shader_compile');
-      const done = () => {
-        // one draw each, the way the page draws them (the sheet on screen, the paper into an RGBA8 texture)
-        gl.useProgram(progs[0]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
-        gl.useProgram(progs[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (document.querySelector('.page-contact') || POOL) return;
+    const E = engine();
+    if (!E) return;
+    const { gl } = E;
+    try { plateWorker(); } catch (e) { /* the page computes by itself */ }
+    const go = () => {
+      if (document.querySelector('.page-contact')) { if (!POOL && !E.canvas.isConnected) POOL = E; return; }
+      if (!E.done()) { setTimeout(go, 60); return; }
+      if (E.failed) return;
+      try {
+        // the textures as the page has them, the sheet on screen, the paper into an RGBA8 texture
+        const tex = (u, f, t, type, data) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, f, 4, 4, 0, t, type, data); return x; };
+        const one = tex(0, gl.RGBA16F, gl.RGBA, gl.FLOAT, new Float32Array(64)), two = tex(1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null), three = tex(2, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(64)), out = tex(3, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.viewport(0, 0, 4, 4);
+        gl.useProgram(E.sheet.p);
+        const U = E.U, f = (n, ...v) => U[n] && gl['uniform' + v.length + 'f'](U[n], ...v);
+        f('uRes', 4, 4); f('uDpr', 1); f('uFade', 0.5); f('uPlate', 0, 0, 4, 4); f('uAt', -9, -9, 99, 99); f('uPress', 1); f('uFoil', 1); f('uInk', 1); f('uDepth', 4); f('uBev', 4);
+        f('uSunL', 0, -0.7, 0.7); f('uSunC', 1, 1, 1); f('uSunA', 0.01); f('uGoboK', 1); f('uSkyP', 2, -9, 9); f('uSkyC', 1, 1, 1); f('uSkyF', 9, 9); f('uLampP', 2, -9, 9); f('uLampC', 1, 1, 1); f('uLampK', 1, 9, 0, 1);
+        f('uAmb', 1, 1, 1); f('uRoom', 1, 1, 1); f('uExpo', 1, 1, 1); f('uPaper', 1, 1, 1); f('uCoral', 1, 0.2, 0.1); f('uInkC', 0, 0, 0); f('uKnee', 0.7); f('uGP', -1, 4, 0, 0.5); f('uCovK', 1); f('uCovS', 9, 9); f('uCovZ', 0, 0, 1); f('uOpen', 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.useProgram(E.bake.p);
+        gl.uniform1f(E.UB.uDpr, 1); gl.uniform2f(E.UB.uRes, 4, 4);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteFramebuffer(fb); [one, two, three, out].forEach((t) => gl.deleteTexture(t));
         gl.flush();
-        setTimeout(() => { const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); }, 800);
-      };
-      const poll = () => { if (par && !progs.every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) setTimeout(poll, 60); else done(); };
-      poll();
-    } catch (e) { /* no warm-up: the page compiles on its own */ }
+      } catch (e) { /* the context may be gone */ }
+      if (!POOL) POOL = E;
+    };
+    go();
   }
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 3000 }) : (fn) => setTimeout(fn, 600);
   addEventListener('load', () => setTimeout(() => idle(prewarm), 1500), { once: true });

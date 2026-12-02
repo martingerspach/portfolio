@@ -513,7 +513,7 @@
       const c = SHADE[mode === 'evening' ? 'evening' : 'day'][dark ? 1 : 0];
       ctx.shade.style.background = `linear-gradient(to bottom, ${c[0]}, ${c[1]})`;
       ctx.openK = CP && CP.openK ? CP.openK : null;
-      ctx.rest = $$('.pe-ink, .pe-cap, .pe-lead, .pe-write, .pe-facts, .pe-links', ctx.main);
+      ctx.rest = $$('.pe-home .pe-ink, .pe-home .pe-acts, .pe-home .pe-lead, .pe-home .pe-more, .pe-home .pe-day', ctx.main);
       // the page we leave melts on the compositor, on the curves it had (the shade's tone is the new page's own, known
       // only now: the melt starts with the shade, and loses no frame to the page's first, heavy ones)
       ctx.exitEarly = true;

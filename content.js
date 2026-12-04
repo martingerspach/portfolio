@@ -59,6 +59,20 @@ window.CONTENT = {
  },
  "play": [
   {
+   "id": "play-topiary-launch-film",
+   "src": "media/play/topiary-launch-film-poster.webp",
+   "small": "media/play/topiary-launch-film-poster-s.webp",
+   "video": "media/play/topiary-launch-apercu.mp4",
+   "full": "media/play/topiary-launch-film.mp4",
+   "loop": false,
+   "w": 1920,
+   "h": 1080,
+   "kind": "motion",
+   "title": "Topiary, the launch film",
+   "note": "Thirty seconds to launch Topiary: Brand, Media and Tools are cut from the same hedge, the maze of the studio film printed in halftone dots, then a blade trims the name out of it. Every frame computed in code and cut to the music.",
+   "project": "topiary"
+  },
+  {
    "id": "play-aleau-connect-film",
    "src": "media/play/aleau-connect-film-poster.webp",
    "small": "media/play/aleau-connect-film-poster-s.webp",

@@ -4,12 +4,18 @@
    Type types the name in the header, Motion takes the flat cover and winds it into the reel (the real reel, drawn
    through its morph, the texts riding with it), Colour types the fill of « Get in touch », Review measures the
    label's contrast from the page's own tokens, Martin approves; then everyone leaves and the page is the Work page,
-   exactly. The visitor's pointer gets the name « You ». About 4.2 s; a click or Enter speeds it up, Escape enters.
+   exactly. The visitor's pointer gets the name « You ». About 4.4 s; a click or Enter speeds it up, the wheel runs it
+   to its end in a moment, Escape enters.
+
+   Edited directly since 2026-12-04 (the piste and its build are not in the repository). The score is a relay: one
+   result on screen at a time (the name, then the cover wound into the reel, then the button's fill, then the review),
+   the cursors' journeys may overlap, their actions do not.
 
    Every step is a function of one virtual clock (vt), so a click only makes the clock run faster, Escape jumps to
-   the end, and frozen-clock films are frame-exact. The page is touched in four places, all restored at the end:
-   the brand's two texts, html.op-equipe-wip (button fill and the reel's texts, p-equipe.css), the reel (HOLD and
-   morph, as transitions.js does) and the canvas's inline opacity. Phones (no pointer) see named selections. */
+   the end, and frozen-clock films are frame-exact. The page is touched in five places, all restored at the end:
+   the brand's two texts, html.op-equipe-wip (button fill, the reel's texts hidden), the inline opacity of these
+   texts and the list's transform, the reel (HOLD, morph, first and hold; as transitions.js does) and the canvas's
+   inline opacity. Phones (no pointer) see named selections. */
 (function () {
   'use strict';
   const OPENINGS = {};
@@ -21,6 +27,18 @@
   const mix = (a, b, t) => a + (b - a) * t;
   const s5 = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };   // minimum jerk
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // cubic-bezier(x1, y1, x2, y2) as in transitions.js: the eased value for a time between 0 and 1
+  function bezier(x1, y1, x2, y2) {
+    const f = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+    return (x) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m, x1, x2) < x) lo = m; else hi = m; }
+      return f((lo + hi) / 2, y1, y2);
+    };
+  }
+  const WIND = bezier(0.3, 0, 0.1, 1);   // transitions.js « shrink »: no hold at the start, a long landing
   function rng(seed) {   // mulberry32: the same cadence on every play
     let s = seed >>> 0;
     return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -56,8 +74,14 @@
 
   /* ---------- Reduced motion: the page finished at once, one line credits the team for a moment ---------- */
   function reduced(ctx) {
+    document.documentElement.classList.remove('op-boot');
+    credit(ctx);
+    requestAnimationFrame(() => ctx.done('reduce'));
+    return Promise.resolve({ from: 0 });
+  }
+  // the line that credits the team on the finished page (reduced motion, or a cover that did not come in time)
+  function credit(ctx) {
     const html = document.documentElement;
-    html.classList.remove('op-boot');
     const line = document.createElement('p');
     line.className = 'op-equipe-credit';
     line.setAttribute('aria-hidden', 'true');
@@ -86,8 +110,6 @@
         setTimeout(() => { line.remove(); html.classList.remove('op-equipe-rm'); }, 260);
       }, 2600);
     });
-    requestAnimationFrame(() => ctx.done('reduce'));
-    return Promise.resolve({ from: 0 });
   }
 
   /* ---------- The session ---------- */
@@ -120,7 +142,7 @@
     if (bRole) bRole.textContent = '';
     html.classList.remove('op-boot');                // the head's script hid the static name until now (no flash of it)
     ctx.entrance({ from: 0, o0: 1 });                // the reel will already be in place when the page takes it back
-    let held = false, coverAt = -1, FLAT = [0, 0, 1, 1];   // FLAT: where the cover lies before Motion takes it
+    let held = false, coverAt = -1, coverT = -1, FLAT = [0, 0, 1, 1];   // coverT: when the cover was first there   // FLAT: where the cover lies before Motion takes it
     const layerOf = (f) => ((f % (R ? R.N : 1)) + (R ? R.N : 1)) % (R ? R.N : 1);
     function flatRect() {
       const Q0 = orderQuad(R.quadOf(FR, FR)), QD = orderQuad(R.quadOf(FR, FR - D * A.F));
@@ -131,17 +153,21 @@
       const cy = (Q0[0].y + Q0[1].y + Q0[2].y + Q0[3].y) / 4;
       return [cx - ww / 2, cy - hh / 2, ww, hh];
     }
+    let RECT = FLAT;                                 // the cover as drawn: FLAT, a little smaller under Motion's press
     if (R) {
+      R.first = layerOf(FR);                         // this cover is fetched before the others (reel.js)
       R.layout({ vw: g0.vw, vh: g0.vh, cx: g0.cx, cy: g0.cy, R: g0.R, fade: g0.fade, dpr: g0.dpr });
       A.HOLD.reel = true; held = true;
-      A.HOLD.e = j - D;
+      // the texts stay as they are at rest: sized anew at every frame of the winding, the list cost a layout per
+      // frame (the slow frames of a slow machine were all there); the list rides with the strip by one transform
+      A.HOLD.e = j;
       R.blur = 0; R.zoom = 1;
-      FLAT = flatRect();
+      FLAT = RECT = flatRect();
       R.morph = { frame: FR, k: 1, rect: FLAT, others: 0, crop: [0, 0, 1, 1] };
       if (canvas) {
         canvas.style.transition = 'none';
         if (!(R.ready[layerOf(FR)] > 0)) canvas.style.opacity = '0';
-        else coverAt = 0;
+        else { coverAt = 0; coverT = performance.now(); }
       }
     }
 
@@ -183,29 +209,36 @@
     const rnd = rng(11);
     const ROLE_ON = !!(bRole && ROLE && getComputedStyle(bRole).display !== 'none');
     const S = {};
-    S.typeIn = [40, 560]; S.typePress = 600; S.typeSel = 620;
-    S.name = cadence(NAME, 720, 52, 46, rnd);
-    S.nameEnd = S.name.length ? S.name[S.name.length - 1] : 720;
-    S.tab = S.nameEnd + 130;
-    S.role = ROLE_ON ? cadence(ROLE, S.tab + 70, 30, 20, rnd) : [];
-    S.typeEnd = (S.role.length ? S.role[S.role.length - 1] : S.nameEnd) + 160;
-    S.typeOut = [S.typeEnd - 40, S.typeEnd + 440];
-    S.motionIn = [220, 940]; S.motionPress = 990; S.drag = [1060, 2160]; S.motionOut = [2290, 2790];
-    S.colourIn = [1150, 1770]; S.colourPress = 1810; S.fieldIn = [1840, 2000]; S.colourPark = [1880, 2180];
-    S.hex = cadence(HEX, 2050, 46, 30, rnd); S.hexEnd = S.hex[S.hex.length - 1];
-    S.fill = [S.hexEnd + 80, S.hexEnd + 280];
-    S.fieldOut = [S.fill[1] + 80, S.fill[1] + 240];
-    S.colourOut = [S.fill[1] + 60, S.fill[1] + 540];
-    S.reviewIn = [S.fill[0] - 80, S.fill[1] + 230]; S.reviewSel = S.reviewIn[1] + 20; S.noteIn = [S.reviewIn[1] + 50, S.reviewIn[1] + 210];
-    S.martinIn = [S.noteIn[0] - 20, S.noteIn[1] + 260]; S.martinPress = S.martinIn[1] + 40;
-    S.approve = [S.martinPress, S.martinPress + 150]; S.approved = S.martinPress + 120;
-    S.noteOut = [S.approved + 160, S.approved + 320];
-    S.reviewOut = [S.approved + 60, S.approved + 500];
-    S.martinOut = [S.approved + 190, S.approved + 650];
-    S.release = S.noteOut[0];                       // the page is given back: entrance (hint), done
+    // 1. Type: the name, typed; the role, set in one piece (a pasted line), its frame shown for a moment
+    S.typeIn = [40, 420]; S.typePress = 450; S.typeSel = 470;
+    S.name = cadence(NAME, 520, 40, 34, rnd);
+    S.nameEnd = S.name.length ? S.name[S.name.length - 1] : 520;
+    S.tab = S.nameEnd + 60;
+    S.role = ROLE_ON ? Array.from(ROLE, () => S.tab) : [];
+    S.typeEnd = S.role.length ? S.tab + 200 : S.nameEnd + 160;
+    S.typeOut = [S.typeEnd - 40, S.typeEnd + 360];
+    // 2. Motion: on its way while the name is typed, it takes the cover as the name ends
+    S.motionIn = [560, 1140]; S.motionPress = 1180; S.drag = [1250, 2050]; S.motionOut = [2110, 2510];
+    // 3. Colour: it sets off once the cover is on the strip (the winding's fast part is seen alone), and clicks as
+    // the strip lands
+    S.colourIn = [1420, 1840]; S.colourPress = 1880; S.fieldIn = [1900, 2040]; S.colourPark = [1940, 2200];
+    S.hex = cadence(HEX, 2060, 42, 28, rnd); S.hexEnd = S.hex[S.hex.length - 1];
+    S.fill = [S.hexEnd + 70, S.hexEnd + 390];
+    S.fieldOut = [S.fill[1] + 20, S.fill[1] + 160];
+    S.colourOut = [S.fill[1] + 40, S.fill[1] + 440];
+    // 4. Review, then Martin: the note stays long enough to be read, « Approved » long enough to be seen
+    S.reviewIn = [S.fill[0] + 20, S.fill[1] + 140]; S.reviewSel = S.fieldOut[1]; S.noteIn = [S.reviewSel, S.reviewSel + 160];
+    S.martinIn = [S.noteIn[0] + 60, S.noteIn[0] + 400]; S.martinPress = S.martinIn[1] + 40;
+    S.approve = [S.martinPress, S.martinPress + 150]; S.approved = S.martinPress + 100;
+    S.release = S.approved + 600;                   // the page is given back: entrance (hint), done
+    S.noteOut = [S.release, S.release + 180];       // the note folds towards the button it spoke about
+    S.reviewOut = [S.release, S.release + 360];     // Review and Martin leave together
+    S.martinOut = [S.release, S.release + 360];
     S.end = S.martinOut[1] + 20;
     // the presence line says who is here while the work starts, and leaves before the notes reach its row
-    S.lineIn = [60, 360]; S.lineOut = [S.colourIn[1], S.colourIn[1] + 300];
+    // (on a phone it sits where the project's texts come in with the strip: it leaves as the winding starts)
+    S.lineIn = [0, 240];
+    S.lineOut = g0.mode === 'phone' ? [S.drag[0] + 40, S.drag[0] + 240] : [S.colourIn[1], S.colourIn[1] + 260];
 
     /* ---------- Geometry (cached; measured again after a resize or a typed character) ---------- */
     const G = { ok: false };
@@ -213,7 +246,14 @@
     function measure() {
       const g = ctx.geom();
       G.vw = g.vw; G.vh = g.vh; G.mode = g.mode;
-      if (R && R.L) { FLAT = flatRect(); if (held) R.morph.rect = FLAT; }
+      // cursors and their names follow the width of the screen (a note or a field keeps the size of the button)
+      layer.style.setProperty('--op-s', clamp(g.vw / 1440, 1, 1.25).toFixed(3));
+      if (R && R.L) { FLAT = RECT = flatRect(); if (held) R.morph.rect = FLAT; }
+      // the reel's texts: they come in with the strip, and the list rides with it (one project apart: G.step)
+      texts = [...document.querySelectorAll('.w-list, .w-meta dd, .w-count__num, .w-open')];
+      list = document.querySelector('.w-list');
+      G.step = g.mode === 'phone' ? { x: 56, y: 0 } : { x: 0, y: g.SP || 0 };
+      textO = ''; listT = null;
       btn = btn && btn.isConnected ? btn : document.querySelector('.w-cta .btn--accent');
       stage = stage && stage.isConnected ? stage : document.getElementById('stage');
       hint = hint && hint.isConnected ? hint : document.getElementById('wHint');
@@ -243,16 +283,23 @@
         field.style.height = note.style.height = h + 'px';
         field.style.transform = `translate3d(${G.field.x.toFixed(1)}px, ${G.field.y.toFixed(1)}px, 0)`;
         note.style.transform = `translate3d(${G.note.x.toFixed(1)}px, ${G.note.y.toFixed(1)}px, 0)`;
+        foldLast = '0.000';
         const er = noteEm.getBoundingClientRect(), nr = note.getBoundingClientRect();
         G.em = { x: G.note.x + (er.left - nr.left), y: G.note.y + (er.top - nr.top), w: er.width, h: er.height };
         const rr = document.createRange(); rr.selectNodeContents(btn); const lr = rr.getBoundingClientRect();
         G.lbl = { x: lr.left - 5, y: G.btn.top + 8, w: lr.width + 10, h: G.btn.height - 16 };
       }
-      // the presence line: on the hint's line, or under the reel on a phone
-      const lw = line.getBoundingClientRect().width;
+      // the presence line: on the hint's line, or under the reel on a phone (wrapped if the screen is narrower)
+      line.style.maxWidth = (G.vw - 32) + 'px';
+      const lr0 = line.getBoundingClientRect(), lw = lr0.width;
       if (hint && getComputedStyle(hint).display !== 'none') {
         const hr = hint.getBoundingClientRect();
-        G.line = { x: hr.left + hr.width / 2 - lw / 2, y: hr.top + (hr.height - 21) / 2 };
+        // centred on the hint, clear of the counter on its left and of the button on its right
+        const tot = document.querySelector('.w-count__tot'), tr = tot && tot.getBoundingClientRect();
+        let lx = hr.left + hr.width / 2 - lw / 2;
+        if (tr && tr.width && tr.bottom > hr.top && tr.top < hr.bottom) lx = Math.max(lx, tr.right + 24);
+        if (G.btn) lx = Math.min(lx, G.btn.left - 24 - lw);
+        G.line = { x: lx, y: hr.top + (hr.height - lr0.height) / 2 };
       } else {
         G.line = { x: G.vw / 2 - lw / 2, y: G.vh * 0.6 + 4 };
       }
@@ -268,31 +315,50 @@
 
     /* ---------- The reel under Motion's hand ---------- */
     const GS = 0.8, GV = -0.34;                      // where Motion holds the cover (along, across)
-    const dragP = (vt) => s5(S.drag[0], S.drag[1], vt);
-    const reelAt = (p) => ({ k: 1 - s5(0, 0.85, p), off: D * (1 - s5(0.04, 1, p)), others: s5(0.12, 0.7, p) });
+    // one curve for the whole winding (the time itself is linear): the cover leaves the flat within 70 ms of the
+    // grab, is on the strip by the middle, and the last turn lands over the second half
+    const dragP = (vt) => clamp((vt - S.drag[0]) / (S.drag[1] - S.drag[0]), 0, 1);
+    const reelAt = (p) => { const w = WIND(p); return { k: 1 - WIND(clamp(p / 0.8, 0, 1)), off: D * (1 - w), others: s5(0.15, 0.95, w) }; };
+    // the grab: under the press the cover gives a little (1.5 %), and is let go as it starts to move
+    const grip = (vt) => s5(S.motionPress, S.motionPress + 70, vt) * (1 - s5(S.drag[0], S.drag[0] + 140, vt));
+    function gripRect(vt) {
+      const g = 1 - 0.015 * grip(vt), r = FLAT;
+      return g === 1 ? r : [r[0] + r[2] * (1 - g) / 2, r[1] + r[3] * (1 - g) / 2, r[2] * g, r[3] * g];
+    }
+    // the reel's texts: one opacity for the few blocks, one transform for the list (nothing is laid out again)
+    let texts = [], list = null, textO = '', listT = null;
+    function setTexts(o, off) {
+      const k = o.toFixed(3);
+      if (k !== textO) { for (const el of texts) el.style.opacity = k; textO = k; }
+      const t = off > 1e-4 && G.step ? `translate3d(${(off * G.step.x).toFixed(2)}px, ${(off * G.step.y).toFixed(2)}px, 0)` : '';
+      if (list && t !== listT) { list.style.transform = t; listT = t; }
+    }
     function framePt(s, v, off, k) {
       const c = R.project(off * A.F - 0.5 + s, v);   // frame FR at position FR - off: u = off - 0.5 + s
-      const r = FLAT;
+      const r = RECT;
       return { x: mix(c.x, r[0] + s * r[2], k), y: mix(c.y, r[1] + (1 - v) / 2 * r[3], k) };
     }
     const grabAt = (vt) => { const st = reelAt(dragP(vt)); return framePt(GS, GV, st.off, st.k); };
-    let lastPos = NaN, lastRealT = 0, lastP = -1;
+    let lastPos = NaN, lastRealT = 0, lastP = -1, lastG = -1;
     function drawReel(vt, now) {
       if (!R || !held || !R.L) return;
-      const p = dragP(vt), st = reelAt(p);
+      const p = dragP(vt), st = reelAt(p), gr = grip(vt);
       const pos = FR - st.off * A.F;
       const dts = lastRealT ? (now - lastRealT) / 1000 : 0;
       const v = dts > 0 && Number.isFinite(lastPos) ? Math.abs(pos - lastPos) / dts : 0;
       lastRealT = now;
-      R.morph.k = st.k; R.morph.others = st.others;
-      R.blur = Math.min(0.2, v * A.SHUTTER); R.zoom = 1;
-      if (pos !== lastPos || R.dirty || p !== lastP || v > 0) R.render(pos);
-      lastPos = pos; lastP = p;
-      A.HOLD.e = j - st.off;
-      if (stage) stage.style.setProperty('--op-equipe-o', st.others.toFixed(3));
-      // the cover lands (it may still be on its way at the first frames): it comes in with a short fade
-      // (after the other covers' uploads, which cost long frames, so that the fade itself is smooth; 400 ms at most)
-      if (canvas && coverAt < 0 && R.ready[layerOf(FR)] > 0 && ((!R.queue.length && R.loaded >= R.N) || now - tBoot > 400)) coverAt = now;
+      RECT = gripRect(vt);
+      R.morph.k = st.k; R.morph.others = st.others; R.morph.rect = RECT;
+      // the shutter stays open twice as long as on the page: the winding is the one fast move of the opening
+      R.blur = Math.min(0.2, v * A.SHUTTER * 2); R.zoom = 1;
+      // no cover is sent to the graphics card while the strip winds (an upload is a long frame)
+      R.hold = vt >= S.motionPress && p < 1;
+      if (pos !== lastPos || R.dirty || p !== lastP || gr !== lastG || v > 0) R.render(pos);
+      lastPos = pos; lastP = p; lastG = gr;
+      setTexts(st.others, st.off);
+      // the cover lands (it may still be on its way at the first frames): it comes in with a short fade, as soon
+      // as it is there (reel.js fetches it before the others)
+      if (canvas && coverAt < 0 && R.ready[layerOf(FR)] > 0) { coverAt = now; coverT = now; }
       if (canvas && coverAt > 0) {
         const o = s5(0, 240, now - coverAt);
         canvas.style.opacity = o >= 1 ? '' : o.toFixed(3);
@@ -304,10 +370,12 @@
       if (!held) return;
       held = false;
       A.HOLD.reel = false; A.HOLD.e = null;
-      if (R) { R.morph = { frame: -1e6, k: 0, rect: [0, 0, 1, 1], others: 1, crop: [0, 0, 1, 1] }; R.blur = 0; R.zoom = 1; R.dirty = true; }
+      if (R) { R.morph = { frame: -1e6, k: 0, rect: [0, 0, 1, 1], others: 1, crop: [0, 0, 1, 1] }; R.blur = 0; R.zoom = 1; R.hold = false; R.dirty = true; }
       if (canvas) { canvas.style.opacity = saved.op; canvas.style.transition = saved.tr; tidy(canvas); }
+      // the wheel or a key turned the reel under the opening: it leaves from the gate, at rest, towards its target
+      if (rushed && A.W) { A.W.eased = j; A.W.vel = 0; }
+      setTexts(1, 0);                                    // the inline styles go with the class, when the page is given back
       if (stage) {
-        stage.style.setProperty('--op-equipe-o', '1');   // removed with the class, when the page is given back
         // the texts rode with the strip on fractional offsets and keep that raster; laid out again at rest they are
         // drawn exactly as on a Work page that never moved (pixel-checked, compare.py). Nothing paints in between.
         stage.style.display = 'none'; void stage.offsetHeight; stage.style.display = '';
@@ -364,8 +432,9 @@
     function colourAt(vt) {
       const b = G.btn;
       const off = { x: G.vw + 48, y: b.top - 140 };
-      const click = { x: b.left + 30, y: b.top + 29 };
-      const park = { x: G.field.x + 4, y: G.field.y - 42 };
+      // on the button's corner, its name hanging up and to the left (opening.css): nothing covers the label it fills
+      const click = { x: b.left + 12, y: b.top + 10 };
+      const park = { x: G.field.x + 16, y: G.field.y - 30 };
       const out = { x: park.x - 150, y: G.vh + 48 };   // down and left, never across the button it has just filled
       if (vt < S.colourIn[0]) return null;
       if (vt < S.colourIn[1]) return aim(vt, S.colourIn[0], S.colourIn[1], off, click, 0.1);
@@ -442,10 +511,11 @@
 
     /* ---------- One frame ---------- */
     let typedN = -1, typedR = -1, typedH = -1;
-    let fillLast = '', fieldO = '', noteO = '', lineO = '', caretKey = '', uLast = '', approvedOn = false;
+    let fillLast = '', fieldO = '', noteO = '', foldLast = '0.000', lineO = '', caretKey = '', uLast = '', approvedOn = false;
     function draw(vt, now) {
       if (!G.ok) { measure(); if (!G.ok) { drawReel(vt, now); return; } }
       drawReel(vt, now);
+      if (!R) setTexts(reelAt(dragP(vt)).others, 0);   // without WebGL the texts keep the same entrance
 
       // Type: the name, then the role, typed into the header itself
       const nN = typedAt(S.name, vt), nR = typedAt(S.role, vt);
@@ -494,9 +564,17 @@
 
       // Review: the label measured, the ratio from the page's tokens, a request for approval
       drawSel(sel.lbl, rectQuad(G.lbl, 0), fadeWin(vt, S.reviewSel, S.noteOut[0], 140));
-      const no = fadeWin(vt, S.noteIn[0], S.noteOut[0], S.noteIn[1] - S.noteIn[0]);
+      // the note comes in place, and leaves folding towards the button (to its right, or under it on a phone)
+      const fold = s5(S.noteOut[0], S.noteOut[1], vt);
+      const no = s5(S.noteIn[0], S.noteIn[1], vt) * (1 - fold);
       const nk = no.toFixed(3);
       if (nk !== noteO) { note.style.opacity = nk; noteO = nk; }
+      const fo2 = fold.toFixed(3);
+      if (fo2 !== foldLast) {
+        const side = G.mode !== 'phone';
+        note.style.transform = `translate3d(${(G.note.x + (side ? 12 * fold : 0)).toFixed(1)}px, ${(G.note.y + (side ? 0 : 8 * fold)).toFixed(1)}px, 0)`;
+        foldLast = fo2;
+      }
       if (!CURSORS) { drawFlag('review', rectQuad(G.note, 0), no); drawFlag('martin', rectQuad(G.note, 0), vt >= S.martinPress - 200 ? no : 0); }
       const u = s5(S.approve[0], S.approve[1], vt).toFixed(3);
       if (u !== uLast) { noteEm.style.setProperty('--op-equipe-u', u); uLast = u; }
@@ -553,7 +631,7 @@
     }
 
     /* ---------- Time ---------- */
-    let raf = 0, last = 0, vt = 0, speed = 1, goal = 1, startedAt = -1, over = false, released = false;
+    let raf = 0, last = 0, vt = 0, speed = 1, goal = 1, startedAt = -1, over = false, released = false, rushed = false;
     const tBoot = performance.now();
     let resolveP;
     const promise = new Promise((r) => { resolveP = r; });
@@ -566,7 +644,8 @@
       if (bRole) bRole.textContent = ROLE;
       if (btn) { btn.style.removeProperty('--op-equipe-fill'); tidy(btn); }
       stage = stage || document.getElementById('stage');
-      if (stage) { stage.style.removeProperty('--op-equipe-o'); tidy(stage); }
+      for (const el of texts) { el.style.opacity = ''; tidy(el); }
+      if (list) { list.style.transform = ''; tidy(list); }
       html.classList.remove('op-equipe-wip');
       ctx.done(kind);
       resolveP({ from: 0, dur, o0: 1 });
@@ -577,6 +656,7 @@
       cancelAnimationFrame(raf);
       removeEventListener('keydown', onKey, true);
       removeEventListener('wheel', onWheel, true);
+      removeEventListener('hashchange', onHash);
       removeEventListener('resize', onResize);
       clearTimeout(youT);
       giveBack(kind, kind === 'auto' ? 600 : 320);
@@ -586,9 +666,12 @@
       raf = requestAnimationFrame(frame);
       const dt = last ? Math.min(50, now - last) : 0;
       last = now;
-      // the session starts when the covers are on the strip (their uploads cost frames: none while things move), at
-      // most 400 ms after the start; the page itself is drawn at once and the cover fades in as soon as it is there
-      if (startedAt < 0 && (!R || (coverAt >= 0 && !R.queue.length && R.loaded >= R.N) || now - tBoot > 400)) startedAt = now;
+      // the session starts once its cover is shown, with all the covers on the strip (decoding and sending them
+      // costs frames: none while things move), or 400 ms after the cover on a slow line, where the others come
+      // later (none is sent during the winding). A cover that has not come after 1.5 s: no session, the finished
+      // page and the line that credits the team
+      if (startedAt < 0 && R && coverT < 0 && now - tBoot > 1500) { finish('late'); credit(ctx); return; }
+      if (startedAt < 0 && (!R || (coverT >= 0 && ((!R.queue.length && R.loaded >= R.N) || now - coverT > 400)))) startedAt = now;
       if (startedAt >= 0 && dt) { speed += (goal - speed) * (1 - Math.exp(-dt / 70)); vt += dt * speed; }
       if (needMeasure) { needMeasure = false; G.ok = false; }
       draw(vt, now);
@@ -597,15 +680,19 @@
     }
     let needMeasure = false;
     const onResize = () => { needMeasure = true; };
-    function hurry() { goal = 5; }
+    function hurry() { goal = Math.max(goal, 5); }
+    // the wheel and the reel's own keys: the session runs to its end in 300 ms at most (no cut), and they act
+    function rush() { rushed = true; speed = Math.max(speed, 8); goal = 24; }
     function onKey(e) {
       if (over) return;
       if (e.key === 'Escape') { e.preventDefault(); finish('key'); return; }
       if (e.key === 'Tab') { finish('key'); return; }   // the keyboard takes the page: focus moves on as usual
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hurry(); return; }
-      if (/^(Arrow|Page|Home$|End$)/.test(e.key)) finish('key');   // the reel's own keys: enter, and let them act
+      if (/^(Arrow|Page|Home$|End$)/.test(e.key)) rush();
     }
-    function onWheel() { if (!over) finish('skip'); }
+    function onWheel() { if (!over) rush(); }
+    // another page is asked for by its address (Back, a typed hash): the session ends there, it does not play over it
+    function onHash() { if (!over) finish('nav'); }
     layer.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || controlAt(e.clientX, e.clientY)) return;
       hurry(); onTouchJoin(e);
@@ -621,6 +708,7 @@
     layer.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', onKey, true);
     addEventListener('wheel', onWheel, { capture: true, passive: true });
+    addEventListener('hashchange', onHash);
     addEventListener('resize', onResize);
     if (document.fonts) document.fonts.ready.then(() => { needMeasure = true; });
     try { layer.focus({ preventScroll: true }); } catch (e) { /* the keys still reach the window */ }

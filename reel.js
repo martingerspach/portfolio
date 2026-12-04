@@ -176,6 +176,8 @@
       this.ready = new Float32Array(32);
       this.queue = [];
       this.loaded = 0;
+      this.first = -1;          // a frame to fetch before the others (the opening's cover, set before layout), or -1
+      this.hold = false;        // no upload while it is set (the opening's winding)
       this.mips = false;
       this.dirty = true;
       this.theme = { bg: [0.957, 0.949, 0.937], ink: [0.12, 0.125, 0.118], tile: [0.9, 0.89, 0.875], dark: 0 };
@@ -274,7 +276,14 @@
       this.queue.length = 0;
       this.gen = (this.gen || 0) + 1;
       const gen = this.gen;
-      this.frames.forEach((url, i) => this.fetchFrame(url, i, gen));
+      // the frame asked first has the line to itself (on a slow one, a dozen downloads at once share it and the
+      // opening's cover came after its part); the others follow as soon as it is here
+      // (or after 1.2 s, if it is that long in coming)
+      const first = this.first;
+      let sent = false;
+      const others = () => { if (sent || gen !== this.gen) return; sent = true; this.frames.forEach((url, i) => { if (i !== first) this.fetchFrame(url, i, gen); }); };
+      if (first >= 0 && this.frames[first]) { this.fetchFrame(this.frames[first], first, gen).then(others); setTimeout(others, 1200); }
+      else this.frames.forEach((url, i) => this.fetchFrame(url, i, gen));
     }
 
     async fetchFrame(url, i, gen) {
@@ -291,7 +300,7 @@
           bmp = c;
         }
         if (gen !== this.gen) return;
-        this.queue.push({ i, bmp });
+        if (i === this.first) this.queue.unshift({ i, bmp }); else this.queue.push({ i, bmp });
         this.dirty = true;
       } catch (e) {
         /* a missing frame keeps its tile colour */
@@ -299,7 +308,7 @@
     }
 
     upload() {
-      if (!this.queue.length || this.lost) return false;
+      if (!this.queue.length || this.lost || this.hold) return false;
       const gl = this.gl;
       const { i, bmp } = this.queue.shift();     // one frame per animation frame keeps uploads off the critical path
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);

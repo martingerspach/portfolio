@@ -4,7 +4,6 @@
    its path (coral for its own wires, ink further on) and says it in words; a click pins it, Escape lets go.
    Phone: skills and tools face each other in two columns, the tools' names written.
    Data: SITE.experience, SITE.skills, SITE.jobSkills, SITE.skillTools (data.js); TOOLS, the brand marks (logos.js).
-   Under the graph, about-app.js draws one business app at work (AboutApp: « One job », « Cut the wire »).
    app.js calls AboutPage.mount(main, { ico, copyEmail }) and gets the teardown back. */
 (function () {
   'use strict';
@@ -273,7 +272,6 @@
             </div>
           </div>
         </div>
-        ${window.AboutApp ? window.AboutApp.html(h) : ''}
         <div class="cb__foot">
           <div><h2>About</h2>${SITE.bio.map((b, i) => `<p${i ? ' class="muted"' : ''}>${nw(b)}</p>`).join('')}</div>
           <div><h2>Education</h2><ul class="cb__list">${SITE.education.map((x) => `<li><b>${esc(x.at)}</b><time>${esc(x.when)}</time></li>`).join('')}</ul><h2>Languages</h2><p>${esc(SITE.languages)}</p></div>
@@ -489,7 +487,6 @@
     });
     const onKey = (e) => { if (e.key === 'Escape' && pinned) { pin(null); show(null); } };
     document.addEventListener('keydown', onKey);
-    const unApp = window.AboutApp ? window.AboutApp.mount(main) : () => {};
     const unbind = bindTools($('.cb__tools', main), { quiet: () => PHONE.matches, enter: (n) => show('tool:' + n), leave: () => show(pinned) });
 
     /* ---------- entrance ----------
@@ -539,7 +536,6 @@
     return () => {
       ro.disconnect();
       unbind();
-      unApp();
       document.removeEventListener('keydown', onKey);
       PHONE.removeEventListener('change', onPhone);
       if (onReveal) document.removeEventListener('mg:reveal', onReveal);

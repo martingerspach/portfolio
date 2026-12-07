@@ -7,7 +7,8 @@
 
 .cb__head { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px 72px; align-items: last baseline; margin-top: clamp(24px, 6vh, 72px); }
 .cb__intro { display: grid; gap: 32px; justify-items: start; }
-.cb__say { margin: 0; max-width: 27ch; font-size: clamp(28px, 2.1vw + 7px, 50px); line-height: 1.13; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
+.cb__say { margin: 0; max-width: 17.9em; font-size: clamp(28px, 2.1vw + 7px, 50px); line-height: 1.13; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
+/* 17.9em is the 27ch of Onest: in ch, the block narrowed under the fallback font and the graph jumped when Onest came */
 
 /* the path, said in words, flush with the right margin; about.js reserves the height of the longest sentence so
    nothing below moves */

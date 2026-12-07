@@ -1124,7 +1124,7 @@
             <figure>
               <button type="button" data-i="${i}" aria-label="Enlarge: ${esc(x.title)}">
                 ${x.video
-                  ? `<video src="${esc(x.video)}" poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
+                  ? `<video src="${esc(x.video)}" data-poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
                   : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${x.mid ? `${esc(x.mid)} ${x.mw}w, ` : ''}${esc(x.src)} ${x.w}w" sizes="${PLAY_SIZES}"` : ''} alt="${esc(x.alt || x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
               </button>
             </figure>`).join('')}
@@ -1147,7 +1147,7 @@
     // while a page change brings the wall in, no video starts (decoders starting mid-motion cost frames, and an
     // arrival film would begin before its piece has landed): they start when it ends (mg:reveal)
     const sync = (v) => {
-      if (ready.has(v) && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
+      if (ready.has(v) && v._shown && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
         v.preload = 'auto';
         if (once(v) && v._fresh) { v._fresh = false; v.currentTime = 0; }
         v.play().catch(() => { still(v); });
@@ -1155,7 +1155,23 @@
     };
     // a piece that does not play (paused, or its playing refused: a phone saving power) shows its last frame when
     // it has one: an arriving piece starts from nothing, and its first frame was empty or black
-    const still = (v) => { if (v.dataset.end && v.readyState < 2) v.poster = v.dataset.end; };
+    const still = (v) => { if (v.dataset.end && v.readyState < 2) { v.dataset.poster = v.dataset.end; if (v._shown) v.poster = v.dataset.end; } };
+    // a poster is asked as its tile comes within a screen of view (the attribute knows no loading="lazy": the 24 of
+    // the wall left at once, and on a phone the first tile came after them); a video starts once its poster is there
+    // (or 2.5 s later), so that the two do not share a slow line
+    const showPoster = (v, high) => {
+      if (v._asked) return;
+      v._asked = true;
+      const show = () => { if (v._shown || !v.isConnected) return; v._shown = true; if (v.dataset.poster) v.poster = v.dataset.poster; sync(v); };
+      const im = new Image();
+      if (high) im.fetchPriority = 'high';
+      im.onload = im.onerror = show;
+      im.src = v.dataset.poster;
+      setTimeout(show, 2500);
+    };
+    const near = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (en.isIntersecting) { near.unobserve(en.target); showPoster(en.target); }
+    }), { rootMargin: '100% 0px' });
     const vio = new IntersectionObserver((ents) => ents.forEach((en) => {
       const v = en.target;
       // an arriving piece waits until half of it is on screen; a loop starts as soon as it shows
@@ -1163,7 +1179,11 @@
       if (!en.isIntersecting) v._fresh = true;   // fully gone: it plays from its start next time
       sync(v);
     }), { threshold: [0, 0.15, 0.5] });
-    vids.forEach((v) => { v._fresh = true; vio.observe(v); });
+    vids.forEach((v) => { v._fresh = true; vio.observe(v); near.observe(v); });
+    // the first screen's posters are asked now, in the page's order and ahead of the wall's images (a slow line
+    // serves a few files at a time: the first tile came after six images below it)
+    const vh = innerHeight;
+    vids.forEach((v) => { const r = v.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) showPoster(v, true); });
     playSync = () => vids.forEach(sync);
     const pauseBtn = $('#playPause');
     const paintPause = () => {
@@ -1174,7 +1194,7 @@
     pauseBtn.addEventListener('click', () => { playPaused = !playPaused; paintPause(); vids.forEach(sync); });
     const onReveal = () => vids.forEach(sync);
     document.addEventListener('mg:reveal', onReveal);
-    return () => { clearTimeout(dwell); vio.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); };
+    return () => { clearTimeout(dwell); vio.disconnect(); near.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); };
   }
   let playSync = () => {};
 

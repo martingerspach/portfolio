@@ -667,11 +667,11 @@
   // the dialog says what the button that opened it promised
   const MODES = {
     demo: { title: 'Book a 30-minute demo', intro: 'Bring one job you repeat every week. We set it up with you during the call.',
-      when: 'Pick a time, in your time zone', go: 'Book the demo', done: (n, m, s) => `Thanks, ${n}. We’ll email ${m} to confirm ${s}.` },
+      when: 'Pick a time, in your time zone', go: 'Book the demo', done: (n, m, s) => `Thanks, ${n}. A live Weft would now email ${m} to confirm ${s}.` },
     trial: { title: 'Start your 14-day trial', intro: 'The trial runs on your own tools. A 30-minute setup call connects them and your first job.',
-      when: 'Pick a time for the setup call', go: 'Start the trial', done: (n, m, s) => `Thanks, ${n}. Your trial starts with the setup call on ${s}. The details go to ${m}.` },
+      when: 'Pick a time for the setup call', go: 'Start the trial', done: (n, m, s) => `Thanks, ${n}. A live Weft would now email ${m} to confirm the setup call on ${s}.` },
     sales: { title: 'Talk to sales', intro: 'Tell us about your setup. An engineer joins the first call to plan a deployment in your own cloud.',
-      when: 'Pick a time for the first call', go: 'Book the call', done: (n, m, s) => `Thanks, ${n}. We’ll email ${m} to confirm the call on ${s}.` },
+      when: 'Pick a time for the first call', go: 'Book the call', done: (n, m, s) => `Thanks, ${n}. A live Weft would now email ${m} to confirm the call on ${s}.` },
   };
   function demo() {
     const dlg = $('#demo');
@@ -788,7 +788,7 @@
       }
       input.removeAttribute('aria-invalid');
       msg.classList.remove('is-err');
-      msg.textContent = `Subscribed. The next update goes to ${v}.`;
+      msg.textContent = 'Thanks. This is a fictional product, so nothing was sent.';
       form.reset();
     });
   }

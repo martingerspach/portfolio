@@ -90,9 +90,17 @@
     main.classList.remove('tr-done');
     main.classList.add('tr-own');
     let mounted = false;
+    // a change of mind before the next page is mounted (Back, Escape): a change that knows how to go back (v.back)
+    // does so from where it is, and the page we were on stays
+    ctx.abort = () => {
+      if (mounted || ctx.aborted || !v.back) return false;
+      ctx.aborted = true;
+      return true;
+    };
     const doMount = () => {
-      if (mounted) return;
+      if (mounted || ctx.aborted) return;
       mounted = true;
+      ctx.mounted = true;
       ctx.mount();
       if (ctx.moved) [...ctx.moved.querySelectorAll('[id]')].forEach((e) => e.removeAttribute('id'));
       ctx.riseEls = null;
@@ -609,6 +617,8 @@
     // a landing waiting for its cue gets it this long after the squares start to go: its entrance (Redline's light
     // box striking) begins as the page shows through
     cue: 180,
+    // a change of mind: the squares leave in the reverse order of their coming, twice as fast
+    back: 0.5,
   };
   const shrinkAway = (x) => Math.pow(x, 1.25);
   const liftAway = bezier(0.3, 0, 0.8, 0.5);
@@ -665,6 +675,16 @@
         const app = ctx.app, p = ctx.to.p;
         const pal = PALETTES[p.id] || PALETTES.topiary;
         const W = ctx.vw, H = ctx.vh, dpr = Math.min(devicePixelRatio || 1, 2);
+        // the page under the squares takes no focus (Tab would go where nothing shows); if the change is called off,
+        // the focus comes back where it was
+        const had = document.activeElement;
+        ctx.main.inert = true;
+        ctx.cleanups.push(() => {
+          ctx.main.inert = false;
+          if (ctx.aborted && had && had !== document.body && had.isConnected) had.focus({ preventScroll: true });
+        });
+        ctx.w0 = innerWidth; ctx.h0 = innerHeight;
+        ctx.flatColor = pal.c.reduce((a, q) => (q[1] > a[1] ? q : a))[0];
         // the grid, centred so any overflow is shared by both edges
         const cell = Math.ceil(Math.max(W, H) / PX.across);
         const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
@@ -689,6 +709,15 @@
         const cv = ctx.layer(Object.assign(document.createElement('canvas'), { className: 'tr-px' }));
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         ctx.g = cv.getContext('2d', { alpha: true });
+        // a click on the squares is a click on the project bar under them (its arrows, All work): the app plays it
+        // once the change ends, so Next pressed twice goes two projects on
+        cv.addEventListener('click', (e) => {
+          const a = [...document.querySelectorAll('.pv-bar a[href^="#"]')].find((x) => {
+            const b = x.getBoundingClientRect();
+            return b.width > 0 && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+          });
+          if (a && ctx.app && ctx.app.press) ctx.app.press(a);
+        });
         ctx.dpr = dpr;
         // where the gesture came from: the point clicked, or the side of the arrow (dir)
         const o = ctx.oRect ? { x: ctx.oRect.cx, y: ctx.oRect.cy } : { x: W / 2, y: H / 2 };
@@ -740,6 +769,8 @@
         ctx.readyAt = null;
         ctx.calmFrom = 0;
         ctx.lastT = 0;
+        ctx.backAt = null;
+        ctx.flat = null;
       },
       mounted(ctx) {
         // the page under the curtain: its live frame shown at once (no fade of its own), loading now; the
@@ -773,6 +804,17 @@
       frame(t, ctx) {
         if (t - ctx.lastT > PX.stall) ctx.calmFrom = t;
         ctx.lastT = t;
+        // called off before the page under it changed: each square folds back from the size it has now, the last in
+        // first (the curtain goes back into the point pressed), and the name lifts away
+        if (ctx.aborted && ctx.backAt === null) {
+          ctx.backAt = t;
+          ctx.sq.forEach((q) => { q.from = Math.min(1, spr(t - q.d, PX.grow, 0.55) / PX.full); });
+          const on = ctx.sq.filter((q) => q.from > 0.002);
+          const last = on.length ? Math.max(...on.map((q) => q.d)) : 0;
+          ctx.sq.forEach((q) => { q.dBack = Math.max(0, last - q.d) * PX.back; });
+          ctx.outAt = t; ctx.lead = 0;
+          ctx.D = t + last * PX.back + PX.shrink + 16;
+        }
         if (ctx.ready && ctx.readyAt === null) ctx.readyAt = t;
         const settled = ctx.ready && (t - Math.max(ctx.calmFrom, ctx.readyAt) >= PX.calm || t - ctx.readyAt >= PX.settle);
         if (ctx.outAt === null && t >= ctx.planOut && (settled || t >= ctx.planOut + 2500)) {
@@ -780,14 +822,34 @@
           ctx.D = t + ctx.lead + Math.max(...ctx.sq.map((q) => q.dOut)) + PX.shrink + 16;
         }
         if (ctx.cue && ctx.outAt !== null && t >= ctx.outAt + ctx.lead + PX.cue) ctx.cue();
+        // the screen turned or the window changed size: the grid no longer fits it, so the curtain becomes one flat
+        // sheet of its main colour, which fades out when the squares would have gone
+        // (a browser bar sliding in or out changes the height a little: the squares stretch with it, unseen)
+        if (!ctx.flat && (innerWidth !== ctx.w0 || Math.abs(innerHeight - ctx.h0) > 120)) {
+          ctx.flat = ctx.layer(Object.assign(document.createElement('div'), { className: 'tr-px-flat' }));
+          ctx.flat.style.background = ctx.flatColor;
+          ctx.flat.addEventListener('click', (e) => ctx.g.canvas.dispatchEvent(new MouseEvent('click', e)));
+          ctx.g.canvas.style.visibility = 'hidden';
+          ctx.lab.style.visibility = 'hidden';
+        }
+        if (ctx.flat) {
+          const go = ctx.backAt !== null ? t - ctx.backAt : ctx.outAt === null ? -1 : t - ctx.outAt - ctx.lead;
+          if (go >= 0) ctx.D = Math.max(ctx.D, t - go + PX.shrink + 136);
+          ctx.flat.style.opacity = go < 0 ? '1' : (1 - E.out(seg(go, 0, PX.shrink + 120))).toFixed(3);
+          return;
+        }
         const g = ctx.g, dpr = ctx.dpr, half = ctx.cell / 2, sh = ctx.shift;
         g.clearRect(0, 0, g.canvas.width, g.canvas.height);
         let clip = '';
         for (const q of ctx.sq) {
-          let s = Math.min(1, spr(t - q.d, PX.grow, 0.55) / PX.full);
-          if (ctx.outAt !== null) {
-            const b = t - ctx.outAt - ctx.lead - q.dOut;
-            if (b > 0) s = Math.min(s, (1 - shrinkAway(seg(b, 0, PX.shrink))) / PX.full);
+          let s;
+          if (ctx.backAt !== null) s = q.from * (1 - shrinkAway(seg(t - ctx.backAt - q.dBack, 0, PX.shrink)));
+          else {
+            s = Math.min(1, spr(t - q.d, PX.grow, 0.55) / PX.full);
+            if (ctx.outAt !== null) {
+              const b = t - ctx.outAt - ctx.lead - q.dOut;
+              if (b > 0) s = Math.min(s, (1 - shrinkAway(seg(b, 0, PX.shrink))) / PX.full);
+            }
           }
           if (s <= 0.002) continue;
           g.fillStyle = q.color;
@@ -808,6 +870,7 @@
         const ki = spr(t - ctx.nameAt - 60, 460, 0.45) - (u === null ? 0 : liftAway(seg(u, 0, PX.lift)));
         ctx.kindIn.style.transform = `translateY(${(110 * (1 - ki)).toFixed(2)}%)`;
       },
+      back: true,
     }, def);
   }
 

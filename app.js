@@ -241,8 +241,15 @@
     else if (r.name === 'about') teardown = renderAbout(opts);
     else if (r.name === 'contact') teardown = renderContact(opts);
     markScroll();
-    if (opts.focus !== false) main.focus({ preventScroll: true });
+    if (opts.focus !== false) {
+      // the focus goes to the page, or, back on Work from a project, to that project's title in the list (Tab goes
+      // on from there, and the reel stays on it); during a page change it waits for the end
+      const back = r.name === 'work' && opts.from === 'project' ? $(`.w-item[data-i="${wrapP(W.rest)}"] a`) : null;
+      const to = back || main;
+      if (opts.via === 'tr') focusLater = to; else to.focus({ preventScroll: true });
+    }
   }
+  let focusLater = null;
 
   /* Phones: a project opens as its own page. Inside the portfolio (a live landing in a frame, over a fixed page that
      keeps the reel's WebGL), Safari on iPhone dropped the layers and showed a white screen while the landing
@@ -271,13 +278,25 @@
     setMenu(false);
     // during a page change, the browser's back and forward are played once it ends (the address already moved), and
     // so is the last link pressed: a visitor who changes their mind mid-change is not ignored
-    if (busy) { if (opts.pop) pendingPop = true; else pendingNav = { token, opts }; return; }
+    if (busy) {
+      const tr = window.TR && window.TR.running;
+      // back to the page we are leaving, before the next one is mounted (Back, Escape): the change goes back
+      if (tr && tr.from && r.token === tr.from.token && tr.abort && tr.abort()) {
+        if (!opts.pop) { if (tr.pushed) history.back(); else setHash(r.token, true); }
+        return;
+      }
+      if (opts.pop) pendingPop = true;
+      // the project bar's arrows add up: Next pressed twice during a change goes two projects on from where it lands
+      else if (opts.dir && tr && tr.to && tr.to.name === 'project') pendingNav = { step: ((pendingNav && pendingNav.step) || 0) + opts.dir };
+      else pendingNav = { token, opts };
+      return;
+    }
     if (r.name === 'project' && PHONE_PAGES.matches) { openAsPage(r); return; }
     // Topiary's two tabs (its site, its film) are one project: switch in place
     if (viewer && r.name === 'project' && r.p === viewer.p) {
       if (!opts.pop) setHash(r.token, opts.replace);
       current = r;
-      viewer.setTab(r.tab);
+      viewer.setTab(r.tab, !opts.quiet);
       return;
     }
     if (current && r.token === current.token && r.name !== 'work') { window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); return; }
@@ -299,13 +318,16 @@
     // every page change is one of transitions.js; from one project to another, it follows the way we go
     // (the arrow pressed, else the shorter way round the reel)
     const from = current;
+    // a film with its sound stops at the click, not under the change
+    $$('video', main).forEach((v) => { if (!v.paused && !v.muted) v.pause(); });
     let dir = opts.dir || 0;
     if (!dir && from && from.name === 'project' && r.name === 'project') dir = shortestP(P.indexOf(r.p) - P.indexOf(from.p)) >= 0 ? 1 : -1;
     busy = true;
     try {
-      await window.TR.go({ from, to: r, origin: opts.origin || null, dir, mount: () => mount(r, { from: from && from.name, via: 'tr' }) });
+      await window.TR.go({ from, to: r, origin: opts.origin || null, dir, pushed: !opts.pop && !opts.replace, mount: () => mount(r, { from: from && from.name, via: 'tr' }) });
     } finally {
       busy = false;
+      if (focusLater) { const f = focusLater; focusLater = null; if (f.isConnected) f.focus({ preventScroll: true }); }
       document.dispatchEvent(new CustomEvent('mg:reveal'));
       afterChange();
     }
@@ -316,8 +338,19 @@
     if (pendingPop) {
       pendingPop = false;
       if (routeOf(location.hash).token !== (current && current.token)) navigate(location.hash, { pop: true });
+    } else if (next && next.step) {
+      if (current && current.name === 'project') {
+        const j = ((P.indexOf(current.p) + next.step) % NP + NP) % NP;
+        navigate(P[j].id, { dir: Math.sign(next.step) });
+      }
     } else if (next && routeOf(next.token).token !== (current && current.token)) navigate(next.token, next.opts);
   }
+  // Escape during the change into a project: back to Work (called off if the project is not mounted yet)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !busy || e.defaultPrevented) return;
+    const tr = window.TR && window.TR.running;
+    if (tr && tr.to && tr.to.name === 'project') navigate('work');
+  });
 
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -328,10 +361,14 @@
     e.preventDefault();
     if (a.dataset.open !== undefined && current && current.name === 'work') return workOpen(P.findIndex((p) => p.id === token), a);
     if (a.classList.contains('brand') && current && current.name === 'work') return replayIntro();
-    // the project bar's arrows set the way the next project comes in
-    const dir = a.classList.contains('pv-arrow') ? (/^Next/.test(a.getAttribute('aria-label') || '') ? 1 : -1) : 0;
-    navigate(token, { origin: a, dir });
+    press(a);
   });
+  // a link pressed (or pressed through the curtain of squares, transitions.js); the project bar's arrows set the way
+  // the next project comes in
+  function press(a) {
+    const dir = a.classList.contains('pv-arrow') ? (/^Next/.test(a.getAttribute('aria-label') || '') ? 1 : -1) : 0;
+    navigate(a.getAttribute('href').slice(1), { origin: a, dir });
+  }
   addEventListener('popstate', () => navigate(location.hash, { pop: true }));
   $('[data-skip]').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
 
@@ -406,11 +443,12 @@
           <ol class="w-list" id="wList">
             ${P.map((p, i) => `
               <li class="w-item" data-i="${i}">
-                <a href="#${p.id}" data-open>
+                <a href="#${p.id}" data-open aria-describedby="wd${i}">
                   <span class="w-cat">${esc(p.kind)}</span>
                   <span class="w-title">${esc(p.name)}</span>
                   <span class="w-more"><span class="w-rule" aria-hidden="true"></span><span class="w-desc">${esc(p.short)}</span></span>
                 </a>
+                <span class="sr" id="wd${i}">Role: ${esc(p.role)}. Year: ${esc(p.year)}. Scope: ${p.scope.map(esc).join(', ')}. Tools: ${p.tools.map(esc).join(', ')}.</span>
               </li>`).join('')}
           </ol>
           <div class="w-count" aria-hidden="true">
@@ -418,7 +456,7 @@
             <span class="w-count__num" id="wNum"><span>01</span><span>02</span></span>
             <span class="w-count__tot">/ ${pad2(NP)}</span>
           </div>
-          <p class="w-hint" id="wHint" style="opacity:${W.first ? 1 : 0}"><i aria-hidden="true"></i>Scroll to turn the reel</p>
+          <p class="w-hint" id="wHint" style="opacity:${W.first ? 1 : 0}"><i aria-hidden="true"></i>${matchMedia('(pointer: coarse)').matches && !FINE.matches ? 'Swipe' : 'Scroll'} to turn the reel</p>
           <div class="w-cta">
             <a class="btn btn--line w-open" id="wOpen" href="#${P[0].id}" data-open><span id="wOpenLab">View ${esc(P[0].name)}</span></a>
             <a class="btn btn--accent" href="#contact">Get in touch ${ico('arrow')}</a>
@@ -430,6 +468,16 @@
     const spacer = $('#spacer'), meta = $('#wMeta'), numEl = $('#wNum'), hint = $('#wHint'), openBtn = $('#wOpen');
     const items = $$('.w-item');
     const canvas = $('#reel');
+    // Without WebGL there is no reel: the project's cover stands still where the reel's gate would be, turns over
+    // with the titles, and opens the project when pressed; the View button shows at every size (portfolio.css)
+    html.classList.toggle('no-reel', !R);
+    const flat = R ? null : Object.assign(document.createElement('div'), { className: 'w-flat' });
+    if (flat) {
+      flat.setAttribute('aria-hidden', 'true');
+      flat.innerHTML = '<img alt="" decoding="async" draggable="false">';
+      $('#stage').appendChild(flat);
+      flat.addEventListener('click', () => { if (!frozen && !busy) open(wrapP(Math.round(W.target))); });
+    }
     const tag = $('#cursorTag');
     let vw = 0, vh = 0, STEP = 200, MID = 0, LOOP = 0, SP = 170, mode = 'wide', solo = false;
     let raf = 0, snapT = 0, liveT = 0, last = performance.now();
@@ -447,6 +495,10 @@
       const g = reelGeom();
       vw = g.vw; vh = g.vh; mode = g.mode; STEP = g.STEP; SP = g.SP; solo = g.solo;
       if (R) R.layout({ vw, vh, cx: g.cx, cy: g.cy, R: g.R, fade: g.fade, dpr: g.dpr });
+      if (flat) {
+        const fw = g.R * 4 / 3;
+        Object.assign(flat.style, { left: (g.cx - fw / 2).toFixed(1) + 'px', top: (g.cy - g.R / 2).toFixed(1) + 'px', width: fw.toFixed(1) + 'px', height: g.R.toFixed(1) + 'px' });
+      }
       LOOP = NP * STEP;
       MID = LOOP * 6;
       spacer.style.height = Math.round(LOOP * 12 + vh) + 'px';
@@ -563,6 +615,8 @@
       const k = e.key;
       if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); stepTo(W.rest + 1); }
       else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); stepTo(W.rest - 1); }
+      // the first and the last project, the short way round (the page's own Home and End ran the whole strip)
+      else if (k === 'Home' || k === 'End') { e.preventDefault(); goTo(k === 'Home' ? 0 : NP - 1); }
       else if (k === 'Enter' || k === ' ') {
         // away from any control (a link or a button keeps its own Enter and Space): Space turns the reel by one
         // project, as the arrows do (the page's own Space would run through four of them), Enter opens the one in the gate
@@ -654,7 +708,13 @@
         shown = idx;
       }
       const lo = fadeAt(e - Math.round(e)).toFixed(3);
-      if (lo !== labO) { openLab.style.opacity = lo; labO = lo; }
+      if (lo !== labO) { openLab.style.opacity = lo; labO = lo; if (flat) flat.style.opacity = lo; }
+      if (flat && flat.dataset.i !== String(idx)) {
+        flat.dataset.i = idx;
+        flat.firstChild.src = P[idx].frames[0];
+        // its neighbours load now: the next cover is there when the titles turn over
+        [1, -1].forEach((d) => { new Image().src = P[wrapP(idx + d)].frames[0]; });
+      }
       // the hint comes in as the reel lands, and leaves with the first turn, for good
       if (hintO > 0) {
         if (landed >= 1 && Number.isNaN(hint0)) hint0 = W.eased;
@@ -900,7 +960,7 @@
               <button type="button" role="tab" id="pvTabSite" aria-controls="pvSite">Website</button>
               <button type="button" role="tab" id="pvTabFilm" aria-controls="pvFilm">${esc(p.film.tab)}</button>
             </div>` : ''}
-            ${shot ? `<a class="btn btn--line pv-live" href="${esc(p.site)}" target="_blank" rel="noopener">Visit the site ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a>` : ''}
+            ${shot ? `<a class="btn btn--line pv-live" href="${esc(p.site)}" target="_blank" rel="noopener">Visit<span class="pv-live__more"> the site</span> ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a>` : ''}
             <span class="pv-count" aria-hidden="true">${pad2(i + 1)}<span> / ${pad2(NP)}</span></span>
             <a class="pv-arrow pv-arrow--prev" href="#${prev.id}" aria-label="Previous project: ${esc(prev.name)}">${ico('prev')}</a>
             <a class="pv-arrow" href="#${next.id}" aria-label="Next project: ${esc(next.name)}">${ico('next')}</a>
@@ -928,6 +988,21 @@
     const frame = $('.pv-frame', root);
     const still = $('.pv-shot img', root);
     const film = $('.pv-film video', root);
+    // Escape closes the project from inside the landing too (same origin), unless the landing used it: a menu or a
+    // dialog of its own was open, it took the key, or the focus is in one of its fields
+    if (frame) frame.addEventListener('load', () => {
+      let w = null;
+      try { w = frame.contentWindow; if (!w || !w.document) return; } catch (e) { return; }
+      let had = false;
+      w.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') had = !!w.document.querySelector('[aria-expanded="true"], [aria-modal="true"], dialog[open]');
+      }, true);
+      w.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented || had) return;
+        if (e.target && e.target.closest && e.target.closest('input, textarea, select, video, [contenteditable]')) return;
+        onKey({ key: 'Escape', target: frame });
+      });
+    });
     // the reel will show this project when we go back to it
     W.rest += shortestP(i - wrapP(W.rest));
     W.eased = W.target = W.rest;
@@ -986,7 +1061,8 @@
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         const t = tab === 'site' ? 'film' : 'site';
-        navigate(t === 'film' ? 'methode' : p.id, { replace: true });
+        // the arrows move between the tabs: the film is shown, not started (its sound would surprise)
+        navigate(t === 'film' ? 'methode' : p.id, { replace: true, quiet: true });
         $(t === 'film' ? '#pvTabFilm' : '#pvTabSite').focus();
       });
     }
@@ -997,7 +1073,7 @@
     viewer = {
       p,
       start: () => { waiting = false; if (tab === 'site') loadSite(); else go(); return ready; },
-      setTab: (t) => setTab(t, true),
+      setTab: (t, user = true) => setTab(t, user),
       arrived: () => root.classList.remove('is-arriving'),
     };
     if (!arriving) root.classList.remove('is-arriving');
@@ -1294,6 +1370,7 @@
     F, GATE, W, HOLD: HELD, SHUTTER,
     getReel, reelGeom, readTheme, esc,
     viewer: () => viewer,
+    press: (a) => press(a),
     // the reel's entrance as the next Work page will start it (it waits under the opening): { from, dur, o0 }
     setEntrance: (o) => { entranceInit = Object.assign({}, entranceInit || {}, o); },
   };

@@ -489,7 +489,8 @@
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(k); });
       b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned); });
       b.addEventListener('focus', () => show(k));
-      b.addEventListener('blur', () => show(pinned));
+      // the focus going to a tool keeps the tool's sentence (it is already shown): back to the pinned one only otherwise
+      b.addEventListener('blur', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tool'))) show(pinned); });
       b.addEventListener('click', () => { pin(pinned === k ? null : k); shown = undefined; show(pinned || k); });
     });
     const onKey = (e) => { if (e.key === 'Escape' && pinned) { pin(null); show(null); } };

@@ -86,6 +86,20 @@ window.CONTENT = {
    "project": "topiary"
   },
   {
+   "id": "redline-landing",
+   "src": "media/redline/landing-poster.webp",
+   "small": "media/redline/landing-poster-s.webp",
+   "video": "media/redline/landing.mp4",
+   "loop": true,
+   "w": 1280,
+   "h": 800,
+   "kind": "site",
+   "title": "Redline, landing page",
+   "note": "Picks up where the hero ends, with the billboard ready to print, and goes down the page in one take: the brand book read into four rules, three agents at work on a poster, the export checked, and a footer that measures its own logo. Filmed from the page itself, frame by frame.",
+   "project": "redline",
+   "hd": "media/redline/landing-hd.mp4"
+  },
+  {
    "id": "play-aleau-connect-film",
    "src": "media/play/aleau-connect-film-poster.webp",
    "small": "media/play/aleau-connect-film-poster-s.webp",

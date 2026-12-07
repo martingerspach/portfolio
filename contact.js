@@ -928,13 +928,13 @@ void main() {
                 <p>${esc(SITE.where)}</p>
                 <p>I work in French and English.</p>
               </div>
-              <ul class="pe-links">${SITE.links.map((l) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${ico('arrow')}</a></li>`).join('')}</ul>
+              <ul class="pe-links">${SITE.links.map((l) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a></li>`).join('')}</ul>
             </div>
           </div>
           <div class="pe-day">
             <p class="pe-cap" data-caption></p>
             <div class="pe-dial">
-              <span class="pe-slot"><label class="pe-lab" for="peHour">Move the light</label><button class="pe-now" type="button" hidden>Back to now</button></span>
+              <span class="pe-slot"><label class="pe-lab" for="peHour">Move the light</label><button class="pe-now is-off" type="button" inert>Back to now</button></span>
               <span class="pe-track"><i></i><i></i><input class="pe-hour" id="peHour" type="range" min="0" max="1435" step="5" aria-label="Move the light, time of day in Metz"></span>
             </div>
           </div>
@@ -946,18 +946,18 @@ void main() {
           </div>
           <div class="pe-page">
             <label class="sr" for="peText">Your letter to Martin</label>
-            <textarea class="pe-ta" id="peText" maxlength="600" spellcheck="false" autocapitalize="sentences" placeholder="Write here"></textarea>
+            <textarea class="pe-ta" id="peText" aria-describedby="peNote" maxlength="600" spellcheck="false" autocapitalize="sentences" placeholder="Write here"></textarea>
             <div class="pe-mirror" aria-hidden="true"></div>
           </div>
           <div class="pe-bar pe-bar--end">
-            <p class="pe-note" data-note></p>
+            <p class="pe-note" id="peNote" data-note></p>
             <button class="btn btn--accent pe-fold" type="submit">Fold and seal</button>
           </div>
         </form>
         <div class="pe-sealed wrap" hidden>
           <div class="pe-packet" aria-hidden="true"></div>
           <div class="pe-side">
-            <p class="pe-lead" tabindex="-1" data-sealed><span>Sealed, but not sent yet.</span> <span>Open it in your mail app, or copy it and send it your own way.</span></p>
+            <p class="pe-lead" tabindex="-1" data-sealed><span>Sealed, but not sent yet.</span> <span>Open it in your mail app, or copy&nbsp;it and send it your own way.</span></p>
             <p class="pe-acts pe-acts--row">
               <a class="btn btn--accent pe-send" href="${esc(CK.mailto())}">Open in your mail app</a>
               <button class="btn btn--line pe-copyletter" type="button"><span data-label>Copy the letter</span></button>
@@ -982,6 +982,7 @@ void main() {
     const btn = $('.pe-copy'), label = $('.pe-copy [data-label]'), live = $('[data-live]'), cap = $('[data-caption]');
     const hour = $('.pe-hour'), nowBtn = $('.pe-now'), lab = $('.pe-lab'), write = $('.pe-write');
     const form = $('.pe-letter'), page = $('.pe-page'), ta = $('.pe-ta'), mirror = $('.pe-mirror'), note = $('[data-note]');
+    let clipped = false;   // the last paste was cut at 600 characters (said in the note until the next key)
     const sealed = $('.pe-sealed'), packet = $('.pe-packet'), send = $('.pe-send'), copyLetter = $('.pe-copyletter');
     const reduce = () => CK.REDUCE;
     const MESURE = QS.get('mesure') === '1';
@@ -1252,7 +1253,7 @@ void main() {
       }
       if (tq.pending.length && !pollT) pollT = later(() => { pollT = 0; pollTimes(); }, 60);
     }
-    if (MESURE) { canvas._gpu = gpuTimes; Object.defineProperty(canvas, '_quality', { get: () => quality }); }
+    if (MESURE) { canvas._gpu = gpuTimes; Object.defineProperty(canvas, '_quality', { get: () => quality, configurable: true }); }
 
     /* ----- On-demand frames: one rAF while something moves, none at rest ----- */
     const anims = new Set();
@@ -1407,7 +1408,8 @@ void main() {
       hour.value = String(w.h * 60 + w.mi);
       hour.setAttribute('aria-valuetext', `${w.h}:${String(w.mi).padStart(2, '0')} in Metz`);
       hour.parentNode.style.setProperty('--rise', next.rise.toFixed(4)); hour.parentNode.style.setProperty('--set', next.set.toFixed(4));
-      nowBtn.hidden = viewT === null;
+      nowBtn.classList.toggle('is-off', viewT === null);
+      nowBtn.inert = viewT === null;
       lab.classList.toggle('is-off', viewT !== null);
       if (!light || !G || !M) { light = next; kick(true); return; }
       // nothing to draw when the light has not moved
@@ -1524,11 +1526,16 @@ void main() {
       for (let j = p; j < next.length - q; j++) next[j].t0 = t + (next[j].vis ? n++ : n) * step;
       LT.items = next;
       const pad = 10, x0 = pb.left - sb.left - pad, y0 = pb.top - sb.top - pad;
-      LT.rect = [Math.floor(x0), Math.floor(y0), Math.ceil(pb.width + 2 * pad), Math.ceil(pb.height + 2 * pad)];
+      const rect = [Math.floor(x0), Math.floor(y0), Math.ceil(pb.width + 2 * pad), Math.ceil(pb.height + 2 * pad)];
+      // the plate moved or changed size (a keyboard opening, a line more): the whole sheet is drawn once, or the
+      // part of the old plate outside the new one stayed painted
+      if (!LT.rect || rect.some((v, k) => v !== LT.rect[k])) full = true;
+      LT.rect = rect;
       LT.depth = clamp(0.034 * fitted, 0.9, 2.6); LT.bev = clamp(0.055 * fitted, 1.5, 4.4);
       LT.S = Math.min(2, 4000 / Math.max(LT.rect[2], LT.rect[3]));
       LT.dirty = LT.busy = true;
-      note.textContent = ta.value.length > 520 ? `${600 - ta.value.length} characters left` : '';
+      note.textContent = clipped ? 'The letter is full at 600 characters: the end of what you pasted was left out.'
+        : ta.value.length > 520 ? `${600 - ta.value.length} characters left` : '';
       kick();
     }
     // a character's press: it bites, then the cotton gives a little of it back
@@ -1662,11 +1669,18 @@ void main() {
     }
     if (vv) { on(vv, 'resize', keyboard); on(vv, 'scroll', keyboard); }
     on(write, 'click', goLetter);
+    // a paste longer than the room left is cut by the field (maxlength): said where the count is, and announced
+    on(ta, 'paste', (e) => {
+      const add = (e.clipboardData && e.clipboardData.getData('text')) || '';
+      clipped = add.length > 600 - ta.value.length + Math.abs(ta.selectionEnd - ta.selectionStart);
+      if (clipped) later(() => { live.textContent = 'The letter is full at 600 characters: the end of what you pasted was left out.'; }, 120);
+    });
+    on(ta, 'keydown', () => { clipped = false; });
     on($('.pe-back'), 'click', goHome);
 
     /* ----- The fold ----- */
     let foldK = 0, sealK = 0, sheetsStale = true, sealDone = -1;
-    const mailHref = () => `mailto:${email}?subject=${encodeURIComponent(DRAFT.subject || 'A letter from your portfolio')}&body=${encodeURIComponent(ta.value.trim().replace(/\n/g, '\r\n'))}`;
+    const mailHref = () => `mailto:${email}?subject=${encodeURIComponent(DRAFT.subject || 'A letter from your portfolio')}&body=${encodeURIComponent((DRAFT.text || ta.value).trim().replace(/\n/g, '\r\n'))}`;
     function foldTo() {
       // the packet's box, measured where the sealed state will show it
       const was = [home.hidden, form.hidden, sealed.hidden];
@@ -1733,6 +1747,7 @@ void main() {
     }, 700));
     function showSealed() {
       sec.classList.remove('is-folding');
+      form.inert = false;
       sealedLead.innerHTML = SEALED;
       send.href = mailHref();
       setState('sealed');
@@ -1757,6 +1772,8 @@ void main() {
       if (reduce()) { foldK = 1; sealK = 1; showSealed(); kick(true); return; }
       sealW = die = thud = 0;
       sec.classList.add('is-folding');
+      // the letter folds as it was: nothing more can be typed into it, nor focused under the fold
+      form.inert = true;
       moving = animate(G.sides ? 3100 : 2500, (k) => { foldK = k; full = true; }, () => { foldK = 1; showSealed(); stamp(); });
     }
     // the die comes down (its shadow first), strikes the packet blind, and the foil is laid along the light
@@ -1819,10 +1836,11 @@ void main() {
     on($('.pe-unfold'), 'click', unfold);
     on(copyLetter, 'click', async () => {
       const sp = copyLetter.querySelector('[data-label]');
-      const ok = await CK.copy(`${ta.value.trim()}\n\n${email}`, { quiet: true });
+      const ok = await CK.copy(`${(DRAFT.text || ta.value).trim()}\n\n${email}`, { quiet: true });
       if (disposed) return;
       sp.textContent = ok ? 'Copied' : 'Copy failed';
-      live.textContent = ok ? 'Letter copied, with my address under it.' : 'The browser refused the copy.';
+      live.textContent = ok ? 'Letter copied, with my address under it.' : 'The browser refused the copy. Unfold the letter to select it and copy it by hand.';
+      if (!ok) sealedLead.innerHTML = '<span>The browser refused the copy.</span> <span>Unfold the letter to select it and copy it by hand.</span>';
       later(() => { sp.textContent = 'Copy the letter'; }, 2600);
     });
 

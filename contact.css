@@ -21,6 +21,8 @@
 .p-empreinte .pe { position: relative; isolation: isolate; box-sizing: border-box; min-height: 100svh; padding-top: var(--top); }
 .p-empreinte .pe-gl { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
 .p-empreinte.is-nogl .pe-gl { display: none; }
+/* without WebGL the light is not drawn: no control that moves nothing */
+.p-empreinte.is-nogl .pe-dial { display: none; }
 .page-contact .wrap { padding-left: max(var(--pad), env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), env(safe-area-inset-right, 0px)); }
 /* the letter and the sealed letter are one screen: the sheet that folds is the sheet one sees */
 .p-empreinte .pe:not([data-state="home"]) { height: 100svh; min-height: 480px; overflow: clip; }
@@ -88,13 +90,16 @@
 
 /* the light of the day */
 .p-empreinte .pe-day { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px 40px; padding: 14px 0 max(22px, env(safe-area-inset-bottom, 0px)); min-height: 48px; cursor: auto; }
-.p-empreinte .pe-cap { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.p-empreinte .pe-cap { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: tabular-nums; text-wrap: balance; }
 .p-empreinte .pe-dial { display: flex; align-items: center; gap: 20px; flex: none; }
 .p-empreinte .pe-slot { display: grid; justify-items: end; align-items: center; }
 .p-empreinte .pe-slot > * { grid-area: 1 / 1; transition: opacity .3s var(--ease-soft), visibility .3s, color .5s var(--ease-soft); }
 .p-empreinte .pe-lab { font-size: 16px; color: var(--ink-2); cursor: pointer; }
 .p-empreinte .pe-lab.is-off { opacity: 0; visibility: hidden; }
-.p-empreinte .pe-now[hidden] { display: inline-flex; opacity: 0; visibility: hidden; }
+.p-empreinte .pe-now.is-off { opacity: 0; visibility: hidden; }
+/* what a finger aims at is taller than what the eye reads (as for the address) */
+.p-empreinte .pe-now { position: relative; }
+.p-empreinte .pe-now::after { content: ""; position: absolute; inset: 50% -4px auto; height: max(100%, 44px); transform: translateY(-50%); }
 /* the track is the day: a hairline by night, a full line from sunrise to sunset (where the knob's middle passes) */
 .p-empreinte .pe-track { position: relative; display: block; width: clamp(200px, 24vw, 420px); height: 44px; }
 .p-empreinte .pe-track i { position: absolute; inset: 50% 0 auto; height: 1px; margin-top: -.5px; background: var(--ink-3); pointer-events: none; }
@@ -159,7 +164,7 @@
 .p-empreinte .pe-ta::selection { background: color-mix(in srgb, var(--accent) 34%, transparent); color: transparent; }
 .p-empreinte .is-plain .pe-ta, .p-empreinte .is-plain .pe-ta::selection { color: var(--pe-ink); }
 .p-empreinte .pe-note { margin: 0; font-size: 16px; color: var(--ink-2); }
-.p-empreinte .pe-bar--end { align-items: center; }
+.p-empreinte .pe-bar--end { align-items: center; justify-content: flex-end; }   /* the note speaks beside the button */
 
 /* ---------- Sealed ---------- */
 .p-empreinte .pe-sealed { box-sizing: border-box; height: 100%; display: grid; grid-template-columns: min(50%, calc(var(--pe-at) * .97)) minmax(0, 1fr); column-gap: var(--pe-gap); padding-bottom: clamp(20px, 5vh, 72px); }
@@ -222,3 +227,6 @@
 .tr-shade { position: fixed; inset: 0; z-index: 60; pointer-events: none; mix-blend-mode: multiply; opacity: 0; }
 /* the one-screen page must not gain the line of the hidden status text that follows <main> */
 .p-empreinte .pe > .sr, main:has(.page-contact) ~ .sr { margin: 0; top: 0; }
+
+/* a target a finger can take (the openers and Back were 37 to 43 px wide) */
+.p-empreinte :is(.pe-open button, .pe-back) { min-width: 44px; }

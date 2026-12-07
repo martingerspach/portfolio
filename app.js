@@ -403,6 +403,19 @@
   let lastTap = null;                      // where the last press on the reel was (a project opens from there)
 
   /* The reel's place on screen for the current window (the work page and the page changes share it). */
+  // The top of the texts under the reel on the phone: the tallest project's name (whatever its wrap) and the counter.
+  // Read on the work page; kept for the changes of page that draw the reel once it is gone (transitions.js).
+  let textAt = { vw: 0, vh: 0, y: 0 };
+  function textTop(vw, vh) {
+    const list = $('#wList'), num = $('.w-count');
+    if (list && main.contains(list)) {
+      const below = (el) => parseFloat(getComputedStyle(el).bottom) || 0;
+      let y = vh - below(list) - Math.max(0, ...$$('.w-item', list).map((el) => el.offsetHeight));
+      if (num && num.offsetHeight) y = Math.min(y, vh - below(num) - num.offsetHeight);
+      textAt = { vw, vh, y };
+    }
+    return textAt.vw === vw && textAt.vh === vh ? textAt.y : 0;
+  }
   function reelGeom() {
     const vw = html.clientWidth, vh = innerHeight;
     // a small phone on its side (from 540 px wide, under 520 px high) takes the tablet's layout, list on the right: in
@@ -421,6 +434,11 @@
       // a very low narrow window (a page zoomed to 400 %): a smaller coil between the header and the project's name,
       // which rises to 128 px from the bottom there (portfolio.css, the same bounds)
       if (vh < 460) { const a = 52, b = vh - 128; cy = (a + b) / 2; Rr = clamp((b - a) * 0.85, 56, Rr); fade = [a - 6, a + 6, b - 6, b + 6]; }
+      else {
+        // a short phone (320 × 568): the whole coil draws up and in, its strip gone 12 px above the tallest name
+        const t = textTop(vw, vh) - 12;
+        if (t > 0 && fade[3] > t) { const k = Math.max(t / fade[3], 0.6); cy *= k; Rr *= k; fade = fade.map((v) => v * k); }
+      }
     } else if (mode === 'mid') {
       const listW = 300 + 48;
       cx = (vw - listW) / 2 + 12; cy = vh / 2;

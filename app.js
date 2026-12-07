@@ -37,6 +37,10 @@
   let REDUCE = mqReduce.matches;
   mqReduce.addEventListener('change', (e) => { REDUCE = e.matches; });
   const FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  // the covers also come as smaller copies (CONTENT.coil lists them, outils/revue/couvertures.mjs makes them): the
+  // smallest at least as wide as asked, or the 1600 px cover itself when there is none
+  const COIL = (window.CONTENT && window.CONTENT.coil) || {};
+  const coverFor = (url, px) => { const w = (COIL[url] || []).find((x) => x >= px); return w ? url.replace(/\.webp$/, `-${w}.webp`) : url; };
 
   const ICONS = {
     arrow: '<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
@@ -376,7 +380,7 @@
   let reel = null, reelFailed = false;
   function getReel() {
     if (reel || reelFailed) return reel;
-    try { reel = new window.Reel($('#reel'), P.flatMap((p) => p.frames)); }
+    try { reel = new window.Reel($('#reel'), P.flatMap((p) => p.frames)); reel.pick = coverFor; }
     catch (e) { reelFailed = true; console.warn('Reel unavailable:', e.message); }
     if (reel) { const t = readTheme(); themeNow = t; reel.setTheme(t); }
     return reel;
@@ -475,6 +479,8 @@
     if (flat) {
       flat.setAttribute('aria-hidden', 'true');
       flat.innerHTML = '<img alt="" decoding="async" draggable="false">';
+      // a copy that does not come: the cover itself
+      flat.firstChild.addEventListener('error', () => { const o = P[+flat.dataset.i] && P[+flat.dataset.i].frames[0]; if (o && !flat.firstChild.src.endsWith(o)) flat.firstChild.src = o; });
       $('#stage').appendChild(flat);
       flat.addEventListener('click', () => { if (!frozen && !busy) open(wrapP(Math.round(W.target))); });
     }
@@ -711,9 +717,10 @@
       if (lo !== labO) { openLab.style.opacity = lo; labO = lo; if (flat) flat.style.opacity = lo; }
       if (flat && flat.dataset.i !== String(idx)) {
         flat.dataset.i = idx;
-        flat.firstChild.src = P[idx].frames[0];
+        const px = flat.offsetWidth * (window.devicePixelRatio || 1);
+        flat.firstChild.src = coverFor(P[idx].frames[0], px);
         // its neighbours load now: the next cover is there when the titles turn over
-        [1, -1].forEach((d) => { new Image().src = P[wrapP(idx + d)].frames[0]; });
+        [1, -1].forEach((d) => { new Image().src = coverFor(P[wrapP(idx + d)].frames[0], px); });
       }
       // the hint comes in as the reel lands, and leaves with the first turn, for good
       if (hintO > 0) {

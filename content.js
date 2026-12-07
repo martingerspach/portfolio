@@ -57,6 +57,19 @@ window.CONTENT = {
    ]
   }
  },
+ "coil": {
+  "media/coil/topiary-coupe-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/aleau-couverture.webp": [640, 800],
+  "media/coil/auvent-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/quart-couverture.webp": [640, 800, 1280],
+  "media/coil/tiroir-couverture.webp": [1024, 1280],
+  "media/coil/banc-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/understudy-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/redline-couverture.webp": [640, 800],
+  "media/coil/iris-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/glossa-couverture.webp": [640, 800],
+  "media/coil/weft-couverture.webp": [640, 800, 1024, 1280]
+ },
  "play": [
   {
    "id": "play-topiary-launch-film",

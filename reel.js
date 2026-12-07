@@ -177,6 +177,7 @@
       this.queue = [];
       this.loaded = 0;
       this.first = -1;          // a frame to fetch before the others (the opening's cover, set before layout), or -1
+      this.pick = null;         // (url, width) => the url of a smaller copy of the cover at that width, or null (app.js)
       this.hold = false;        // no upload while it is set (the opening's winding)
       this.mips = false;
       this.dirty = true;
@@ -288,7 +289,13 @@
 
     async fetchFrame(url, i, gen) {
       try {
-        const blob = await (await fetch(url)).blob();
+        // a copy of the cover at the texture's size when there is one (less to download and to decode), else the
+        // cover itself; a copy that does not come falls back on the cover
+        const src = this.pick ? this.pick(url, this.TW) : url;
+        let res = await fetch(src);
+        if (!res.ok && src !== url) res = await fetch(url);
+        if (!res.ok) return;
+        const blob = await res.blob();
         let bmp;
         try {
           bmp = await createImageBitmap(blob, { resizeWidth: this.TW, resizeHeight: this.TH, resizeQuality: 'high' });

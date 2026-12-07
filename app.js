@@ -1096,18 +1096,20 @@
      One mixed grid, no categories. Loops play while on screen; a piece that animates when a visitor reaches it
      (a footer, a hero's entrance) is a film that plays from its start each time it comes into view, then rests on
      its last image. A click zooms the piece, alone, to the middle of the screen. */
-  let playPaused = false;            // one switch stops every video of the page (WCAG 2.2.2)
+  let playPaused = null;             // one switch stops every video of the page (WCAG 2.2.2); paused from the start
+                                     // when the visitor asks to save data (null: not decided yet)
   // the width of a tile, for the images' srcset: one column on a phone, two on a tablet, three beside the aside
   const PLAY_SIZES = '(max-width: 560px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 31px), calc((min(100vw, 1680px) - 432px) / 3)';
   function renderPlayground() {
     const items = window.PLAY;
+    if (playPaused === null) playPaused = saveData();
     main.innerHTML = `
       <section class="page play" aria-labelledby="playTitle">
         <aside class="play-aside"><div class="play-aside__in">
           <h1 class="sr" id="playTitle">Playground</h1>
           <div class="play-count rise" aria-hidden="true">${pad2(items.length)}</div>
           <p class="play-note rise" style="--k:1">Heroes, footers and films from my projects, and smaller pieces made along the way. New work lands here first.</p>
-          <button class="play-pause rise" style="--k:2" type="button" id="playPause" aria-pressed="${playPaused}"></button>
+          <button class="play-pause rise" style="--k:2" type="button" id="playPause"></button>
           <a class="btn btn--accent rise" style="--k:3; justify-self:start" href="#contact">Get in touch ${ico('arrow')}</a>
         </div></aside>
         <div class="play-grid" id="playGrid">
@@ -1115,7 +1117,7 @@
             <figure>
               <button type="button" data-i="${i}" aria-label="Enlarge: ${esc(x.title)}">
                 ${x.video
-                  ? `<video src="${esc(x.video)}" poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
+                  ? `<video src="${esc(x.video)}" poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
                   : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${x.mid ? `${esc(x.mid)} ${x.mw}w, ` : ''}${esc(x.src)} ${x.w}w" sizes="${PLAY_SIZES}"` : ''} alt="${esc(x.alt || x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
               </button>
             </figure>`).join('')}
@@ -1127,7 +1129,7 @@
     // the large image is fetched as the visitor settles on a piece, or presses it, so that the zoom opens on it
     let dwell = 0;
     const ahead = (e) => { const b = e.target.closest('button[data-i]'), x = b && items[+b.dataset.i]; if (!x || x.video || saveData()) return null; return () => { new Image().src = x.src; }; };
-    const settle = (e) => { clearTimeout(dwell); const get = e.pointerType === 'touch' ? null : ahead(e); if (get) dwell = setTimeout(get, 180); };
+    const settle = (e) => { clearTimeout(dwell); const get = e.pointerType === 'touch' ? null : ahead(e); if (get) dwell = setTimeout(get, 400); };
     grid.addEventListener('pointerover', settle);
     grid.addEventListener('pointerleave', () => clearTimeout(dwell));
     grid.addEventListener('focusin', settle);
@@ -1141,9 +1143,12 @@
       if (ready.has(v) && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
         v.preload = 'auto';
         if (once(v) && v._fresh) { v._fresh = false; v.currentTime = 0; }
-        v.play().catch(() => {});
-      } else v.pause();
+        v.play().catch(() => { still(v); });
+      } else { v.pause(); if (playPaused || saveData()) still(v); }
     };
+    // a piece that does not play (paused, or its playing refused: a phone saving power) shows its last frame when
+    // it has one: an arriving piece starts from nothing, and its first frame was empty or black
+    const still = (v) => { if (v.dataset.end && v.readyState < 2) v.poster = v.dataset.end; };
     const vio = new IntersectionObserver((ents) => ents.forEach((en) => {
       const v = en.target;
       // an arriving piece waits until half of it is on screen; a loop starts as soon as it shows
@@ -1155,7 +1160,6 @@
     playSync = () => vids.forEach(sync);
     const pauseBtn = $('#playPause');
     const paintPause = () => {
-      pauseBtn.setAttribute('aria-pressed', String(playPaused));
       pauseBtn.innerHTML = playPaused ? `${ico('play')}<span>Play the videos</span>` : `${ico('pause')}<span>Pause the videos</span>`;
     };
     paintPause();
@@ -1182,6 +1186,7 @@
   const flip = (from, to) => `translate(${from.left - to.x}px, ${from.top - to.y}px) scale(${from.width / to.w}, ${from.height / to.h})`;
   function openZoom(i, btn) {
     if (lb) return;
+    if (lbShut) lbShut();               // the one still on its way back lands at once
     const x = window.PLAY[i];
     const tile = btn.querySelector('img, video');
     const from = tile.getBoundingClientRect();
@@ -1206,10 +1211,17 @@
       media.playsInline = true;
       media.poster = tile.poster || x.small;
       media.src = film && x.full ? x.full : x.video;   // the grid plays a light, silent cut; opened, the film itself
-      if (film) media.controls = true;
-      else { media.muted = true; media.loop = !x.once; }
+      if (film || REDUCE) media.controls = true;      // reduced motion: nothing starts by itself, the controls are there
+      if (!film) { media.muted = true; media.loop = !x.once; }
       media.setAttribute('aria-label', x.title);
-      try { media.currentTime = film ? 0 : tile.currentTime || 0; } catch (e) { /* set once metadata arrives */ }
+      const over = x.once && (tile.ended || (tile.duration && tile.currentTime >= tile.duration - 0.1));
+      try { media.currentTime = film || over ? 0 : tile.currentTime || 0; } catch (e) { /* set once metadata arrives */ }
+      if (x.once) media.addEventListener('ended', () => { media.controls = true; }, { once: true });
+      // a video that cannot load says so under it (the controls alone stood at 0:00)
+      media.addEventListener('error', () => {
+        if (!cap.isConnected || $('.zoom__err', cap)) return;
+        cap.insertAdjacentHTML('beforeend', '<p class="zoom__err" role="status">This video did not load. Close it and try again later.</p>');
+      }, { once: true });
       tile.pause();
     } else {
       media = new Image();
@@ -1260,7 +1272,7 @@
       $('.zoom__close', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: dur * 0.55, easing: 'linear', fill: 'both' });
       cap.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: dur * 0.5, easing: ZOOM_IN, fill: 'both' });
     } else rest();
-    if (x.video && (film || !REDUCE)) media.play().catch(() => {});   // opened by a click: a film starts with its sound
+    if (x.video && !REDUCE) media.play().catch(() => {});   // opened by a click: a film starts with its sound
     lb.addEventListener('click', (e) => {
       if (film && e.target === media) return;
       const a = e.target.closest('.zoom__proj');
@@ -1268,11 +1280,21 @@
       if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); closeZoom(true); navigate(a.getAttribute('href').slice(1)); return; }
       closeZoom();
     });
-    lb._resize = () => place();
+    lb._resize = () => { box.getAnimations().forEach((a) => a.finish()); place(); };
     addEventListener('resize', lb._resize);
     document.addEventListener('keydown', zoomKeys);
+    // the page under it is out of reach (focus, screen readers); two edges send the focus round, so Tab goes through
+    // the film's own controls (play, sound, full screen) instead of jumping over them
+    main.inert = true; $('#chrome').inert = true;
+    const edge = () => Object.assign(document.createElement('span'), { tabIndex: 0, className: 'zoom__edge' });
+    const head = edge(), tail = edge();
+    lb.prepend(head); lb.append(tail);
+    const stops = () => $$('video[controls], a[href], button', lb);
+    head.addEventListener('focus', () => { const f = stops(); f[f.length - 1].focus(); });
+    tail.addEventListener('focus', () => stops()[0].focus());
     $('.zoom__close', lb).focus({ preventScroll: true });
   }
+  let lbShut = null;                     // the viewer on its way back to its tile (closeZoom)
   /* A dense screen gets the loop filmed at twice the density: it loads behind the one on screen (the grid's file,
      already there); once it can play through, the loop holds one frame, the sharp one takes the same frame and goes on. */
   function sharpen(box, base, src) {
@@ -1297,28 +1319,32 @@
   function zoomKeys(e) {
     if (!lb) return;
     if (e.key === 'Escape') { e.preventDefault(); closeZoom(); }
-    else if (e.key === 'Tab') {
-      const f = $$('video[controls], a[href], button', lb);
-      const k = f.indexOf(document.activeElement);
-      e.preventDefault();
-      f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-    }
+    else if (e.key === 'Tab' && !lb.contains(document.activeElement)) { e.preventDefault(); $('.zoom__close', lb).focus(); }
   }
   function closeZoom(silent) {
     if (!lb) return;
     const el = lb, btn = lbReturn;
     lb = null;
+    main.inert = false; $('#chrome').inert = false;
+    el.style.pointerEvents = 'none';      // the page answers at once: a click on another piece is not lost
+    $$('video', el).forEach((v) => { if (!v.muted) v.pause(); });   // a film's sound stops with the gesture
+    const midway = $('.zoom__media', el).getAnimations().some((a) => a.playState === 'running');
     html.classList.remove('is-zoomed');
     document.removeEventListener('keydown', zoomKeys);
     removeEventListener('resize', el._resize);
     const tile = btn && btn.isConnected ? btn.querySelector('img, video') : null;
     const box = $('.zoom__media', el), scrim = $('.zoom__scrim', el), shut = $('.zoom__close', el), note = $('.zoom__cap', el);
+    let landed = false;
     const land = () => {
-      document.body.classList.remove('is-locked');
+      if (landed) return;
+      landed = true;
+      if (lbShut === done) lbShut = null;
+      if (!lb) document.body.classList.remove('is-locked');   // (another viewer may have opened meanwhile)
       if (tile) tile.style.visibility = '';
       playSync();
     };
     const done = () => { el.remove(); land(); };
+    lbShut = done;
     if (!silent && btn && btn.isConnected) btn.focus({ preventScroll: true });
     if (silent || REDUCE || !tile) { done(); return; }
     // it starts from where it is, also when it is closed before it has finished opening, and lands on the tile at rest
@@ -1327,10 +1353,9 @@
     // once landed, the piece in the grid takes over under it (it may be behind the header's fade)
     const over = () => {
       land();
-      el.style.pointerEvents = 'none';
       box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
     };
-    box.animate([{ transform: now.transform, clipPath: now.clipPath === 'none' ? 'inset(0px)' : now.clipPath }, { transform: flip(btn.getBoundingClientRect(), el._rect), clipPath: 'inset(0px)' }], { duration: dur, easing: ZOOM_OUT, fill: 'forwards' }).finished.then(over, done);
+    box.animate([{ transform: now.transform, clipPath: now.clipPath === 'none' ? 'inset(0px)' : now.clipPath }, { transform: flip(btn.getBoundingClientRect(), el._rect), clipPath: 'inset(0px)' }], { duration: dur, easing: midway ? 'cubic-bezier(0.2, 0.55, 0.3, 1)' : ZOOM_OUT, fill: 'forwards' }).finished.then(over, done);
     scrim.animate([{ opacity: veil }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
     shut.animate([{ opacity: cross }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' });
     if (note) note.animate([{ opacity: getComputedStyle(note).opacity }, { opacity: 0 }], { duration: 140, easing: 'linear', fill: 'forwards' });

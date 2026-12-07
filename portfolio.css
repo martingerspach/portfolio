@@ -569,3 +569,7 @@ html.on-play.is-zoomed { background-color: var(--scrim-flat); }
   .chrome::before, html.on-play { transition: none; }
   .play-grid img, .play-grid video, .play-grid button:hover img, .play-grid button:hover video { transform: none; transition: none; }
 }
+
+/* The viewer's two edges (app.js): focusable, unseen, they send the focus round */
+.zoom__edge { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.zoom__err { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #F4F2EF; }

@@ -539,6 +539,8 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
    which would stay a light band beside it: the gutter takes the veil's tone, on the veil's own clock */
 html.on-play { scrollbar-gutter: stable; transition: background-color .5s linear; }
 html.on-play.is-zoomed { background-color: var(--scrim-flat); }
+/* the header, inert under the viewer, fades with the page: through the veil its Menu read under the close button */
+html.is-zoomed .chrome { opacity: 0; }
 
 /* ---------- About: about.css (the wiring). The page before 2026-11-03 is in archive/about-v1/. ---------- */
 /* Shared with Contact: the giant fitted line, links, e-mail and copy. */

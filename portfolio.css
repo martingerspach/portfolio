@@ -61,7 +61,7 @@
 @media (max-width: 1100px) { :root { --pad: 24px; --top: 84px; } }
 @media (max-width: 760px)  { :root { --pad: 16px; --top: 72px; } }
 
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); scroll-padding-top: calc(var(--top) + 8px); }   /* a link reached by Tab is never under the header */
 body {
   margin: 0;
   background: var(--bg);
@@ -139,6 +139,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   opacity: 0; transition: opacity .35s var(--ease-soft), background-color .5s var(--ease-soft);
 }
 html.is-scrolled:not(.on-work):not(.on-project) .chrome::before { opacity: 1; }
+html.is-menu .chrome::before { opacity: 1; }   /* fades with the menu, which is the page's colour: it shows only what scrolls under it */
+/* without JavaScript (the head script of index.html sets data-theme), the links and buttons of the header would do nothing */
+html:not([data-theme]) .nav, html:not([data-theme]) .chrome__end { visibility: hidden; }
 .brand { justify-self: start; display: inline-flex; align-items: baseline; gap: 12px; white-space: nowrap; }
 .brand b { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
 .brand span { font-size: var(--t-small); color: var(--ink-2); }
@@ -176,6 +179,7 @@ html.is-scrolled:not(.on-work):not(.on-project) .chrome::before { opacity: 1; }
   display: grid; align-content: space-between;
   padding: calc(env(safe-area-inset-top, 0px) + 96px) max(var(--pad), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 28px) max(var(--pad), env(safe-area-inset-left, 0px));
   opacity: 0; visibility: hidden; transition: opacity .35s var(--ease-soft), visibility 0s .35s;
+  overflow-y: auto; overscroll-behavior: contain;   /* a low window (a page zoomed to 400 %): the menu scrolls, under the header's ground */
 }
 .menu.is-open { opacity: 1; visibility: visible; transition: opacity .35s var(--ease-soft); }
 .menu nav { display: grid; gap: 4px; }
@@ -329,8 +333,9 @@ html.no-reel .w-hint { display: none; }
   .w-count__num { font-size: 84px; }
   .w-hint { left: max(calc((100% - 324px) / 2), 330px); }
 }
-/* Phone: the reel in the upper part, the project in focus below it. */
-@media (max-width: 760px) {
+/* Phone: the reel in the upper part, the project in focus below it. A small phone on its side (from 540 px wide, under
+   520 px high) takes the low window's layout below instead, list on the right: here the reel would cover the name. */
+@media (max-width: 539px), (max-width: 760px) and (min-height: 520px) {
   .w-list { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); text-align: left; }
   .w-item { top: auto; bottom: 0; }
   .w-cat, .w-more { position: static; }
@@ -350,12 +355,22 @@ html.no-reel .w-hint { display: none; }
   .w-open { flex: 0 1 auto; min-width: 0; }
   .w-open span { overflow: hidden; text-overflow: ellipsis; }
 }
+/* A very low narrow window (a page zoomed to 400 %): the project's name and its buttons under a smaller coil (app.js,
+   reelGeom); the description stays in the page for screen readers, and in full on the project's own page. */
+@media (max-width: 539px) and (max-height: 459px) {
+  .w-count, .w-rule { display: none; }
+  .w-more { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .w-cat { margin-bottom: 2px; }
+  .w-title { font-size: calc(22px + var(--f) * 6px); }
+  .w-list { bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+  .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+}
 @media (max-width: 360px) {
   .w-cta .btn { padding: 0 14px; }
   .w-cta .btn--accent .ico { display: none; }
 }
 /* A low window (a phone on its side): one project at a time between the header and the button (app.js, reelGeom: solo). */
-@media (min-width: 761px) and (max-height: 519px) {
+@media (min-width: 540px) and (max-height: 519px) {
   .w-list { top: calc(50% + 6px); }
   .w-title { font-size: calc(22px + var(--f) * 18px); }
   .w-rule { margin: 10px auto 8px; }
@@ -364,6 +379,7 @@ html.no-reel .w-hint { display: none; }
   .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
   .w-hint { bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
 }
+@media (min-width: 540px) and (max-width: 760px) and (max-height: 519px) { .w-hint { display: none; } }   /* too narrow for it beside the button */
 /* A finger aims at 44 px: the neighbours' titles keep their size, their hit area grows. */
 @media (pointer: coarse) {
   .w-item a::after { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; transform: translateY(-50%); }
@@ -386,7 +402,7 @@ main.is-waiting .rise { animation-play-state: paused; }
 .page-end__go { order: -1; display: inline-flex; align-items: center; gap: .2em; font-weight: 600; font-size: clamp(44px, 6.4vw, 104px); line-height: 1.05; letter-spacing: -0.045em; color: var(--ink); }
 .page-end__go .ico { width: .56em; height: .56em; stroke-width: 2.6; transition: transform .5s var(--ease); }
 @media (hover: hover) { .page-end__go:hover .ico { transform: translate(.05em, -.05em); } }
-.page-end__line { margin: 0; color: var(--ink-2); font-size: var(--t-body); max-width: 32ch; }
+.page-end__line { margin: 0; color: var(--ink-2); font-size: var(--t-body); max-width: 32ch; text-wrap: balance; }   /* no "then a plan." alone on its line */
 /* the Playground keeps its own button in sight beside the wall; under 1100 px that column is gone, the end takes over */
 .play .page-end { grid-column: 1 / -1; display: none; }
 @media (max-width: 1100px) { .play .page-end { display: flex; } }
@@ -573,3 +589,10 @@ html.on-play.is-zoomed { background-color: var(--scrim-flat); }
 /* The viewer's two edges (app.js): focusable, unseen, they send the focus round */
 .zoom__edge { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .zoom__err { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #F4F2EF; }
+
+/* Forced colours (Windows contrast themes): the system's colours replace the page's, and gradients are dropped. The
+   line under the current page keeps a colour of its own, and the numbers drawn through a gradient get their ink back. */
+@media (forced-colors: active) {
+  .nav__line { forced-color-adjust: none; background: Highlight; }
+  .w-count__num span, .play-count { -webkit-text-fill-color: CanvasText; background: none; }
+}

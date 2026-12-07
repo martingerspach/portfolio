@@ -25,7 +25,7 @@
      allowed), the static name is hidden from the first paint (opening.css), or it would show, vanish, then be typed. */
   (function () {
     try {
-      var h = location.hash.replace('#', '');
+      var h = location.hash.replace('#', '').split(/[?&]/)[0];   // as app.js reads it (routeOf)
       if ((h === '' || h === 'work') && sessionStorage.getItem('mg-intro') !== '1'
           && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('op-boot');
     } catch (e) {}
@@ -53,7 +53,7 @@
 <a class="skip" href="#main" data-skip>Skip to content</a>
 
 <header class="chrome" id="chrome">
-  <a class="brand" href="#work" data-nav="work" aria-label="Martin Gerspach, home"><b>Martin Gerspach</b><span>Creative technologist</span></a>
+  <a class="brand" href="#work" data-nav="work" aria-label="Martin Gerspach, Creative technologist, home"><b>Martin Gerspach</b><span>Creative technologist</span></a>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="#work" data-nav="work">Work</a>
     <a href="#playground" data-nav="playground">Playground</a>
@@ -68,7 +68,7 @@
   </div>
 </header>
 
-<div class="menu" id="menu" aria-hidden="true">
+<div class="menu" id="menu" aria-hidden="true" inert>
   <nav aria-label="Main, phone">
     <a href="#work" data-nav="work">Work</a>
     <a href="#playground" data-nav="playground">Playground</a>

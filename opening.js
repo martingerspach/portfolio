@@ -739,7 +739,8 @@
         el.setAttribute('aria-modal', 'true');
         el.setAttribute('aria-label', 'Introduction. Press Escape to go straight to the work.');
         el.tabIndex = -1;
-        document.body.appendChild(el);
+        // first in the page: removed at the first Tab, it leaves the focus where Tab starts, and Tab goes to the skip link
+        document.body.prepend(el);
         return el;
       },
       mounted,

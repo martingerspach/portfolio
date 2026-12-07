@@ -160,8 +160,13 @@
   const menu = $('#menu'), menuBtn = $('#menuBtn');
   function setMenu(open) {
     if (open === menu.classList.contains('is-open')) return;
+    // the focus leaves the menu before it is hidden (a hidden element must not keep it): to its button, or to the page
+    // when the button is gone with the phone layout
+    if (!open && menu.contains(document.activeElement)) (menuBtn.offsetWidth ? menuBtn : main).focus({ preventScroll: true });
     menu.classList.toggle('is-open', open);
+    menu.inert = !open;
     menu.setAttribute('aria-hidden', String(!open));
+    html.classList.toggle('is-menu', open);   // the header's ground stays on while the menu scrolls under it (portfolio.css)
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.textContent = open ? 'Close' : 'Menu';
     document.body.classList.toggle('is-locked', open);
@@ -197,8 +202,10 @@
     contact: { label: 'Contact', n: '04' },
   };
   function routeOf(token) {
-    token = String(token || '').replace(/^#/, '');
-    if (PAGES[token]) return { name: token, token };
+    // what follows ? or & is not a page (a tag added to a shared link): the address is cleaned to the page's name
+    token = String(token || '').replace(/^#/, '').split(/[?&]/)[0];
+    // own keys only: #constructor or #toString name no page
+    if (Object.prototype.hasOwnProperty.call(PAGES, token)) return { name: token, token };
     const p = P.find((x) => x.id === token);
     if (p) return { name: 'project', token, p, tab: 'site' };
     // the Méthode film lives inside Topiary, as its motion design tab
@@ -262,7 +269,8 @@
   const PHONE_PAGES = matchMedia('(max-width: 760px) and (pointer: coarse)');
   function openAsPage(r) {
     try { sessionStorage.setItem('mg-reel', String(P.indexOf(r.p))); } catch (e) { /* the reel starts on the first project */ }
-    const url = new URL(r.tab === 'film' ? 'topiary/methode.html' : r.p.site, location.href).href;
+    // the film tab opens the studio's site too: Topiary's own Méthode page is still a placeholder, in French
+    const url = new URL(r.p.site, location.href).href;
     busy = true;
     [main, $('#reel')].forEach((el) => { el.style.transition = 'opacity .2s linear'; el.style.opacity = 0; });
     setTimeout(() => location.assign(url), REDUCE ? 0 : 200);
@@ -397,7 +405,10 @@
   /* The reel's place on screen for the current window (the work page and the page changes share it). */
   function reelGeom() {
     const vw = html.clientWidth, vh = innerHeight;
-    const mode = vw <= 760 ? 'phone' : vw <= 1100 ? 'mid' : 'wide';
+    // a small phone on its side (from 540 px wide, under 520 px high) takes the tablet's layout, list on the right: in
+    // the phone's, the reel would run over the project's name (portfolio.css, the same bounds)
+    const side = vw <= 760 && vw >= 540 && vh < 520;
+    const mode = vw <= 760 && !side ? 'phone' : vw <= 1100 ? 'mid' : 'wide';
     const dpr = Math.min(devicePixelRatio || 1, 2);
     let cx, cy, Rr, fade, STEP, SP;
     // the radius sets the size of the frame in the gate (about R high, 4R/3 wide)
@@ -407,6 +418,9 @@
       fade = [vh * 0.07, vh * 0.17, vh * 0.5, vh * 0.6];
       STEP = clamp(vh * 0.2, 130, 190);
       SP = 1;
+      // a very low narrow window (a page zoomed to 400 %): a smaller coil between the header and the project's name,
+      // which rises to 128 px from the bottom there (portfolio.css, the same bounds)
+      if (vh < 460) { const a = 52, b = vh - 128; cy = (a + b) / 2; Rr = clamp((b - a) * 0.85, 56, Rr); fade = [a - 6, a + 6, b - 6, b + 6]; }
     } else if (mode === 'mid') {
       const listW = 300 + 48;
       cx = (vw - listW) / 2 + 12; cy = vh / 2;

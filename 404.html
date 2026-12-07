@@ -10,9 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&amp;display=swap">
+<script>/* the portfolio's theme: light, or dark when the visitor chose it there (index.html) */ try { if (localStorage.getItem('mg-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
 <style>
   :root { color-scheme: light; --bg: #F4F2EF; --ink: #1F201E; --ink-2: #5C5C59; --accent: #FF7360; }
-  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg: #121311; --ink: #EFEDE8; --ink-2: #A2A19C; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #121311; --ink: #EFEDE8; --ink-2: #A2A19C; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink);
          font: 400 17px/1.5 Onest, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }

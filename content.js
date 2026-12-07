@@ -57,6 +57,19 @@ window.CONTENT = {
    ]
   }
  },
+ "coil": {
+  "media/coil/topiary-coupe-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/aleau-couverture.webp": [640, 800],
+  "media/coil/auvent-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/quart-couverture.webp": [640, 800, 1280],
+  "media/coil/tiroir-couverture.webp": [1024, 1280],
+  "media/coil/banc-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/understudy-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/redline-couverture.webp": [640, 800],
+  "media/coil/iris-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/glossa-couverture.webp": [640, 800],
+  "media/coil/weft-couverture.webp": [640, 800, 1024, 1280]
+ },
  "play": [
   {
    "id": "play-topiary-launch-film",
@@ -71,6 +84,20 @@ window.CONTENT = {
    "title": "Topiary, the launch film",
    "note": "Thirty seconds to launch Topiary: Brand, Media and Tools are cut from the same hedge, the maze of the studio film printed in halftone dots, then a blade trims the name out of it. Every frame computed in code and cut to the music.",
    "project": "topiary"
+  },
+  {
+   "id": "redline-landing",
+   "src": "media/redline/landing-poster.webp",
+   "small": "media/redline/landing-poster-s.webp",
+   "video": "media/redline/landing.mp4",
+   "loop": true,
+   "w": 1280,
+   "h": 800,
+   "kind": "site",
+   "title": "Redline, landing page",
+   "note": "Picks up where the hero ends, with the billboard ready to print, and goes down the page in one take: the brand book read into four rules, three agents at work on a poster, the export checked, and a footer that measures its own logo. Filmed from the page itself, frame by frame.",
+   "project": "redline",
+   "hd": "media/redline/landing-hd.mp4"
   },
   {
    "id": "play-aleau-connect-film",

@@ -27,6 +27,7 @@ html.op-equipe-wip .w-cta .btn--accent {
 html.op-equipe-wip .w-list,
 html.op-equipe-wip .w-meta dd,
 html.op-equipe-wip .w-count__num,
+html.op-equipe-wip .w-count__tot,
 html.op-equipe-wip .w-open { opacity: 0; }
 html.op-equipe-wip .w-list { will-change: transform, opacity; }
 

@@ -388,9 +388,11 @@
       }));
       return { type, name, J, S, T, keys, on };
     }
+    // in running text, a name that takes an article takes it, as in the bio: "at the World Trade Center Metz-Strasbourg"
+    const named = (n) => (jobs.some((j) => j.at === n && j.the) ? 'the ' + n : n);
     function sentence(r) {
-      if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `At ${j.at}, ${j.when}: ${list(r.S.map(low))}.`; }
-      if (r.type === 'skill') return `${r.name} with ${list(r.T)}${r.J.length ? `, at ${list(r.J, 'at')}` : ''}.`;
+      if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `At ${named(j.at)}, ${j.when}: ${list(r.S.map(low))}.`; }
+      if (r.type === 'skill') return `${r.name} with ${list(r.T)}${r.J.length ? `, at ${list(r.J.map(named), 'at')}` : ''}.`;
       // a tool is tied to skills only: which job it served is not in the CV, so it is not said
       return `${r.name}, for ${list(r.S.map(low), 'for')}.`;
     }
@@ -400,6 +402,7 @@
     // the reading keeps the height of its longest sentence at this width, so hovering never moves the graph
     // (measured once per width, in a probe laid out on its own: out of the flow, at the reading's width, so that
     // each of its thirty-odd sentences lays out a few words and not the whole page)
+    let reservedW = 0;
     function reserve() {
       const w = Math.round(read.clientWidth);
       if (!w) return;
@@ -415,7 +418,11 @@
         probe.remove();
         RESERVED.set(key, Math.ceil(h));
       }
-      read.style.minHeight = RESERVED.get(key) + 'px';
+      // at the same width the reserve only grows: Onest arriving (narrower than the fallback) would pull the graph up
+      // under the reader's eyes; a new width starts afresh
+      const prev = w === reservedW ? parseFloat(read.style.minHeight) || 0 : 0;
+      reservedW = w;
+      read.style.minHeight = Math.max(prev, RESERVED.get(key)) + 'px';
     }
     function say(t, isHint) {
       if (t === said) return;
@@ -482,7 +489,8 @@
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(k); });
       b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned); });
       b.addEventListener('focus', () => show(k));
-      b.addEventListener('blur', () => show(pinned));
+      // the focus going to a tool keeps the tool's sentence (it is already shown): back to the pinned one only otherwise
+      b.addEventListener('blur', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tool'))) show(pinned); });
       b.addEventListener('click', () => { pin(pinned === k ? null : k); shown = undefined; show(pinned || k); });
     });
     const onKey = (e) => { if (e.key === 'Escape' && pinned) { pin(null); show(null); } };

@@ -37,6 +37,7 @@ main.tr-own .pv-bar > *, main.tr-done .pv-bar > * { animation: none; }
 
 /* A project: one canvas of squares in its brand's colours, its name above it. */
 .tr-px { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 86; display: block; pointer-events: auto; }
+.tr-px-flat { position: fixed; inset: 0; z-index: 86; pointer-events: auto; }
 .tr-px-label { position: fixed; inset: 0; z-index: 87; display: grid; place-content: center; pointer-events: none;
   padding: 0 max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px)); }
 .tr-px-box { display: grid; justify-items: center; gap: 22px; text-align: center; }

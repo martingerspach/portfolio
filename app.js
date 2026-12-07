@@ -37,6 +37,10 @@
   let REDUCE = mqReduce.matches;
   mqReduce.addEventListener('change', (e) => { REDUCE = e.matches; });
   const FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  // the covers also come as smaller copies (CONTENT.coil lists them, outils/revue/couvertures.mjs makes them): the
+  // smallest at least as wide as asked, or the 1600 px cover itself when there is none
+  const COIL = (window.CONTENT && window.CONTENT.coil) || {};
+  const coverFor = (url, px) => { const w = (COIL[url] || []).find((x) => x >= px); return w ? url.replace(/\.webp$/, `-${w}.webp`) : url; };
 
   const ICONS = {
     arrow: '<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
@@ -156,8 +160,13 @@
   const menu = $('#menu'), menuBtn = $('#menuBtn');
   function setMenu(open) {
     if (open === menu.classList.contains('is-open')) return;
+    // the focus leaves the menu before it is hidden (a hidden element must not keep it): to its button, or to the page
+    // when the button is gone with the phone layout
+    if (!open && menu.contains(document.activeElement)) (menuBtn.offsetWidth ? menuBtn : main).focus({ preventScroll: true });
     menu.classList.toggle('is-open', open);
+    menu.inert = !open;
     menu.setAttribute('aria-hidden', String(!open));
+    html.classList.toggle('is-menu', open);   // the header's ground stays on while the menu scrolls under it (portfolio.css)
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.textContent = open ? 'Close' : 'Menu';
     document.body.classList.toggle('is-locked', open);
@@ -193,8 +202,10 @@
     contact: { label: 'Contact', n: '04' },
   };
   function routeOf(token) {
-    token = String(token || '').replace(/^#/, '');
-    if (PAGES[token]) return { name: token, token };
+    // what follows ? or & is not a page (a tag added to a shared link): the address is cleaned to the page's name
+    token = String(token || '').replace(/^#/, '').split(/[?&]/)[0];
+    // own keys only: #constructor or #toString name no page
+    if (Object.prototype.hasOwnProperty.call(PAGES, token)) return { name: token, token };
     const p = P.find((x) => x.id === token);
     if (p) return { name: 'project', token, p, tab: 'site' };
     // the Méthode film lives inside Topiary, as its motion design tab
@@ -241,8 +252,15 @@
     else if (r.name === 'about') teardown = renderAbout(opts);
     else if (r.name === 'contact') teardown = renderContact(opts);
     markScroll();
-    if (opts.focus !== false) main.focus({ preventScroll: true });
+    if (opts.focus !== false) {
+      // the focus goes to the page, or, back on Work from a project, to that project's title in the list (Tab goes
+      // on from there, and the reel stays on it); during a page change it waits for the end
+      const back = r.name === 'work' && opts.from === 'project' ? $(`.w-item[data-i="${wrapP(W.rest)}"] a`) : null;
+      const to = back || main;
+      if (opts.via === 'tr') focusLater = to; else to.focus({ preventScroll: true });
+    }
   }
+  let focusLater = null;
 
   /* Phones: a project opens as its own page. Inside the portfolio (a live landing in a frame, over a fixed page that
      keeps the reel's WebGL), Safari on iPhone dropped the layers and showed a white screen while the landing
@@ -251,7 +269,8 @@
   const PHONE_PAGES = matchMedia('(max-width: 760px) and (pointer: coarse)');
   function openAsPage(r) {
     try { sessionStorage.setItem('mg-reel', String(P.indexOf(r.p))); } catch (e) { /* the reel starts on the first project */ }
-    const url = new URL(r.tab === 'film' ? 'topiary/methode.html' : r.p.site, location.href).href;
+    // the film tab opens the studio's site too: Topiary's own Méthode page is still a placeholder, in French
+    const url = new URL(r.p.site, location.href).href;
     busy = true;
     [main, $('#reel')].forEach((el) => { el.style.transition = 'opacity .2s linear'; el.style.opacity = 0; });
     setTimeout(() => location.assign(url), REDUCE ? 0 : 200);
@@ -271,13 +290,25 @@
     setMenu(false);
     // during a page change, the browser's back and forward are played once it ends (the address already moved), and
     // so is the last link pressed: a visitor who changes their mind mid-change is not ignored
-    if (busy) { if (opts.pop) pendingPop = true; else pendingNav = { token, opts }; return; }
+    if (busy) {
+      const tr = window.TR && window.TR.running;
+      // back to the page we are leaving, before the next one is mounted (Back, Escape): the change goes back
+      if (tr && tr.from && r.token === tr.from.token && tr.abort && tr.abort()) {
+        if (!opts.pop) { if (tr.pushed) history.back(); else setHash(r.token, true); }
+        return;
+      }
+      if (opts.pop) pendingPop = true;
+      // the project bar's arrows add up: Next pressed twice during a change goes two projects on from where it lands
+      else if (opts.dir && tr && tr.to && tr.to.name === 'project') pendingNav = { step: ((pendingNav && pendingNav.step) || 0) + opts.dir };
+      else pendingNav = { token, opts };
+      return;
+    }
     if (r.name === 'project' && PHONE_PAGES.matches) { openAsPage(r); return; }
     // Topiary's two tabs (its site, its film) are one project: switch in place
     if (viewer && r.name === 'project' && r.p === viewer.p) {
       if (!opts.pop) setHash(r.token, opts.replace);
       current = r;
-      viewer.setTab(r.tab);
+      viewer.setTab(r.tab, !opts.quiet);
       return;
     }
     if (current && r.token === current.token && r.name !== 'work') { window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); return; }
@@ -299,13 +330,16 @@
     // every page change is one of transitions.js; from one project to another, it follows the way we go
     // (the arrow pressed, else the shorter way round the reel)
     const from = current;
+    // a film with its sound stops at the click, not under the change
+    $$('video', main).forEach((v) => { if (!v.paused && !v.muted) v.pause(); });
     let dir = opts.dir || 0;
     if (!dir && from && from.name === 'project' && r.name === 'project') dir = shortestP(P.indexOf(r.p) - P.indexOf(from.p)) >= 0 ? 1 : -1;
     busy = true;
     try {
-      await window.TR.go({ from, to: r, origin: opts.origin || null, dir, mount: () => mount(r, { from: from && from.name, via: 'tr' }) });
+      await window.TR.go({ from, to: r, origin: opts.origin || null, dir, pushed: !opts.pop && !opts.replace, mount: () => mount(r, { from: from && from.name, via: 'tr' }) });
     } finally {
       busy = false;
+      if (focusLater) { const f = focusLater; focusLater = null; if (f.isConnected) f.focus({ preventScroll: true }); }
       document.dispatchEvent(new CustomEvent('mg:reveal'));
       afterChange();
     }
@@ -316,8 +350,19 @@
     if (pendingPop) {
       pendingPop = false;
       if (routeOf(location.hash).token !== (current && current.token)) navigate(location.hash, { pop: true });
+    } else if (next && next.step) {
+      if (current && current.name === 'project') {
+        const j = ((P.indexOf(current.p) + next.step) % NP + NP) % NP;
+        navigate(P[j].id, { dir: Math.sign(next.step) });
+      }
     } else if (next && routeOf(next.token).token !== (current && current.token)) navigate(next.token, next.opts);
   }
+  // Escape during the change into a project: back to Work (called off if the project is not mounted yet)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !busy || e.defaultPrevented) return;
+    const tr = window.TR && window.TR.running;
+    if (tr && tr.to && tr.to.name === 'project') navigate('work');
+  });
 
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -328,10 +373,14 @@
     e.preventDefault();
     if (a.dataset.open !== undefined && current && current.name === 'work') return workOpen(P.findIndex((p) => p.id === token), a);
     if (a.classList.contains('brand') && current && current.name === 'work') return replayIntro();
-    // the project bar's arrows set the way the next project comes in
-    const dir = a.classList.contains('pv-arrow') ? (/^Next/.test(a.getAttribute('aria-label') || '') ? 1 : -1) : 0;
-    navigate(token, { origin: a, dir });
+    press(a);
   });
+  // a link pressed (or pressed through the curtain of squares, transitions.js); the project bar's arrows set the way
+  // the next project comes in
+  function press(a) {
+    const dir = a.classList.contains('pv-arrow') ? (/^Next/.test(a.getAttribute('aria-label') || '') ? 1 : -1) : 0;
+    navigate(a.getAttribute('href').slice(1), { origin: a, dir });
+  }
   addEventListener('popstate', () => navigate(location.hash, { pop: true }));
   $('[data-skip]').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
 
@@ -339,7 +388,7 @@
   let reel = null, reelFailed = false;
   function getReel() {
     if (reel || reelFailed) return reel;
-    try { reel = new window.Reel($('#reel'), P.flatMap((p) => p.frames)); }
+    try { reel = new window.Reel($('#reel'), P.flatMap((p) => p.frames)); reel.pick = coverFor; }
     catch (e) { reelFailed = true; console.warn('Reel unavailable:', e.message); }
     if (reel) { const t = readTheme(); themeNow = t; reel.setTheme(t); }
     return reel;
@@ -354,9 +403,25 @@
   let lastTap = null;                      // where the last press on the reel was (a project opens from there)
 
   /* The reel's place on screen for the current window (the work page and the page changes share it). */
+  // The top of the texts under the reel on the phone: the tallest project's name (whatever its wrap) and the counter.
+  // Read on the work page; kept for the changes of page that draw the reel once it is gone (transitions.js).
+  let textAt = { vw: 0, vh: 0, y: 0 };
+  function textTop(vw, vh) {
+    const list = $('#wList'), num = $('.w-count');
+    if (list && main.contains(list)) {
+      const below = (el) => parseFloat(getComputedStyle(el).bottom) || 0;
+      let y = vh - below(list) - Math.max(0, ...$$('.w-item', list).map((el) => el.offsetHeight));
+      if (num && num.offsetHeight) y = Math.min(y, vh - below(num) - num.offsetHeight);
+      textAt = { vw, vh, y };
+    }
+    return textAt.vw === vw && textAt.vh === vh ? textAt.y : 0;
+  }
   function reelGeom() {
     const vw = html.clientWidth, vh = innerHeight;
-    const mode = vw <= 760 ? 'phone' : vw <= 1100 ? 'mid' : 'wide';
+    // a small phone on its side (from 540 px wide, under 520 px high) takes the tablet's layout, list on the right: in
+    // the phone's, the reel would run over the project's name (portfolio.css, the same bounds)
+    const side = vw <= 760 && vw >= 540 && vh < 520;
+    const mode = vw <= 760 && !side ? 'phone' : vw <= 1100 ? 'mid' : 'wide';
     const dpr = Math.min(devicePixelRatio || 1, 2);
     let cx, cy, Rr, fade, STEP, SP;
     // the radius sets the size of the frame in the gate (about R high, 4R/3 wide)
@@ -366,6 +431,14 @@
       fade = [vh * 0.07, vh * 0.17, vh * 0.5, vh * 0.6];
       STEP = clamp(vh * 0.2, 130, 190);
       SP = 1;
+      // a very low narrow window (a page zoomed to 400 %): a smaller coil between the header and the project's name,
+      // which rises to 128 px from the bottom there (portfolio.css, the same bounds)
+      if (vh < 460) { const a = 52, b = vh - 128; cy = (a + b) / 2; Rr = clamp((b - a) * 0.85, 56, Rr); fade = [a - 6, a + 6, b - 6, b + 6]; }
+      else {
+        // a short phone (320 × 568): the whole coil draws up and in, its strip gone 12 px above the tallest name
+        const t = textTop(vw, vh) - 12;
+        if (t > 0 && fade[3] > t) { const k = Math.max(t / fade[3], 0.6); cy *= k; Rr *= k; fade = fade.map((v) => v * k); }
+      }
     } else if (mode === 'mid') {
       const listW = 300 + 48;
       cx = (vw - listW) / 2 + 12; cy = vh / 2;
@@ -406,11 +479,12 @@
           <ol class="w-list" id="wList">
             ${P.map((p, i) => `
               <li class="w-item" data-i="${i}">
-                <a href="#${p.id}" data-open>
+                <a href="#${p.id}" data-open aria-describedby="wd${i}">
                   <span class="w-cat">${esc(p.kind)}</span>
                   <span class="w-title">${esc(p.name)}</span>
                   <span class="w-more"><span class="w-rule" aria-hidden="true"></span><span class="w-desc">${esc(p.short)}</span></span>
                 </a>
+                <span class="sr" id="wd${i}">Role: ${esc(p.role)}. Year: ${esc(p.year)}. Scope: ${p.scope.map(esc).join(', ')}. Tools: ${p.tools.map(esc).join(', ')}.</span>
               </li>`).join('')}
           </ol>
           <div class="w-count" aria-hidden="true">
@@ -418,7 +492,7 @@
             <span class="w-count__num" id="wNum"><span>01</span><span>02</span></span>
             <span class="w-count__tot">/ ${pad2(NP)}</span>
           </div>
-          <p class="w-hint" id="wHint" style="opacity:${W.first ? 1 : 0}"><i aria-hidden="true"></i>Scroll to turn the reel</p>
+          <p class="w-hint" id="wHint" style="opacity:${W.first ? 1 : 0}"><i aria-hidden="true"></i>${matchMedia('(pointer: coarse)').matches && !FINE.matches ? 'Swipe' : 'Scroll'} to turn the reel</p>
           <div class="w-cta">
             <a class="btn btn--line w-open" id="wOpen" href="#${P[0].id}" data-open><span id="wOpenLab">View ${esc(P[0].name)}</span></a>
             <a class="btn btn--accent" href="#contact">Get in touch ${ico('arrow')}</a>
@@ -430,6 +504,18 @@
     const spacer = $('#spacer'), meta = $('#wMeta'), numEl = $('#wNum'), hint = $('#wHint'), openBtn = $('#wOpen');
     const items = $$('.w-item');
     const canvas = $('#reel');
+    // Without WebGL there is no reel: the project's cover stands still where the reel's gate would be, turns over
+    // with the titles, and opens the project when pressed; the View button shows at every size (portfolio.css)
+    html.classList.toggle('no-reel', !R);
+    const flat = R ? null : Object.assign(document.createElement('div'), { className: 'w-flat' });
+    if (flat) {
+      flat.setAttribute('aria-hidden', 'true');
+      flat.innerHTML = '<img alt="" decoding="async" draggable="false">';
+      // a copy that does not come: the cover itself
+      flat.firstChild.addEventListener('error', () => { const o = P[+flat.dataset.i] && P[+flat.dataset.i].frames[0]; if (o && !flat.firstChild.src.endsWith(o)) flat.firstChild.src = o; });
+      $('#stage').appendChild(flat);
+      flat.addEventListener('click', () => { if (!frozen && !busy) open(wrapP(Math.round(W.target))); });
+    }
     const tag = $('#cursorTag');
     let vw = 0, vh = 0, STEP = 200, MID = 0, LOOP = 0, SP = 170, mode = 'wide', solo = false;
     let raf = 0, snapT = 0, liveT = 0, last = performance.now();
@@ -447,6 +533,10 @@
       const g = reelGeom();
       vw = g.vw; vh = g.vh; mode = g.mode; STEP = g.STEP; SP = g.SP; solo = g.solo;
       if (R) R.layout({ vw, vh, cx: g.cx, cy: g.cy, R: g.R, fade: g.fade, dpr: g.dpr });
+      if (flat) {
+        const fw = g.R * 4 / 3;
+        Object.assign(flat.style, { left: (g.cx - fw / 2).toFixed(1) + 'px', top: (g.cy - g.R / 2).toFixed(1) + 'px', width: fw.toFixed(1) + 'px', height: g.R.toFixed(1) + 'px' });
+      }
       LOOP = NP * STEP;
       MID = LOOP * 6;
       spacer.style.height = Math.round(LOOP * 12 + vh) + 'px';
@@ -563,6 +653,8 @@
       const k = e.key;
       if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); stepTo(W.rest + 1); }
       else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); stepTo(W.rest - 1); }
+      // the first and the last project, the short way round (the page's own Home and End ran the whole strip)
+      else if (k === 'Home' || k === 'End') { e.preventDefault(); goTo(k === 'Home' ? 0 : NP - 1); }
       else if (k === 'Enter' || k === ' ') {
         // away from any control (a link or a button keeps its own Enter and Space): Space turns the reel by one
         // project, as the arrows do (the page's own Space would run through four of them), Enter opens the one in the gate
@@ -654,7 +746,14 @@
         shown = idx;
       }
       const lo = fadeAt(e - Math.round(e)).toFixed(3);
-      if (lo !== labO) { openLab.style.opacity = lo; labO = lo; }
+      if (lo !== labO) { openLab.style.opacity = lo; labO = lo; if (flat) flat.style.opacity = lo; }
+      if (flat && flat.dataset.i !== String(idx)) {
+        flat.dataset.i = idx;
+        const px = flat.offsetWidth * (window.devicePixelRatio || 1);
+        flat.firstChild.src = coverFor(P[idx].frames[0], px);
+        // its neighbours load now: the next cover is there when the titles turn over
+        [1, -1].forEach((d) => { new Image().src = coverFor(P[wrapP(idx + d)].frames[0], px); });
+      }
       // the hint comes in as the reel lands, and leaves with the first turn, for good
       if (hintO > 0) {
         if (landed >= 1 && Number.isNaN(hint0)) hint0 = W.eased;
@@ -900,7 +999,7 @@
               <button type="button" role="tab" id="pvTabSite" aria-controls="pvSite">Website</button>
               <button type="button" role="tab" id="pvTabFilm" aria-controls="pvFilm">${esc(p.film.tab)}</button>
             </div>` : ''}
-            ${shot ? `<a class="btn btn--line pv-live" href="${esc(p.site)}" target="_blank" rel="noopener">Visit the site ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a>` : ''}
+            ${shot ? `<a class="btn btn--line pv-live" href="${esc(p.site)}" target="_blank" rel="noopener">Visit<span class="pv-live__more"> the site</span> ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a>` : ''}
             <span class="pv-count" aria-hidden="true">${pad2(i + 1)}<span> / ${pad2(NP)}</span></span>
             <a class="pv-arrow pv-arrow--prev" href="#${prev.id}" aria-label="Previous project: ${esc(prev.name)}">${ico('prev')}</a>
             <a class="pv-arrow" href="#${next.id}" aria-label="Next project: ${esc(next.name)}">${ico('next')}</a>
@@ -928,6 +1027,21 @@
     const frame = $('.pv-frame', root);
     const still = $('.pv-shot img', root);
     const film = $('.pv-film video', root);
+    // Escape closes the project from inside the landing too (same origin), unless the landing used it: a menu or a
+    // dialog of its own was open, it took the key, or the focus is in one of its fields
+    if (frame) frame.addEventListener('load', () => {
+      let w = null;
+      try { w = frame.contentWindow; if (!w || !w.document) return; } catch (e) { return; }
+      let had = false;
+      w.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') had = !!w.document.querySelector('[aria-expanded="true"], [aria-modal="true"], dialog[open]');
+      }, true);
+      w.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented || had) return;
+        if (e.target && e.target.closest && e.target.closest('input, textarea, select, video, [contenteditable]')) return;
+        onKey({ key: 'Escape', target: frame });
+      });
+    });
     // the reel will show this project when we go back to it
     W.rest += shortestP(i - wrapP(W.rest));
     W.eased = W.target = W.rest;
@@ -986,7 +1100,8 @@
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         const t = tab === 'site' ? 'film' : 'site';
-        navigate(t === 'film' ? 'methode' : p.id, { replace: true });
+        // the arrows move between the tabs: the film is shown, not started (its sound would surprise)
+        navigate(t === 'film' ? 'methode' : p.id, { replace: true, quiet: true });
         $(t === 'film' ? '#pvTabFilm' : '#pvTabSite').focus();
       });
     }
@@ -997,7 +1112,7 @@
     viewer = {
       p,
       start: () => { waiting = false; if (tab === 'site') loadSite(); else go(); return ready; },
-      setTab: (t) => setTab(t, true),
+      setTab: (t, user = true) => setTab(t, user),
       arrived: () => root.classList.remove('is-arriving'),
     };
     if (!arriving) root.classList.remove('is-arriving');
@@ -1020,18 +1135,20 @@
      One mixed grid, no categories. Loops play while on screen; a piece that animates when a visitor reaches it
      (a footer, a hero's entrance) is a film that plays from its start each time it comes into view, then rests on
      its last image. A click zooms the piece, alone, to the middle of the screen. */
-  let playPaused = false;            // one switch stops every video of the page (WCAG 2.2.2)
+  let playPaused = null;             // one switch stops every video of the page (WCAG 2.2.2); paused from the start
+                                     // when the visitor asks to save data (null: not decided yet)
   // the width of a tile, for the images' srcset: one column on a phone, two on a tablet, three beside the aside
   const PLAY_SIZES = '(max-width: 560px) calc(100vw - 32px), (max-width: 1100px) calc(50vw - 31px), calc((min(100vw, 1680px) - 432px) / 3)';
   function renderPlayground() {
     const items = window.PLAY;
+    if (playPaused === null) playPaused = saveData();
     main.innerHTML = `
       <section class="page play" aria-labelledby="playTitle">
         <aside class="play-aside"><div class="play-aside__in">
           <h1 class="sr" id="playTitle">Playground</h1>
           <div class="play-count rise" aria-hidden="true">${pad2(items.length)}</div>
           <p class="play-note rise" style="--k:1">Heroes, footers and films from my projects, and smaller pieces made along the way. New work lands here first.</p>
-          <button class="play-pause rise" style="--k:2" type="button" id="playPause" aria-pressed="${playPaused}"></button>
+          <button class="play-pause rise" style="--k:2" type="button" id="playPause"></button>
           <a class="btn btn--accent rise" style="--k:3; justify-self:start" href="#contact">Get in touch ${ico('arrow')}</a>
         </div></aside>
         <div class="play-grid" id="playGrid">
@@ -1039,7 +1156,7 @@
             <figure>
               <button type="button" data-i="${i}" aria-label="Enlarge: ${esc(x.title)}">
                 ${x.video
-                  ? `<video src="${esc(x.video)}" poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
+                  ? `<video src="${esc(x.video)}" data-poster="${esc(REDUCE && x.end ? x.end : x.small)}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
                   : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${x.mid ? `${esc(x.mid)} ${x.mw}w, ` : ''}${esc(x.src)} ${x.w}w" sizes="${PLAY_SIZES}"` : ''} alt="${esc(x.alt || x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
               </button>
             </figure>`).join('')}
@@ -1051,7 +1168,7 @@
     // the large image is fetched as the visitor settles on a piece, or presses it, so that the zoom opens on it
     let dwell = 0;
     const ahead = (e) => { const b = e.target.closest('button[data-i]'), x = b && items[+b.dataset.i]; if (!x || x.video || saveData()) return null; return () => { new Image().src = x.src; }; };
-    const settle = (e) => { clearTimeout(dwell); const get = e.pointerType === 'touch' ? null : ahead(e); if (get) dwell = setTimeout(get, 180); };
+    const settle = (e) => { clearTimeout(dwell); const get = e.pointerType === 'touch' ? null : ahead(e); if (get) dwell = setTimeout(get, 400); };
     grid.addEventListener('pointerover', settle);
     grid.addEventListener('pointerleave', () => clearTimeout(dwell));
     grid.addEventListener('focusin', settle);
@@ -1062,12 +1179,31 @@
     // while a page change brings the wall in, no video starts (decoders starting mid-motion cost frames, and an
     // arrival film would begin before its piece has landed): they start when it ends (mg:reveal)
     const sync = (v) => {
-      if (ready.has(v) && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
+      if (ready.has(v) && v._shown && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
         v.preload = 'auto';
         if (once(v) && v._fresh) { v._fresh = false; v.currentTime = 0; }
-        v.play().catch(() => {});
-      } else v.pause();
+        v.play().catch(() => { still(v); });
+      } else { v.pause(); if (playPaused || saveData()) still(v); }
     };
+    // a piece that does not play (paused, or its playing refused: a phone saving power) shows its last frame when
+    // it has one: an arriving piece starts from nothing, and its first frame was empty or black
+    const still = (v) => { if (v.dataset.end && v.readyState < 2) { v.dataset.poster = v.dataset.end; if (v._shown) v.poster = v.dataset.end; } };
+    // a poster is asked as its tile comes within a screen of view (the attribute knows no loading="lazy": the 24 of
+    // the wall left at once, and on a phone the first tile came after them); a video starts once its poster is there
+    // (or 2.5 s later), so that the two do not share a slow line
+    const showPoster = (v, high) => {
+      if (v._asked) return;
+      v._asked = true;
+      const show = () => { if (v._shown || !v.isConnected) return; v._shown = true; if (v.dataset.poster) v.poster = v.dataset.poster; sync(v); };
+      const im = new Image();
+      if (high) im.fetchPriority = 'high';
+      im.onload = im.onerror = show;
+      im.src = v.dataset.poster;
+      setTimeout(show, 2500);
+    };
+    const near = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (en.isIntersecting) { near.unobserve(en.target); showPoster(en.target); }
+    }), { rootMargin: '100% 0px' });
     const vio = new IntersectionObserver((ents) => ents.forEach((en) => {
       const v = en.target;
       // an arriving piece waits until half of it is on screen; a loop starts as soon as it shows
@@ -1075,11 +1211,14 @@
       if (!en.isIntersecting) v._fresh = true;   // fully gone: it plays from its start next time
       sync(v);
     }), { threshold: [0, 0.15, 0.5] });
-    vids.forEach((v) => { v._fresh = true; vio.observe(v); });
+    vids.forEach((v) => { v._fresh = true; vio.observe(v); near.observe(v); });
+    // the first screen's posters are asked now, in the page's order and ahead of the wall's images (a slow line
+    // serves a few files at a time: the first tile came after six images below it)
+    const vh = innerHeight;
+    vids.forEach((v) => { const r = v.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) showPoster(v, true); });
     playSync = () => vids.forEach(sync);
     const pauseBtn = $('#playPause');
     const paintPause = () => {
-      pauseBtn.setAttribute('aria-pressed', String(playPaused));
       pauseBtn.innerHTML = playPaused ? `${ico('play')}<span>Play the videos</span>` : `${ico('pause')}<span>Pause the videos</span>`;
     };
     paintPause();
@@ -1087,7 +1226,7 @@
     pauseBtn.addEventListener('click', () => { playPaused = !playPaused; paintPause(); vids.forEach(sync); });
     const onReveal = () => vids.forEach(sync);
     document.addEventListener('mg:reveal', onReveal);
-    return () => { clearTimeout(dwell); vio.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); };
+    return () => { clearTimeout(dwell); vio.disconnect(); near.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); };
   }
   let playSync = () => {};
 
@@ -1106,6 +1245,7 @@
   const flip = (from, to) => `translate(${from.left - to.x}px, ${from.top - to.y}px) scale(${from.width / to.w}, ${from.height / to.h})`;
   function openZoom(i, btn) {
     if (lb) return;
+    if (lbShut) lbShut();               // the one still on its way back lands at once
     const x = window.PLAY[i];
     const tile = btn.querySelector('img, video');
     const from = tile.getBoundingClientRect();
@@ -1130,10 +1270,17 @@
       media.playsInline = true;
       media.poster = tile.poster || x.small;
       media.src = film && x.full ? x.full : x.video;   // the grid plays a light, silent cut; opened, the film itself
-      if (film) media.controls = true;
-      else { media.muted = true; media.loop = !x.once; }
+      if (film || REDUCE) media.controls = true;      // reduced motion: nothing starts by itself, the controls are there
+      if (!film) { media.muted = true; media.loop = !x.once; }
       media.setAttribute('aria-label', x.title);
-      try { media.currentTime = film ? 0 : tile.currentTime || 0; } catch (e) { /* set once metadata arrives */ }
+      const over = x.once && (tile.ended || (tile.duration && tile.currentTime >= tile.duration - 0.1));
+      try { media.currentTime = film || over ? 0 : tile.currentTime || 0; } catch (e) { /* set once metadata arrives */ }
+      if (x.once) media.addEventListener('ended', () => { media.controls = true; }, { once: true });
+      // a video that cannot load says so under it (the controls alone stood at 0:00)
+      media.addEventListener('error', () => {
+        if (!cap.isConnected || $('.zoom__err', cap)) return;
+        cap.insertAdjacentHTML('beforeend', '<p class="zoom__err" role="status">This video did not load. Close it and try again later.</p>');
+      }, { once: true });
       tile.pause();
     } else {
       media = new Image();
@@ -1184,7 +1331,7 @@
       $('.zoom__close', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: dur * 0.55, easing: 'linear', fill: 'both' });
       cap.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: dur * 0.5, easing: ZOOM_IN, fill: 'both' });
     } else rest();
-    if (x.video && (film || !REDUCE)) media.play().catch(() => {});   // opened by a click: a film starts with its sound
+    if (x.video && !REDUCE) media.play().catch(() => {});   // opened by a click: a film starts with its sound
     lb.addEventListener('click', (e) => {
       if (film && e.target === media) return;
       const a = e.target.closest('.zoom__proj');
@@ -1192,11 +1339,21 @@
       if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); closeZoom(true); navigate(a.getAttribute('href').slice(1)); return; }
       closeZoom();
     });
-    lb._resize = () => place();
+    lb._resize = () => { box.getAnimations().forEach((a) => a.finish()); place(); };
     addEventListener('resize', lb._resize);
     document.addEventListener('keydown', zoomKeys);
+    // the page under it is out of reach (focus, screen readers); two edges send the focus round, so Tab goes through
+    // the film's own controls (play, sound, full screen) instead of jumping over them
+    main.inert = true; $('#chrome').inert = true;
+    const edge = () => Object.assign(document.createElement('span'), { tabIndex: 0, className: 'zoom__edge' });
+    const head = edge(), tail = edge();
+    lb.prepend(head); lb.append(tail);
+    const stops = () => $$('video[controls], a[href], button', lb);
+    head.addEventListener('focus', () => { const f = stops(); f[f.length - 1].focus(); });
+    tail.addEventListener('focus', () => stops()[0].focus());
     $('.zoom__close', lb).focus({ preventScroll: true });
   }
+  let lbShut = null;                     // the viewer on its way back to its tile (closeZoom)
   /* A dense screen gets the loop filmed at twice the density: it loads behind the one on screen (the grid's file,
      already there); once it can play through, the loop holds one frame, the sharp one takes the same frame and goes on. */
   function sharpen(box, base, src) {
@@ -1221,28 +1378,32 @@
   function zoomKeys(e) {
     if (!lb) return;
     if (e.key === 'Escape') { e.preventDefault(); closeZoom(); }
-    else if (e.key === 'Tab') {
-      const f = $$('video[controls], a[href], button', lb);
-      const k = f.indexOf(document.activeElement);
-      e.preventDefault();
-      f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-    }
+    else if (e.key === 'Tab' && !lb.contains(document.activeElement)) { e.preventDefault(); $('.zoom__close', lb).focus(); }
   }
   function closeZoom(silent) {
     if (!lb) return;
     const el = lb, btn = lbReturn;
     lb = null;
+    main.inert = false; $('#chrome').inert = false;
+    el.style.pointerEvents = 'none';      // the page answers at once: a click on another piece is not lost
+    $$('video', el).forEach((v) => { if (!v.muted) v.pause(); });   // a film's sound stops with the gesture
+    const midway = $('.zoom__media', el).getAnimations().some((a) => a.playState === 'running');
     html.classList.remove('is-zoomed');
     document.removeEventListener('keydown', zoomKeys);
     removeEventListener('resize', el._resize);
     const tile = btn && btn.isConnected ? btn.querySelector('img, video') : null;
     const box = $('.zoom__media', el), scrim = $('.zoom__scrim', el), shut = $('.zoom__close', el), note = $('.zoom__cap', el);
+    let landed = false;
     const land = () => {
-      document.body.classList.remove('is-locked');
+      if (landed) return;
+      landed = true;
+      if (lbShut === done) lbShut = null;
+      if (!lb) document.body.classList.remove('is-locked');   // (another viewer may have opened meanwhile)
       if (tile) tile.style.visibility = '';
       playSync();
     };
     const done = () => { el.remove(); land(); };
+    lbShut = done;
     if (!silent && btn && btn.isConnected) btn.focus({ preventScroll: true });
     if (silent || REDUCE || !tile) { done(); return; }
     // it starts from where it is, also when it is closed before it has finished opening, and lands on the tile at rest
@@ -1251,10 +1412,9 @@
     // once landed, the piece in the grid takes over under it (it may be behind the header's fade)
     const over = () => {
       land();
-      el.style.pointerEvents = 'none';
       box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
     };
-    box.animate([{ transform: now.transform, clipPath: now.clipPath === 'none' ? 'inset(0px)' : now.clipPath }, { transform: flip(btn.getBoundingClientRect(), el._rect), clipPath: 'inset(0px)' }], { duration: dur, easing: ZOOM_OUT, fill: 'forwards' }).finished.then(over, done);
+    box.animate([{ transform: now.transform, clipPath: now.clipPath === 'none' ? 'inset(0px)' : now.clipPath }, { transform: flip(btn.getBoundingClientRect(), el._rect), clipPath: 'inset(0px)' }], { duration: dur, easing: midway ? 'cubic-bezier(0.2, 0.55, 0.3, 1)' : ZOOM_OUT, fill: 'forwards' }).finished.then(over, done);
     scrim.animate([{ opacity: veil }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'forwards' });
     shut.animate([{ opacity: cross }, { opacity: 0 }], { duration: 160, easing: 'linear', fill: 'forwards' });
     if (note) note.animate([{ opacity: getComputedStyle(note).opacity }, { opacity: 0 }], { duration: 140, easing: 'linear', fill: 'forwards' });
@@ -1294,6 +1454,7 @@
     F, GATE, W, HOLD: HELD, SHUTTER,
     getReel, reelGeom, readTheme, esc,
     viewer: () => viewer,
+    press: (a) => press(a),
     // the reel's entrance as the next Work page will start it (it waits under the opening): { from, dur, o0 }
     setEntrance: (o) => { entranceInit = Object.assign({}, entranceInit || {}, o); },
   };

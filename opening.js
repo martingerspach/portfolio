@@ -196,6 +196,8 @@
     const sel = {};
     ['brand', 'img', 'btn', 'lbl'].forEach((k) => { const gEl = $(`[data-s="${k}"]`); sel[k] = { g: gEl, poly: gEl.querySelector('polygon'), handles: [...gEl.querySelectorAll('rect')], last: '', o: -1 }; });
     sel.lbl.poly.style.stroke = 'var(--on-accent)';
+    // without a reel (no WebGL) Motion has no frame to select: its handles never show (they waited in a corner)
+    if (!R) sel.img.g.style.display = 'none';
     const caret = layer.querySelector(':scope > .op-equipe__caret');
     const field = $('[data-b="field"]'), fieldVal = field.querySelector('b'), fieldCaret = field.querySelector('.op-equipe__caret');
     const note = $('[data-b="note"]'), noteEm = note.querySelector('em');
@@ -250,7 +252,7 @@
       layer.style.setProperty('--op-s', clamp(g.vw / 1440, 1, 1.25).toFixed(3));
       if (R && R.L) { FLAT = RECT = flatRect(); if (held) R.morph.rect = FLAT; }
       // the reel's texts: they come in with the strip, and the list rides with it (one project apart: G.step)
-      texts = [...document.querySelectorAll('.w-list, .w-meta dd, .w-count__num, .w-open')];
+      texts = [...document.querySelectorAll('.w-list, .w-meta dd, .w-count__num, .w-count__tot, .w-open')];
       list = document.querySelector('.w-list');
       G.step = g.mode === 'phone' ? { x: 56, y: 0 } : { x: 0, y: g.SP || 0 };
       textO = ''; listT = null;
@@ -433,7 +435,7 @@
       const b = G.btn;
       const off = { x: G.vw + 48, y: b.top - 140 };
       // on the button's corner, its name hanging up and to the left (opening.css): nothing covers the label it fills
-      const click = { x: b.left + 12, y: b.top + 10 };
+      const click = { x: b.left + 3, y: b.top + 10 };   // the label starts 21 px in, the arrow is 18 px wide
       const park = { x: G.field.x + 16, y: G.field.y - 30 };
       const out = { x: park.x - 150, y: G.vh + 48 };   // down and left, never across the button it has just filled
       if (vt < S.colourIn[0]) return null;
@@ -737,7 +739,8 @@
         el.setAttribute('aria-modal', 'true');
         el.setAttribute('aria-label', 'Introduction. Press Escape to go straight to the work.');
         el.tabIndex = -1;
-        document.body.appendChild(el);
+        // first in the page: removed at the first Tab, it leaves the focus where Tab starts, and Tab goes to the skip link
+        document.body.prepend(el);
         return el;
       },
       mounted,

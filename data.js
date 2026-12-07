@@ -24,8 +24,8 @@ window.SITE = {
     { at: 'Topiary', role: 'Founder', where: 'Metz', when: '2026', kinds: 'web brand film' },
     { at: 'Aleau', role: 'Head of application development', where: 'Grand Est', when: '2026', kinds: 'app web brand' },
     { at: 'JCD Groupe', role: 'Web design, digital communication, AI films', where: 'Metz', when: '2026', kinds: 'web film' },
-    { at: 'Eurométropole de Metz', role: 'Digital communication', where: 'Metz', when: '2025', kinds: 'web' },
-    { at: 'World Trade Center Metz-Strasbourg', role: 'Communications officer', where: 'Metz', when: '2024', kinds: 'brand' },
+    { at: 'Eurométropole de Metz', role: 'Digital communication', where: 'Metz', when: '2025', kinds: 'web', the: true },
+    { at: 'World Trade Center Metz-Strasbourg', role: 'Communications officer', where: 'Metz', when: '2024', kinds: 'brand', the: true },
   ],
   education: [
     { at: 'Master’s degree, digital project design', where: 'Metz', when: '2025–2026' },

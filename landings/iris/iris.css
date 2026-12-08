@@ -17,6 +17,7 @@
   --paper: #ecebe6;
   --ink: #0a0a0b;
   --ink-2: #4b4b50;
+  --bad: #ff8b78;   /* l'échec : l'état d'un run raté et l'erreur du formulaire (8,2:1 sur la nuit) */
 
   --glass-tint: rgb(16 16 19 / 0.34);
   --glass-tint-dense: rgb(14 14 17 / 0.7);
@@ -284,7 +285,7 @@ code, pre { font-family: var(--f-mono); }
 .tr-title { font: 400 19px/18px var(--f-sans); color: var(--light); letter-spacing: 0.005em; }
 .tr-id { color: var(--ash); }
 .tr-state { color: var(--light); }
-.tr-state.is-bad { color: #ff8b78; }
+.tr-state.is-bad { color: var(--bad); }
 .tr-state.is-good { color: var(--light); }
 .tr-head .tr-state + .tr-state { position: absolute; top: 0; }
 .tr-cost { margin-left: auto; color: var(--mist); }
@@ -445,7 +446,21 @@ code, pre { font-family: var(--f-mono); }
 .field:focus-within { box-shadow: 0 0 0 2px var(--light), 0 22px 44px -26px rgb(0 0 0 / 0.9); }
 .field:has(.btn:focus-visible) { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 22px 44px -26px rgb(0 0 0 / 0.9); }
 .field .btn { height: 52px; }
-.form-msg { min-height: 1.5em; margin-top: 14px; font-size: 16px; color: var(--light); }
+/* 2026-12-08 : le message dit son état par un pictogramme et par ses mots, l'erreur prend en plus la teinte d'un run
+   raté et cerne le champ. Sa place est réservée (une ligne, deux au téléphone) : rien ne bouge quand il paraît. */
+.form-msg { display: flex; align-items: flex-start; gap: 10px; min-height: 1.5em; margin-top: 14px; padding: 0 2px; font-size: 16px; color: var(--light); }
+.form-msg svg { display: none; flex: none; width: 16px; height: 16px; margin-top: 4px; }
+.form-msg[data-state="error"] { color: var(--bad); }
+.form-msg[data-state="error"] .i-err, .form-msg[data-state="ok"] .i-ok { display: block; }
+.field.is-invalid, .field.is-invalid:focus-within { box-shadow: 0 0 0 2px var(--bad), 0 22px 44px -26px rgb(0 0 0 / 0.9); }
+/* le verre opaque (contraste renforcé, transparence réduite) fige son ombre : le champ y perdait son anneau de focus */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .field:focus-within { box-shadow: 0 0 0 2px var(--light) !important; }
+  .field.is-invalid { box-shadow: 0 0 0 2px var(--bad) !important; }
+  .field:has(.btn:focus-visible):not(.is-invalid) { box-shadow: 0 0 0 1px var(--steel) !important; }
+}
+/* couleurs forcées : les ombres disparaissent, le champ garde un contour au focus */
+@media (forced-colors: active) { .field:focus-within:not(:has(.btn:focus-visible)) { outline: 2px solid Highlight; outline-offset: 2px; } }
 
 /* ---------- Pied : le prix, l'inscription et la fin, sur une ligne de lumière ----------
    v9 : « L'horizon » (fonds/f-horizon.js), choisi par l'utilisateur. Un seul bloc compact et centré : la ligne entre
@@ -457,10 +472,16 @@ code, pre { font-family: var(--f-mono); }
 .ft-cta { max-width: 760px; margin: 0 auto; text-align: center; }
 .ft .lead { margin: 22px auto 0; }
 .ft .signup { margin: 36px auto 0; text-align: left; }
-.ft-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 0 30px; }
+/* 2026-12-08 : la barre de fin porte les liens des sections (sous 1080 px l'en-tête n'en a plus : rien ne permettait de
+   revenir à une démo) et un retour en haut dit en toutes lettres (le logo le faisait sans le dire). Pas de filet au-dessus :
+   le pied n'a qu'une ligne, celle de la lumière. */
+.ft-bar { display: flex; align-items: center; gap: 10px 44px; padding: 0 0 20px; }
 .ft-bar .brand { margin: 0; }
 .ft-bar .brand svg { height: 24px; }
-.ft-bar p { font-size: 15px; color: var(--mist); }
+.ft-bar p { margin-left: auto; font-size: 15px; color: var(--mist); }
+.ft-nav { display: flex; gap: 26px; }
+.ft-nav a { color: var(--mist); font-size: 16px; text-decoration: none; padding: 10px 2px; transition: color var(--out) var(--ease); }
+@media (hover: hover) { .ft-nav a:hover { color: var(--light); transition-duration: var(--in); } }
 
 /* ---------- Tailles ---------- */
 @media (max-width: 1080px) {
@@ -469,6 +490,10 @@ code, pre { font-family: var(--f-mono); }
 @media (max-width: 1000px) {
   .paper-in { grid-template-columns: 1fr; gap: 36px; }
   .code-plate { justify-self: stretch; }
+  /* la barre de fin sur deux rangs : le logo et les liens, puis la mention */
+  .ft-bar { flex-wrap: wrap; padding-bottom: 30px; }
+  .ft-nav { margin-left: auto; }
+  .ft-bar p { flex-basis: 100%; margin-left: 0; }
 }
 @media (max-width: 860px) {
   .sec-head { grid-template-columns: 1fr; gap: 20px; }
@@ -504,9 +529,17 @@ code, pre { font-family: var(--f-mono); }
   .field { flex-direction: column; align-items: stretch; padding: 6px; }
   .field input { padding: 0 12px; }
   .field .btn { justify-content: center; }
-  .ft-bar { flex-direction: column; align-items: center; }
+  .form-msg { min-height: 3em; }
+  .ft-bar { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 6px; }
   /* 2026-11-05, téléphone : la mention du pied se centre sous le logo quand elle passe sur deux lignes (360 px) */
-  .ft-bar p { text-align: center; text-wrap: balance; }
+  .ft-bar p { flex-basis: auto; margin: 8px 0 0; text-align: center; text-wrap: balance; }
+  /* les liens du pied (44 px de haut à toutes les tailles), centrés sous le logo */
+  .ft-nav { margin: 6px 0 0; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
+}
+/* sous 420 px les quatre liens ne tiennent plus sur un rang : les sections ensemble, le retour en haut dessous */
+@media (max-width: 420px) {
+  .ft-nav { display: grid; grid-template-columns: repeat(3, auto); }
+  .ft-nav a:last-child { grid-column: 1 / -1; justify-self: center; }
 }
 /* 2026-11-05, cibles tactiles (téléphone, debout ou couché) : les logos (22 à 25 px de haut) et les boutons de 40 px
    gagnent une zone de 44 px invisible, sans rien déplacer */

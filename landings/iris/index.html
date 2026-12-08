@@ -31,6 +31,8 @@
 <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.2 3.2v9.6M10.8 3.2v9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.1v9.8a.5.5 0 0 0 .76.43l7.7-4.9a.5.5 0 0 0 0-.86l-7.7-4.9A.5.5 0 0 0 5 3.1Z" fill="currentColor"/></symbol>
 <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.5 5.5V3.6c0-.9.7-1.6 1.6-1.6h5.3c.9 0 1.6.7 1.6 1.6v5.3c0 .9-.7 1.6-1.6 1.6h-1.9M3.6 5.5h5.3c.9 0 1.6.7 1.6 1.6v5.3c0 .9-.7 1.6-1.6 1.6H3.6c-.9 0-1.6-.7-1.6-1.6V7.1c0-.9.7-1.6 1.6-1.6Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+<symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8ZM8 4.9v3.7M8 11v.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M2.8 8.5l3.3 3.3 7.1-7.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-replay" viewBox="0 0 16 16"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M2.6 2.4v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <div class="lumiere" aria-hidden="true"></div>
@@ -131,14 +133,20 @@ iris.trace(agent)</code></pre>
       <form class="signup" novalidate>
         <div class="signup-row"><label for="email">Work email</label><span>No card needed.</span></div>
         <div class="field" data-glass="edge:16 force:1.1 frost:0.5 sat:1.4">
-          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="you@company.com" required aria-describedby="email-msg">
           <button class="btn btn--light" type="submit">Start tracing<svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         </div>
-        <p class="form-msg" role="status"></p>
+        <p class="form-msg" id="email-msg" role="status"><svg class="i-err" aria-hidden="true"><use href="#i-alert"/></svg><svg class="i-ok" aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
       </form>
     </div>
     <div class="ft-bar">
       <a class="brand" href="#top" aria-label="Iris, back to top"><svg viewBox="0 0 110.4 40" aria-hidden="true"><use href="#logo"/></svg></a>
+      <nav class="ft-nav" aria-label="Footer">
+        <a href="#read">Read a run</a>
+        <a href="#replay">Replay</a>
+        <a href="#setup">Setup</a>
+        <a href="#top">Back to top</a>
+      </nav>
       <p>A fictional product, designed by Martin&nbsp;Gerspach.</p>
     </div>
   </div>

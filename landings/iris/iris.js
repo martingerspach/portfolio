@@ -88,9 +88,9 @@ function onFrame(f, every = false) { subs.add(f); if (every) full.add(f); if (!r
    la boucle partagée, pause hors écran et onglet caché, mouvement réduit = l'image `still`, `?t=ms` fige l'instant.
    Le héros lance son entrée une fois le verre préparé (gate) ; le pied, à sa première apparition. */
 const relBox = (host, el) => { const h = host.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height }; };
-function livingBg(mod, host, boxes, gate = Promise.resolve()) {
+function livingBg(mod, host, boxes, gate = Promise.resolve(), more = {}) {
   const tFix = Q.has('t') ? Number(Q.get('t')) / 1000 : null;
-  const ctx = { kind: mod.kind, reduced: reduced(), frozen: tFix !== null, dpr: DPR, boxes };
+  const ctx = { kind: mod.kind, reduced: reduced(), frozen: tFix !== null, dpr: DPR, boxes, ...more };
   let inst = {};
   try { inst = mod.mount(host, ctx) || {}; } catch (e) { console.error(e); }
   if (!inst.frame) { host.style.background = '#080809'; return; }
@@ -111,6 +111,8 @@ function livingBg(mod, host, boxes, gate = Promise.resolve()) {
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) run(); else halt(); }, { threshold: 0 }).observe(host);
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });
   gate.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { armed = true; run(); })));
+  // une image à la demande, pour un fond figé (mouvement réduit, `?t=`) dont une boîte vient de changer
+  return { draw: () => { if (!stop) draw(); } };
 }
 /* v11 : la lumière du héros irradie la page. Un seul canvas fixe sous le contenu (.lumiere, fonds/lumiere.js) ; les
    boîtes des textes sont mesurées en coordonnées de page (au redimensionnement, aux polices, quand la page change de
@@ -178,9 +180,16 @@ function lightBg(gate) {
   // 0,6 s après le départ des derniers carrés : un temps de noir immobile entre les deux)
   gate.then((v) => requestAnimationFrame(() => requestAnimationFrame(() => { lead = v && v[1] === 'reveal' ? 400 : 0; armed = true; run(); })));
 }
+/* 2026-12-08 : le pied répond au formulaire. Une inscription acceptée envoie une impulsion le long de la ligne (une
+   exécution qui passe : elle entre dans le champ, ressort en trois raies) ; le message du formulaire donne sa boîte au
+   fond, qui s'éteint dessous (au téléphone les raies sortent sous le bouton, là où le message s'écrit). */
+const foot = { sent: 0, draw: () => {} };
 function footBg() {
-  const host = $('.ft-bg');
-  livingBg(horizon, host, () => ({ title: relBox(host, $('.ft .h2')), text: relBox(host, $('.ft .lead')), field: relBox(host, $('.ft .field')), input: relBox(host, $('.ft .field input')), primary: relBox(host, $('.ft .field .btn')), bar: relBox(host, $('.ft-bar')) }));
+  const host = $('.ft-bg'), said = $('.form-msg span');
+  const msgBox = () => { if (!said.textContent) return null; const rg = document.createRange(); rg.selectNodeContents(said); return relBox(host, rg); };
+  const bg = livingBg(horizon, host, () => ({ title: relBox(host, $('.ft .h2')), text: relBox(host, $('.ft .lead')), field: relBox(host, $('.ft .field')), input: relBox(host, $('.ft .field input')), primary: relBox(host, $('.ft .field .btn')), bar: relBox(host, $('.ft-bar')), msg: msgBox() }),
+    undefined, { sent: () => (foot.sent ? (NOW() - foot.sent) / 1000 : -1) });
+  if (bg) foot.draw = bg.draw;
 }
 /* ---------- 2. Les démos : des diagrammes de trace, joués comme des films ----------
    v6 : une exécution est une cascade de spans. Une ligne par étape : son nom, son type (le mot dans sa teinte), sa barre
@@ -915,14 +924,34 @@ function segmented() {
 }
 
 /* ---------- 5. Formulaire honnête ---------- */
+/* 2026-12-08 : deux erreurs distinctes (champ vide, adresse incomplète), dites au lecteur d'écran et attachées au
+   champ (aria-invalid, aria-describedby) ; l'erreur s'efface dès que l'adresse devient valide, la confirmation dès
+   qu'on retouche l'adresse. La confirmation dit aussi que rien n'est gardé. */
 function form() {
   const f = $('.signup');
-  const msg = $('.form-msg', f);
-  const input = $('#email', f);
+  const msg = $('.form-msg', f), said = $('span', msg);
+  const input = $('#email', f), field = $('.field', f);
+  const valid = () => input.checkValidity() && /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(input.value.trim());
+  let wait = 0;
+  const say = (state, text) => {
+    cancelAnimationFrame(wait);
+    const put = () => { said.textContent = text; foot.draw(); };
+    // le même message redit : la région vivante ne l'annonce que si son texte change
+    if (text && said.textContent === text) { said.textContent = ''; wait = requestAnimationFrame(put); } else put();
+    if (state) msg.dataset.state = state; else delete msg.dataset.state;
+    field.classList.toggle('is-invalid', state === 'error');
+    if (state === 'error') input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  };
+  input.addEventListener('input', () => {
+    const st = msg.dataset.state;
+    if (st === 'ok' || (st === 'error' && valid())) say('', '');
+  });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!input.value.trim() || !input.checkValidity()) { msg.textContent = 'Please enter a work email.'; input.focus(); return; }
-    msg.textContent = 'Thanks. This is a fictional product, so nothing was sent.';
+    if (!input.value.trim()) { say('error', 'Enter your work email to start tracing.'); input.focus(); return; }
+    if (!valid()) { say('error', 'This address is incomplete. Write it as you@company.com.'); input.focus(); return; }
+    say('ok', 'Iris is a fictional product, so nothing was sent or stored.');
+    if (!reduced()) foot.sent = NOW();
   });
 }
 

@@ -150,30 +150,33 @@ int kindAt(vec2 c){
 }
 // objects resting on the fabric: rounded boxes in css px, y up
 float sdBox(vec2 p, vec2 c, vec2 b, float r){ vec2 q = abs(p - c) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
-// the silk dips under each card and rises in a soft ridge around it
+// the silk dips under the finger and rises in a soft ridge around it
 float press(vec2 q){
   float h = 0.;
-  for (int i = 0; i < 6; i++) {
-    if (i >= uNR) break;
-    vec4 R = uR[i];
-    float d = sdBox(q, R.xy + R.zw * .5, R.zw * .5, 16.);
-    h += uRw[i] * (-(1. - smoothstep(-4., 40., d)) + .12 * exp(-pow((d - 46.) / 26., 2.)));
-  }
   if (uFgW.w > .001) {
     float fd = length(q - uFgW.xy);
     h += uFgW.w * (-1.2 * exp(-pow(fd / (uFgW.z * .6), 2.)) + .3 * exp(-pow((fd - uFgW.z * .85) / (uFgW.z * .3), 2.)));
   }
   return h;
 }
-float occl(vec2 q){
-  float a = 0.;
+// every card and sheet as one silhouette (smooth union): bodies that touch, overlap or sit a few px apart cast a single
+// shadow instead of one each, so nothing piles up where they meet. A sheet that tucks back recedes rather than fades.
+float body(vec2 q){
+  float d = 1e4;
   for (int i = 0; i < 6; i++) {
     if (i >= uNR) break;
     vec4 R = uR[i];
-    float d = sdBox(q, R.xy + R.zw * .5, R.zw * .5, 16.);
-    a += uRw[i] * (1. - smoothstep(0., 26., d));
+    float di = sdBox(q, R.xy + R.zw * .5, R.zw * .5, 16.) + (1. - uRw[i]) * 96.;
+    float m = clamp(.5 + .5 * (d - di) / 28., 0., 1.);
+    d = mix(d, di, m) - 28. * m * (1. - m);
   }
-  return min(a, 1.);
+  return d;
+}
+// light from above: a tight contact shade all round the silhouette, and a wide soft one that falls 16 px below it
+float occl(vec2 q){
+  float contact = exp(-pow(max(body(q), 0.) / 7., 2.));
+  float drop = exp(-pow(max(body(q + vec2(0., 16.)) + 4., 0.) / 30., 2.));
+  return 1. - (1. - .26 * contact) * (1. - .38 * drop);
 }
 // slow folds: sum of sines, analytic gradient
 vec3 fold(vec2 q){
@@ -238,11 +241,11 @@ void main(){
   vec3 fd = fold(qc);
   vec2 g = fd.yz;
   float ao = 0.;
-  if (uNR > 0 || uFgW.w > .001) {
+  if (uFgW.w > .001) {
     vec2 e = vec2(2., 0.);
     g += vec2(press(qc + e.xy) - press(qc - e.xy), press(qc + e.yx) - press(qc - e.yx)) * .012;
-    ao = occl(qc);
   }
+  if (uNR > 0) ao = occl(qc);
   vec3 n = normalize(vec3(-g * 95., 1.));
   vec3 L = normalize(vec3(uLight, .85));
   float diff = .8 + .3 * dot(n, L);
@@ -261,7 +264,7 @@ void main(){
     float ring = exp(-pow((dist - uP.z * 520.) / 90., 2.)) * exp(-uP.z * 1.1) * uP.w;
     col += uSpec * ring * .2 * pow(h, 3.) * (fig ? 1. : .4);
   }
-  col *= (1. - sm.a * .8) * (1. - ao * .05);
+  col *= (1. - sm.a * .8) * (1. - ao);
   vec3 s = lin2srgb(col);
   s += (hash(fc + fract(uT)) - .5) / 255.;
   o = vec4(s, 1.);

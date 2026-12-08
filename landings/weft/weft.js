@@ -801,6 +801,22 @@
     on();
     addEventListener('scroll', on, { passive: true });
     $$('[data-goteam]').forEach((a) => a.addEventListener('click', () => selectTeam(a.dataset.goteam)));
+    // one demo button per screen: the header's steps aside while the hero's, the Business plan's or the closing one
+    // is in view below the bar, and comes back as soon as none is
+    const cta = $('.top__cta', top);
+    const mains = $$('.hero__cta, .plan--pick [data-demo], .close [data-demo]');
+    if (!cta || !mains.length || !('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const quiet = () => top.classList.toggle('is-quiet', seen.size > 0 && !cta.matches(':focus-visible'));
+    const bar = top.offsetHeight;
+    mains.forEach((b) => { const r = b.getBoundingClientRect(); if (r.bottom > bar && r.top < innerHeight) seen.add(b); });
+    quiet();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      quiet();
+    }, { rootMargin: `-${bar}px 0px 0px 0px` });
+    mains.forEach((b) => io.observe(b));
+    cta.addEventListener('blur', quiet);
   }
 
   looms();

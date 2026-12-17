@@ -185,8 +185,6 @@
     inner.style.top = (-window.scrollY) + 'px';
     g.appendChild(inner);
     if (hide) hide.forEach((el) => el && el.setAttribute('data-tr-hide', ''));
-    // a site's capture read halfway down its panel (Aleau): the copy keeps that place (a copy starts at the top)
-    const reads = $$('.pv-shot', src).map((el) => el.scrollTop);
     if (typeof inner.moveBefore === 'function') {
       ctx.layer(g);
       [...src.children].forEach((ch) => inner.moveBefore(ch, null));
@@ -200,7 +198,6 @@
       [...inner.querySelectorAll('[id]')].forEach((e) => e.removeAttribute('id'));
       ctx.layer(g);
     }
-    $$('.pv-shot', inner).forEach((el, i) => { if (reads[i] && el.scrollTop !== reads[i]) el.scrollTop = reads[i]; });
     return g;
   }
   // videos in a copy become pictures of their current frame, at the size they had (the layout never moves);
@@ -777,8 +774,6 @@
         // curtain waits for it (2.5 s at most once the name has been read)
         const frame = $('.pv-frame', ctx.main);
         if (frame) { ctx.set(frame, 'transition', 'none'); ctx.set(frame, 'opacity', '1'); }
-        const still = $('.pv-shot', ctx.main);      // a site shown as its capture: there at once as well
-        if (still) { ctx.set(still, 'transition', 'none'); ctx.set(still, 'opacity', '1'); }
         // a landing that asks for its cue ('landing:hello', Redline's light box) keeps its entrance until the squares
         // go: it is told to hold, then to start; it is always released, even if the change is cut short
         const post = (type) => { try { if (ctx.cueWin) ctx.cueWin.postMessage({ type }, '*'); } catch (e) { /* gone */ } };
@@ -794,10 +789,11 @@
         const ok = () => { ctx.ready = true; };
         // loaded, then its first idle moment: the landing's own start-up (scripts run on load) is behind it
         const loaded = () => {
-          let w = null;
-          try { w = frame && frame.contentWindow; } catch (e) { w = null; }
-          if (w && typeof w.requestIdleCallback === 'function') w.requestIdleCallback(ok, { timeout: 600 });
-          else ok();
+          try {
+            const w = frame && frame.contentWindow;
+            if (w && typeof w.requestIdleCallback === 'function') { w.requestIdleCallback(ok, { timeout: 600 }); return; }
+          } catch (e) { /* a page of another origin (Topiary's site, seen from a local copy of the portfolio): no idle to wait for */ }
+          ok();
         };
         if (v) v.start().then(loaded, ok); else ok();
       },

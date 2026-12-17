@@ -67,7 +67,8 @@ window.SITE = {
   },
 };
 
-/* Each project opens on its live page (site, a path inside the artifact), at the top, with no extra text.
+/* Each project opens on its live page (site, a path inside the artifact), at the top, with no extra text. A project
+   marked external is a site that refuses to be framed: it opens in a new tab.
    Reel frames and the playground come from content.js (built by outils/contenu.py). */
 window.PROJECTS = [
   /* Order of the reel (2026-11-07, the user asked for the most coherent sequence of the ten covers): one loop of colour,
@@ -85,7 +86,8 @@ window.PROJECTS = [
     role: 'Founder. Brand, design, code, film',
     scope: ['Identity', 'Website', 'Motion design'],
     tools: ['WebGL2', 'Canvas 2D', 'Higgsfield', 'Seedance', 'Python'],
-    site: 'topiary/index.html',
+    /* the studio's site itself, as it is online (same origin as the portfolio once published): never an old copy */
+    site: 'https://martingerspach.github.io/topiary/',
     reveal: 'lift',          // the reel shows the brand, not the page: it lifts away instead of dissolving
     film: { tab: 'Motion design', title: 'Méthode, the launch film', src: 'media/methode/methode-1600.mp4', poster: 'media/methode/poster.webp' },
   },
@@ -93,22 +95,16 @@ window.PROJECTS = [
     id: 'aleau',
     name: 'Aleau',
     kind: 'Company website',
-    tag: 'Real company, live at aleausolaire.fr',
+    tag: 'Real company, live at groupealeau.fr',
     short: 'Solar panels, renovation and river gauges, on a site drawn from real data: the day’s sun, the river’s level, the land.',
     year: '2026',
     role: 'Brand refresh, design, code, SEO',
     scope: ['Brand guidelines', 'Website', 'SEO'],
     tools: ['Astro', 'Hub’eau and PVGIS', 'IGN terrain data'],
-    site: 'https://aleausolaire.fr/',
-    /* aleausolaire.fr refuses to be shown in a frame (frame-ancestors 'none'): its view shows a capture of the home
-       page, taken from the live site on 2026-11-26, under a link to the site itself. On a phone the project opens the
-       live site, as every project opens its landing there. */
-    shot: {
-      src: 'media/aleau/accueil-1440.webp', src2x: 'media/aleau/accueil-2880.webp', w: 1440, h: 5437,
-      tablet: 'media/aleau/accueil-tablette.webp', tw: 1640, th: 12744,
-      phone: 'media/aleau/accueil-telephone.webp', pw: 780, ph: 14266,
-      alt: 'The home page of aleausolaire.fr, captured on 26 November 2026',
-    },
+    site: 'https://groupealeau.fr/',
+    /* groupealeau.fr refuses to be shown in a frame (frame-ancestors 'none'): the project is the live site, opened
+       in a new tab, on every screen (app.js, openExternal) */
+    external: true,
     reveal: 'lift',          // its reel frame is the brand cover, not the page
   },
   {

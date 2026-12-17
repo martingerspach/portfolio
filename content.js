@@ -122,7 +122,7 @@ window.CONTENT = {
    "h": 2000,
    "kind": "site",
    "title": "Aleau, hero",
-   "note": "The home page of aleausolaire.fr: the three trades in photos, over a mist warmed by the real sun of the day, and a card comparing the price of a kWh of electricity and of wood pellets, with its sources. Captured from the live site on 26 November 2026.",
+   "note": "The home page of groupealeau.fr: the three trades in photos, over a mist warmed by the real sun of the day, and a card comparing the price of a kWh of electricity and of wood pellets, with its sources. Captured from the live site on 26 November 2026.",
    "project": "aleau",
    "sw": 720,
    "mw": 1280
@@ -148,7 +148,7 @@ window.CONTENT = {
    "h": 1963,
    "kind": "site",
    "title": "Aleau, project form",
-   "note": "The call to action of aleausolaire.fr: the visitor picks a trade before writing, over a current of the brand’s name set in characters. Captured from the live site on 26 November 2026.",
+   "note": "The call to action of groupealeau.fr: the visitor picks a trade before writing, over a current of the brand’s name set in characters. Captured from the live site on 26 November 2026.",
    "project": "aleau",
    "sw": 720,
    "mw": 1280

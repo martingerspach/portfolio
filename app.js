@@ -282,9 +282,24 @@
     busy = false;
   });
 
+  /* A site that refuses to be framed (Aleau, p.external) is not shown inside the portfolio: pressed, it opens live in
+     a new tab and the portfolio stays where it is. An address that names it (one typed by hand, the history) is no
+     gesture that may open a tab: Work, with the reel on that project. */
+  function openExternal(p, opts) {
+    if (!opts.pop) {
+      const w = window.open(p.site, '_blank');
+      if (w) { w.opener = null; return; }
+      location.assign(p.site);           // a blocked tab: the site in this one, Back returns here
+      return;
+    }
+    if (!current || current.name !== 'work') { W.rest = W.target = W.eased = P.indexOf(p); W.first = false; }
+    navigate('work', { pop: true });
+  }
+
   let pendingPop = false, pendingNav = null;
   async function navigate(token, opts = {}) {
     const r = routeOf(token);
+    if (r.name === 'project' && r.p.external) { openExternal(r.p, opts); return; }
     // an address typed by hand that names nothing is Work's
     if (opts.pop && location.hash.length > 1 && r.token !== location.hash.slice(1)) setHash(r.token, true);
     setMenu(false);
@@ -352,7 +367,8 @@
       if (routeOf(location.hash).token !== (current && current.token)) navigate(location.hash, { pop: true });
     } else if (next && next.step) {
       if (current && current.name === 'project') {
-        const j = ((P.indexOf(current.p) + next.step) % NP + NP) % NP;
+        let j = P.indexOf(current.p);
+        for (let k = Math.abs(next.step); k > 0; k--) j = stepP(j, Math.sign(next.step));
         navigate(P[j].id, { dir: Math.sign(next.step) });
       }
     } else if (next && routeOf(next.token).token !== (current && current.token)) navigate(next.token, next.opts);
@@ -399,6 +415,9 @@
   const HELD = { reel: false, e: null };   // a page change draws the reel itself (e: its position, for the texts)
   const wrapP = (i) => ((i % NP) + NP) % NP;
   const shortestP = (v) => { const m = ((v % NP) + NP) % NP; return m >= NP / 2 ? m - NP : m; };
+  // the project view's previous and next: the projects shown inside the portfolio (a site in a new tab is skipped)
+  const stepP = (i, d) => { let j = i; do j = wrapP(j + d); while (P[j].external && j !== i); return j; };
+  const hostOf = (p) => new URL(p.site).host.replace(/^www\./, '');
   let workOpen = () => {};
   let lastTap = null;                      // where the last press on the reel was (a project opens from there)
 
@@ -484,7 +503,7 @@
                   <span class="w-title">${esc(p.name)}</span>
                   <span class="w-more"><span class="w-rule" aria-hidden="true"></span><span class="w-desc">${esc(p.short)}</span></span>
                 </a>
-                <span class="sr" id="wd${i}">Role: ${esc(p.role)}. Year: ${esc(p.year)}. Scope: ${p.scope.map(esc).join(', ')}. Tools: ${p.tools.map(esc).join(', ')}.</span>
+                <span class="sr" id="wd${i}">Role: ${esc(p.role)}. Year: ${esc(p.year)}. Scope: ${p.scope.map(esc).join(', ')}. Tools: ${p.tools.map(esc).join(', ')}.${p.external ? ` Opens ${esc(hostOf(p))} in a new tab.` : ''}</span>
               </li>`).join('')}
           </ol>
           <div class="w-count" aria-hidden="true">
@@ -742,7 +761,7 @@
       const idx = wrapP(Math.round(e));
       if (idx !== shown) {
         openBtn.setAttribute('href', '#' + P[idx].id);
-        openLab.textContent = 'View ' + P[idx].name;
+        openLab.textContent = P[idx].external ? 'Visit ' + hostOf(P[idx]) : 'View ' + P[idx].name;
         shown = idx;
       }
       const lo = fadeAt(e - Math.round(e)).toFixed(3);
@@ -855,7 +874,7 @@
       const j = dragging ? -1 : projectAt(pointer.x, pointer.y);
       canvas.classList.toggle('is-hover', j >= 0);
       if (j >= 0) {
-        const txt = j === wrapP(Math.round(W.target)) ? `Open ${P[j].name}` : `Go to ${P[j].name}`;
+        const txt = j === wrapP(Math.round(W.target)) ? (P[j].external ? `Visit ${hostOf(P[j])}` : `Open ${P[j].name}`) : `Go to ${P[j].name}`;
         if (tag.textContent !== txt) tag.textContent = txt;
         tag.classList.add('is-on');
         tag.style.transform = `translate3d(${pointer.x + 18}px, ${pointer.y + 20}px, 0)`;
@@ -978,11 +997,9 @@
   }
 
   /* ---------- Project view: the live page itself, from its top, under a thin bar ----------
-     A site that refuses to be framed (Aleau, p.shot) shows a capture of its home page in the same place, scrolled
-     like the page, and the bar gains a link to the live site. */
+     A site that refuses to be framed (Aleau, p.external) has no view: it opens in a new tab (openExternal). */
   function renderViewer(p, opts) {
-    const i = P.indexOf(p), prev = P[(i - 1 + NP) % NP], next = P[(i + 1) % NP];
-    const shot = p.shot;
+    const i = P.indexOf(p), prev = P[stepP(i, -1)], next = P[stepP(i, 1)];
     let tab = p.film && opts.tab === 'film' ? 'film' : 'site';
     const arriving = opts.via === 'morph';
     main.innerHTML = `
@@ -999,7 +1016,6 @@
               <button type="button" role="tab" id="pvTabSite" aria-controls="pvSite">Website</button>
               <button type="button" role="tab" id="pvTabFilm" aria-controls="pvFilm">${esc(p.film.tab)}</button>
             </div>` : ''}
-            ${shot ? `<a class="btn btn--line pv-live" href="${esc(p.site)}" target="_blank" rel="noopener">Visit<span class="pv-live__more"> the site</span> ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a>` : ''}
             <span class="pv-count" aria-hidden="true">${pad2(i + 1)}<span> / ${pad2(NP)}</span></span>
             <a class="pv-arrow pv-arrow--prev" href="#${prev.id}" aria-label="Previous project: ${esc(prev.name)}">${ico('prev')}</a>
             <a class="pv-arrow" href="#${next.id}" aria-label="Next project: ${esc(next.name)}">${ico('next')}</a>
@@ -1007,15 +1023,7 @@
         </header>
         <div class="pv-stage">
           <div class="pv-panel pv-site" id="pvSite"${p.film ? ' role="tabpanel" aria-labelledby="pvTabSite"' : ''}>
-            ${shot ? `
-            <div class="pv-shot" tabindex="0" role="region" aria-label="${esc(p.name)}, home page">
-              <picture>
-                <source media="(max-width: 560px)" srcset="${esc(shot.phone)}" width="${shot.pw}" height="${shot.ph}">
-                <source media="(max-width: 1100px)" srcset="${esc(shot.tablet)}" width="${shot.tw}" height="${shot.th}">
-                <img src="${esc(shot.src)}" srcset="${esc(shot.src)} ${shot.w}w, ${esc(shot.src2x)} ${shot.w * 2}w" sizes="100vw" width="${shot.w}" height="${shot.h}" alt="${esc(shot.alt)}" decoding="async">
-              </picture>
-            </div>` : `
-            <iframe class="pv-frame" title="${esc(p.name)}, the live page" allow="autoplay; fullscreen"></iframe>`}
+            <iframe class="pv-frame" title="${esc(p.name)}, the live page" allow="autoplay; fullscreen"></iframe>
           </div>
           ${p.film ? `
           <div class="pv-panel pv-film is-off" id="pvFilm" role="tabpanel" aria-labelledby="pvTabFilm" inert>
@@ -1025,13 +1033,18 @@
       </section>`;
     const root = $('.pv');
     const frame = $('.pv-frame', root);
-    const still = $('.pv-shot img', root);
     const film = $('.pv-film video', root);
     // Escape closes the project from inside the landing too (same origin), unless the landing used it: a menu or a
     // dialog of its own was open, it took the key, or the focus is in one of its fields
-    if (frame) frame.addEventListener('load', () => {
+    frame.addEventListener('load', () => {
       let w = null;
       try { w = frame.contentWindow; if (!w || !w.document) return; } catch (e) { return; }
+      // a link of the landing to another site opens in a new tab: most sites refuse to be framed (groupealeau.fr,
+      // from Topiary's cards, would leave an error in the frame)
+      w.document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (a && /^https?:$/.test(a.protocol) && a.origin !== w.location.origin && !a.target) { a.target = '_blank'; a.rel = 'noopener'; }
+      }, true);
       let had = false;
       w.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') had = !!w.document.querySelector('[aria-expanded="true"], [aria-modal="true"], dialog[open]');
@@ -1050,11 +1063,7 @@
     const ready = new Promise((res) => {
       go = res;
       const done = () => { loaded = true; root.classList.add('is-loaded'); res(); };
-      if (!still) { frame.addEventListener('load', done, { once: true }); return; }
-      // the capture is in the page from the start: ready once its picture has arrived (or failed), never later than
-      // a slow landing would be
-      if (still.complete && still.naturalWidth) done();
-      else { still.addEventListener('load', done, { once: true }); still.addEventListener('error', done, { once: true }); setTimeout(done, 4500); }
+      frame.addEventListener('load', done, { once: true });
     });
     // the landing shows as soon as its document is parsed (it paints once its styles are in), not once its last film
     // or image has arrived: on a phone network that took seconds, and the page stood white after the curtain left
@@ -1066,7 +1075,7 @@
     };
     // when the reel's frame is flying in, the page waits for it to land (start), then loads behind it
     const loadSite = () => {
-      if (still || waiting || frame.getAttribute('src')) return;
+      if (waiting || frame.getAttribute('src')) return;
       frame.setAttribute('src', p.site);
       watchT = setTimeout(watch, 80);
       setTimeout(go, 4500);                      // a slow page never holds the transition longer than this
@@ -1259,7 +1268,7 @@
     const proj = x.project && P.find((p) => p.id === x.project);
     lb.setAttribute('aria-describedby', 'zoomNote');
     lb.innerHTML = `<div class="zoom__scrim"></div><div class="zoom__media"></div>
-      <div class="zoom__cap"><p class="zoom__title">${esc(x.title)}</p><p class="zoom__note" id="zoomNote">${esc(x.note || '')}</p>${proj ? `<a class="zoom__proj" href="#${proj.id}">View ${esc(proj.name)}</a>` : ''}</div>
+      <div class="zoom__cap"><p class="zoom__title">${esc(x.title)}</p><p class="zoom__note" id="zoomNote">${esc(x.note || '')}</p>${proj ? `<a class="zoom__proj" href="#${proj.id}">${proj.external ? `Visit ${esc(hostOf(proj))}<span class="sr"> (opens in a new tab)</span>` : `View ${esc(proj.name)}`}</a>` : ''}</div>
       <button class="zoom__close" type="button" aria-label="Close">${ico('close')}</button>`;
     const box = $('.zoom__media', lb), cap = $('.zoom__cap', lb);
     const film = x.video && x.loop === false;   // a film with its sound (also one that plays once in the grid)
@@ -1471,8 +1480,9 @@
     if (k !== null && P[+k]) { W.rest = W.target = W.eased = +k; W.first = false; }
   } catch (e) { /* the reel starts on the first project */ }
   // a project's address opened on a phone (a shared link): Work, with the reel on that project (opening the landing
-  // by itself would be a redirect, and the phone's Back would skip the portfolio)
-  if (first.name === 'project' && PHONE_PAGES.matches) {
+  // by itself would be a redirect, and the phone's Back would skip the portfolio); so on every screen for a site
+  // that opens in a new tab (openExternal)
+  if (first.name === 'project' && (PHONE_PAGES.matches || first.p.external)) {
     W.rest = W.target = W.eased = P.indexOf(first.p); W.first = false;
     setHash('work', true);
     first = routeOf('work');

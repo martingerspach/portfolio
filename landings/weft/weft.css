@@ -603,7 +603,8 @@ input[aria-invalid="true"] { border-color: var(--apricot); }
   .plan { padding: 22px 20px; }
   .foot__ctas { width: 100%; }
   .foot__ctas .weave { width: 100%; justify-content: space-between; }
-  .marquee__row { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; gap: 16px 40px; }
+  /* the two columns need 306 px with the 40 px gap: below 344 px wide the gap gives way, so the page never scrolls sideways */
+  .marquee__row { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; gap: 16px clamp(16px, calc(100vw - 304px), 40px); }
   .flow__agents { grid-template-columns: minmax(0, 1fr); }
   .flow__agent { flex-direction: row; align-items: center; min-height: 0; }
   .flow__agent em { margin-top: 0; margin-left: auto; }
@@ -613,6 +614,10 @@ input[aria-invalid="true"] { border-color: var(--apricot); }
   .run span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
   .weave { font-size: 16px; }
 }
+/* the request that slides out under the stack wraps to two lines below 560 px and three below 375 px: the hero keeps
+   the same 19 px under it as on one line, so its lower edge never cuts the sheet */
+@media (max-width: 559px) { .hero__grid { padding-bottom: 119px; } }
+@media (max-width: 374px) { .hero__grid { padding-bottom: 141px; } }
 @media (max-width: 440px) {
   /* each sentence of the title keeps to one line down to 320 px */
   .hero .display { font-size: clamp(30px, 10vw, 40px); }

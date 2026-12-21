@@ -385,19 +385,20 @@
   });
 
   /* ======================================================================================
-     PLAYGROUND: the wall rises from under the screen, the left column first, then each column a little later
-     and a little slower; each brakes on its spring, each picture settles in its frame just after it
+     PLAYGROUND: the title and the wall rise from under the screen, row after row, each piece of a row a hair after
+     the one on its left; each brakes on its spring, each picture settles in its frame just after it
      ====================================================================================== */
-  // the grid's columns, read from where each figure sits (the grid is a CSS multi-column)
-  function columns(ctx) {
+  // the wall hangs in rows (app.js, wallRows): each piece with its row and its place in it
+  function hung(ctx) {
     const figs = $$('#playGrid figure', ctx.main).filter((f) => !f.classList.contains('is-hidden'));
     const rs = figs.map((f) => rectOf(f));
-    const lefts = [...new Set(rs.map((r) => Math.round(r.x)))].sort((a, b) => a - b);
+    let row = -1, n = 0, y = -1e9;
     return figs.map((f, i) => {
       const media = $('img, video', f);
+      if (rs[i].y > y + 2) { row += 1; n = 0; y = rs[i].y; } else n += 1;
       // the pieces a transition brings into view must not wait for lazy loading
       if (media && media.loading === 'lazy' && rs[i].y < ctx.vh * 2.5) media.loading = 'eager';
-      return { f, r: rs[i], c: lefts.indexOf(Math.round(rs[i].x)), media };
+      return { f, r: rs[i], row, n, media };
     });
   }
 
@@ -411,28 +412,28 @@
     mounted(ctx) {
       // only the pieces of the first screen move: those under it never show while the wall rises, and moving all
       // fifty-odd of them cost three times the work per frame
-      ctx.cols = columns(ctx).filter((x) => x.r.y < ctx.vh);
+      ctx.cols = hung(ctx).filter((x) => x.r.y < ctx.vh);
       ctx.cols.forEach((x) => {
         if (!x.media) return;
         ctx.set(x.media, 'transition', 'none');
         if (x.r.y < ctx.vh * 1.2 && x.media.decode) x.media.decode().catch(() => {});
       });
-      ctx.colTop = {};
-      ctx.cols.forEach((x) => { ctx.colTop[x.c] = Math.min(ctx.colTop[x.c] ?? 1e9, x.r.y); });
-      const aside = $('.play-aside__in', ctx.main);
-      if (aside) ctx.aside = { el: aside, r: rectOf(aside) };
+      const head = $('.play-head__in', ctx.main);
+      if (head) ctx.head = head;
+      // one distance for the title and the whole wall: a row only ever trails the one above it, they never touch
+      ctx.top = head ? rectOf(head).y : Math.min(...ctx.cols.map((x) => x.r.y), ctx.vh);
     },
     frame(t, ctx) {
       leaveFrame(ctx, t);
-      // each block starts just under the screen and rises in one move (no fade: a fade greys the dark pieces)
-      const travel = (top) => ctx.vh - top + 32;
+      // it starts just under the screen and rises in one move (no fade: a fade greys the dark pieces)
+      const travel = ctx.vh - ctx.top + 32;
       const left = (s, d) => 1 - spr(t - s, d, 0.85);
       const s0 = OUT - 40;
-      if (ctx.aside) ctx.set(ctx.aside.el, 'transform', `translateY(${(travel(ctx.aside.r.y) * left(s0, 620)).toFixed(2)}px)`);
+      if (ctx.head) ctx.set(ctx.head, 'transform', `translateY(${(travel * left(s0, 620)).toFixed(2)}px)`);
       (ctx.cols || []).forEach((x) => {
-        const c = x.c, s = s0 + c * 60, d = 620 + c * 40;
+        const c = Math.min(x.row, 2) + Math.min(x.n, 3) * 0.24, s = s0 + 16 + c * 56, d = 620 + c * 34;
         const k = left(s, d);
-        ctx.set(x.f, 'transform', `translateY(${(travel(ctx.colTop[c]) * k).toFixed(2)}px)`);
+        ctx.set(x.f, 'transform', `translateY(${(travel * k).toFixed(2)}px)`);
         // the picture rides its own spring, 60 ms behind its frame, and lands with it
         if (x.media) {
           const ki = left(s + 60, d - 60);

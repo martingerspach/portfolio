@@ -2,12 +2,14 @@
    Desktop and tablet: three rows on one centre line, the row names in a left gutter, the wires underneath in one
    SVG at the loom's own pixel size. Phone (.is-v): jobs on top as a 2 x 2 index, skills and tools face each other
    in two columns, the wires run between them from side sockets. Colours: the portfolio's tokens only. */
-.about.cb { --gut: 150px; max-width: 1680px; margin: 0 auto; padding-bottom: clamp(64px, 12vh, 140px); }
+.about.cb { --gut: 150px; padding-bottom: clamp(64px, 12vh, 140px); }
 .cb .nw { white-space: nowrap; }
 
 .cb__head { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px 72px; align-items: last baseline; margin-top: clamp(24px, 6vh, 72px); }
 .cb__intro { display: grid; gap: 32px; justify-items: start; }
-.cb__say { margin: 0; max-width: 17.9em; font-size: clamp(28px, 2.1vw + 7px, 50px); line-height: 1.13; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
+.cb__say { margin: 0; max-width: 17.9em; font-size: clamp(28px, 2.5vw + 3px, 72px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
+.cb__act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.cb__act p { margin: 0; color: var(--ink-2); }
 /* 17.9em is the 27ch of Onest: in ch, the block narrowed under the fallback font and the graph jumped when Onest came */
 
 /* the path, said in words, flush with the right margin; about.js reserves the height of the longest sentence so
@@ -104,6 +106,16 @@
 .cb__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .cb__list b { font-weight: 500; }
 .cb__list time { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* a large screen: the whole graph is read from further away */
+@media (min-width: 2200px) {
+  .about.cb { --gut: 190px; --t-small: 17px; font-size: 19px; }
+  .cb__row--jobs { --nb: 24px; }
+  .cb__row--skills { --nb: 23px; }
+  .cb__node > span { font-size: 19px; }
+  .cb__row--tools { --ts: 62px; }
+  .cb__read { font-size: 23px; }
+}
 
 /* tablet: a narrower gutter; skill descriptions give way (the sentence above says what each one holds) */
 @media (max-width: 1100px) {

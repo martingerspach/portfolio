@@ -9,6 +9,7 @@ window.SITE = {
   email: 'martin.gerspach@gmail.com',
   statement: 'Creative technologist in Metz, France. I make brands, websites, films and business apps with AI, and I build the agents that help me make them.',
   intro: 'I make brands, websites, films and business apps with AI, and I build the agents that help me make them.',
+  short: 'I make brands, websites, films and business apps with AI.',
   links: [
     { label: 'Topiary, my studio', url: 'https://martingerspach.github.io/topiary/', shown: 'martingerspach.github.io/topiary' },
     { label: 'GitHub', url: 'https://github.com/martingerspach', shown: 'github.com/martingerspach' },
@@ -16,13 +17,13 @@ window.SITE = {
   availability: 'Open to full-time roles and freelance work.',
   where: 'Based in Metz. Ready to work in Luxembourg, Nancy, Strasbourg or Paris.',
   bio: [
-    'I studied information and communication, then digital project design, in Metz. I have since worked on websites, social media and AI films for JCD Groupe, the Eurométropole de Metz and the World Trade Center Metz-Strasbourg.',
     'In 2026 I started Topiary, a small production studio. I split each project into parts, brief an AI agent for each one, and review every delivery myself. Most of the projects on this site come from there.',
     'At Aleau, a solar installer, I am head of application development. I design and build the app the team works in, on phone and desktop: quotes, planning, site visits, photos, invoices and payments, all kept in the company’s ERP. It has been in use since November 2026, in the browser and on iPhone.',
+    'I studied information and communication, then digital project design, in Metz. I have since worked on websites, social media and AI films for JCD Groupe, the Eurométropole de Metz and the World Trade Center Metz-Strasbourg.',
   ],
   experience: [
-    { at: 'Topiary', role: 'Founder', where: 'Metz', when: '2026', kinds: 'web brand film' },
-    { at: 'Aleau', role: 'Head of application development', where: 'Grand Est', when: '2026', kinds: 'app web brand' },
+    { at: 'Topiary', role: 'Founder', where: 'Metz', when: 'since 2026', kinds: 'web brand film' },
+    { at: 'Aleau', role: 'Head of application development', where: 'Grand Est', when: 'since 2026', kinds: 'app web brand' },
     { at: 'JCD Groupe', role: 'Web design, digital communication, AI films', where: 'Metz', when: '2026', kinds: 'web film' },
     { at: 'Eurométropole de Metz', role: 'Digital communication', where: 'Metz', when: '2025', kinds: 'web', the: true },
     { at: 'World Trade Center Metz-Strasbourg', role: 'Communications officer', where: 'Metz', when: '2024', kinds: 'brand', the: true },
@@ -80,7 +81,7 @@ window.PROJECTS = [
     id: 'topiary',
     name: 'Topiary',
     kind: 'Studio brand and website',
-    tag: 'My production studio',
+    tag: 'My production studio, site in French',
     short: 'My production studio: its brand, its website and a launch film in motion design.',
     year: '2026',
     role: 'Founder. Brand, design, code, film',
@@ -94,7 +95,7 @@ window.PROJECTS = [
   {
     id: 'aleau',
     name: 'Aleau',
-    kind: 'Company website',
+    kind: 'Company website', nature: 'live',
     tag: 'Real company, live at groupealeau.fr',
     short: 'Solar panels, renovation and river gauges, on a site drawn from real data: the day’s sun, the river’s level, the land.',
     year: '2026',
@@ -110,7 +111,7 @@ window.PROJECTS = [
   {
     id: 'weft',
     name: 'Weft',
-    kind: 'SaaS landing page',
+    kind: 'SaaS landing page', nature: 'fictional brand',
     tag: 'Fictional brand, my own concept',
     short: 'Agents that run a team’s weekly jobs, shown on a satin woven live in WebGL.',
     year: '2026',
@@ -123,7 +124,7 @@ window.PROJECTS = [
   {
     id: 'iris',
     name: 'Iris',
-    kind: 'SaaS landing page',
+    kind: 'SaaS landing page', nature: 'fictional brand',
     tag: 'Fictional brand, my own concept',
     short: 'Tracing for AI agents: each run is played back as a film, lit by live caustics.',
     year: '2026',
@@ -136,7 +137,7 @@ window.PROJECTS = [
   {
     id: 'redline',
     name: 'Redline',
-    kind: 'SaaS landing page',
+    kind: 'SaaS landing page', nature: 'fictional brand',
     tag: 'Fictional brand, my own concept',
     short: 'Agents that check every file against its brand book, at work like designers in a shared file.',
     year: '2026',
@@ -149,8 +150,8 @@ window.PROJECTS = [
   {
     id: 'auvent',
     name: 'Auvent',
-    kind: 'SaaS landing page',
-    tag: 'Fictional brand, a Topiary Original',
+    kind: 'SaaS landing page', nature: 'fictional brand',
+    tag: 'Fictional brand, a Topiary Original, in French',
     short: 'A weather planner for building sites, with playable demos.',
     year: '2026',
     role: 'Brand, copywriting, design, code',
@@ -162,8 +163,8 @@ window.PROJECTS = [
   {
     id: 'tiroir',
     name: 'Tiroir',
-    kind: 'SaaS landing page',
-    tag: 'Fictional brand, a Topiary Original',
+    kind: 'SaaS landing page', nature: 'fictional brand',
+    tag: 'Fictional brand, a Topiary Original, in French',
     short: 'An assistant that answers from your files and shows the exact passage.',
     year: '2026',
     role: 'Brand, copywriting, design, code',
@@ -175,8 +176,8 @@ window.PROJECTS = [
   {
     id: 'banc',
     name: 'Banc',
-    kind: 'SaaS landing page',
-    tag: 'Fictional brand, a Topiary Original',
+    kind: 'SaaS landing page', nature: 'fictional brand',
+    tag: 'Fictional brand, a Topiary Original, in French',
     short: 'A research tool whose hero is a school of fish drawn in characters.',
     year: '2026',
     role: 'Brand, copywriting, design, code',
@@ -188,8 +189,8 @@ window.PROJECTS = [
   {
     id: 'quart',
     name: 'Quart',
-    kind: 'SaaS landing page',
-    tag: 'Fictional brand, a Topiary Original',
+    kind: 'SaaS landing page', nature: 'fictional brand',
+    tag: 'Fictional brand, a Topiary Original, in French',
     short: 'Night shifts for AI coding agents, drawn like an architect’s plan.',
     year: '2026',
     role: 'Brand, copywriting, design, code',
@@ -201,7 +202,7 @@ window.PROJECTS = [
   {
     id: 'understudy',
     name: 'Understudy',
-    kind: 'SaaS landing page',
+    kind: 'SaaS landing page', nature: 'fictional brand',
     tag: 'Fictional brand, my own concept',
     short: 'An agent that replays routines in old software, staged as a theatre programme.',
     year: '2026',
@@ -214,7 +215,7 @@ window.PROJECTS = [
   {
     id: 'glossa',
     name: 'Glossa',
-    kind: 'SaaS landing page',
+    kind: 'SaaS landing page', nature: 'fictional brand',
     tag: 'Fictional brand, my own concept',
     short: 'Localisation that ships with the code, printed in pixel type and crimson halftone.',
     year: '2026',

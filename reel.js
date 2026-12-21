@@ -80,6 +80,8 @@
   uniform vec4 uFade;               // vertical fade: top start, top end, bottom start, bottom end (CSS px)
   uniform float uMorphK, uOthers;
   uniform vec4 uCrop;               // the leaving frame's crop: offset xy, scale zw
+  uniform sampler2D uLive;          // the living cover: the film of the project in the gate...
+  uniform float uLiveLayer, uLiveK; // ...its place on the strip, and how much of it shows over the still
   uniform float uBlur;              // motion blur along the strip, in frames
   uniform int uTaps;
   in vec2 vUV;
@@ -98,6 +100,7 @@
     float layer = mod(f, uN);
     vec2 uv = vec2(back ? 1.0 - ls : ls, t);
     vec3 c = mix(uTile, textureGrad(uTex, vec3(uv, layer), gx, gy).rgb, uReady[int(layer + 0.5)]);
+    if (uLiveK > 0.0 && abs(layer - uLiveLayer) < 0.5) c = mix(c, textureGrad(uLive, uv, gx, gy).rgb, uLiveK);
     float gut = 1.0 - smoothstep(0.0, fu, min(ls, 1.0 - ls));   // the frame line, like the gutter of a contact sheet
     return mix(c, uBg, gut * 0.55);
   }
@@ -112,6 +115,7 @@
       float layer = mod(vFrame, uN);
       vec2 uv = uCrop.xy + vUV * uCrop.zw;
       c = mix(uTile, textureGrad(uTex, vec3(uv, layer), gx * uCrop.zw, gy * uCrop.zw).rgb, uReady[int(layer + 0.5)]);
+      if (uLiveK > 0.0 && abs(layer - uLiveLayer) < 0.5) c = mix(c, textureGrad(uLive, uv, gx * uCrop.zw, gy * uCrop.zw).rgb, uLiveK);
       float gut = 1.0 - smoothstep(0.0, fu, min(vUV.x, 1.0 - vUV.x));
       c = mix(c, uBg, gut * 0.55 * (1.0 - smoothstep(0.0, 0.2, uMorphK)));
     } else if (uTaps <= 1) {
@@ -133,7 +137,9 @@
     if (back) {
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, 0.55);                          // washed back: desaturated...
-      c = mix(uBg, c, mix(0.34, 0.26, uDark));            // ...and pushed toward the page
+      // ...and pushed toward the page. By day the back is paper: the print shows through it as a tint of the page's
+      // own colour (a multiply), where a plain mix turned the dark covers into cold grey slabs
+      c = mix(uBg * mix(vec3(1.0), 0.42 + 0.58 * c, 0.62), mix(uBg, c, 0.26), uDark);
     }
     // hairlines on both edges, so the flow of the strip stays readable where turns cross
     float fv = max(fwidth(vV), 1e-4);
@@ -145,7 +151,7 @@
     vec2 p = vec2(gl_FragCoord.x, uView.y * uDpr - gl_FragCoord.y) / uDpr;
     float lift = vMorph * smoothstep(0.0, 0.28, uMorphK);   // the leaving frame sheds its fades early
     float hx = abs(p.x - uCenter.x) / max(uR, 1.0);
-    float side = 1.0 - smoother(0.62, 1.01, hx);
+    float side = 1.0 - smoother(0.74, 1.02, hx);
     float vert = smoother(uFade.x, uFade.y, p.y) * (1.0 - smoother(uFade.z, uFade.w, p.y));
     float a = mix(side * vert, 1.0, lift) * mix(uOthers, 1.0, vMorph);
     a = clamp(a + (hash(gl_FragCoord.yx + 7.0) - 0.5) / 255.0, 0.0, 1.0);   // dither: no banding in the long fades
@@ -190,12 +196,14 @@
       /* The browser may take the context back (a phone left in the background, a graphics driver restarting):
          without this the canvas stays empty for good. The loss is accepted, and when the context returns the
          program, the mesh and the covers are made again; the page's loop then draws as before. */
+      this.live = { layer: -1, k: 0, video: null, fresh: false, tex: null, w: 0, h: 0 };
       this.lost = false;
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
       canvas.addEventListener('webglcontextrestored', () => {
         this.lost = false;
         this.setup();
         this.tex = null;
+        this.live.tex = null; this.live.k = 0;
         if (this.L) this.allocTextures(this.gateDevice);
         this.dirty = true;
       });
@@ -358,6 +366,42 @@
 
     setTheme(t) { this.theme = t; this.dirty = true; }
 
+    /* The living cover: the project at rest in the gate shows the film of its cover, laid over the still on the strip
+       itself. The film starts on the still's own frame, so nothing jumps when it comes in or leaves (live.k).
+       film(layer, video) sets it, film(-1) takes it off; the page asks for a new picture (live.fresh) as the video
+       delivers one, and sets live.k (app.js, liveCover). */
+    film(layer, video) {
+      const l = this.live;
+      l.layer = layer; l.video = video || null; l.fresh = false; l.shown = false; l.k = 0;
+      this.dirty = true;
+    }
+    filmFrame() {
+      const l = this.live, v = l.video, gl = this.gl;
+      if (!l.fresh || !v || this.lost || v.readyState < 2 || !v.videoWidth) return;
+      l.fresh = false;
+      gl.activeTexture(gl.TEXTURE1);
+      if (!l.tex || l.w !== v.videoWidth || l.h !== v.videoHeight) {
+        if (l.tex) gl.deleteTexture(l.tex);
+        l.w = v.videoWidth; l.h = v.videoHeight;
+        l.tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, l.tex);
+        gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(l.w, l.h))) + 1, gl.RGBA8, l.w, l.h);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const an = gl.getExtension('EXT_texture_filter_anisotropic');
+        if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      }
+      gl.bindTexture(gl.TEXTURE_2D, l.tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, v);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.activeTexture(gl.TEXTURE0);
+      l.shown = true;
+    }
+
     /* The projected corners of one piece of the strip, as the vertex shader computes them. */
     project(u, v) {
       const { R, K, LEN, W, cx, cy } = this.L;
@@ -415,6 +459,7 @@
       const gl = this.gl;
       if (!this.L || this.lost) return;
       this.upload();
+      this.filmFrame();
       const { vw, vh, cx, cy, R, K, LEN, W, fade } = this.L;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -460,6 +505,13 @@
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
       gl.uniform1i(u.uTex, 0);
+      const lv = this.live;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, lv.tex);
+      gl.uniform1i(u.uLive, 1);
+      gl.uniform1f(u.uLiveLayer, lv.layer);
+      gl.uniform1f(u.uLiveK, lv.tex && lv.shown ? lv.k : 0);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindVertexArray(this.vao);
       gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
       gl.bindVertexArray(null);

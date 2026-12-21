@@ -25,6 +25,8 @@ html.op-equipe-wip .w-cta .btn--accent {
    these few blocks, and one transform on the list: a variable on #stage restyled the whole page at every frame).
    The phone's « View » button is one of them: its empty outline does not wait alone */
 html.op-equipe-wip .w-list,
+html.op-equipe-wip .w-say,
+html.op-equipe-wip .w-pause,
 html.op-equipe-wip .w-meta dd,
 html.op-equipe-wip .w-count__num,
 html.op-equipe-wip .w-count__tot,

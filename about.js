@@ -16,7 +16,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // escaped text whose hyphenated words never break at the hyphen (post-production, Metz-Strasbourg), and whose « I »
   // never ends a line on its own (no-break space after it)
-  const nw = (s) => esc(s).replace(/(^|\s)I (?=\S)/g, '$1I\u00a0').replace(/([^\s,.()]+-[^\s,.()]+)/g, '<span class="nw">$1</span>');
+  const nw = (s) => esc(s).replace(/ de (?=\S)/g, ' de\u00a0').replace(/(^|\s)I (?=\S)/g, '$1I\u00a0').replace(/([^\s,.()]+-[^\s,.()]+)/g, '<span class="nw">$1</span>');
   const GROUPS = [
     { label: 'Generation', groups: ['Generation'] },
     { label: 'Web', groups: ['Web'] },
@@ -243,7 +243,7 @@
     const jobs = SITE.experience;
     const desc = Object.fromEntries(SITE.skills);
     const ar = arranged();
-    const hint = () => (HOVER.matches ? 'Point at a job, a skill or a tool to follow its wires.' : 'Tap a job, a skill or a tool to follow its wires.');
+    const hint = () => (HOVER.matches ? 'Point at a job, a skill or a tool to follow its wires.' : 'Tap a job, a skill or a tool to see what goes with it.');
 
     main.innerHTML = `
       <section class="page about cb" aria-labelledby="aboutTitle">
@@ -251,7 +251,7 @@
         <div class="cb__head">
           <div class="cb__intro">
             <p class="cb__say rise" style="--k:1">${nw(SITE.intro)}</p>
-            <a class="btn btn--accent rise" style="--k:2" href="#contact">Get in touch ${h.ico('arrow')}</a>
+            <div class="cb__act rise" style="--k:2"><a class="btn btn--accent" href="#contact">Get in touch ${h.ico('arrow')}</a><p>${esc(SITE.availability)}</p></div>
           </div>
           <p class="cb__read rise" style="--k:3" aria-live="polite"><span class="is-hint">${hint()}</span></p>
         </div>

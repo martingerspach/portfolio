@@ -19,10 +19,9 @@
   --on-accent: #141414;   /* 6.9:1 on --accent */
   --panel: #181917;       /* page-change panel */
   --on-panel: #F4F2EF;
-  --scrim: rgba(20, 21, 19, .94);
-  --scrim-flat: color-mix(in srgb, rgb(20 21 19) 94%, var(--bg));   /* the scrim, laid flat on the page's colour */
-  --count-a: #FF8E7E;
-  --count-b: #F7C8BF;
+  --scrim: rgb(20, 21, 19);   /* opaque: no ghost of the wall behind the piece and its caption */
+  --scrim-flat: rgb(20, 21, 19);
+  --count: #85847F;       /* the reel's counter: as quiet as the neighbours' titles (3.4:1), the coral is kept for the way on */
   --tile: #E4E2DD;
   --tool-bg: #FBFAF8;     /* About: the logo tile, a lighter enamel than the page */
   --tool-line: #E0DED9;
@@ -46,7 +45,7 @@
   :root:not([data-theme="light"]) {
     --bg: #121311; --surface: #1B1C1A; --ink: #EFEDE8; --ink-2: #A2A19C; --ink-3: #74736E;
     --line: #2C2D2A; --accent: #FF7360; --on-accent: #141414; --panel: #F4F2EF; --on-panel: #1F201E;
-    --scrim: rgba(10, 11, 10, .95); --scrim-flat: color-mix(in srgb, rgb(10 11 10) 95%, var(--bg)); --count-a: #FF7360; --count-b: #5A2E27; --tile: #1E1F1C;
+    --scrim: rgb(10, 11, 10); --scrim-flat: rgb(10, 11, 10); --count: #74736E; --tile: #1E1F1C;
     --tool-bg: #1C1D1B; --tool-line: #2E2F2C; --wire: #3A3B38; --c-webgl: #E5534B; --c-react: #61DAFB; --c-dolibarr: #8FA9D6;
     color-scheme: dark;
   }
@@ -54,7 +53,7 @@
 :root[data-theme="dark"] {
   --bg: #121311; --surface: #1B1C1A; --ink: #EFEDE8; --ink-2: #A2A19C; --ink-3: #74736E;
   --line: #2C2D2A; --accent: #FF7360; --on-accent: #141414; --panel: #F4F2EF; --on-panel: #1F201E;
-  --scrim: rgba(10, 11, 10, .95); --scrim-flat: color-mix(in srgb, rgb(10 11 10) 95%, var(--bg)); --count-a: #FF7360; --count-b: #5A2E27; --tile: #1E1F1C;
+  --scrim: rgb(10, 11, 10); --scrim-flat: rgb(10, 11, 10); --count: #74736E; --tile: #1E1F1C;
   --tool-bg: #1C1D1B; --tool-line: #2E2F2C; --wire: #3A3B38; --c-webgl: #E5534B; --c-react: #61DAFB; --c-dolibarr: #8FA9D6;
   color-scheme: dark;
 }
@@ -101,7 +100,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .btn--accent { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) { .btn--accent:hover { background: color-mix(in oklab, var(--accent) 84%, #fff); } }
-.btn--line { border-color: var(--line); color: var(--ink); }
+.btn--line { border-color: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); }
 @media (hover: hover) { .btn--line:hover { border-color: var(--ink); } }
 .btn svg, .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .btn .go { transition: transform .5s var(--ease); }
@@ -145,7 +144,7 @@ html:not([data-theme]) .nav, html:not([data-theme]) .chrome__end { visibility: h
 .brand { justify-self: start; display: inline-flex; align-items: baseline; gap: 12px; white-space: nowrap; }
 .brand b { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
 .brand span { font-size: var(--t-small); color: var(--ink-2); }
-.nav { position: relative; display: flex; gap: 6px; }
+.nav { position: relative; left: calc(var(--sb, 0px) / 2); display: flex; gap: 6px; }
 .nav a {
   position: relative; display: block; padding: 10px 14px; font-size: 16px; font-weight: 500; color: var(--ink-2);
   transition: color .4s var(--ease-soft);
@@ -166,7 +165,10 @@ html:not([data-theme]) .nav, html:not([data-theme]) .chrome__end { visibility: h
 .theme-btn, .menu-btn, .brand { position: relative; }
 .theme-btn::after, .menu-btn::after, .brand::after { content: ""; position: absolute; inset: 50% -6px auto; height: 44px; transform: translateY(-50%); }
 
-@media (max-width: 1100px) { .brand span { display: none; } .clock { display: none; } }
+@media (max-width: 1100px) { .clock { display: none; } }
+@media (min-width: 761px) and (max-width: 1007px), (max-width: 379px) { .brand span { display: none; } }
+/* a tablet on its side: the links halfway between the name and the theme button, not against the name */
+@media (min-width: 1008px) and (max-width: 1100px) { .chrome { grid-template-columns: auto 1fr auto; } .nav { justify-self: center; } }
 @media (max-width: 760px) {
   .chrome { grid-template-columns: 1fr auto; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
   .nav, .chrome__end .theme-btn { display: none; }
@@ -227,7 +229,14 @@ html.work-touch.on-work #reel, html.work-touch.on-work .stage { touch-action: no
    position sets which value shows (app.js, updateList). */
 .w-val { grid-area: 1 / 1; display: grid; gap: 2px; align-content: start; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 
-.w-list { position: absolute; right: max(40px, env(safe-area-inset-right, 0px)); top: 50%; width: 360px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.w-say {
+  position: absolute; left: max(var(--pad), env(safe-area-inset-left, 0px)); top: calc(var(--top) + 40px); margin: 0;
+  width: 300px; font-size: 20px; font-weight: 500; line-height: 1.32; letter-spacing: -0.018em; text-wrap: balance;
+}
+.w-say span { display: block; margin-top: 12px; font-size: var(--t-small); font-weight: 400; line-height: 1.45; letter-spacing: 0; color: var(--ink-2); }
+/* The list and the button share one left edge, clear of the reel; their column ends on the page's margin. */
+.w-list, .w-cta { --col: 336px; }
+.w-list { position: absolute; right: max(var(--pad), env(safe-area-inset-right, 0px)); top: 50%; width: var(--col); margin: 0; padding: 0; list-style: none; }
 .w-item { position: absolute; left: 0; right: 0; top: 0; will-change: transform, opacity; --f: 0; --g: 0; }
 /* Only the title takes space: the category hangs above it and the description below, so every title
    sits exactly on its step of the list whatever the length of the texts around it. */
@@ -238,40 +247,56 @@ html.work-touch.on-work #reel, html.work-touch.on-work .stage { touch-action: no
   display: block; font-size: var(--t-small); color: var(--ink-2);
   opacity: var(--g);
 }
-.w-more { position: absolute; left: 0; right: 0; top: 100%; }
+.w-more { position: absolute; left: 0; right: 0; top: 100%; padding-top: 12px; }
+.w-item:not(.is-gate) .w-more { pointer-events: none; }
 .w-title {
   display: block;
   font-weight: var(--w, calc(460 + var(--f) * 140));   /* --w: the same weight by steps of ten (app.js, updateList) */
-  font-size: calc(26px + var(--f) * 26px);
+  font-size: calc(28px + var(--f) * 34px);
   line-height: 1; letter-spacing: -0.045em;
   color: color-mix(in oklab, var(--ink) calc(var(--f) * 100%), var(--ink-3));
   text-wrap: balance;
 }
-.w-rule { display: block; width: 18px; height: 1.5px; margin: 14px auto 12px; background: var(--accent); opacity: var(--g); }
 .w-desc {
-  display: block; font-size: var(--t-small); line-height: 1.45; color: var(--ink-2); max-width: 30ch; margin: 0 auto;
+  display: block; font-size: 16px; line-height: 1.45; color: var(--ink-2); max-width: 36ch; text-wrap: pretty;
   opacity: var(--g);
+}
+/* the way in, said in words: the link's own line, full under the pointer (the whole block is one link) */
+.w-go {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding-bottom: 4px; font-size: 16px; font-weight: 500; color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+  opacity: var(--g); transition: background-size .6s var(--ease);
+}
+.w-go .ico { width: 17px; height: 17px; transition: transform .5s var(--ease); }
+@media (hover: hover) {
+  .w-item a:hover .w-go { background-size: 100% 1.5px, 100% 1px; }
+  .w-item a:hover .w-go .ico { transform: translateX(3px); }
+  .w-item a:hover .w-go .ico.go { transform: translate(2px, -2px); }
+  .w-item:not(.is-gate) a:hover .w-title { color: var(--ink); }
 }
 
 .w-count {
   position: absolute; left: max(var(--pad), env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
-  display: flex; align-items: flex-end; gap: 16px; color: var(--ink-2); font-size: var(--t-small);
+  display: flex; align-items: flex-end; gap: 12px; color: var(--ink-2); font-size: var(--t-small);
 }
 .w-count__num {
-  position: relative; display: block; height: .82em; overflow: hidden;
-  font-size: 104px; font-weight: 600; line-height: .82; letter-spacing: -0.06em; font-variant-numeric: tabular-nums;
+  position: relative; display: block; height: .82em; overflow: hidden; margin-left: -.045em;   /* the digits' own side space: their ink stands on the margin */
+  font-size: 104px; font-weight: 600; line-height: .82; letter-spacing: -0.05em;
 }
 .w-count__num span {
-  display: block; padding: 0 .06em;
-  background: linear-gradient(180deg, var(--count-a), var(--count-b));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--count-a);
+  display: block; width: max-content; color: var(--count);
   will-change: transform;   /* rolls with the reel, by fractions of a pixel */
 }
 .w-count__num span + span { position: absolute; inset: 0 auto auto 0; }
-.w-count__tot { padding-bottom: 6px; font-variant-numeric: tabular-nums; }
-.w-count__lab { padding-bottom: 6px; }
+.w-count__tot { padding-bottom: 1px; white-space: nowrap; }
 
-.w-cta { position: absolute; right: max(40px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); width: 360px; display: flex; justify-content: center; pointer-events: none; }
+/* stops the films of the covers (WCAG 2.2.2): a quiet mark on the counter's line, a finger's 44 px around it */
+.w-pause { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 -11px -8px; border-radius: 8px; color: var(--ink-2); transition: color .3s var(--ease-soft); }
+.w-pause:hover { color: var(--ink); }
+.w-pause[hidden] { display: none; }
+.w-pause .ico { width: 17px; height: 17px; stroke-width: 2; }
+
+.w-cta { position: absolute; right: max(var(--pad), env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); width: var(--col); display: flex; pointer-events: none; }
 .w-cta .btn { pointer-events: auto; }
 .w-hint {
   position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); transform: translateX(-50%);
@@ -289,8 +314,9 @@ html.work-touch.on-work #reel, html.work-touch.on-work .stage { touch-action: no
 .w-flat img { display: block; width: 100%; height: 100%; object-fit: cover; }
 html.no-reel .w-open { display: inline-flex; pointer-events: auto; }
 html.no-reel .w-cta { gap: 12px; }
+html.no-reel .w-go { display: none; }
 html.no-reel .w-open { flex: 0 1 auto; min-width: 0; }
-html.no-reel .w-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.no-reel .w-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
 html.no-reel .w-hint { display: none; }
 
 .cursor-tag {
@@ -301,14 +327,25 @@ html.no-reel .w-hint { display: none; }
 }
 .cursor-tag.is-on { opacity: 1; }
 
+/* From a full HD screen: the title takes the room the wider column gives it. */
+@media (min-width: 1700px) and (min-height: 860px) {
+  .w-list, .w-cta { --col: 400px; }
+  .w-title { font-size: calc(30px + var(--f) * 46px); }
+  .w-desc, .w-go { font-size: 17px; }
+  .w-more { padding-top: 16px; }
+  .w-go { margin-top: 20px; }
+  .w-say { font-size: 22px; width: 330px; }
+  .w-count__num { font-size: 120px; }
+}
 /* A large screen (2560 px and more): the reel grows (app.js, reelGeom), and the texts around it with it. */
 @media (min-width: 2200px) and (min-height: 1100px) {
   .stage { --t-small: 17px; font-size: 19px; }
   .w-meta { width: 380px; gap: 38px; }
   .w-meta__row { grid-template-columns: 104px 1fr; gap: 18px; }
-  .w-list, .w-cta { width: 460px; right: max(56px, env(safe-area-inset-right, 0px)); }
-  .w-title { font-size: calc(32px + var(--f) * 34px); }
-  .w-rule { width: 22px; margin: 18px auto 14px; }
+  .w-list, .w-cta { --col: 480px; }
+  .w-title { font-size: calc(34px + var(--f) * 58px); }
+  .w-desc, .w-go { font-size: 19px; }
+  .w-say { font-size: 26px; width: 400px; }
   .w-count { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); gap: 20px; }
   .w-count__num { font-size: 136px; }
   .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); }
@@ -317,35 +354,48 @@ html.no-reel .w-hint { display: none; }
 }
 /* A short window (a laptop with its browser bars): the meta column hangs under the header, tighter, clear of the counter. */
 @media (min-width: 1101px) and (max-height: 740px) {
-  .w-meta { top: calc(var(--top) + 4px); transform: none; gap: 16px; }
+  .w-say { top: calc(var(--top) + 18px); font-size: 18px; }
+  .w-say span { display: none; }
+  .w-meta { top: calc(var(--top) + 92px); transform: none; gap: 14px; }
+  .w-title { font-size: calc(26px + var(--f) * 28px); }
   .w-count__num { font-size: 84px; }
 }
 @media (min-width: 1101px) and (max-height: 620px) {
-  .w-meta { gap: 10px; }
+  .w-say { top: calc(var(--top) + 4px); }
+  .w-meta { top: calc(var(--top) + 70px); gap: 10px; }
+  .w-meta__row:last-child { display: none; }
+  .w-go { display: none; }
   .w-count__num { font-size: 72px; }
 }
 /* Tablet: no meta column, the list on the right, the reel in the space left of it. */
 @media (max-width: 1100px) {
   .w-meta { display: none; }
-  .w-list, .w-cta { width: 300px; right: max(24px, env(safe-area-inset-right, 0px)); }
-  /* the counter keeps its number only; the hint stays centred under the reel, never over the counter */
-  .w-count__lab { display: none; }
+  .w-say { left: auto; right: max(var(--pad), env(safe-area-inset-right, 0px)); top: calc(var(--top) + 12px); font-size: 18px; }
+  .w-list, .w-cta { --col: 300px; }
+  .w-title { font-size: calc(26px + var(--f) * 30px); }
+  /* the hint stays centred under the reel, never over the counter */
   .w-count__num { font-size: 84px; }
   .w-hint { left: max(calc((100% - 324px) / 2), 330px); }
 }
+@media (min-width: 761px) and (max-width: 1100px) and (max-height: 899px) { .w-say { display: none; } }   /* the list takes that place */
 /* Phone: the reel in the upper part, the project in focus below it. A small phone on its side (from 540 px wide, under
    520 px high) takes the low window's layout below instead, list on the right: here the reel would cover the name. */
 @media (max-width: 539px), (max-width: 760px) and (min-height: 520px) {
-  .w-list { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); text-align: left; }
+  .w-say { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 66px); width: auto; font-size: 17px; }
+  .w-say span { display: none; }
+  .w-list { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); }
   .w-item { top: auto; bottom: 0; }
   .w-cat, .w-more { position: static; }
+  .w-more { display: block; padding-top: 10px; }
+  .w-go { display: none; }
   .w-cat { margin-bottom: 6px; }
   .w-title { font-size: calc(24px + var(--f) * 16px); color: var(--ink); }
-  .w-rule { margin: 12px 0 10px; }
-  .w-desc { margin: 0; max-width: 34ch; }
-  .w-count { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 168px); flex-direction: column; align-items: flex-end; gap: 4px; }
-  .w-count__lab { display: none; }
-  .w-count__num { font-size: 56px; }
+  .w-desc { max-width: 34ch; }
+  .w-count { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 172px); display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; gap: 6px 0; }
+  .w-count__num { grid-column: 1 / -1; justify-self: end; font-size: 56px; margin: 0; }
+  .w-count__tot { margin: 0; padding: 0; }
+  .w-pause { order: -1; margin: -11px 0 -11px -11px; }
+  .w-count__num { order: -2; }
   .w-cta { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); justify-content: space-between; }
   .w-open { display: inline-flex; pointer-events: auto; }
   .w-hint { display: none; }
@@ -353,18 +403,21 @@ html.no-reel .w-hint { display: none; }
   .w-cta { gap: 10px; }
   .w-cta .btn--accent { flex: none; }
   .w-open { flex: 0 1 auto; min-width: 0; }
-  .w-open span { overflow: hidden; text-overflow: ellipsis; }
+  .w-open span { overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
 }
 /* A very low narrow window (a page zoomed to 400 %): the project's name and its buttons under a smaller coil (app.js,
    reelGeom); the description stays in the page for screen readers, and in full on the project's own page. */
 @media (max-width: 539px) and (max-height: 459px) {
-  .w-count, .w-rule { display: none; }
+  .w-count, .w-say { display: none; }
   .w-more { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .w-cat { margin-bottom: 2px; }
   .w-title { font-size: calc(22px + var(--f) * 6px); }
   .w-list { bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
   .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 }
+/* forced colours lay a plate behind each line of text: the next number's would cut the one in view */
+@media (forced-colors: active) { .w-count__num span { forced-color-adjust: none; color: CanvasText; } }
+@media (max-width: 359px) { .w-count__num { font-size: 40px; } .w-more { max-width: 228px; } }   /* the counter clear of the category, its pause clear of the description */
 @media (max-width: 360px) {
   .w-cta .btn { padding: 0 14px; }
   .w-cta .btn--accent .ico { display: none; }
@@ -373,7 +426,8 @@ html.no-reel .w-hint { display: none; }
 @media (min-width: 540px) and (max-height: 519px) {
   .w-list { top: calc(50% + 6px); }
   .w-title { font-size: calc(22px + var(--f) * 18px); }
-  .w-rule { margin: 10px auto 8px; }
+  .w-more { padding-top: 8px; }
+  .w-go { display: none; }
   .w-count { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
   .w-count__num { font-size: 52px; }
   .w-cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
@@ -403,9 +457,6 @@ main.is-waiting .rise { animation-play-state: paused; }
 .page-end__go .ico { width: .56em; height: .56em; stroke-width: 2.6; transition: transform .5s var(--ease); }
 @media (hover: hover) { .page-end__go:hover .ico { transform: translate(.05em, -.05em); } }
 .page-end__line { margin: 0; color: var(--ink-2); font-size: var(--t-body); max-width: 32ch; text-wrap: balance; }   /* no "then a plan." alone on its line */
-/* the Playground keeps its own button in sight beside the wall; under 1100 px that column is gone, the end takes over */
-.play .page-end { grid-column: 1 / -1; display: none; }
-@media (max-width: 1100px) { .play .page-end { display: flex; } }
 
 /* ---------- Project view ----------
    The live page itself, from its top, under one thin bar: back to the work, the name, and the way to the
@@ -477,15 +528,22 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 }
 
 /* ---------- Playground ---------- */
-.play { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; padding-bottom: 12vh; max-width: 1680px; margin: 0 auto; }
-.play-aside { position: relative; }
-.play-aside__in { position: sticky; top: calc(var(--top) + 40px); display: grid; gap: 28px; }
-.play-count { font-weight: 600; font-size: clamp(96px, 10vw, 168px); line-height: .8; letter-spacing: -0.065em; font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, var(--count-a), var(--count-b)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--count-a); }
-.play-note { margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; max-width: 30ch; }
-.play-grid { columns: 3; column-gap: 14px; padding-top: 40px; }
-.play-grid figure { margin: 0 0 14px; break-inside: avoid; background: var(--surface); overflow: hidden; position: relative; }
-.play-grid button { position: relative; display: block; width: 100%; cursor: zoom-in; scroll-margin: calc(var(--top) + 12px) 0 24px; }
+.play { padding-bottom: 10vh; }
+.play-head__in { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px 64px; padding: clamp(28px, 6vh, 72px) 0 clamp(28px, 4.6vh, 52px); }
+.play-title { margin: 0 0 0 -.045em; font-weight: 600; font-size: clamp(52px, 9.2vw, 184px); line-height: .92; letter-spacing: -0.06em; white-space: nowrap; }
+.play-title span { margin-left: .12em; color: var(--count); font-variant-numeric: tabular-nums; }
+.play-side { flex: none; width: 336px; display: grid; gap: 10px; padding-bottom: .4vw; }
+.play-note { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+/* The wall: rows that fill the page's width, whatever hangs in them (app.js, wallRows). A piece takes its share of the
+   row (--r) once the row's gaps (--n) are set aside, so every piece of a row has the same height. */
+.play-grid { --gap: 10px; display: flex; flex-wrap: wrap; gap: var(--gap); }
+.play-grid figure { --r: var(--rd); --n: var(--nd); flex: 1 1 calc((100% - var(--n) * var(--gap)) * var(--r) - .2px); min-width: 0; aspect-ratio: var(--a); margin: 0; background: var(--surface); overflow: hidden; position: relative; }
+@media (min-width: 2200px) { .play-grid { --gap: 12px; } .play-grid figure { --r: var(--rx); --n: var(--nx); } }
+@media (max-width: 1100px) { .play-grid figure { --r: var(--rt); --n: var(--nt); } }
+@media (max-width: 560px) { .play-grid { --gap: 8px; } .play-grid figure { --r: var(--rp); --n: var(--np); } }
+.play-grid button { position: relative; display: block; width: 100%; height: 100%; cursor: zoom-in; scroll-margin: calc(var(--top) + 12px) 0 24px; }
+/* a hairline inside the edge: a light page hung on a light wall keeps its frame */
+.play-grid figure::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent); pointer-events: none; }
 /* the tile crops what it holds (the hover's scale), the ring of its button too: the tile wears it instead */
 .play-grid button:focus-visible { outline-offset: -4px; }
 @supports selector(:has(a)) {
@@ -496,10 +554,9 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .play-pause:hover { color: var(--ink); }
 .play-pause .ico { width: 18px; height: 18px; stroke-width: 2; }
 .play-pause[hidden] { display: none; }
-.play-grid img, .play-grid video { width: 100%; height: auto; transition: transform .9s var(--ease); }
+.play-grid img, .play-grid video { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
 @media (hover: hover) { .play-grid button:hover img, .play-grid button:hover video { transform: scale(1.025); } }
-@media (max-width: 1100px) { .play { grid-template-columns: minmax(0, 1fr); gap: 0; } .play-aside__in { position: static; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 20px 32px; padding-top: 40px; } .play-note { max-width: 44ch; } .play-grid { columns: 2; } }
-@media (max-width: 560px) { .play-grid { columns: 1; } .play-aside__in { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .play-head__in { display: grid; justify-content: stretch; gap: 20px; } .play-title { font-size: clamp(38px, 14vw, 120px); } .play-side { width: auto; max-width: 46ch; gap: 6px; } }
 
 /* Zoom: the piece alone, centred on a dark veil; it travels from its tile and back (app.js, openZoom). */
 .zoom { position: fixed; inset: 0; z-index: 70; }
@@ -519,9 +576,14 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .zoom__proj:focus-visible { outline-color: #F4F2EF; }
 @media (hover: hover) { .zoom__proj:hover { text-decoration-thickness: 2px; } }
 @media (max-width: 760px) { .zoom__note { font-size: 16px; } }
-.zoom__close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: #F4F2EF; transition: background-color .3s var(--ease-soft); }
-.zoom__close:hover { background: rgba(244, 242, 239, .1); }
-.zoom__close .ico { width: 20px; height: 20px; }
+.zoom { touch-action: pan-y pinch-zoom; }
+.zoom__out { pointer-events: none; }
+.zoom__bar { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: max(20px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 4px; color: #F4F2EF; pointer-events: none; }
+.zoom__count { margin: 0 auto 0 0; font-size: 15px; font-variant-numeric: tabular-nums; color: #B9B7B1; }
+.zoom__btn { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: #F4F2EF; transition: background-color .3s var(--ease-soft); }
+.zoom__btn:hover { background: rgba(244, 242, 239, .1); }
+.zoom__btn .ico { width: 20px; height: 20px; }
+.zoom__close { margin-left: 8px; }
 .zoom :focus-visible { outline-color: #F4F2EF; }
 /* no shift of the grid when the page locks under the zoom; the veil cannot reach the gutter kept for the scrollbar,
    which would stay a light band beside it: the gutter takes the veil's tone, on the veil's own clock */
@@ -581,8 +643,7 @@ html.is-zoomed .chrome { opacity: 0; }
 .zoom__err { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #F4F2EF; }
 
 /* Forced colours (Windows contrast themes): the system's colours replace the page's, and gradients are dropped. The
-   line under the current page keeps a colour of its own, and the numbers drawn through a gradient get their ink back. */
+   line under the current page keeps a colour of its own. */
 @media (forced-colors: active) {
   .nav__line { forced-color-adjust: none; background: Highlight; }
-  .w-count__num span, .play-count { -webkit-text-fill-color: CanvasText; background: none; }
 }

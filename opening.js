@@ -252,7 +252,7 @@
       layer.style.setProperty('--op-s', clamp(g.vw / 1440, 1, 1.25).toFixed(3));
       if (R && R.L) { FLAT = RECT = flatRect(); if (held) R.morph.rect = FLAT; }
       // the reel's texts: they come in with the strip, and the list rides with it (one project apart: G.step)
-      texts = [...document.querySelectorAll('.w-list, .w-meta dd, .w-count__num, .w-count__tot, .w-open')];
+      texts = [...document.querySelectorAll('.w-list, .w-say, .w-meta dd, .w-count__num, .w-count__tot, .w-pause, .w-open')];
       list = document.querySelector('.w-list');
       G.step = g.mode === 'phone' ? { x: 56, y: 0 } : { x: 0, y: g.SP || 0 };
       textO = ''; listT = null;

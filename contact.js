@@ -167,7 +167,7 @@
     const rise = nextRise(t, L.ev);
     const up = rise == null ? '' : ` The sun rises at${hm(rise)}.`;
     let s;
-    if (L.mode === 'day') s = `${isNow ? 'Lit by the sun over Metz as it stands now.' : `Metz today at${hm(t)}.`} It sets at${hm(L.ev.set)}.`;
+    if (L.mode === 'day') s = `${isNow ? 'Lit by the sun over Metz as it stands now.' : `Metz today at${hm(t)}.`} Sunset at${hm(L.ev.set)}.`;
     else if (!isNow) s = `Metz today at${hm(t)}${L.mode === 'night' ? ', by the desk lamp' : ''}.${up}`;
     else if (L.mode === 'night') s = `It is dark in Metz, so the desk lamp is on.${up}`;
     else s = t < L.ev.rise ? `The sun is about to rise over Metz, at${hm(L.ev.rise)}.` : `The sun has just set over Metz.${up}`;

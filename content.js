@@ -73,6 +73,20 @@ window.CONTENT = {
  "live": {"topiary": "media/coil/topiary-vivante.mp4", "aleau": "media/coil/aleau-vivante.mp4", "auvent": "media/coil/auvent-vivante.mp4", "quart": "media/coil/quart-vivante.mp4", "tiroir": "media/coil/tiroir-vivante.mp4", "banc": "media/coil/banc-vivante.mp4", "understudy": "media/coil/understudy-vivante.mp4", "redline": "media/coil/redline-vivante.mp4", "iris": "media/coil/iris-vivante.mp4", "glossa": "media/coil/glossa-vivante.mp4", "weft": "media/coil/weft-vivante.mp4"},
  "play": [
   {
+   "id": "play-aleau-noel-film",
+   "src": "media/play/aleau-noel-film-poster.webp",
+   "small": "media/play/aleau-noel-film-poster-s.webp",
+   "video": "media/play/aleau-noel-apercu.mp4",
+   "full": "media/play/aleau-noel-film.mp4",
+   "loop": false,
+   "w": 1080,
+   "h": 1350,
+   "kind": "motion",
+   "title": "Aleau, the Christmas film",
+   "note": "Forty-seven seconds of Christmas wishes from Aleau, in French. Father Christmas types the message on a laptop, up on the depot’s forklift, in a shot generated with AI. The camera dives into his screen, and the rest is drawn in code: an Advent calendar that opens on 2027, a day of sun, the level of a river.",
+   "project": "aleau"
+  },
+  {
    "id": "play-topiary-launch-film",
    "src": "media/play/topiary-launch-film-poster.webp",
    "small": "media/play/topiary-launch-film-poster-s.webp",

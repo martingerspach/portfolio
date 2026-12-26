@@ -172,7 +172,7 @@
   .p-empreinte .pe-acts--row > .btn { flex: 1 1 auto; }
 }
 /* a short window (a small laptop's, a phone lying down): tighter, then the page scrolls rather than squeezing */
-@media (max-height: 720px) and (min-width: 600px) {
+@media (max-height: 780px) and (min-width: 600px) {
   .p-empreinte { --pe-at: clamp(220px, calc(100svh - var(--top) - 100px), 640px); }
   .p-empreinte .pe-home > .pe-side { padding-top: 8px; }
   .p-empreinte .pe-addr { font-size: clamp(22px, 2.7vw, 40px); }

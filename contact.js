@@ -163,8 +163,8 @@
     const rise = nextRise(t, L.ev);
     const up = rise == null ? '' : say(' Sunrise at{0}.', hm(rise));
     let s;
-    if (L.mode === 'day') s = say('This sheet is lit by the sun over Metz right now.') + say(' Sunset at{0}.', hm(L.ev.set));
-    else if (L.mode === 'night') s = say('It’s dark in Metz, so the desk lamp is on.') + up;
+    if (L.mode === 'day') s = say('The light on this page follows the sun over Metz.') + say(' It sets at{0}.', hm(L.ev.set));
+    else if (L.mode === 'night') s = say('It’s dark in Metz, so I’ve turned on the desk lamp.') + up;
     else s = t < L.ev.rise ? say('The sun is about to rise over Metz, at{0}.', hm(L.ev.rise)) : say('The sun has just set over Metz.') + up;
     // a visitor on another clock: theirs and mine, side by side
     if (offsetMin(t) !== -new Date(t).getTimezoneOffset()) {
@@ -919,13 +919,13 @@ void main() {
           <div class="pe-side">
             <p class="pe-ink"><a class="pe-addr" id="peAddr" href="${esc(CK.mailto())}">${esc(email)}</a></p>
             <p class="pe-acts"><button class="pe-copy" type="button" aria-describedby="peAddr">${ico('copy')}<span data-label>${say('Copy the address')}</span></button></p>
-            <p class="pe-lead">${word('Tell me what you need, by when, and what you already have. I’ll reply with questions, then a plan.')}</p>
+            <p class="pe-lead">${word('Tell me about your project or the role you’re filling: what you need, by when, and what’s already in place. I’ll ask a few questions, then send you a plan.')}</p>
             <p class="pe-acts"><button class="btn btn--accent pe-write" type="button">${word('Write me a letter')}</button></p>
             <div class="pe-more">
               <div class="pe-facts">
                 <p data-site="availability">${esc(SITE.availability)}</p>
                 <p data-site="where">${esc(SITE.where)}</p>
-                <p>${word('I work in French and English.')}</p>
+                <p>${word('We can work together in French or English.')}</p>
               </div>
               <ul class="pe-links">${SITE.links.map((l, i) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener"><span data-site="links.${i}.label">${esc(l.label)}</span> ${ico('arrow')}<span class="sr">${word(' (opens in a new tab)')}</span></a></li>`).join('')}</ul>
             </div>
@@ -1700,7 +1700,7 @@ void main() {
     }
     function seal() {
       if (state !== 'letter' || moving) return;
-      if (!ta.value.trim()) { ta.focus(); note.textContent = live.textContent = say('Write a line first.'); return; }
+      if (!ta.value.trim()) { ta.focus(); note.textContent = live.textContent = say('Write a few words first.'); return; }
       DRAFT.text = ta.value;
       ta.blur();
       if (!plain && gl && !fold && CL) fold = CL.Fold(gl);

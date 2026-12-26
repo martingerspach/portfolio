@@ -1238,7 +1238,7 @@
   }
 
   /* ---------- The end of a page that scrolls: one line, and the way to Contact (the path always goes on) ---------- */
-  const ASK = 'Tell me what you need. I’ll reply with questions, then a plan.';
+  const ASK = 'Tell me about your project or the role you’re filling. I’ll ask a few questions, then send you a plan.';
   const pageEnd = () => `
     <footer class="page-end">
       <p class="page-end__line" data-t="${ASK}">${say(ASK)}</p>

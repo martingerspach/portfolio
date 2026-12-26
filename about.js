@@ -307,7 +307,7 @@
     const jobs = SITE.experience;
     const desc = Object.fromEntries(SITE.skills);
     const ar = arranged();
-    const hint = () => tr(HOVER.matches ? 'Point at a job, a skill or a tool to follow its wires.' : 'Tap a job, a skill or a tool to see what goes with it.');
+    const hint = () => tr(HOVER.matches ? 'Hover over a job, a skill or a tool to see what it connects to.' : 'Tap a job, a skill or a tool to see what it connects to.');
     // jobs hang on the columns of the skills; the last one takes the columns left over
     const cols = ar.skills.length, lastSpan = Math.max(1, cols - jobs.length + 1);
 
@@ -339,7 +339,7 @@
           <p class="cb__read" aria-live="polite"><span class="is-hint">${hint()}</span></p>
         </div>
         <div class="cb__foot">
-          <div><h2>${tr('About')}</h2>${SITE.bio.map((b, i) => `<p${i ? ' class="muted"' : ''}>${nw(b)}</p>`).join('')}</div>
+          <div><h2>${tr('Who I am')}</h2>${SITE.bio.map((b, i) => `<p${i ? ' class="muted"' : ''}>${nw(b)}</p>`).join('')}</div>
           <div><h2>${tr('Education')}</h2><ul class="cb__list">${SITE.education.map((x) => `<li><b>${esc(x.at)}</b><time>${esc(x.when)}</time></li>`).join('')}</ul><h2>${tr('Languages')}</h2><p>${esc(SITE.languages)}</p></div>
           <div>
             <h2>${tr('Elsewhere')}</h2>
@@ -480,9 +480,10 @@
       if (isFr()) {
         const at = (n) => FR.chez[n] || 'chez ' + n, to = (s) => FR.pour[s] || low(tr(s));
         if (r.type === 'wire') return r.e.lv === 1 ? `${tr(bare(r.e.b))}, ${at(bare(r.e.a))}.` : `${bare(r.e.b)}, pour ${to(bare(r.e.a))}.`;
-        const chez = r.J.map(at), pour = r.S.map(to);
+        const chez = r.J.map(at), pour = r.S.map(to), own = r.J.filter((n) => FR.chez[n]).map(at), rest = r.J.filter((n) => !FR.chez[n]);
+        const places = (rest.length ? 'chez ' + et(rest) : '') + (rest.length && own.length ? (rest.length > 1 ? ', et ' : ' et ') : '') + et(own);
         if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `${chez[0].charAt(0).toUpperCase() + chez[0].slice(1)}, ${/^\d/.test(j.when) ? 'en ' : ''}${j.when}\u00a0: ${et(r.S.map((s) => low(tr(s))))}.`; }
-        if (r.type === 'skill') return `${tr(r.name)} avec ${et(r.T)}${chez.length ? `, ${et(chez)}` : ''}.`;
+        if (r.type === 'skill') return `${tr(r.name)} avec ${et(r.T)}${places ? `, ${places}` : ''}.`;
         return `${r.name}, pour ${et(pour)}.`;
       }
       if (r.type === 'wire') return r.e.lv === 1 ? `${bare(r.e.b)}, at ${named(bare(r.e.a))}.` : `${bare(r.e.b)}, for ${low(bare(r.e.a))}.`;

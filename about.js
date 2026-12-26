@@ -374,9 +374,16 @@
     /* the wires take the height the window has left once the words are set, so that the graph ends with the first
        screen, reading included; under the floor the page scrolls */
     let band = 0;
+    // during a page change the sheet is mounted one window lower, its section a little more (transitions.js): the
+    // graph's place is measured as if they had landed
+    const lift = () => {
+      let y = 0;
+      for (let n = graph; n; n = n.parentElement) { const t = getComputedStyle(n).transform; if (t !== 'none') y += new DOMMatrixReadOnly(t).m42; }
+      return y;
+    };
     function fit() {
       if (PHONE.matches) { if (band) { band = 0; graph.style.removeProperty('--band'); } return; }
-      const has = parseFloat(getComputedStyle(loom).rowGap) || 0, end = graph.getBoundingClientRect().bottom + window.scrollY;
+      const has = parseFloat(getComputedStyle(loom).rowGap) || 0, end = graph.getBoundingClientRect().bottom + window.scrollY - lift();
       const b = Math.round(Math.max(108, Math.min(230, has + (window.innerHeight - 4 - end) / 2)));
       if (b !== band) { band = b; graph.style.setProperty('--band', b + 'px'); }
     }
@@ -397,7 +404,7 @@
       // a hairline is only sharp in the middle of a device pixel: every run is laid on that grid
       const dpr = window.devicePixelRatio || 1, half = dpr % 2 >= 1 ? .5 / dpr : 0;
       const snapX = (x) => Math.round((x + L.left) * dpr) / dpr + half - L.left;
-      const top = L.top + window.scrollY, snapY = (y) => Math.round((y + top) * dpr) / dpr + half - top;
+      const top = L.top + window.scrollY - lift(), snapY = (y) => Math.round((y + top) * dpr) / dpr + half - top;
       const box = {};
       Object.entries(node).forEach(([k, n]) => {
         const r = n.getBoundingClientRect();

@@ -3,7 +3,7 @@
    from the window's square to a receding trapezoid), an analytic penumbra (an exact triangle blur of the slats, the
    mullion and the frame) that widens with the distance from the window, a warm sun and a shade lit by the cool sky.
    A single WebGL2 context, kept out of the DOM, renders each layer into a 2D canvas that scrolls with the page: the
-   paper (one canvas the height of the document, behind everything), the box office's panel, and multiplied layers on
+   paper (one canvas the height of the document, behind everything), the box office's panel, and translucent layers on
    the insert slip, the script's sheet and the ticket, so the sun on them meets the sun on the paper exactly.
    The motion is an afternoon's: the slats breathe a fraction of their opening, the sun drifts a few pixels a minute;
    one visible layer is redrawn per frame, each about eight times a second. Reduced motion: a still image.
@@ -25,10 +25,11 @@ uniform vec4 uA[3];       // penumbra near (px), penumbra far (px), sun, sky
 uniform vec4 uB[3];       // slats over the blind, open fraction, blind end (v), slat phase
 uniform float uSg[3];     // sign of w inside the quad (the far side of the vanishing line is not lit)
 uniform float uSkyR;      // sky blur (px)
-uniform int uMode;        // 0 paper, 1 multiplied over a sheet, 2 the box office's dark panel
+uniform int uMode;        // 0 paper, 1 laid over a sheet, 2 the box office's dark panel
 uniform vec3 uShade;      // the paper in shade (sRGB), = the masthead
 uniform vec4 uCalm;       // the paper beside the panels stays in shade: cover top, cover bottom, Act II top
 uniform float uT;
+uniform vec3 uSheet;     // the sheet's own colour (sRGB), for mode 1
 
 float ign(vec2 fc) { return fract(52.9829189 * fract(dot(fc, vec2(.06711056, .00583715)))); }
 vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
@@ -90,7 +91,12 @@ void main() {
   } else if (uMode == 1) {
     // a light sheet in shade stays cream, a little cooler: a high floor, barely blue; warm where the sun is
     vec3 F = vec3(.85, .86, .88), LIT = vec3(1., .975, .90);
-    c = mix(F, LIT, clamp(L + .12 * K, 0., 1.));
+    // laid over the sheet in normal blending: this premultiplied colour gives the sheet times the light exactly, and
+    // the ink within 3 %. No blend mode, so the sheet never waits for a layer of its own
+    vec3 m = clamp(toSrgb(mix(F, LIT, clamp(L + .12 * K, 0., 1.))) + (ign(fc) - .5) / 255., 0., 1.);
+    float lo = min(m.r, min(m.g, m.b));
+    o = vec4(uSheet * (m - lo), 1. - lo);
+    return;
   } else {
     vec3 H = toLin(vec3(16., 14., 11.) / 255.);
     c = H + L * vec3(.034, .020, .0092) + K * vec3(.0016, .0015, .0013);
@@ -136,7 +142,7 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
   const glc = document.createElement('canvas');
   let gl = null, prog = null;
   try {
-    gl = glc.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    gl = glc.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     if (gl) {
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       prog = gl.createProgram();
@@ -154,23 +160,24 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
 
   // ---------- layers (hidden until the first draw, then faded in) ----------
   const made = [];
-  function canvas2d(parent, cls, first) {
+  function canvas2d(parent, cls, first, sheet) {
     const c = document.createElement('canvas');
     c.className = 'pers ' + cls; c.setAttribute('aria-hidden', 'true');
     c.style.opacity = '0';
     if (first) parent.prepend(c); else parent.append(c);
     made.push(c);
-    return { c, g: c.getContext('2d', { alpha: false }) };
+    return { c, g: c.getContext('2d', { alpha: !!sheet }) };
   }
   const tb = E.ticket.querySelector('.ticket-body'), ts = E.ticket.querySelector('.ticket-stub');
+  const SHEET = [0xFA / 255, 0xF7 / 255, 0xF0 / 255], SLIP = [0xEC / 255, 0xDD / 255, 0xA0 / 255];   // --sheet, --slip
   const LAY = {
     paper: { L: canvas2d(document.body, 'pers-paper', true), el: document.body, k: .5, mode: 0, vis: true, pj: [0, 1, 2] },
     box: { L: canvas2d(E.box, 'pers-box', true), el: E.box, k: .5, mode: 2, vis: false, pj: [2] },
-    page: { L: canvas2d(E.page, 'pers-mul', false), el: E.page, k: .5, mode: 1, vis: false, pj: [0, 1] },
-    slip: { L: canvas2d(E.slip, 'pers-mul', false), el: E.slip, k: .75, mode: 1, vis: false, pj: [0, 1], rot: true },
+    page: { L: canvas2d(E.page, 'pers-mul', false, true), sheet: SHEET, el: E.page, k: .5, mode: 1, vis: false, pj: [0, 1] },
+    slip: { L: canvas2d(E.slip, 'pers-mul', false, true), sheet: SLIP, el: E.slip, k: .75, mode: 1, vis: false, pj: [0, 1], rot: true },
   };
-  if (tb) LAY.tb = { L: canvas2d(tb, 'pers-mul', false), el: tb, k: .5, mode: 1, vis: false, pj: [2] };
-  if (ts) LAY.ts = { L: canvas2d(ts, 'pers-mul', false), el: ts, k: .75, mode: 1, vis: false, pj: [2] };
+  if (tb) LAY.tb = { L: canvas2d(tb, 'pers-mul', false, true), sheet: SHEET, el: tb, k: .5, mode: 1, vis: false, pj: [2] };
+  if (ts) LAY.ts = { L: canvas2d(ts, 'pers-mul', false, true), sheet: SHEET, el: ts, k: .75, mode: 1, vis: false, pj: [2] };
   const order = Object.keys(LAY);
 
   // ---------- the light: three projections of one window, placed on the page's own boxes ----------
@@ -259,6 +266,7 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
     gl.viewport(0, 0, cw, bh);
     gl.uniformMatrix3fv(u('uM'), false, colMajor(m));
     gl.uniform1i(u('uMode'), l.mode);
+    if (l.sheet) gl.uniform3f(u('uSheet'), ...l.sheet);
     gl.uniform1f(u('uT'), t);
     gl.uniform1f(u('uSkyR'), narrow ? 220 : 340);
     gl.uniform4f(u('uCalm'), calm[0], calm[1], calm[2], 0);
@@ -272,6 +280,7 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
       gl.uniform1f(u(`uSg[${i}]`), P ? P.sg : 1);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (l.sheet) l.L.g.clearRect(0, y0, cw, bh);
     l.L.g.drawImage(glc, 0, glc.height - bh, cw, bh, 0, y0, cw, bh);
     l.at = performance.now();
   }
@@ -280,7 +289,7 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
   // ---------- time, visibility, resize ----------
   const t0 = performance.now();
   const T = () => (reduced ? 0 : 40 + (performance.now() - t0) / 1000);
-  let started = false, raf = 0, rr = 0;
+  let started = false, raf = 0, rr = 0, seenY = -1, look = 0;
   const io = new IntersectionObserver((es) => {
     for (const e of es) for (const k of order) if (LAY[k].el === e.target) LAY[k].vis = e.isIntersecting;
   }, { rootMargin: '25% 0px' });
@@ -298,7 +307,9 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
     if (!started || document.hidden) return;
     const t = T(), now = performance.now();
     // the slip slides in with the scroll: its light is redrawn with its pose, so it stays on the page's
-    if (LAY.slip.vis && slipPose().key !== LAY.slip.key) draw(LAY.slip, t);
+    // (its pose only changes with the scroll: read during the few frames that follow one)
+    if (scrollY !== seenY) { seenY = scrollY; look = 4; }
+    if (LAY.slip.vis && look > 0 && (look--, slipPose().key !== LAY.slip.key)) draw(LAY.slip, t);
     else if (!reduced) {
       // the afternoon: one visible layer redrawn per frame, each about eight times a second
       for (let n = 0; n < order.length; n++) {

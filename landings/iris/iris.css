@@ -8,8 +8,6 @@
 
 :root {
   --night: #0a0a0b;
-  --deep: #050506;
-  --rule: #26262b;
   --steel: #6c6c72;
   --ash: #909096;
   --mist: #b6b6ba;
@@ -20,7 +18,6 @@
   --bad: #ff8b78;   /* l'échec : l'état d'un run raté et l'erreur du formulaire (8,2:1 sur la nuit) */
 
   --glass-tint: rgb(16 16 19 / 0.34);
-  --glass-tint-dense: rgb(14 14 17 / 0.7);
   --glass-light: 300;
 
   --f-sans: "Archivo Iris", "Arial Narrow", Arial, sans-serif;
@@ -31,8 +28,10 @@
   --m: clamp(18px, 4.4vw, 64px);
   --hdr: 88px;
 
-  /* grain : bruit fractal fin, blanc à faible opacité, peint une fois par tuile */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* grain : une tuile périodique de bruit (img/grain.png, 256 px), grains clairs pour la nuit, sombres pour le papier.
+     2026-12-26 : l'ancien (feTurbulence, blanc seulement) remontait la nuit de 8 à 21, et sa maille battait avec la grille
+     des pixels tous les 12 px ; la nuit est mesurée à 12 */
+  --grain: url("img/grain.png");
   color-scheme: dark;
 }
 
@@ -196,24 +195,28 @@ code, pre { font-family: var(--f-mono); }
   /* v12 : la lentille (filtre SVG) ne se fond pas dans le flou ; en descendant, elle cède sa place une fois la teinte
      dense (380 ms), en remontant elle revient tout de suite, sous une teinte encore dense qui s'éclaircit */
   transition: --c-mid var(--out) var(--ease), --c-rim var(--out) var(--ease), box-shadow var(--out) var(--ease), backdrop-filter 0s linear 380ms allow-discrete, -webkit-backdrop-filter 0s linear 380ms allow-discrete; }
+/* pendant que l'arc de la planche passe dessous, le bord de la barre se densifie : le papier clair ne perce plus */
+.top.near-paper .bar { --c-rim: rgb(14 14 17 / 0.85); }
 /* au-dessus du papier, le verre devient clair et l'encre prend le relais */
-.top.on-paper .bar { --c-mid: rgb(250 250 246 / 0.92); --c-rim: rgb(250 250 246 / 0.84); box-shadow: 0 0 0 1px rgb(10 10 11 / 0.08), 0 1px 2px rgb(0 0 0 / 0.12), 0 22px 44px -28px rgb(0 0 0 / 0.35); }
+.top.on-paper .bar { --c-mid: rgb(250 250 246 / 0.92); --c-rim: rgb(250 250 246 / 0.84); box-shadow: 0 0 0 1px rgb(10 10 11 / 0.08), 0 1px 2px rgb(0 0 0 / 0.12), 0 22px 44px -26px rgb(0 0 0 / 0.32); }
 .top.on-paper .brand, .top.on-paper .nav a { color: var(--ink); }
-/* v12 : même liste d'ombres que le bouton clair (mêmes rangs, intérieures ou non) : elles se fondent au lieu de basculer */
+/* v12 : même liste d'ombres que le bouton clair (mêmes rangs, intérieures ou non) : elles se fondent au lieu de basculer.
+   Passe 2 : mêmes tailles aussi, seules les couleurs changent. Des ombres qui se resserrent à chaque image faisaient
+   compiler de nouveaux flous au navigateur (45 ms) au moment où l'en-tête passait sur la planche */
 .top .btn--light { transition: --hl var(--out) var(--ease), box-shadow var(--out) var(--ease), color var(--out) var(--ease), --b0 var(--out) var(--ease), --b1 var(--out) var(--ease), --sheen var(--out) var(--ease); }
 @media (hover: hover) { .top .btn--light:hover { transition-duration: var(--in); } }
 .top.on-paper .btn--light { color: var(--light); --b0: #2a2a2e; --b1: #0e0e10; --sheen: 0;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
-    inset 0 0 0 transparent,
-    inset 0 0 0 transparent,
-    0 0 0 0 transparent,
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 0 0 0 transparent,
-    inset 1.5px 0 0.5px -0.3px rgb(80 118 255 / 0.6),
-    inset -1.5px 0 0.5px -0.3px rgb(255 150 54 / 0.6),
-    inset 0 0 0 transparent,
-    inset 0 0 0 transparent; }
+    inset 0 -1px 0 transparent,
+    inset 0 -14px 22px -16px transparent,
+    0 0 0 1px transparent,
+    0 1px 1.5px rgb(0 0 0 / 0.3),
+    0 14px 28px -18px transparent,
+    inset 1px 0 0.5px -0.2px rgb(80 118 255 / 0.7),
+    inset -1px 0 0.5px -0.2px rgb(255 150 54 / 0.7),
+    inset 8px 0 10px -9px transparent,
+    inset -8px 0 10px -9px transparent; }
 .brand, .nav a { transition: color var(--out) var(--ease); }
 .brand { display: block; color: var(--light); text-decoration: none; margin-right: auto; border-radius: 6px; }
 .brand svg { height: 25px; width: auto; fill: currentColor; }
@@ -238,7 +241,9 @@ code, pre { font-family: var(--f-mono); }
 .lang > * { display: grid; place-items: center; min-width: 38px; height: 40px; color: var(--light); font-size: 16px; line-height: 1; text-decoration: none; border-radius: 8px; transition: color var(--out) var(--ease); }
 .lang .lang__to { color: var(--ash); }
 .top.on-paper .lang > * { color: var(--ink); }
-.top.on-paper .lang .lang__to { color: var(--steel); }
+.top.on-paper .lang .lang__to { color: #5d5d64; }
+/* au téléphone, la cible déborde les deux lettres : 44 px de large */
+@media (max-width: 700px) { .lang .lang__to { position: relative; } .lang .lang__to::after { content: ""; position: absolute; inset: 0 -8px; } }
 .lang > :focus-visible { outline-offset: -2px; }
 @media (hover: hover) {
   .lang .lang__to:hover { color: var(--light); transition-duration: var(--in); }
@@ -260,15 +265,12 @@ code, pre { font-family: var(--f-mono); }
    iris.js) : z-index -1 dans le contexte racine, donc au-dessus du fond du body et sous tout le contenu ; le héros et les
    sections sombres sont transparents, la planche et le pied opaques. Hauteur de la grande vue (lvh) : la barre d'adresse
    d'un téléphone ne redimensionne pas le canvas. Le grain de la page repasse par-dessus la lumière. */
-.lumiere { position: fixed; z-index: -1; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; overflow: hidden; }
+.lumiere { position: fixed; z-index: -1; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; overflow: hidden; background: #080809; }   /* opaque : pendant le fondu du canevas, le grain du body ne s'ajoute pas au sien */
 .lumiere::after { content: ""; position: absolute; inset: 0; background: var(--grain); }
 /* sans WebGL2, pas de canvas : le fond du body (grain et nuit) suffit, pas de second grain */
 .lumiere:empty { display: none; }
 .lumiere > canvas, .ft-bg > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; }
-.hero-labels { position: absolute; inset: 0; pointer-events: none; }.hl { position: absolute; left: 0; top: 0; font: 400 15px/1 var(--f-mono); color: var(--mist); white-space: nowrap; }
-.hl b { color: var(--light); font-weight: 500; }
-.hl-let { font: 500 18px/1 var(--f-sans); color: var(--light); }
 /* v11 : la baseline au centre, vers le tiers inférieur ; la lumière tient le haut et les côtés et tombe sur elle */
 .hero-in { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: calc(var(--hdr) + 6vh) var(--m) clamp(44px, 10vh, 104px); }
 /* « Le bloc justifié » : au-dessus de 1180 px, la phrase et le bouton forment une seule ligne exactement aussi large que
@@ -282,78 +284,83 @@ code, pre { font-family: var(--f-mono); }
   .hero-foot { width: calc(clamp(50px, 7.4vw, 118px) * 5.66); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 36px; text-align: left; }
   .hero-foot p { max-width: none; text-wrap: balance; }
 }
-.fonts-wait .hero-in, .fonts-wait .bar { visibility: hidden; }
+/* tablette : le titre prend 70 % de la largeur, puis attend le bureau à la même taille (87 px à 1180 px) */
+@media (min-width: 481px) and (max-width: 1179px) { .hero .h1 { --th: clamp(50px, 10.6vw, 87px); } }
+/* téléphone : la ligne la plus longue (5,66 em) va d'une marge à l'autre */
+@media (max-width: 480px) { .hero .h1 { --th: min(64px, calc((100vw - 2 * var(--m)) / 5.9)); } }
+.fonts-wait .hero-in, .fonts-wait .hush, .fonts-wait .bar { visibility: hidden; }
+/* la pause de la lumière : dans l'angle du héros, sur l'axe du bouton, au bord de la colonne */
+.hush { position: absolute; z-index: 2; right: max(var(--m), calc((100% - 1232px) / 2)); bottom: clamp(44px, 10vh, 104px); width: 44px; height: 44px; margin-bottom: 4px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 13px; cursor: pointer; color: var(--mist); background: rgb(12 12 14 / 0.62); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); transition: color var(--out) var(--ease), background-color var(--out) var(--ease); }
+.hush[hidden] { display: none; }
+.hush svg { width: 15px; height: 15px; }
+@media (hover: hover) { .hush:hover { color: var(--light); background: rgb(30 30 35 / 0.7); transition-duration: var(--in); } }
 
 /* ---------- Sections sombres ---------- */
 .sec { position: relative; max-width: 1360px; margin: 0 auto; padding: clamp(110px, 16vh, 200px) var(--m) 0; }
 .sec-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 32px 48px; align-items: end; }
 .sec-head .lead { justify-self: end; }
 
-/* ---------- Les démos : diagrammes de trace (v6) ----------
-   Un cadre par démo, le même pour la lecture et le rejeu : la cascade, la phrase (lecture), puis les commandes. Une ligne
-   par étape : nom, type écrit dans sa teinte, barre en aplat à sa place dans le temps, durée et coût. Textes en mono
-   15 px, aucun pictogramme, aucune pastille. Contrastes sur --deep : light 17,6:1, mist 9,8:1, ash 6,2:1, corail 8,9:1. */
+/* ---------- Les démos : diagrammes de trace ----------
+   2026-12-26 : on choisit en haut, la cause se lit en grand, la cascade en est la preuve. Une ligne par étape : nom, type
+   écrit dans sa teinte, barre à sa place dans le temps, durée, mot de l'événement. Textes en mono 15 px, aucun pictogramme,
+   aucune pastille. Le cadre est un cran au-dessus de la nuit (14 contre 12) : une surface posée, pas un trou. Contrastes
+   sur #101013 : light 16,9:1, mist 9,4:1, ash 6:1, corail 8,5:1. */
 .film {
-  position: relative; margin-top: clamp(36px, 5vh, 56px); padding-bottom: 18px;
-  border-radius: 24px;
-  background: radial-gradient(120% 90% at 18% -10%, rgb(255 255 255 / 0.035), transparent 60%), var(--deep);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 40px 80px -60px rgb(0 0 0 / 1);
+  position: relative; margin-top: clamp(30px, 4.3vh, 48px);
+  border-radius: 24px; overflow: hidden;
+  background: linear-gradient(180deg, #121215, #0d0d10 340px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.085), inset 0 1px 0 rgb(255 255 255 / 0.07), 0 30px 50px -44px rgb(0 0 0 / 1);
 }
-.film-stage { position: relative; overflow: hidden; height: 560px; border-radius: 24px 24px 0 0; }
-.film-bar { position: relative; z-index: 2; margin: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.film-stage { position: relative; }
+.film-stage canvas { width: 100%; height: 100%; }
+.film-bar { position: relative; z-index: 2; margin: 18px 18px 0; display: flex; align-items: center; gap: 10px; }
+.film-bar .facts { margin-left: auto; }
+.facts { display: flex; gap: 22px; padding-right: clamp(6px, 1.6vw, 26px); font: 400 15px/20px var(--f-mono); color: var(--mist); font-variant-numeric: tabular-nums; opacity: var(--swap, 1); }
+.facts .is-f { color: var(--bad); }
+/* quand la place manque, l'état, la durée et le coût passent sous le sélecteur, alignés sur la phrase */
+@media (max-width: 940px) { .film-bar { flex-wrap: wrap; } .film-bar .facts { flex: 1 0 100%; margin: 6px 0 -8px; padding: 0 0 0 calc(var(--pad, 24px) - 18px); } }
 
-.tr { position: absolute; left: 0; top: 0; height: 100%; font: 360 15px/18px var(--f-mono); color: var(--mist); font-variant-numeric: tabular-nums; }
-.tr > *, .tr-row > *, .tr-ev > *, .tr-wait > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
-/* en-tête : deux styles, le nom en sans, l'identifiant, l'état et le coût en mono */
-.tr-head { display: flex; align-items: baseline; gap: 14px; }
-.tr-title { font: 400 19px/18px var(--f-sans); color: var(--light); letter-spacing: 0.005em; }
-.tr-id { color: var(--ash); }
-.tr-state { color: var(--light); }
-.tr-state.is-bad { color: var(--bad); }
-.tr-state.is-good { color: var(--light); }
-.tr-head .tr-state + .tr-state { position: absolute; top: 0; }
-.tr-cost { margin-left: auto; color: var(--mist); }
-.tr-ax { color: var(--ash); }
-.tr-row { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045); }
-.tr-name { color: var(--light); }
-.tr-bar {
-  /* tracée par sa largeur, pas par une découpe : une découpe arrondie animée fait compiler un shader au départ du film
-     (63 à 83 ms sur une image, profil neuf, `_outils/coldtrace.py`) */
-  display: block; border-radius: 3px; width: calc(var(--bw, 0px) * var(--p, 1));
-  /* le contour reste quand l'aplat se vide : l'appel a eu lieu, il n'a rien écrit */
-  box-shadow: inset 0 0 0 1.5px var(--c);
-}
-.tr-bar::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%), var(--c); opacity: var(--fill, 1); }
+/* la cascade */
+.steps { position: relative; opacity: var(--swap, 1); font: 400 15px/20px var(--f-mono); color: var(--mist); font-variant-numeric: tabular-nums; }
+.st { position: absolute; left: 0; right: 0; cursor: pointer; }
+.st > * { position: absolute; white-space: nowrap; }
+.st::before { content: ""; position: absolute; inset: 0 calc(10px + var(--cut, 0px)) 0 10px; border-radius: 8px; background: rgb(255 255 255 / 0.055); opacity: 0; transition: opacity var(--out) var(--ease); }
+.steps.is-open .st.is-on::before { opacity: 1; transition-duration: 160ms; }
+.steps:focus-visible { outline: none; }
+.steps:focus-visible .st[aria-selected="true"]::before { opacity: 1; outline: 2px solid var(--light); outline-offset: -2px; }
+.st-name { color: var(--light); }
+.st-word { color: var(--bad); }
+.st-bar { display: block; }
+/* en veilleuse, la barre donne déjà la forme de l'exécution ; le film l'allume de gauche à droite */
+.st-bar::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--c); opacity: 0.2; }
+.st-bar::after { content: ""; position: absolute; left: 0; bottom: 100%; width: 1px; height: var(--drop, 0px); background: rgb(255 255 255 / 0.14); }
+.st-clip { position: absolute; inset: 0; border-radius: 4px; overflow: hidden; }
+.st-fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 55%), var(--c); opacity: var(--o, 1); }
+.is-idle .st-fill { transition: opacity var(--out) var(--ease); }
+.steps.is-open .st.is-on .st-fill { opacity: 1; transition-duration: 160ms; }
 .tb-model { --c: #7b96ff; }
 .tb-read { --c: #4fc77d; }
 .tb-write { --c: #eeaa4e; }
-.tr-dur { color: var(--mist); }
-.tr-c { color: var(--ash); }
-/* un événement : un filet vertical qui traverse la barre, son mot au bout */
-.tr-ev i { display: block; left: -1px; width: 2px; background: var(--light); border-radius: 1px; transform-origin: 50% 0; transform: scaleY(var(--m, 1)); }
-.tr-ev span { color: var(--light); }
-.tr-ev.is-f i { background: #ff8b78; }
-.tr-ev.is-f span { color: #ff8b78; }
-.tr-ev.is-ok span { color: var(--light); }
-/* l'attente entre deux appels : un trait à la hauteur des barres, sa durée à côté */
-.tr-wait i { display: block; height: 2px; background: rgb(182 182 186 / 0.42); border-radius: 1px; transform: translateY(-1px); width: calc(var(--bw, 0px) * var(--p, 1)); }
-.tr-wait span { color: var(--ash); }
-/* l'inspecteur d'un span : ce que l'appel a envoyé et reçu, posé au-dessus de son événement, le bord gauche sur le filet */
-/* v8 : une surface opaque, un cran au-dessus du cadre, pour que les filets des lignes ne traversent plus le texte */
-.tr-insp { display: grid; gap: 4px; padding: 10px 14px 11px; min-width: 248px; border-radius: 10px; background: linear-gradient(180deg, #16161a, #111114); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11), inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 28px -14px rgb(0 0 0 / 0.9); line-height: 18px; }
-.tr-insp[hidden], .tr-insp-lead[hidden] { display: none; }
-.tr-insp { z-index: 2; }
-.tr-insp-lead { z-index: 1; border-left: 1px solid rgb(255 255 255 / 0.32); border-top: 1px solid rgb(255 255 255 / 0.32); border-top-left-radius: 4px; pointer-events: none; }
-.tr-row.is-insp { background: rgb(255 255 255 / calc(var(--hl, 0) * 0.04)); }
-.tr-insp-t { color: var(--light); }
-.tr-insp-r { display: flex; gap: 18px; justify-content: space-between; }
-.tr-insp-k { color: var(--ash); }
-.tr-insp-v { color: var(--mist); }
-.tr-insp-v.is-f { color: #ff8b78; }
-.tr-link { overflow: visible; pointer-events: none; }
-/* rejeu : un filet de bord à bord entre le run d'origine et sa reprise */
-.tr-sep { position: absolute; left: 0; right: 0; height: 1px; background: rgb(255 255 255 / 0.1); opacity: 0; }
-.tr-link path { fill: none; stroke: var(--mist); stroke-width: 1.25; stroke-linecap: round; stroke-dasharray: 1 1; }
+.st-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: #17110a; }
+.st-in { position: absolute; top: 1px; font-weight: 500; font-style: normal; color: #17110a; white-space: nowrap; }
+.st-wait { height: 2px; border-radius: 1px; background: rgb(182 182 186 / 0.34); }
+/* le détail d'une étape : toujours à la même place, une surface opaque un cran au-dessus du cadre */
+.detail {
+  position: absolute; z-index: 2; width: 336px; padding: 12px 16px 14px; border-radius: 12px; opacity: 0; pointer-events: none;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; font: 400 15px/22px var(--f-mono); color: var(--mist);
+  background: linear-gradient(180deg, #1c1c21, #17171b); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.detail b { font-weight: 500; color: var(--light); }
+.detail span { display: flex; justify-content: space-between; gap: 16px; }
+.detail i, .detail em { font-style: normal; white-space: nowrap; }
+.detail i { color: #9d9da3; }
+.detail .is-f { color: var(--bad); }
+.is-under .detail { position: static; width: auto; }
+.is-under .detail :is(i, em) { white-space: normal; }
+.is-under .detail i { flex: none; max-width: 62%; }
+.is-under .detail em { text-align: right; }
+.film[data-film="read"] .film-stage { padding-bottom: 20px; }
+.st.is-tight { letter-spacing: -0.9px; }
 
 /* le sélecteur : une rainure de verre et un pouce de lumière qui s'étire vers l'option choisie */
 .seg { display: inline-flex; padding: 5px; border-radius: 16px; }
@@ -380,24 +387,36 @@ code, pre { font-family: var(--f-mono); }
 .ctl[hidden] { display: none; }
 @media (hover: hover) { .ctl:hover { background: rgb(34 34 40 / 0.55); transition-duration: var(--in); } }
 
-/* la phrase de verdict, dans le cadre, sous la cascade : visible en même temps que la faute qu'elle explique */
-.answer {
-  margin: 22px clamp(18px, 3.4vw, 44px) 26px; max-width: 46rem;
-  font-size: clamp(20px, 1.8vw, 25px); line-height: 1.38; color: var(--light);
-}
-.answer .as { opacity: var(--k, 1); }
-.answer code { font-size: 0.86em; }
-.answer--probe { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
+/* le verdict : le fait d'abord, puis sa cause, à la même place et à la même taille. La cause se développe de gauche à
+   droite, comme une lumière qui avance ; elle est entière à 3 s */
+.verdict { margin: clamp(18px, 3vh, 30px) var(--pad, 24px) clamp(16px, 2.6vh, 26px); opacity: var(--swap, 1); }
+.v-big { display: grid; align-items: end; min-height: calc(var(--lines, 1) * 1.06em); font: 300 clamp(30px, 3.5vw, 54px)/1.04 var(--f-sans); font-stretch: 74%; letter-spacing: -0.012em; color: var(--light); }
+.v-big > span { grid-area: 1 / 1; text-wrap: balance; }
+/* un seul front de lumière : le fait s'éteint devant lui, la cause paraît derrière */
+.v-big { --e: calc(var(--k, 0) * 116% - 16%); }
+.v-fact { -webkit-mask-image: linear-gradient(90deg, transparent var(--e), #000 calc(var(--e) + 16%)); mask-image: linear-gradient(90deg, transparent var(--e), #000 calc(var(--e) + 16%)); }
+.v-cause { -webkit-mask-image: linear-gradient(90deg, #000 var(--e), transparent calc(var(--e) + 16%)); mask-image: linear-gradient(90deg, #000 var(--e), transparent calc(var(--e) + 16%)); }
+.v-big.is-fact .v-cause, .v-big.is-cause .v-fact { visibility: hidden; }
+.v-big.is-fact .v-fact, .v-big.is-cause .v-cause { -webkit-mask-image: none; mask-image: none; }
+.v-fix { text-wrap: balance; margin-top: 10px; font-size: 19px; line-height: 28px; color: var(--mist); }
+.v-fix code { font-size: 0.9em; color: var(--light); }
+.v-fix a { margin-left: 14px; color: var(--light); white-space: nowrap; text-decoration: underline; text-decoration-color: rgb(242 242 238 / 0.38); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color var(--out) var(--ease); }
+@media (hover: hover) { .v-fix a:hover { text-decoration-color: var(--light); transition-duration: var(--in); } }
+.v-gauge { position: absolute; left: var(--pad, 24px); right: var(--pad, 24px); visibility: hidden; pointer-events: none; }
+.v-gauge :is(.v-big, .v-fix) { min-height: 0; }
+@media (max-width: 700px) { .v-fix { display: flow-root; } .v-fix a { display: block; margin: -8px 0; padding: 8px 0; } }
 
-@media (max-height: 759px) and (min-width: 701px) { .answer { margin-top: 12px; font-size: 20px; } .film { padding-bottom: 14px; } }
-
-/* le compte du rejeu : à l'échelle du titre, dans le cadre */
-.film-bar .tally { margin: 10px 0 0 clamp(0px, 1.6vw, 26px); }
-.tally { display: flex; gap: clamp(20px, 4vw, 56px); align-items: baseline; }
-.tally p { display: flex; align-items: baseline; gap: 14px; clip-path: inset(calc((1 - var(--k, 1)) * 100%) 0 0 0); }
-.tally .n { display: inline-block; min-width: 0.62em; font: 300 clamp(56px, 6.4vw, 100px)/0.9 var(--f-sans); font-stretch: 74%; font-variant-numeric: tabular-nums; color: var(--light); letter-spacing: -0.02em; }
-.tally .t { font: 400 16px/1.3 var(--f-mono); color: var(--mist); }
-.tally b { color: var(--light); font-weight: 500; }
+/* le rejeu : tout est peint dans le canevas (iris.js, replayFilm), sauf le compte, qui reste du texte */
+.film[data-film="replay"] .film-bar { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+.film[data-film="replay"] .film-bar > * { pointer-events: auto; }
+.film[data-film="replay"] .film-stage { overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.film[data-film="replay"].is-idle .film-stage { cursor: ew-resize; }
+.tally { position: absolute; left: clamp(24px, 3.4%, 44px); bottom: var(--num-b, 40px); height: calc(var(--num, 180px) * 0.7); pointer-events: none; }
+.tally p { position: absolute; left: 0; bottom: 0; width: max-content; display: flex; align-items: flex-end; gap: 18px; }
+/* la fenêtre dépasse le chiffre de 2 % en haut et en bas : la courbe du « 2 » monte plus haut que sa hauteur de capitale */
+.tally .w { flex: none; display: block; overflow: hidden; box-sizing: border-box; height: calc(var(--num, 180px) * 0.74); padding-block: calc(var(--num, 180px) * 0.02); margin-bottom: calc(var(--num, 180px) * -0.02); }
+.tally .n { display: block; font: 220 var(--num, 180px)/0.7 var(--f-sans); font-stretch: 74%; font-variant-numeric: proportional-nums; color: var(--light); will-change: transform; }
+.tally .t { text-wrap: balance; max-width: 9em; font: 400 19px/1.25 var(--f-sans); color: var(--mist); }
 
 /* ---------- Papier : la planche imprimée ---------- */
 /* v10 : « La lentille », choisie par l'utilisateur (banc coutures.html). La planche a deux bords en arc très ouvert,
@@ -419,15 +438,25 @@ code, pre { font-family: var(--f-mono); }
 /* v11 : la lumière passe au-dessus de l'arc haut. Le papier n'est plus peint par la section entière (la nuit le
    recouvrait au-dessus de l'arc) : un aplat commence sous la bande de l'arc, et la bande haute peint le papier sous
    l'arc seulement ; au-dessus, transparent. Même texture, même origine (positions décalées de la bande). */
-.paper::before, .paper .cx-t:not(.cx-l) { background: var(--grain), url("img/paper.webp") 0 0 / 420px 420px repeat, var(--paper); }
-.paper::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(var(--sag) - 1px); bottom: 0; background-position: 0 calc(1px - var(--sag)), 0 calc(1px - var(--sag)); }
-.paper .cx { position: absolute; left: 0; right: 0; height: var(--sag); pointer-events: none; background: var(--grain), #080809; }
+.paper::before, .paper .cx:not(.cx-l) { background: var(--grain), url("img/paper.webp") 0 0 / 420px 420px repeat, var(--paper); }
+.paper::before { content: ""; position: absolute; z-index: -2; left: 0; right: 0; top: calc(var(--sag) - 1px); bottom: calc(var(--sag) - 1px); background-position: 0 calc(1px - var(--sag)), 0 calc(1px - var(--sag)); }
+/* 2026-12-26 : les caustiques continuent sur la feuille, en positif (iris.js, lightBg ; fonds/lumiere.js, mode planche) */
+.paper-light { position: absolute; z-index: -1; inset: 0; pointer-events: none; overflow: hidden; overflow: clip; }
+/* le canevas colle à la vue pendant que la planche passe ; le rail dépasse d'une vue de chaque côté pour qu'il la couvre
+   dès son premier pixel */
+.paper-light > div { position: absolute; left: 0; right: 0; top: -100vh; bottom: -100vh; top: -100lvh; bottom: -100lvh; }
+.paper-light canvas { position: sticky; top: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
+.paper .cx { position: absolute; left: 0; right: 0; height: var(--sag); pointer-events: none; }
+.paper .cx:not(.cx-l) { z-index: -2; }
+/* passe 2 : en bas comme en haut, le papier s'arrête à son arc ; la nuit et sa lumière passent dessous (--ph : la hauteur
+   de la planche, posée par iris.js, pour que la texture se poursuive sans couture) */
+.paper .cx-b:not(.cx-l) { background-position: 0 calc(var(--sag) - var(--ph, 0px)), 0 calc(var(--sag) - var(--ph, 0px)); }
 .paper .cx svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .paper .cx-t { top: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q500-100 1000 100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100Q500-100 1000 100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-.paper .cx-b { bottom: -1px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q500 200 1000 0V100H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q500 200 1000 0V100H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.paper .cx-b { bottom: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q500 200 1000 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q500 200 1000 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 /* le liseré : hors du masque, au même endroit que la bande de l'arc */
 .paper .cx.cx-l { background: none; -webkit-mask: none; mask: none; }
-@media (forced-colors: active) { .paper .cx-l { display: none; } }
+@media (forced-colors: active) { .paper .cx-l, .ft-bg { display: none; } .tally { forced-color-adjust: none; } .detail { border: 1px solid CanvasText; } }
 .paper-in { max-width: 1232px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 48px 64px; align-items: end; }
 .paper-head { display: grid; gap: 22px; }
 .paper .display { color: var(--ink); }
@@ -452,10 +481,16 @@ code, pre { font-family: var(--f-mono); }
 @media (hover: hover) { .copy:hover { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(10 10 11 / 0.18), 0 1px 2px rgb(10 10 11 / 0.1), inset 1.25px 0 0.5px -0.2px rgb(53 87 214 / 0.8), inset -1.25px 0 0.5px -0.2px rgb(168 101 10 / 0.8); transition-duration: var(--in); } }
 .copy:active { transform: translateY(0.5px); }
 /* le schéma de flux, à l'encre sur le papier : traits fins, noms en mono, barres aux couleurs des types */
-.flow { grid-column: 1 / -1; margin: clamp(16px, 3vh, 40px) 0 0; }
+.flow { margin: clamp(16px, 3vh, 40px) 0 0; }
 .flow canvas { display: block; width: 100%; height: auto; }
-/* v12 : peint dans un canvas (iris.js, flowPlate) : noms en mono 15 px à --ink-2, OpenTelemetry et le tronc à --ink,
-   traits de 1,25 px à 46 % (convergence) et 32 % (éventail) de l'encre, extrémités rondes */
+/* peint dans un canvas (iris.js, flowPlate) : noms en mono 15 px à --ink-2, OpenTelemetry et le logo à --ink, traits de
+   1,25 px, extrémités rondes. Le bouton de pause tient dans le coin que le schéma laisse libre. */
+.flow-box { position: relative; grid-column: 1 / -1; }
+.flow-ctl { position: absolute; left: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 13px; cursor: pointer; color: var(--ink); background: rgb(255 255 255 / 0.4); box-shadow: inset 0 0 0 1px rgb(10 10 11 / 0.14); transition: background-color var(--out) var(--ease); }
+.flow-ctl[hidden] { display: none; }
+.flow-ctl svg { width: 15px; height: 15px; }
+@media (hover: hover) { .flow-ctl:hover { background: rgb(255 255 255 / 0.85); transition-duration: var(--in); } }
+@media (max-width: 1000px) { .flow-ctl { left: auto; right: 0; bottom: auto; top: 0; } }
 
 /* ---------- Formulaire ---------- */
 .signup { position: relative; margin-top: 40px; max-width: 34rem; }
@@ -472,6 +507,7 @@ code, pre { font-family: var(--f-mono); }
 .field .btn { height: 52px; }
 /* 2026-12-08 : le message dit son état par un pictogramme et par ses mots, l'erreur prend en plus la teinte d'un run
    raté et cerne le champ. Sa place est réservée (une ligne, deux au téléphone) : rien ne bouge quand il paraît. */
+.form-msg span { text-wrap: balance; }
 .form-msg { display: flex; align-items: flex-start; gap: 10px; min-height: 1.5em; margin-top: 14px; padding: 0 2px; font-size: 16px; color: var(--light); }
 .form-msg svg { display: none; flex: none; width: 16px; height: 16px; margin-top: 4px; }
 .form-msg[data-state="error"] { color: var(--bad); }
@@ -489,12 +525,12 @@ code, pre { font-family: var(--f-mono); }
 /* ---------- Pied : le prix, l'inscription et la fin, sur une ligne de lumière ----------
    v9 : « L'horizon » (fonds/f-horizon.js), choisi par l'utilisateur. Un seul bloc compact et centré : la ligne entre
    par la gauche à la hauteur du champ, traverse le verre et ressort après le bouton en trois raies. */
-.ft { position: relative; isolation: isolate; overflow: clip; padding-top: clamp(84px, 13vh, 140px); }
-.ft-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
-.ft::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--grain); }
-.ft-in { position: relative; z-index: 2; max-width: 1360px; margin: 0 auto; padding: 0 var(--m); display: grid; gap: clamp(64px, 10vh, 112px); }
+.ft { --sag: clamp(18px, 4.2vw, 64px); position: relative; isolation: isolate; overflow-x: clip; display: grid; min-height: calc(100vh + 3px); min-height: calc(100svh + 3px); padding-top: clamp(84px, 13vh, 140px); }
+/* le fond monte derrière l'arc de la planche (même flèche que .paper) */
+.ft-bg { position: absolute; inset: calc(-1 * var(--sag)) 0 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ft-in { position: relative; z-index: 2; max-width: 1360px; margin: 0 auto; width: 100%; padding: 0 var(--m); display: grid; grid-template-rows: 1fr auto; align-items: center; gap: clamp(64px, 10vh, 112px); }
 .ft-cta { max-width: 760px; margin: 0 auto; text-align: center; }
-.ft .lead { margin: 22px auto 0; }
+.ft .lead { margin: 22px auto 0; text-wrap: balance; }
 .ft .signup { margin: 36px auto 0; text-align: left; }
 /* 2026-12-08 : la barre de fin porte les liens des sections (sous 1080 px l'en-tête n'en a plus : rien ne permettait de
    revenir à une démo) et un retour en haut dit en toutes lettres (le logo le faisait sans le dire). Pas de filet au-dessus :
@@ -532,23 +568,19 @@ code, pre { font-family: var(--f-mono); }
   .top { top: 10px; left: 12px; right: 12px; }
   .bar { height: 54px; padding: 0 7px 0 16px; border-radius: 16px; }
   .brand svg { height: 22px; }
-  .film { border-radius: 18px; padding-bottom: 12px; }
-  .film-stage { border-radius: 18px 18px 0 0; }
-  .film-bar { margin: 0 12px; gap: 8px; }
-  /* on choisit en haut, on lit en dessous */
-  .film[data-film="read"] { display: flex; flex-direction: column; padding: 12px 0 0; }
-  .film[data-film="read"] .film-bar { order: -1; margin-bottom: 4px; }
-  .film[data-film="read"] .film-stage { border-radius: 0; }
+  .film { border-radius: 18px; }
+  .film-bar { margin: 12px 12px 0; gap: 8px; }
+  .film-bar .facts { padding-left: calc(var(--pad, 18px) - 12px); }
   /* le sélecteur et le bouton sur une seule rangée ; des libellés courts, l'identifiant est dans la scène */
   .seg { display: flex; flex: 1 1 auto; min-width: 0; }
   .seg label { flex: 1 1 0; justify-content: center; text-align: center; padding: 11px 4px 12px; font-size: 16px; }
   .seg label small { display: none; }
   .seg .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .seg .ss { display: inline; }
-  .tally { gap: 6px 18px; }
-  .tally p { gap: 8px; }
-  .tally .t { font: 400 16px/1.3 var(--f-sans); }
-  .answer { margin-top: 16px; font-size: 18px; }
+  .tally { left: var(--pad, 18px); right: var(--pad, 18px); }
+  .tally p { gap: 12px; }
+  .tally .t { font-size: 17px; max-width: 9em; }
+  .verdict { margin-block: 20px 16px; }
   .hero-in { padding-top: calc(var(--hdr) + 3vh); }
   .field { flex-direction: column; align-items: stretch; padding: 6px; }
   .field input { padding: 0 12px; }
@@ -571,46 +603,58 @@ code, pre { font-family: var(--f-mono); }
   .top .brand, .ft-bar .brand { padding-block: 11px; margin-block: -11px; }
   .top .btn--sm::before, .copy::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
 }
-@media (max-width: 480px) { .copy { position: relative; } }
-/* sous 370 px, le compte du rejeu passait sur trois lignes (« refunds / in run / 8f2c ») : les deux comptes s'empilent */
-@media (max-width: 369px) {
-  .tally { flex-direction: column; gap: 6px; }
-}
+@media (max-width: 480px) { .copy { position: relative; top: auto; right: auto; } }
 /* téléphone en paysage : le héros (560 px au moins) coupait le titre au bas du premier écran. Il tient dans la vue :
    titre plus petit, phrase et bouton côte à côte comme le bloc justifié du bureau */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .hero { min-height: 0; }
+  .hush { bottom: clamp(18px, 6svh, 32px); }
   .hero-in { padding: calc(var(--hdr) + 4px) var(--m) clamp(18px, 6svh, 32px); }
   .hero .h1 { --th: clamp(36px, 11svh, 56px); }
-  .hero-foot { width: min(100%, 680px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin-top: 18px; text-align: left; }
+  .hero-foot { width: min(100% - 132px, 640px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin-top: 18px; text-align: left; }
   .hero-foot p { max-width: none; }
 }
 
 /* ---------- La page française (fr.html) : la même mise en page, réglée pour des mots plus longs ---------- */
 /* le bloc justifié : la ligne la plus longue du titre (« Suivez vos agents IA ») mesure 6,63 em */
 @media (min-width: 1180px) { :lang(fr) .hero-foot { width: calc(clamp(50px, 7.4vw, 118px) * 6.63); } }
-/* le sélecteur d'exécutions prend ses libellés courts plus tôt ; le compte du rejeu se coupe au milieu, pas avant son
-   dernier mot */
-@media (max-width: 900px) {
+/* le sélecteur d'exécutions prend ses libellés courts plus tôt */
+@media (max-width: 1160px) {
   :lang(fr) .seg .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :lang(fr) .seg .ss { display: inline; }
-  :lang(fr) .tally .t { text-wrap: balance; }
 }
-/* téléphone : chaque case du sélecteur a la place de son mot, les deux comptes s'empilent */
+/* téléphone : chaque case du sélecteur a la place de son mot */
 @media (max-width: 700px) {
   :lang(fr) .seg label { flex: 1 1 auto; }
-  :lang(fr) .tally { flex-direction: column; gap: 6px; }
 }
+/* la grande phrase : deux lignes au téléphone jusqu'à 320 px, une seule au bureau */
+:lang(fr) .v-big { font-size: clamp(30px, 3.5vw, 50px); }
+@media (max-width: 480px) { :lang(fr) .v-big { font-size: min(30px, calc((100vw - 2 * var(--m) - 36px) / 11.05)); } }
+@media (max-width: 359px) { :lang(fr) .v-big { font-size: calc((100vw - 2 * var(--m) - 36px) / 10.4); font-stretch: 68%; } }
 /* le titre garde ses deux lignes jusqu'à 320 px */
-@media (max-width: 480px) { :lang(fr) .hero .h1 { --th: min(50px, calc((100vw - 2 * var(--m)) / 6.75)); } }
+@media (max-width: 480px) { :lang(fr) .hero .h1 { --th: min(58px, calc((100vw - 2 * var(--m)) / 6.75)); } }
 /* le bouton de l'en-tête y perd sa flèche : le choix de la langue se détache du logo */
 @media (max-width: 359px) { :lang(fr) .top .btn--sm svg { display: none; } :lang(fr) .top .btn--sm { padding-inline: 15px; } }
-/* petits téléphones : la chasse d'Archivo se resserre, les libellés restent sur une ligne */
-@media (max-width: 379px) { :lang(fr) .seg label { padding-inline: 3px; font-stretch: 84%; } }
+/* petits téléphones : le sélecteur prend toute la largeur, la pause passe au bout de la rangée des faits */
+@media (max-width: 480px) {
+  :lang(fr) .film[data-film="read"] .seg { flex: 1 0 100%; }
+  :lang(fr) .film[data-film="read"] .facts { flex: 1 1 0; margin: 0; padding-right: 0; white-space: nowrap; }
+  :lang(fr) .film[data-film="read"] .ctl { order: 1; }
+}
+@media (max-width: 389px) {
+  :lang(fr) .film[data-film="read"] .facts { gap: 14px; }
+  :lang(fr) .v-fix { font-size: 17px; }
+  :lang(fr) .v-fix > span { display: block; line-height: 25px; }
+}
+@media (max-width: 374px) { :lang(fr) .film[data-film="read"] .facts { font-family: var(--f-sans); gap: 18px; } }
 @media (max-width: 345px) {
-  :lang(fr) .seg label { font-size: 15px; line-height: 24px; font-stretch: 78%; }
+  .v-fix { font-size: 17px; }
+  :lang(fr) .v-fix { font-size: 16px; font-stretch: 90%; }
+  .seg label { flex: 1 1 auto; font-size: 15px; line-height: 24px; }
   :lang(fr) .signup-row { font-stretch: 86%; }
 }
+/* le titre du pied tient en deux lignes (« 50 000 étapes par mois » mesure 7,3 em) */
+@media (max-width: 359px) { :lang(fr) .ft .h2 { font-size: calc((100vw - 2 * var(--m)) / 7.5); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }

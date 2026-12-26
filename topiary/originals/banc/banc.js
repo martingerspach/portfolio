@@ -1,7 +1,6 @@
-// Banc : la page. Le banc (banc-school.js) a un sens : il tourne autour de la question,
-// part d'un coup quand elle est posée (les agents vont lire), revient par petits groupes
-// à chaque source lue, puis se resserre autour de la réponse.
-import { createSchool, P } from './banc-school.js';
+// Banc : la page. Le banc (banc-school.js) a un sens : il tourne autour de la question ; quand elle est posée,
+// il se sépare en autant de groupes que de pages à lire, puis se referme autour de la réponse.
+import { createSchool, whenMono, P } from './banc-school.js';
 import { monter as monterVerre, peindre as peindreVerre } from './banc-verre.js';
 import { mountSplit } from './banc-split.js';
 
@@ -12,7 +11,6 @@ const isReduced = () => RMQ.matches || params.has('rm');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const lerp = (a, b, t) => a + (b - a) * t;
 if (params.has('solo')) document.documentElement.classList.add('solo');
 
 /* =====================================================================
@@ -69,8 +67,9 @@ const T = TEXTS[LANG];
    15/2010 interdisait d'allonger) ; administrations, loi 9/2017, art. 198.4 : 30 jours
    après l'approbation de la livraison.
    Factures : l'article 36 de la loi 2026-534 du 25 juin 2026 porte de six à dix ans la
-   conservation fiscale, pour les pièces dont le délai expire après le 1er janvier 2027
-   (service-public, 26 juin 2026).
+   conservation fiscale, pour les pièces dont le délai expire après le 1er janvier 2027 :
+   d'ici là, six ans (service-public, 26 juin 2026 ; texte adopté n° 279, art. 9 undecies, II).
+   Entre accolades : le fait trouvé. Il est écrit sur la page, puis vole prendre sa place dans la phrase.
    ===================================================================== */
 const tie = (t) => t.replace(/(\d) (?=\p{L})/gu, `$1${NB}`);
 const Q = {
@@ -78,39 +77,40 @@ const Q = {
     {
       q: `Quels sont les délais de paiement légaux en Espagne${NB}?`,
       reads: [
-        { url: 'boe.es/eli/es/l/2004/12/29/3/con', line: `Lu${NB}: BOE, loi${NB}3/2004 sur les retards de paiement` },
-        { url: 'boe.es/eli/es/l/2013/07/26/11', line: `Lu${NB}: BOE, loi${NB}11/2013, le plafond de 60 jours` },
+        { url: 'boe.es/eli/es/l/2004/12/29/3/con', line: `{30${NB}jours} après la livraison (loi${NB}3/2004)` },
+        { url: 'boe.es/eli/es/l/2013/07/26/11', line: `{60${NB}jours} au plus par contrat (loi${NB}11/2013)` },
         { url: 'un blog juridique, article de 2009', line: `Écarté${NB}: article de 2009, antérieur au plafond de 60 jours`, off: true },
-        { url: 'boe.es/eli/es/l/2017/11/08/9', line: `Lu${NB}: BOE, loi${NB}9/2017 sur les contrats publics` },
+        { url: 'boe.es/eli/es/l/2017/11/08/9', line: `{30${NB}jours} pour une administration (loi${NB}9/2017)` },
       ],
       answer: [
-        ['Entre entreprises, une facture se paie dans les 30 jours qui suivent la livraison.', [1]],
-        ['Un contrat peut allonger ce délai, sans dépasser 60 jours.', [2]],
-        ['Une administration paie sous 30 jours, une fois la livraison validée.', [3]],
+        [`Entre entreprises, une facture se paie dans les {30${NB}jours} qui suivent la livraison.`, [1]],
+        [`Un contrat peut allonger ce délai, sans dépasser {60${NB}jours}.`, [2]],
+        [`Une administration paie sous {30${NB}jours}, une fois la livraison validée.`, [3]],
       ],
     },
     {
       q: `Combien de jours de congés payés en Allemagne${NB}?`,
       reads: [
-        { url: 'gesetze-im-internet.de/burlg/__3.html', line: `Lu${NB}: loi fédérale sur les congés, article${NB}3` },
+        { url: 'gesetze-im-internet.de/burlg/__3.html', line: `{24${NB}jours} ouvrables par an (loi fédérale, article${NB}3)` },
         { url: 'un forum RH, sans date ni auteur', line: `Écarté${NB}: forum sans date ni auteur`, off: true },
-        { url: 'boeckler.de › WSI › archives des conventions', line: `Lu${NB}: fondation Hans Böckler, conventions collectives` },
+        { url: 'boeckler.de › WSI › archives des conventions', line: `{30${NB}jours} dans la plupart des conventions (fondation Hans${NB}Böckler)` },
       ],
       answer: [
-        [`La loi garantit 24 jours ouvrables par an, comptés sur six jours par semaine${NB}: 20 jours si vous travaillez du lundi au vendredi.`, [1]],
-        ['La plupart des conventions collectives en accordent 30.', [2]],
+        [`La loi garantit {24${NB}jours} ouvrables par an, comptés sur six jours par semaine${NB}: 20 jours si vous travaillez du lundi au vendredi.`, [1]],
+        [`La plupart des conventions collectives accordent {30${NB}jours}, soit six semaines.`, [2]],
       ],
     },
     {
       q: `Combien de temps faut-il garder ses factures en France${NB}?`,
       reads: [
-        { url: 'legifrance.gouv.fr › Code de commerce › L123‑22', line: `Lu${NB}: Code de commerce, article${NB}L123‑22` },
-        { url: 'un site de conseils, page de 2014', line: `Écarté${NB}: page de 2014 qui donne encore l’ancien délai fiscal de six${NB}ans`, off: true },
-        { url: 'legifrance.gouv.fr › Livre des procédures fiscales › L102 B', line: `Lu${NB}: Livre des procédures fiscales, article${NB}L102${NB}B, version${NB}2027` },
+        { url: 'legifrance.gouv.fr › Code de commerce › L123‑22', line: `{Dix${NB}ans} pour les pièces justificatives (Code de commerce, L123‑22)` },
+        { url: 'un site de conseils, page de 2014', line: `Écarté${NB}: page de 2014 qui donne le délai fiscal de six${NB}ans, porté depuis à${NB}dix`, off: true },
+        { url: 'legifrance.gouv.fr › Livre des procédures fiscales › L102 B', line: `{Dix${NB}ans} à partir du 1er${NB}janvier${NB}2027 (Livre des procédures fiscales, L102${NB}B)` },
       ],
       answer: [
-        [`Gardez vos factures dix ans${NB}: le Code de commerce l’impose pour les pièces comptables.`, [1]],
-        [`L’administration fiscale demande aussi dix${NB}ans.`, [2]],
+        [`Gardez vos factures {dix${NB}ans}.`, [1, 2]],
+        ['Le Code de commerce l’impose pour les pièces justificatives.', [1]],
+        [`À partir du 1er${NB}janvier${NB}2027, le droit fiscal impose aussi dix${NB}ans.`, [2]],
       ],
     },
   ],
@@ -118,43 +118,70 @@ const Q = {
     {
       q: 'What payment terms does Spanish law allow?',
       reads: [
-        { url: 'boe.es/eli/es/l/2004/12/29/3/con', line: `Read: boe.es, Law${NB}3/2004 on late payment` },
-        { url: 'boe.es/eli/es/l/2013/07/26/11', line: `Read: boe.es, Law${NB}11/2013 and its 60‑day cap` },
+        { url: 'boe.es/eli/es/l/2004/12/29/3/con', line: `{30${NB}days} after delivery (Law${NB}3/2004)` },
+        { url: 'boe.es/eli/es/l/2013/07/26/11', line: `{60${NB}days} at most by contract (Law${NB}11/2013)` },
         { url: 'a 2009 article on a legal blog', line: 'Discarded: 2009 article that predates the 60‑day cap', off: true },
-        { url: 'boe.es/eli/es/l/2017/11/08/9', line: `Read: boe.es, Law${NB}9/2017 on public contracts` },
+        { url: 'boe.es/eli/es/l/2017/11/08/9', line: `{30${NB}days} for public agencies (Law${NB}9/2017)` },
       ],
       answer: [
-        ['Between businesses, an invoice is due within 30 days of delivery.', [1]],
-        [`A${NB}contract can extend that to 60 days at most.`, [2]],
-        ['Public agencies must pay within 30 days of approving the delivery.', [3]],
+        [`Between businesses, an invoice is due within {30${NB}days} of delivery.`, [1]],
+        [`A${NB}contract can extend that to {60${NB}days} at most.`, [2]],
+        [`Public agencies must pay within {30${NB}days} of approving the delivery.`, [3]],
       ],
     },
     {
       q: 'How many paid vacation days do you get in Germany?',
       reads: [
-        { url: 'gesetze-im-internet.de/burlg/__3.html', line: `Read: Germany’s Federal Vacation Act, section${NB}3` },
+        { url: 'gesetze-im-internet.de/burlg/__3.html', line: `{24${NB}days} a year for a six-day workweek (Federal Vacation Act, section${NB}3)` },
         { url: 'an HR forum, no date or author', line: 'Discarded: HR forum with no date or author', off: true },
-        { url: 'boeckler.de › WSI › collective bargaining archive', line: 'Read: Hans Böckler Foundation, collective bargaining agreements' },
+        { url: 'boeckler.de › WSI › collective bargaining archive', line: `{30${NB}days} in most agreements (Hans${NB}Böckler Foundation)` },
       ],
       answer: [
-        ['The law guarantees 24 days a year for a six-day workweek, which means 20 days if you work Monday through Friday.', [1]],
-        ['Most collective bargaining agreements grant 30.', [2]],
+        [`The law guarantees {24${NB}days} a year for a six-day workweek, which means 20 days if you work Monday through Friday.`, [1]],
+        [`Most collective bargaining agreements grant {30${NB}days}, or six weeks.`, [2]],
       ],
     },
     {
       q: 'How long do you have to keep invoices in France?',
       reads: [
-        { url: 'legifrance.gouv.fr › Commercial Code › L123‑22', line: `Read: French Commercial Code, article${NB}L123‑22` },
-        { url: 'a 2014 page on an advice site', line: 'Discarded: 2014 page that still gives the old six-year tax rule', off: true },
-        { url: 'legifrance.gouv.fr › Tax Procedure Code › L102 B', line: `Read: French Tax Procedure Code, article${NB}L102${NB}B, 2027${NB}version` },
+        { url: 'legifrance.gouv.fr › Commercial Code › L123‑22', line: `{Ten${NB}years} for supporting documents (French Commercial Code, L123‑22)` },
+        { url: 'a 2014 page on an advice site', line: `Discarded: 2014 page that gives the six-year tax rule, since raised to${NB}ten`, off: true },
+        { url: 'legifrance.gouv.fr › Tax Procedure Code › L102 B', line: `{Ten${NB}years} from January${NB}1, 2027 (French Tax Procedure Code, L102${NB}B)` },
       ],
       answer: [
-        ['Keep your invoices for ten years, as the French Commercial Code requires for supporting documents.', [1]],
-        ['French tax law requires ten years too.', [2]],
+        [`Keep your invoices for {ten${NB}years}.`, [1, 2]],
+        ['The French Commercial Code requires it for supporting documents.', [1]],
+        [`Starting January${NB}1, 2027, French tax law requires ten years too.`, [2]],
       ],
     },
   ],
 }[LANG];
+
+// What each group has in front of it: the passage, in the language of the page. On a phone the marked words stand alone:
+// they must say the rule by themselves, its negation included. Read again on the source on 2026-12-26:
+// Ley 3/2004, art. 4.1 ; Ley 11/2013, art. 33 (art. 4.3) ; Ley 9/2017, art. 198.4 ; § 3 BUrlG ; WSI-Tarifarchiv, 2026-06-16 ;
+// L123-22 ; L102 B in its version of 2027-01-01 (law 2026-534, art. 36)
+const PAGES = [
+  [
+    { lang: 'es', text: ['El plazo de pago que debe cumplir el deudor, si no hubiera fijado fecha o plazo de pago en el contrato, será de ', 'treinta días naturales después de la fecha de recepción', ' de las mercancías o prestación de los servicios […].'] },
+    { lang: 'es', text: ['Los plazos de pago […] podrán ser ampliados mediante pacto de las partes sin que, ', 'en ningún caso, se pueda acordar un plazo superior a 60 días naturales', '.'] },
+    null,
+    { lang: 'es', text: ['La Administración tendrá la obligación de abonar el precio ', 'dentro de los treinta días siguientes a la fecha de aprobación', ' de las certificaciones de obra o de los documentos que acrediten la conformidad […] de los bienes entregados o servicios prestados […].'] },
+  ],
+  [
+    { lang: 'de', text: ['(1) Der Urlaub beträgt jährlich ', 'mindestens 24 Werktage', '. (2) Als Werktage gelten alle Kalendertage, die nicht Sonn- oder gesetzliche Feiertage sind.'] },
+    null,
+    { lang: 'de', text: ['[…] liegt der Standard in Tarifverträgen […] ', 'bei 30 Tagen bezahltem Urlaub', ' pro Jahr.'] },
+  ],
+  [
+    { lang: 'fr', text: ['Les documents comptables et ', `les pièces justificatives sont conservés pendant dix${NB}ans`, '.'] },
+    null,
+    { lang: 'fr', text: ['Les livres, registres, documents ou pièces […] ', `sont conservés pendant un délai de dix${NB}ans`, ' à compter […] de la date à laquelle les documents ou pièces ont été établis.'] },
+  ],
+];
+// why the third page is set aside, in one word
+const STAMPS = { fr: ['2009', 'Sans date', '2014'], en: ['2009', 'No date', '2014'] }[LANG];
+Q.forEach((q, i) => q.reads.forEach((r, k) => { if (r.off) r.stamp = STAMPS[i]; else r.page = PAGES[i][k]; }));
 
 /* =====================================================================
    2. La navigation : une barre de verre (en haut au bureau, en onglets sous le pouce
@@ -173,12 +200,13 @@ onScroll();
 
 // ----- la plaque : une goutte qui glisse. Son bord avant part vite, son bord arrière suit :
 // elle s'étire pendant le trajet, puis se rassemble sur sa cible, sans jamais la dépasser.
-const pl = { l: 0, r: 0, tl: 0, tr: 0, raf: 0, last: 0, ready: false };
+const pl = { l: 0, r: 0, tl: 0, tr: 0, w: 0, raf: 0, last: 0, ready: false };
 function drawPlate() {
   const w = Math.max(0, pl.r - pl.l), tw = Math.max(1, pl.tr - pl.tl);
   const squish = clamp((w / tw - 1) * 0.22, 0, 0.07);       // étirée, elle s'amincit à peine
-  plate.style.width = `${w}px`;
-  plate.style.transform = `translateX(${pl.l}px) scaleY(${(1 - squish).toFixed(4)})`;
+  // sa largeur est celle de sa cible, posée une fois par trajet : l'étirement est une échelle, rien n'est repeint
+  if (pl.w !== tw) { pl.w = tw; plate.style.width = `${tw}px`; }
+  plate.style.transform = `translateX(${pl.l.toFixed(2)}px) scale(${(w / tw).toFixed(4)}, ${(1 - squish).toFixed(4)})`;
 }
 function stepPlate(now) {
   const dt = Math.min(0.05, (now - pl.last) / 1000);
@@ -238,7 +266,8 @@ addEventListener('scrollend', () => { if (lock) setTimeout(unlock, 60); });
 // Au clavier, le focus passe au titre de la section atteinte.
 function targetY(el) {
   if (el.id === 'demo') return 0;
-  const offset = phone.matches ? 12 : top.querySelector('.bar').getBoundingClientRect().bottom + 12;
+  // the title comes just under the bar: the margin above a section is not worth a part of the screen
+  const offset = phone.matches ? 12 : top.querySelector('.bar').getBoundingClientRect().bottom + 30 - (el.matches('section') ? parseFloat(getComputedStyle(el).paddingTop) : 18);
   const max = document.documentElement.scrollHeight - innerHeight;
   return clamp(Math.round(el.getBoundingClientRect().top + scrollY - offset), 0, max);
 }
@@ -268,7 +297,7 @@ document.addEventListener('click', (e) => {
 });
 
 // téléphone : la barre d'onglets se montre quand elle ne couvre pas la console
-const consoleBox = $('.console');
+const consoleBox = $('.console'), workEl = $('#work');
 // Safari (WebKit) peut exécuter ce module avant que banc.css s'applique : la page n'a pas encore sa mise en
 // page, rien ne se mesure (la console semblait hors écran, les onglets entraient par-dessus les exemples)
 const cssOn = () => document.readyState === 'complete' || getComputedStyle($('.hero')).position === 'relative';
@@ -279,12 +308,14 @@ function tabBar() {
   if (!cssOn()) return;
   const barTop = innerHeight - 84;
   const r = consoleBox.getBoundingClientRect();
-  top.classList.toggle('is-in', r.bottom < barTop - 12 || r.top > innerHeight);
+  // while the pages are being read, the whole screen is theirs; an answer longer than the screen keeps it until the first scroll
+  const reading = workEl.classList.contains('is-pages') || (workEl.classList.contains('is-reply') && scrollY < 24 && geo && box($('#next'))[3] + lift.c > barTop);
+  top.classList.toggle('is-in', (r.bottom < barTop - 12 && !reading) || r.top > innerHeight);
 }
 addEventListener('scroll', () => { if (!tabRaf) tabRaf = requestAnimationFrame(tabBar); }, { passive: true });
 addEventListener('resize', tabBar);
 addEventListener('load', tabBar);
-phone.addEventListener('change', () => { tabBar(); if (phone.matches) pauseBtn.classList.remove('is-tucked'); });
+phone.addEventListener('change', tabBar);
 tabBar();
 
 setCurrent('demo', true);
@@ -296,184 +327,253 @@ phone.addEventListener('change', () => placePlate(true));
 new IntersectionObserver((es) => { topCta.classList.toggle('is-quiet', es[0].isIntersecting); }, { threshold: 0.2 }).observe($('#signup'));
 
 /* =====================================================================
-   3. Le banc et la démo
+   3. The school and the demo
+   Asked, the question takes the top of the stage. The school splits into as many groups as there are pages to read;
+   each one circles its page. The outdated page is set aside. The numbered cells then fly from the pages to the end of
+   the sentence they support, and the school closes around the answer.
    ===================================================================== */
 const hero = $('.hero');
 const canvas = $('.school');
 const form = $('#ask-form');
 const input = $('#q');
 const send = $('#send');
+const titleEl = $('#titre');
+const ledeEl = $('.lede');
+const askEl = $('.ask');
 const nowEl = $('#now');
 const answerEl = $('#answer');
+const pagesEl = $('#pages');
 const readsEl = $('#reads');
-const workEl = $('#work');
 const pauseBtn = $('#pause');
 const exampleBtns = $$('.examples button');
 const consoleEl = $('.console');
-const nextEl = $('#next');
+const root = document.documentElement;
 
 let school = null;
-try { school = createSchool(canvas); } catch (e) { console.warn('banc', e); school = null; }
-if (!school) canvas.remove();
+const makeSchool = () => createSchool(canvas, {
+  count: (W, H) => (W >= 1024 ? clamp(Math.round(290 * Math.sqrt((W * H) / 1296000)), 230, 420) : W >= 601 ? 190 : 46),
+  size: (W, H) => (W >= 1024 ? clamp(H * 0.148, 118, 176) : W >= 601 ? 112 : 104),
+});
 
 let running = !isReduced() && !params.has('fige');
 let paused = false;
 let visible = true;
-let run = 0;                                    // jeton de la question en cours
+let run = 0;                                    // token of the question being answered
+let stage = 'idle';                             // idle, note, pages, reply
+const lift = { t: 0, c: 0, k: 1, f: 0 };              // where the title and the console go once a question is asked
 
-// zones de texte, en px du hero : le banc les contourne et passe dessous en s'effaçant
-// zones du hero, en px : sous le texte, le banc s'efface presque ; sous le verre, il reste visible au biseau,
-// où la lentille le plie (le centre des pièces de verre reste calme pour la lecture)
-function heroRects() {
-  const hb = hero.getBoundingClientRect();
-  const rel = (r) => [r.left - hb.left, r.top - hb.top, r.right - hb.left, r.bottom - hb.top];
-  const textRect = (el) => { const range = document.createRange(); range.selectNodeContents(el); return rel(range.getBoundingClientRect()); };
-  const union = (...rs) => [Math.min(...rs.map((r) => r[0])), Math.min(...rs.map((r) => r[1])), Math.max(...rs.map((r) => r[2])), Math.max(...rs.map((r) => r[3]))];
-  const pad = (r, p) => [r[0] - p, r[1] - p, r[2] + p, r[3] + p];
-  const zone = (r, level, fade) => [...r, level, fade];
-  const title = textRect($('#titre')), lede = pad(textRect($('.lede')), 6);
-  const cb = rel(consoleEl.getBoundingClientRect());
-  // le chapeau et l'interstice jusqu'au bord haut de la console : aucun poisson sombre ne s'y coince
-  const ledeGap = [Math.min(lede[0], cb[0]), lede[1], Math.max(lede[2], cb[2]), cb[1] + 8];
-  const rects = [zone(title, 0.08, 48), zone(ledeGap, 0.08, 30), zone(pad(cb, -14), 0.04, 10)];
-  // la zone de travail entière (réservée dès le clic) : le banc ne passe jamais sur ses lignes
-  if (workEl.classList.contains('is-on')) {
-    const wb = rel(workEl.getBoundingClientRect());
-    const last = nextEl.classList.contains('is-on') ? rel(nextEl.getBoundingClientRect())[3] : wb[3];
-    rects.push(zone(pad([wb[0], wb[1], wb[2], Math.max(last, wb[1] + 30)], 12), 0.06, 36));
-  }
-  if (!pauseBtn.hidden) rects.push(zone(pad(rel(pauseBtn.getBoundingClientRect()), -6), 0.3, 8));
-  rects.push(zone(pad(rel($('.bar').getBoundingClientRect()), 10), 0, 14));
-  const logoPage = $('.logo--page');
-  if (logoPage.offsetWidth) rects.push(zone(pad(rel(logoPage.getBoundingClientRect()), 8), 0.08, 24));
-  const langPage = $('.lang--page');                       // au téléphone, le sélecteur de langue est en tête de page
-  if (langPage.offsetWidth) rects.push(zone(pad(rel(langPage.getBoundingClientRect()), 6), 0.08, 24));
-  // la console : les grands poissons la contournent toujours (5e valeur : grands seulement)
-  return { hb, rects, avoid: [title, lede, [...rel(consoleEl.getBoundingClientRect()), 1]] };
+// a box in hero px, as laid out: the transforms are left out, so nothing depends on a movement in progress
+function box(el) {
+  let x = 0, y = 0;
+  for (let e = el; e && e !== hero; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return [x, y, x + el.offsetWidth, y + el.offsetHeight];
+}
+// the answer itself: from the count of the pages to the last line, without the room around it
+function replyBox() { const a = box(nowEl), b = box(stage === 'note' ? nowEl : $('#next')); return [a[0], a[1], a[2], b[3]]; }
+const grow = (r, p, q = p) => [r[0] - p, r[1] - q, r[2] + p, r[3] + q];
+const asked = () => stage === 'pages' || stage === 'reply';
+
+let geo = null;
+function measure() {
+  const W = hero.clientWidth, H = hero.clientHeight, small = phone.matches;
+  const t = box(titleEl), l = box(ledeEl), c = box(consoleEl);
+  const bar = small ? 62 : $('.bar').offsetTop + $('.bar').offsetHeight;
+  const fs = parseFloat(getComputedStyle(titleEl).fontSize);
+  const range = document.createRange(); range.selectNodeContents(titleEl);
+  const k = Math.min(1, (small ? 27 : clamp(W * 0.032, 34, 50)) / fs), th = t[3] - t[1];
+  const y0 = bar + (small ? 6 : clamp(H * 0.022, 14, 26));
+  lift.k = k; lift.t = y0 - t[1]; lift.c = Math.round((small ? y0 : y0 + th * k + 18) - c[1]);      // on a phone the title gives its place
+  lift.f = small ? $('.examples').offsetHeight : 0;
+  // the width of the words, not of the box: the title is centred on the desktop, at the left on a phone
+  const s = titleEl.getBoundingClientRect(), r = range.getBoundingClientRect(), z = s.width / (t[2] - t[0]) || 1;
+  const words = [t[0] + (r.left - s.left) / z, t[1], t[0] + (r.right - s.left) / z, t[3]];
+  geo = { W, H, small, bar, title: words, lede: l, console: c, th };
+  askEl.style.setProperty('--lift-k', k.toFixed(4)); askEl.style.setProperty('--lift-t', `${lift.t}px`); askEl.style.setProperty('--lift-c', `${lift.c}px`); hero.style.setProperty('--fold', `${lift.f}px`);
+  workEl.style.setProperty('--room', `${Math.max(0, Math.round((small ? innerHeight - 24 : Math.min(H, Math.max(innerHeight, 700))) - (c[3] + lift.c)))}px`);
 }
 
-let gathered = false;
-function layout() {
-  if (!school || !cssOn()) return;
-  const { hb, rects, avoid } = heroRects();
-  school.resize(Math.round(hb.width), Math.round(hb.height));
-  school.st.rects = rects.slice(0, 8);
-  school.st.avoid = avoid;
-  aim(hb);
+// the calm places: the school fades out before it reaches a word. Eight places, each one glides when the stage changes
+const OFF = (r) => [...r, 1, 60];
+function calm() {
+  const { small, W } = geo, up = asked(), dy = up ? lift.c : 0, f = small ? 26 : 62;
+  const t = geo.title, th = geo.th;
+  const title = up ? (small ? [0, 0, W, 56]
+    : [W / 2 - (t[2] - t[0]) / 2 * lift.k, t[1] + lift.t, W / 2 + (t[2] - t[0]) / 2 * lift.k, t[1] + lift.t + th * lift.k])
+    : [t[0], t[1] + th * 0.14, t[2], t[3] - th * 0.06];
+  const c = geo.console, con = [c[0], c[1] + dy, c[2], c[3] + dy];
+  const l = geo.lede;
+  const gap = [Math.min(l[0] + 40, c[0] + 60), l[1] + 6, Math.max(l[2] - 40, c[2] - 60), c[1] + 6];
+  const wb = stage === 'pages' ? box(pagesEl) : replyBox(), rep = [wb[0], wb[1] + dy, wb[2], wb[3] + dy];
+  const bar = small ? [0, 0, W, 56] : grow(box0($('.bar')), 6);
+  return [
+    [...title, 0, f], up ? OFF(gap) : [...gap, 0, f], [...grow(con, -13), 0, 12],
+    stage === 'reply' || stage === 'note' ? [...grow(rep, small ? 2 : 10, 0), 0, small ? 24 : 46] : OFF(rep),
+    [...bar, 0, small ? 14 : 16],
+  ];
 }
-function aim(hb = hero.getBoundingClientRect()) {
+// the bar is fixed: at the top of the page its place in the hero is its place on the screen
+function box0(el) { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }
+
+/* ---------- where the school swims ---------- */
+function idleMill() {
+  const { W, H, small, console: c } = geo;
+  if (small) { const t = geo.title[1]; return { cx: W / 2, cy: 56 + (t - 56) * 0.47, rx: W * 0.37, ry: (t - 56) * 0.27, rz: 130, thick: 1.15, size: 1 }; }
+  const ry = Math.min(H * 0.37, innerHeight * 0.39), near = listening ? 0.9 : 1;
+  const cy = clamp((c[1] + c[3]) / 2 + 8, ry + 30, H - ry - 46);
+  return { cx: W / 2, cy, rx: Math.min((W / 2 - 30) / 1.27, Math.max(W * 0.4, (c[2] - c[0]) * 0.62)) * near, ry: ry * near, rz: 330, speed: listening ? 1.35 : 1 };
+}
+function pageMills() {
+  const { small, W } = geo, li = $$('.page', pagesEl);
+  return li.map((el, i) => {
+    const b = box(el), w = b[2] - b[0], h = b[3] - b[1], cy = (b[1] + b[3]) / 2 + lift.c;
+    // on a phone the pages are stacked: each group turns at the right edge of its own
+    if (small) return el.matches('.is-old.is-read') ? { cx: W + 160, cy: cy - lift.f, rx: 60, ry: 30, rz: 60, size: 0.6, speed: 2 }
+      : { cx: b[2] + 8, cy: cy - lift.f, rx: 40, ry: h / 2 + 4, rz: 70, thick: 0.8, size: 0.6, speed: 1.1, dir: i % 2 ? 1 : -1 };
+    const gap = li.length > 1 ? (box(li[1])[0] - b[2]) || 60 : 120;
+    if (el.matches('.is-old.is-read')) return { cx: (b[0] + b[2]) / 2, cy: geo.H + 190, rx: w * 0.8, ry: 60, rz: 120, size: 0.6, speed: 2 };
+    return { cx: (b[0] + b[2]) / 2, cy: cy + 4, rx: w / 2 + clamp(gap * 0.5, 26, 74), ry: h / 2 + 52, rz: 190, z: -40, thick: 0.62, size: clamp(w / 400, 0.56, 0.8), speed: 1.25, sq: 0.62 };
+  });
+}
+function replyMill() {
+  const { W, H, small, console: c } = geo, b = replyBox(), w = b[2] - b[0];
+  if (small) return { cx: W / 2, cy: b[3] + lift.c + 74, rx: W * 0.42, ry: 30, rz: 110, thick: 1.1, size: 0.92 };
+  // the near side passes under the last line, the far side behind the question
+  const low = Math.max(b[3] + lift.c + 74, H - 66), high = (c[1] + c[3]) / 2 + lift.c + 30, ry = (low - high) / 2;
+  return { cx: W / 2, cy: (low + high) / 2, rx: Math.min((W / 2 - 30) / 1.2, w / 2 + clamp(W * 0.115, 90, 230)), ry, rz: 250, thick: 0.7, size: 0.86, sq: 0.78 };
+}
+
+function aim(opts) {
+  if (!school || !geo) return;
+  if (stage === 'pages') return school.set(pageMills(), opts);
+  school.set([{ dir: -1, ...(stage === 'reply' ? replyMill() : idleMill()) }], opts);
+}
+function layout(opts) {
+  if (!cssOn()) return;
+  measure();
   if (!school) return;
-  const W = hb.width, H = hb.height;
-  const ask = $('.ask').getBoundingClientRect();
-  const form = consoleEl;
-  if (gathered) {
-    // resserré autour de la réponse
-    // un anneau fin qui fait le tour de la réponse : il passe sous le bord bas de la console (où le verre
-    // le plie), longe la réponse sur ses côtés et se referme sous le lien de suite
-    const a = workEl.getBoundingClientRect();
-    const nb = nextEl.getBoundingClientRect();
-    const bottom = Math.max(a.bottom, nb.bottom) - hb.top;
-    const topY = a.top - hb.top;
-    const cy = (topY + bottom) / 2;
-    const half = (bottom - topY) / 2;
-    // au téléphone, pas de marge sur les côtés : le banc se reforme en bande juste sous la réponse
-    if (phone.matches) school.orbit(W / 2, bottom + 62, W * 0.4, 30);
-    else school.orbit(a.left - hb.left + a.width / 2, cy, Math.min(W * 0.47, a.width / 2 + 120), half + 40);
-    school.tighten(1);
-  } else {
-    if (phone.matches) {
-      // l'étang du téléphone : au-dessus du titre
-      const t = $('#titre').getBoundingClientRect().top - hb.top;
-      school.orbit(W / 2, t * 0.56, W * 0.42, Math.max(56, t * 0.3));
-    } else {
-      // l'anneau tient entier dans l'écran, centré sur la question
-      const f = form.getBoundingClientRect();
-      const ry = Math.min(H * 0.36, innerHeight * 0.38);
-      const cy = clamp(f.top - hb.top + f.height / 2, ry + 40, H - ry - 40);
-      // le poisson le plus au large (rayon × 1,26) reste à 40 px du bord : pas de tapis écrasé contre le cadre
-      school.orbit(ask.left - hb.left + ask.width / 2, cy, Math.min((W / 2 - 40) / 1.26, Math.max(W * 0.36, ask.width * 0.62)), ry);
-    }
-    school.tighten(0);
-  }
+  school.resize(geo.W, geo.H);
+  school.st.foot = asked() ? 40 : phone.matches ? 30 : 90;
+  school.st.rects = calm();
+  aim(opts);
 }
 
-// boucle plafonnée à 60 images/s, arrêtée hors écran et onglet caché
-let last = 0, raf = 0;
+/* ---------- the loop: every frame the screen can show, stopped off screen, in a hidden tab and on pause ---------- */
+let last = 0, raf = 0, nextWave = 0, side = 0;
 function loop(now) {
   raf = 0;
   if (!running || paused || !visible || document.hidden) { last = 0; return; }
   raf = requestAnimationFrame(loop);
   if (!last) { last = now; return; }
-  const dt = now - last;
-  if (dt < 1000 / 60 - 2) return;
+  const dt = Math.min(now - last, 40) / 1000;
   last = now;
-  school.step(Math.min(dt, 34) / 1000);
+  school.step(dt);
   school.render();
+  // now and then a turn runs through the school, from one side to the other
+  if (school.st.t > nextWave && !school.st.entry && stage !== 'pages') {
+    if (nextWave) { side ^= 1; school.wave(side ? geo.W : 0, geo.H * 0.62, { speed: geo.W * 0.62 }); }
+    nextWave = school.st.t + 6.5 + 2.5 * ((school.st.t * 7.3) % 1);
+  }
 }
-function wake() { if (school && running && !paused && visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); }
+let raised = false;                             // nothing is drawn before the entrance: under the curtain the water stays empty
+function wake() { if (school && raised && running && !paused && visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); }
 
-if (school) {
+let listening = false;
+function wire() {
+  let wide = hero.clientWidth;
+  // a new width: other line breaks, so the marked lines and the height of the answer are measured again
+  const refit = () => { makeRoom(); if (stage === 'pages') for (const p of $$('.page-text', pagesEl)) highlight(p, p.querySelector('mark'), 0); };
   new ResizeObserver(() => {
-    if (!cssOn()) return;
-    layout();
-    if (!running || paused) school.render();
+    if (!cssOn() || !begun) return;
+    if (asked() && hero.clientWidth !== wide) requestAnimationFrame(refit);
+    wide = hero.clientWidth;
+    layout({ rate: 6 });
+    if (!running || paused) still();
   }).observe(hero);
-  // la zone de travail grandit pendant que la réponse s'écrit : les zones calmes la suivent
-  let zoneRaf = 0;
-  const zonesNow = () => { zoneRaf = 0; const { rects, avoid } = heroRects(); school.st.rects = rects.slice(0, 8); school.st.avoid = avoid; };
-  const zonesSoon = () => { if (!zoneRaf) zoneRaf = requestAnimationFrame(zonesNow); };
-  new ResizeObserver(zonesSoon).observe(workEl);
-  new MutationObserver(zonesSoon).observe(workEl, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; wake(); }, { threshold: 0 }).observe(hero);
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; pauseShown('hero', es[0].intersectionRatio > 0.3); wake(); }, { threshold: [0, 0.3] }).observe(hero);
   document.addEventListener('visibilitychange', wake);
-  const go = () => {
-    // sans mise en page, le banc naîtrait et s'installerait au mauvais endroit : on attend la feuille de style
-    if (!cssOn()) { addEventListener('load', go, { once: true }); return; }
-    layout();
-    school.warm(params.has('fige') ? P('fige', 8) : isReduced() ? 16 : 8);
-    school.render();
-    wake();
-  };
-  // l'atlas des caractères dépend de la police mono : on l'attend (au plus 1,2 s)
-  Promise.race([document.fonts.load('500 20px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 1200))]).then(go, go);
-  // le banc écoute : au survol et pendant que vous écrivez, il se resserre autour de la console
+  // the school listens: under the pointer and while you write, it closes in on the question
   let hovering = false;
-  const listen = () => school.listen(hovering || consoleEl.contains(document.activeElement) || params.has('ecoute'));
+  const listen = () => {
+    const v = hovering || document.activeElement === input;
+    if (v === listening) return;
+    listening = v;
+    if (stage === 'idle' && geo) aim({ rate: 1.6 });
+  };
   consoleEl.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; listen(); } });
   consoleEl.addEventListener('pointerleave', () => { hovering = false; listen(); });
   consoleEl.addEventListener('focusin', listen);
   consoleEl.addEventListener('focusout', () => setTimeout(listen, 0));
-  listen();
+  // the characters are set in JetBrains Mono: drawn again when the font is there
+  whenMono(() => { school.font(); if (begun && (!running || paused)) school.render(); });
+  school.back = () => { if (!running || paused) still(); };
+}
+// one still image, once the programs are compiled
+function still(sec = 0) {
+  if (!school) return;
+  school.snap();
+  if (sec) school.settle(sec);
+  (function draw(n) { if (!school.render() && n < 200) setTimeout(draw, 30, n + 1); })(0);
 }
 
-// banc d'essai : pas à pas, image par image, et mesure du temps de calcul
-if (params.has('shot') && school) {
-  window.__banc = {
-    school,
-    stop() { running = false; },
-    tick(dt) { school.step(dt); school.render(); },
-    bench(n) {
-      const gl = canvas.getContext('webgl2');
-      const t = [];
-      for (let i = 0; i < n; i++) {
-        const a = performance.now();
-        school.step(1 / 60); school.render(); gl.finish();
-        t.push(performance.now() - a);
-      }
-      t.sort((x, y) => x - y);
-      return { median: t[n >> 1], p95: t[Math.floor(n * 0.95)], max: t[n - 1] };
-    },
-    frame() { return canvas.toDataURL('image/png'); },
-    ask: (i) => ask(i, true),
+// the opening waits for the portfolio's curtain when there is one (same exchange as the other landings)
+let begun = false;
+function cue(go) {
+  if (parent === window) { go(); return; }
+  let held = false, ended = false;
+  const done = () => { if (ended) return; ended = true; removeEventListener('message', on); go(); };
+  function on(e) {
+    const k = e.source === parent && e.data && e.data.type;
+    if (k === 'portfolio:hold' && !held) { held = true; setTimeout(done, 4000); } else if (k === 'portfolio:reveal') done();
+  }
+  addEventListener('message', on);
+  try { parent.postMessage({ type: 'landing:hello' }, '*'); } catch (e) { done(); }
+  setTimeout(() => { if (!held) done(); }, 150);
+}
+// the first demonstration needs layers and type sizes the page has not painted yet: they are painted once before the
+// entrance, at an opacity no one can see, so its first pages open without a held frame
+let rehearsed = false;
+function rehearse() {
+  if (stage !== 'idle' || workEl.classList.contains('is-warm')) { rehearsed = true; return; }
+  workEl.setAttribute('aria-hidden', 'true');
+  build(Q[2]);
+  workEl.classList.add('is-warm');
+  for (const p of $$('.page-text', pagesEl)) highlight(p, p.querySelector('mark'), 700);
+  const end = () => {
+    if (rehearsed) return;
+    rehearsed = true;
+    if (stage === 'idle') for (const e of [pagesEl, answerEl, readsEl, nowEl]) e.textContent = '';
+    workEl.classList.remove('is-warm'); workEl.removeAttribute('aria-hidden');
   };
+  let n = 0;
+  (function frame() { if (++n > 3) end(); else requestAnimationFrame(frame); })();
+  setTimeout(end, 400);
+}
+function begin() {
+  if (!cssOn()) { addEventListener('load', begin, { once: true }); return; }
+  begun = true;
+  try { school = makeSchool(); } catch (e) { console.warn('banc', e); }
+  if (!school) { canvas.remove(); pauseBtn.hidden = true; layout(); return; }
+  wire();
+  layout({ now: true });
+  school.seat();
+  if (!running) { raised = true; still(2); return; }
+  // the two other schools open WebGL now, while nothing moves: opening it later would hold a scroll
+  setTimeout(() => splitScene?.warm(), 0); setTimeout(footSea.warm, 0); setTimeout(rehearse, 0);
+  if (root.classList.contains('is-twin') || scrollY > innerHeight * 0.5) { raised = true; school.settle(1); wake(); auto(); return; }
+  (function go(n) {
+    // compiled off the main thread where the browser can: the page is already readable meanwhile
+    if ((!school.prepare() || !rehearsed) && n < 300) { setTimeout(go, 16, n + 1); return; }
+    cue(() => { raised = true; school.enter(P('entree', 1.5)); wake(); auto(); });
+  })(0);
 }
 
-// la pause se range quand elle passerait sous la barre de verre
-// (au téléphone, la barre est en bas : rien à ranger)
-new IntersectionObserver((es) => { pauseBtn.classList.toggle('is-tucked', !phone.matches && !es[0].isIntersecting && es[0].boundingClientRect.top < 120); },
-  { rootMargin: '-76px 0px 0px 0px', threshold: 1 }).observe(pauseBtn);
-// une seule pause pour toute la page : celle du hero et celle du recoupement se répondent
-const pauseFns = [];
+// a single pause for the whole page: it sits in the section whose school is on screen, so it never covers another text
+const pauseFns = [], schools = new Set(), PAUSE_IN = { hero, split: $('.split'), foot: $('.foot') };
+function pauseShown(name, on) {
+  if (on) schools.add(name); else schools.delete(name);
+  const [first] = schools;
+  if (first && !PAUSE_IN[first].contains(pauseBtn)) PAUSE_IN[first].append(pauseBtn);
+}
 function setPaused(v) {
   paused = v;
   pauseBtn.setAttribute('aria-pressed', String(paused));
@@ -482,11 +582,14 @@ function setPaused(v) {
   wake();
   pauseFns.forEach((fn) => fn(paused));
 }
-pauseBtn.addEventListener('click', () => setPaused(!paused));
-if (isReduced() || !school) pauseBtn.hidden = true;
-RMQ.addEventListener('change', () => { running = !isReduced(); pauseBtn.hidden = !running || !school; wake(); });
+pauseBtn.addEventListener('click', () => {
+  stopAuto(); setPaused(!paused);
+  if (paused && asked() && !workEl.classList.contains('is-done')) { run++; finish(current0); }       // nothing goes on moving: the whole answer, at once
+});
+if (isReduced()) pauseBtn.hidden = true;
+RMQ.addEventListener('change', () => { running = !isReduced(); pauseBtn.hidden = !running || !school; if (running) wake(); else { run++; if (asked()) finish(current0); else still(1); } });
 
-// ----- le bouton d'envoi : vide, prêt, au travail
+// ----- the send button: empty, ready, at work
 function setBusy(on) {
   send.classList.toggle('is-busy', on);
   send.setAttribute('aria-label', on ? T.busyLabel : T.sendLabel);
@@ -494,308 +597,428 @@ function setBusy(on) {
 }
 function syncSend() { send.dataset.empty = String(!input.value.trim()); }
 
-// ----- écriture
-const wait = (ms, tok) => new Promise((res, rej) => setTimeout(() => (tok === run ? res() : rej('stop')), ms));
-const caret = () => { const c = document.createElement('span'); c.className = 'caret'; c.setAttribute('aria-hidden', 'true'); return c; };
-
+const wait = (ms, tok) => new Promise((res, rej) => setTimeout(() => (tok === run ? res() : rej('stop')), Math.max(0, ms)));
 function fit() { input.style.height = 'auto'; input.style.height = `${input.scrollHeight}px`; }
 function setQ(v) { input.value = v; fit(); syncSend(); }
-// la question s'écrit dans un champ déjà à sa hauteur finale : rien ne bouge en dessous
-async function typeField(text, tok) {
+// the question writes itself in a field that already has its final height: nothing moves under it
+function typeField(text, ms, tok) {
   setQ(text);
   const hgt = input.style.height;
   form.classList.add('is-typing');
-  input.value = '';
-  for (let i = 1; i <= text.length; i++) {
-    input.value = text.slice(0, i);
-    input.style.height = hgt;
-    await wait(text[i - 1] === ' ' ? 16 : 26, tok);
-  }
-  syncSend();
-  form.classList.remove('is-typing');
-}
-function note(text) {
-  nowEl.textContent = text; nowEl.classList.add('is-note');
-  workEl.classList.add('is-on');
-}
-function clearWork() {
-  nowEl.textContent = ''; nowEl.classList.remove('is-note');
-  answerEl.textContent = ''; readsEl.textContent = '';
-  nextEl.classList.remove('is-on');
-  workEl.classList.remove('is-on');
-  setBusy(false);
+  input.value = ''; input.style.height = hgt;
+  const t0 = performance.now();
+  return new Promise((res, rej) => {
+    (function key(now) {
+      if (tok !== run) { form.classList.remove('is-typing'); rej('stop'); return; }
+      const p = clamp((now - t0) / ms, 0, 1), n = Math.round(p * text.length);   // a frame can carry a time from before the start
+      if (input.value.length !== n) { input.value = text.slice(0, n); input.style.height = hgt; }
+      if (p < 1) requestAnimationFrame(key); else { form.classList.remove('is-typing'); syncSend(); res(); }
+    })(t0);
+  });
 }
 
-// un texte en caractères invisibles, chacun à sa place définitive
-function charSpans(parent, text) {
-  const out = [];
-  for (const ch of text) {
-    const sp = document.createElement('span');
-    sp.className = 'c'; sp.textContent = ch;
-    parent.append(sp); out.push(sp);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+// a passage is marked by one band per line, under the words, drawn at the speed of a pen: only transforms move
+function highlight(p, mk, ms) {
+  p.querySelectorAll('.hl').forEach((e) => e.remove());
+  const b = p.getBoundingClientRect(), lines = [];
+  for (const r of mk.getClientRects()) {
+    const l = lines[lines.length - 1];
+    if (l && Math.abs(l.top - r.top) < 4) l.right = r.right; else if (r.width > 1) lines.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
   }
-  return out;
+  const sum = lines.reduce((a, l) => a + l.right - l.left, 0) || 1;
+  let s = 0;
+  p.classList.add('has-hl');
+  p.append(...lines.map((l) => {
+    const e = el('span', 'hl'), d = (ms * (l.right - l.left)) / sum;
+    e.style.cssText = `left:${l.left - b.left}px;top:${l.top - b.top}px;width:${l.right - l.left}px;height:${l.bottom - l.top}px;--d:${Math.round(d)}ms;--s:${Math.round(s)}ms`;
+    s += d;
+    return e;
+  }));
 }
 function refLink(n) {
-  const a = document.createElement('a');
-  a.className = 'ref ref--link w'; a.href = `#src-${n}`; a.textContent = String(n);
+  const a = el('a', 'ref ref--link w', String(n));
+  a.href = `#src-${n}`;
   a.setAttribute('aria-label', T.source(n));
   const li = () => document.getElementById(`src-${n}`);
   for (const [ev, on] of [['mouseenter', 1], ['mouseleave', 0], ['focus', 1], ['blur', 0]]) a.addEventListener(ev, () => li()?.classList.toggle('lit', !!on));
   a.addEventListener('click', (e) => { e.preventDefault(); li()?.scrollIntoView({ block: 'nearest', behavior: isReduced() ? 'auto' : 'smooth' }); });
   return a;
 }
-// le bilan de la lecture, en chiffres comme une ligne de journal : « 4 pages lues, 3 retenues. »
 const tally = (item) => T.tally(item.reads.length, item.reads.filter((r) => !r.off).length);
-// pose toute la réponse, invisible : la hauteur finale est réservée dès le clic
+
+// { } holds the found fact. The box .fact keeps its place in the line, .f is what moves
+const plain = (t) => tie(t.replace(/[{}]/g, ''));
+function factEl(text, cls) { const e = el('span', cls); e.append(el('span', 'f', text)); return e; }
+// on its page the fact already carries its number on its right, as in the sentence: the pair flies as it will land
+function verdict(line, cell) {
+  const [, fact, after] = /^\{(.+?)\} (.*)$/.exec(line) || [], found = el('span', 'found'), e = el('span', 't');
+  if (!fact) { e.textContent = tie(line); return [cell, e]; }
+  cell.setAttribute('aria-hidden', 'true');
+  found.append(factEl(fact, 'fact'), cell);
+  e.append(found, ' ', tie(after));
+  return [e];
+}
+// the pages and the whole answer are laid out at once, out of sight: every place is final before anything plays
 function build(item) {
-  clearWork();
-  workEl.classList.add('is-on');
-  const reads = [];
+  for (const e of [pagesEl, answerEl, readsEl]) e.textContent = '';
+  nowEl.classList.remove('is-note'); nowEl.textContent = tally(item);
+  pagesEl.style.setProperty('--n', item.reads.length);
   let n = 0;
-  for (const r of item.reads) {
-    const li = document.createElement('li');
-    if (r.off) li.className = 'off'; else li.id = `src-${++n}`;
-    const num = document.createElement('span');
-    num.className = r.off ? 'ref ref--off w' : 'ref w';
-    num.setAttribute('aria-hidden', 'true');
-    num.textContent = r.off ? '×' : String(n);
-    const txt = document.createElement('span'); txt.className = 't';
-    li.append(num, txt);
-    readsEl.append(li);
-    reads.push({ li, num, chars: charSpans(txt, tie(r.line)), r });
-  }
-  const sentences = [];
-  item.answer.forEach(([sentence, refs], i) => {
-    const t = (i ? ' ' : '') + tie(sentence);
-    const cut = t.lastIndexOf(' ');
-    const words = [];
-    for (const w of t.slice(0, cut + 1).split(/(?<= )/)) {
-      const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w;
-      answerEl.append(sp); words.push(sp);
-    }
-    const tail = document.createElement('span'); tail.className = 'nw';
-    const lastW = t.slice(cut + 1), dot = lastW.endsWith('.') ? '.' : '';
-    const lw = document.createElement('span'); lw.className = 'w'; lw.textContent = dot ? lastW.slice(0, -1) : lastW;
-    tail.append(lw); words.push(lw);
-    const refEls = refs.map((k) => { const a = refLink(k); tail.append(a); return a; });
-    const dotEl = document.createElement('span'); dotEl.className = 'w'; dotEl.textContent = dot;
-    tail.append(dotEl);
-    answerEl.append(tail);
-    sentences.push({ words, refEls, dotEl });
+  const pages = item.reads.map((r, i) => {
+    const num = r.off ? '×' : String(++n), li = el('li', r.off ? 'page is-old' : 'page');
+    li.style.setProperty('--i', i);
+    li.append(el('p', 'page-url', r.url));
+    if (r.page) {
+      const [before, mark, after] = r.page.text, p = el('p', 'page-text');
+      p.lang = r.page.lang;
+      p.append(before, el('mark', '', mark), after);
+      li.append(p);
+    } else li.append(el('p', 'page-stamp', r.stamp));
+    const cell = el('span', r.off ? 'ref ref--off' : 'ref', num), end = el('p', 'page-end');
+    end.append(...verdict(r.line, cell));
+    li.append(end);
+    pagesEl.append(li);
+    // the same line, for the list under the answer
+    const row = el('li', r.off ? 'off' : ''); if (!r.off) row.id = `src-${n}`;
+    const c2 = el('span', r.off ? 'ref ref--off' : 'ref', num); c2.setAttribute('aria-hidden', 'true');
+    row.append(c2, el('span', 't', plain(r.line)));
+    readsEl.append(row);
+    return { li, cell, fact: $('.fact', end), row, r };
   });
-  return { reads, sentences };
+  const kept = pages.filter((p) => !p.r.off);
+  const sentences = item.answer.map(([sentence, refs], i) => {
+    const t = (i ? ' ' : '') + tie(sentence), cut = t.lastIndexOf(' '), words = [];
+    let fact = null;
+    const word = (w, into) => {
+      const m = /^\{(.+)\}(.*)$/.exec(w);
+      if (!m) { const sp = el('span', 'w', w); into.append(sp); words.push(sp); return; }
+      fact = factEl(m[1], 'w fact');
+      const nw = el('span', 'nw'), rest = el('span', 'w', m[2]);      // its comma stays with it
+      nw.append(fact, rest); into.append(nw); words.push(fact, rest);
+    };
+    for (const w of t.slice(0, cut + 1).split(/(?<= )/)) word(w, answerEl);
+    const tail = el('span', 'nw'), lastW = t.slice(cut + 1), dot = lastW.endsWith('.') ? '.' : '';
+    word(dot ? lastW.slice(0, -1) : lastW, tail);
+    const refEls = refs.map((k) => { const a = refLink(k); tail.append(a); return { a, page: kept[k - 1] }; });
+    const dotEl = el('span', 'w', dot); tail.append(dotEl);
+    answerEl.append(tail);
+    return { words, fact, refEls, dotEl };
+  });
+  return { pages, sentences };
 }
-// pose l'état final, tout visible
-function settle(item) {
-  const { reads, sentences } = build(item);
-  for (const x of reads) { x.num.classList.add('on'); x.chars.forEach((c) => c.classList.add('on')); }
-  for (const s of sentences) { s.words.forEach((w) => w.classList.add('on')); s.refEls.forEach((r) => r.classList.add('on')); s.dotEl.classList.add('on'); }
-  nowEl.textContent = tally(item);
-  nextEl.classList.add('is-on');
+function show(name) {
+  stage = name;
+  workEl.classList.remove('is-warm'); workEl.removeAttribute('aria-hidden');
+  hero.classList.toggle('is-asked', asked());
+  workEl.classList.toggle('is-on', name !== 'idle');
+  workEl.classList.toggle('is-pages', name === 'pages');
+  workEl.classList.toggle('is-reply', name === 'reply' || name === 'note');
+  if (name !== 'reply') workEl.classList.remove('is-done');
+  makeRoom();
+  tabBar();
 }
-// le curseur : un filet posé sur le dernier caractère écrit (aucune place prise dans la ligne)
-let caretEl = null;
-function caretOn(el) { if (caretEl) caretEl.classList.remove('caret-on'); caretEl = el; if (el) el.classList.add('caret-on'); }
-async function revealChars(chars, perChar, tok) {
-  for (const ch of chars) {
-    ch.classList.add('on'); caretOn(ch);
-    const t = ch.textContent;
-    await wait(perChar * (t === ' ' ? 0.6 : 1) + (t === ',' || t === '.' ? perChar * 3 : 0), tok);
+// on a phone the answer can be longer than the screen: the hero makes room for it, below what is seen
+function makeRoom() {
+  hero.style.minHeight = '';
+  if (asked()) {
+    measure();
+    const need = Math.ceil(geo.console[3] + lift.c + Math.max(pagesEl.offsetHeight, replyBox()[3] - box(workEl)[1] + (phone.matches ? 190 : 116)));
+    if (need > hero.clientHeight + 1) hero.style.minHeight = `${need}px`;
   }
-  caretOn(null);
-}
-async function typeNow(text, perChar, tok) {
-  nowEl.textContent = '';
-  for (let i = 1; i <= text.length; i++) { nowEl.textContent = text.slice(0, i); await wait(perChar, tok); }
 }
 
-// un seul défilement, au départ : la zone de travail entière tient dans l'écran (au-dessus des onglets
-// au téléphone) ; au bureau, le titre est soit entier, soit hors de vue, jamais coupé par la barre
-function revealOnce() {
-  const w = workEl.getBoundingClientRect();
-  const barB = phone.matches ? 0 : top.querySelector('.bar').getBoundingClientRect().bottom;
-  const floor = phone.matches ? innerHeight - 100 : innerHeight - 28;
-  let need = w.bottom + (phone.matches ? 130 : 0) - floor;
-  if (need <= 4) return;
-  if (!phone.matches) {
-    const t = $('#titre').getBoundingClientRect();
-    if (t.top - need < barB + 8 && t.bottom - need > barB) need = t.bottom + 12 - barB;
-    need = Math.min(need, consoleEl.getBoundingClientRect().top - barB - 16);
-  } else need = Math.min(need, w.top - 16);
-  if (need > 4) scrollBy({ top: need, behavior: isReduced() ? 'auto' : 'smooth' });
+// What a page has found leaves it, its highlight and its number with it, and takes its place in the sentence: along the
+// foot of the answer first, then up into its line, so it never crosses a word. `from` is a box in hero px, `k` the size
+// it starts at, `low` how long it stays down, `dock` where it stops when that is not its own place
+const trip = (from, home) => clamp(620 + Math.hypot(from[0] - home[0], from[1] - home[1]) * 0.34, 680, 940);
+function fly(node, from, home, k, delay, duration, low, dock = [0, 0]) {
+  const dx = from[0] - home[0] - dock[0], dy = (from[1] + from[3] - home[1] - home[3]) / 2 - dock[1], steps = 28, frames = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, e = t < 0.42 ? 0.42 * Math.pow(t / 0.42, 2.6) : 1 - 0.58 * Math.pow((1 - t) / 0.58, 3.4), q = 1 - e;
+    const x = dock[0] + dx * (q * q + 0.3 * q * e), y = dock[1] + dy * (q * q + low * q * e);
+    frames.push({ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(1 + (k - 1) * q).toFixed(4)})` });
+  }
+  return node.animate(frames, { duration, delay, fill: dock[0] || dock[1] ? 'both' : 'backwards' });
 }
+const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
 
-async function ask(idx, fromExample) {
-  const tok = ++run;
-  const item = Q[idx];
+// the final state, all at once
+let current0 = null;
+function finish(item) {
+  if (!item) return;
+  current0 = item;
+  build(item);
+  form.classList.remove('is-typing'); setQ(item.q); setBusy(false);
+  for (const w of $$('.w', answerEl)) w.classList.add('on');
+  show('reply'); workEl.classList.add('is-done');
+  layout({ rate: 3 });
+  if (!school) return;
+  regroup();
+  if (!running || paused) { school.set(school.mills.map((m) => ({ ...m.to, dir: m.dir })), { now: true }); still(1.5); }
+}
+// everyone in one school again
+function regroup() { for (const f of school.fish) { f.g = 0; f.dimTo = 1; } school.seat(); }
+
+const top0 = () => { if (scrollY > 2) scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); };
+async function ask(idx, typed) {
+  const tok = ++run, item = Q[idx], again = asked();
+  current0 = item;
   exampleBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.q) === idx)));
-  if (isReduced() || !school || paused) {
-    setQ(item.q);
-    settle(item);
-    if (school) { gathered = true; layout(); school.all(); school.warm(10); school.render(); }
-    revealOnce();
-    return;
-  }
+  top0();
+  if (isReduced() || !school || paused) { finish(item); return; }
   try {
-    const { reads, sentences } = build(item);
     setBusy(true);
-    gathered = false; layout();
-    if (fromExample) await typeField(item.q, tok); else fit();
-    revealOnce();
-    await wait(160, tok);
-    // les agents partent : le banc s'ouvre d'un coup, comme devant un prédateur
-    school.leave();
-    await wait(700, tok);
-    const per = Math.ceil(school.fish.length / reads.filter((x) => !x.r.off).length / 2);
-    for (const x of reads) {
-      await typeNow(T.reading(x.r.url), 11, tok);
-      await wait(x.r.off ? 420 : 300, tok);
-      x.num.classList.add('on');
-      if (!x.r.off) school.back(per);
-      await revealChars(x.chars, 9, tok);
-      await wait(160, tok);
+    if (again) { workEl.classList.add('is-leaving'); await wait(220, tok); }
+    const { pages, sentences } = build(item);
+    setQ(item.q);                                    // the field takes its height before anything is measured
+    workEl.classList.remove('is-leaving', 'is-reading');
+    show('pages');
+    for (const p of $$('.page-text', pagesEl)) highlight(p, p.querySelector('mark'), 700);
+    const t0 = performance.now(), at = (ms) => wait(t0 + ms - performance.now(), tok);
+    if (!typed) typeField(item.q, 560, tok).catch(() => {});
+    // the school turns as one, then splits: from left to right, one group per page
+    school.wave(geo.W / 2, geo.console[1], { speed: 1700, amp: 1.1, len: 0.6 });
+    await at(again ? 60 : 300);
+    layout({ rate: 5 });
+    {
+      const order = [...school.fish].sort((a, b) => a.x - b.x), k = pages.length;
+      order.forEach((f, i) => { f.g = Math.min(k - 1, Math.floor(i * k / order.length)); f.dimTo = 1; });
+      school.seat(); school.rush(1);
     }
-    await typeNow(tally(item), 14, tok);
-    // la réponse s'écrit mot à mot, le banc revient et se resserre autour d'elle
-    gathered = true; layout(); school.all();
-    for (const st of sentences) {
-      for (const w of st.words) { w.classList.add('on'); caretOn(w); await wait(44 + w.textContent.length * 6, tok); }
-      caretOn(null);
-      await wait(70, tok);
-      for (const r of st.refEls) { r.classList.add('on'); await wait(140, tok); }
-      st.dotEl.classList.add('on');
-      await wait(220, tok);
+    workEl.classList.add('is-reading');              // the pages open, their passages are marked (banc.css)
+    // each group gives its verdict; the outdated page loses its readers
+    for (let i = 0; i < pages.length; i++) {
+      await at(2250 + i * 210);
+      pages[i].li.classList.add('is-read');
+      if (pages[i].r.off) { aim({ rate: 1.5 }); school.rush(0.7, i); school.dim(i, 0); }
+      else school.rush(0.25, i);
     }
-    nextEl.classList.add('is-on');
+    await at(4150);
+    // the pages step back, the school closes around the place of the answer. One gesture: each fact leaves its page and
+    // takes its place; the sentence is then written around what was found
+    show('reply');
+    const flights = sentences.flatMap((s) => (s.fact ? s.refEls.map(({ a, page }, n) => ({ s, a, page, n })) : []));
+    const size = flights.length ? fs(flights[0].page.fact) / fs(flights[0].s.fact) : 1;
+    const places = flights.map(({ s, a, page }) => [box(page.fact), box(s.fact), box(page.cell), box(a)]);
+    let landed = 0;
+    flights.forEach(({ s, a, page, n }, i) => {
+      // they leave almost together and land one after the other
+      const [pf, sf, pc, sc] = places[i], ms = trip(pf, sf), delay = Math.max(i * 60, landed + 130 - ms);
+      const low = pf[0] < sf[0] - 40 ? 1.1 : 1.8;           // from the left it rises sooner: it clears the next page
+      landed = s.lands = delay + ms;
+      let f = $('.f', s.fact);
+      if (n) { f = f.cloneNode(true); f.classList.add('f--too'); f.setAttribute('aria-hidden', 'true'); s.fact.append(f); }
+      s.fact.classList.add('on', 'is-held'); a.classList.add('on', 'is-held');
+      page.li.classList.add('is-taken');
+      const fact = fly(f, pf, sf, size, delay, ms, low);
+      // the number stays at the side of its fact; when the sentence goes on, it leads the words to the end of the line
+      const beside = Math.abs(sc[1] - sf[1]) < 20 && sc[0] > sf[2] - 4 && sc[0] < sf[2] + 60;
+      const dock = beside ? [0, 0] : [sf[2] + 0.34 * fs(a) - sc[0], (sf[1] + sf[3] - sc[1] - sc[3]) / 2];
+      const pair = fly(a, pc, sc, fs(page.cell) / fs(a), delay, ms, low, dock);
+      if (!beside) s.lead = (rest) => {
+        // down to its line first, then along it, ahead of the words
+        const d = clamp(rest, 260, 900), path = [];
+        for (let i = 0; i <= 20; i++) { const u = i / 20, q = 1 - u * u * (3 - 2 * u), e = 1 - q; path.push({ transform: `translate(${(dock[0] * (q * q + 1.7 * q * e)).toFixed(1)}px, ${(dock[1] * (q * q * q)).toFixed(1)}px)` }); }
+        a.animate(path, { duration: d });
+        pair.cancel();
+        return performance.now() + d - 80;
+      };
+      // a second page brings the same words: they fall on the first ones, and the mark deepens
+      if (n) fact.onfinish = () => { f.remove(); s.fact.classList.add('is-twice'); };
+    });
+    nowEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: phone.matches ? 440 : 160, fill: 'backwards' });
+    pages.forEach((p, i) => p.row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 760 + i * 90, fill: 'backwards' }));
+    layout({ rate: 3.4 });
+    regroup(); school.rush(0.85, 0);
+    await at(4400);
+    for (const s of sentences) {
+      const beat = (w) => 16 + w.textContent.length * 4.2;
+      let home = 0;
+      for (const [i, w] of s.words.entries()) {
+        if (w === s.fact) {                              // the sentence waits for its fact, then goes on from it
+          await at(4150 + s.lands - 110);
+          if (s.lead) home = s.lead(s.words.slice(i + 1).reduce((t, x) => t + beat(x) + 4, 0));
+        } else { w.classList.add('on'); await wait(beat(w), tok); }
+      }
+      if (home > performance.now()) await wait(home - performance.now(), tok);
+      for (const { a } of s.refEls) a.classList.add('on');
+      s.dotEl.classList.add('on');
+      await wait(150, tok);
+    }
+    workEl.classList.add('is-done');
     setBusy(false);
   } catch (e) {
     if (e !== 'stop') throw e;
   }
 }
+// back to the open question
+function home() {
+  run++;
+  setBusy(false); form.classList.remove('is-typing');
+  exampleBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  if (stage === 'idle') return;
+  show('idle');
+  layout({ rate: 2.6 });
+  if (school) { regroup(); school.rush(0.5); if (!running || paused) still(1.5); }
+}
+function note(text) {
+  home();
+  for (const e of [pagesEl, answerEl, readsEl]) e.textContent = '';
+  nowEl.textContent = text; nowEl.classList.add('is-note');
+  show('note');
+  if (school) { layout({ rate: 3 }); if (!running || paused) still(); }
+}
 
-exampleBtns.forEach((b) => b.addEventListener('click', () => ask(Number(b.dataset.q), true)));
+// ----- one reading by itself, after three quiet seconds, once. The first gesture ends it
+let autoTimer = 0, autoOn = false;
+const GESTURES = ['pointerdown', 'wheel', 'keydown', 'touchstart'];
+function stopAuto(e) {
+  clearTimeout(autoTimer);
+  GESTURES.forEach((n) => removeEventListener(n, stopAuto, true));
+  removeEventListener('scroll', moved);
+  if (!autoOn) return;
+  autoOn = false;
+  if (e && e.target.closest && e.target.closest('.examples, .send')) return;      // this gesture asks something itself
+  if (e && e.target === input) { input.value = ''; fit(); syncSend(); home(); return; }
+  if (asked() && !workEl.classList.contains('is-done')) { run++; finish(current0); }
+}
+function moved() { if (scrollY > 24) stopAuto(); }
+function auto() {
+  if (params.has('sansauto') || asked() || root.classList.contains('is-twin') || !running) return;
+  GESTURES.forEach((n) => addEventListener(n, stopAuto, { capture: true, passive: true }));
+  addEventListener('scroll', moved, { passive: true });
+  const again = () => { autoTimer = setTimeout(play, P('auto', 4500)); };
+  function play() {
+    if (document.hidden || paused || scrollY > 24 || document.activeElement === input || input.value || asked()) { if (!asked() && !input.value) again(); return; }
+    autoOn = true;
+    ask(2).then(() => { autoOn = false; });          // two laws say ten years, an old page says six
+  }
+  again();
+}
+
+exampleBtns.forEach((b) => b.addEventListener('click', () => ask(Number(b.dataset.q))));
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const v = input.value.trim().toLowerCase();
-  if (!v) {
-    run++; clearWork(); calmAgain();
-    note(T.emptyQuestion);
-    input.focus();
-    return;
-  }
+  if (!v) { note(T.emptyQuestion); input.focus(); return; }
   const idx = T.keys.findIndex((ks) => ks.some((k) => v.includes(k)));
-  if (idx >= 0) { ask(idx, false); return; }
-  run++;
-  clearWork(); calmAgain();
-  exampleBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-  note(T.unknownQuestion);
+  if (idx >= 0) ask(idx, true); else note(T.unknownQuestion);
 });
-input.addEventListener('input', () => { if (nowEl.classList.contains('is-note')) { nowEl.textContent = ''; nowEl.classList.remove('is-note'); workEl.classList.remove('is-on'); } fit(); syncSend(); });
+input.addEventListener('input', () => { if (stage === 'note' || (asked() && !input.value)) home(); fit(); syncSend(); });
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
 });
 new ResizeObserver(() => {
   input.placeholder = form.clientWidth < 330 ? T.askShort : T.ask;
-  if (!form.classList.contains('is-typing')) fit();   // pendant la saisie, le champ garde sa hauteur finale
+  if (!form.classList.contains('is-typing')) fit();   // while it is typed the field keeps its final height
 }).observe(form);
 syncSend();
+// the words first. The first WebGL context of a browser takes 200 to 400 ms: a worker opens one from the head of the page
+// (index.html, __gl), so this thread stays free; no worker, no OffscreenCanvas or no answer in 600 ms: it opens here
+requestAnimationFrame(() => setTimeout(() => Promise.resolve(window.__gl).then(begin), 0));
+document.fonts.ready.then(() => { if (begun) layout({ rate: 8 }); });
 
-// le banc reprend sa ronde autour de la question (après une question inconnue ou un champ vide)
-function calmAgain() { if (!school) return; gathered = false; layout(); school.all(); }
-
-// ----- état figé pour les captures : ?etat=reponse&ex=0
-if (params.get('etat') === 'reponse') {
-  const idx = Number(params.get('ex') || 0);
-  setQ(Q[idx].q); settle(Q[idx]); gathered = true;
-  if (school) requestAnimationFrame(() => layout());
-  exampleBtns[idx].setAttribute('aria-pressed', 'true');
-  if (school) requestAnimationFrame(() => { layout(); school.all(); school.warm(8); school.render(); });
-}
+// ----- a set state for the captures: ?etat=reponse&ex=0
+if (params.get('etat') === 'reponse') { const idx = Number(params.get('ex') || 0); exampleBtns[idx].setAttribute('aria-pressed', 'true'); finish(Q[idx]); }
+if (params.has('shot')) window.__banc = { get school() { return school; }, ask, finish, home, stage: () => stage, geo: () => geo, lift };
 
 /* =====================================================================
-   4. La planche des sources : la réponse s'écrit, chaque renvoi ouvre son passage
-   L123‑22 est recopié de Légifrance (vérifié le 2026-10-22). L102 B est cité dans sa version
-   du 1er janvier 2027, reconstituée d'après l'article 36 de la loi 2026-534 (texte définitif,
-   senat.fr/leg/tas25-107.html : « sont conservés pendant un délai de dix ») : à relire sur
-   Légifrance à partir du 1er janvier 2027.
+   4. The sources: the page that was read, on the right. Each cell scrolls it to its passage
+   L123‑22: text checked on 2026-12-26 (three paragraphs, wording in force). L102 B is quoted in its version of
+   January 1, 2027, from article 36 of law 2026-534 (final text, senat.fr/leg/tas25-107.html: « sont conservés pendant
+   un délai de dix »): to be read again on Légifrance from that date.
    ===================================================================== */
 const plateRefs = $$('.plate-answer .ref');
 const srcItems = $$('.src-list li[data-src]');
 const srcBtns = $$('.src-btn');
-const extract = $('.extract');
+const leaf = $('.leaf');
+const leafWindow = $('.leaf-window');
+const leafView = $('.leaf-view');
+const leafStrip = $('#extrait-text');
+const leafFrom = $('#extrait-from');
 const SOURCES = {
   fr: [
     { from: `Code de commerce, article${NB}L123‑22, deuxième alinéa. Texte lu sur Légifrance.`,
-      before: `«${NB}Les documents comptables et `, mark: `les pièces justificatives sont conservés pendant dix${NB}ans`, after: `.${NB}»` },
-    { from: `Livre des procédures fiscales, article${NB}L102${NB}B, version en vigueur au 1er${NB}janvier${NB}2027, extrait.`,
+      head: `Article${NB}L123‑22`,
+      above: 'Les documents comptables sont établis en euros et en langue française.',
+      before: `«${NB}Les documents comptables et `, mark: `les pièces justificatives sont conservés pendant dix${NB}ans`, after: `.${NB}»`,
+      below: 'Les documents comptables relatifs à l’enregistrement des opérations et à l’inventaire sont établis et tenus sans blanc ni altération d’aucune sorte, dans des conditions fixées par décret en Conseil d’État.' },
+    { from: `Livre des procédures fiscales, article${NB}L102${NB}B, modifié par la loi du 25${NB}juin${NB}2026, pour les pièces dont le délai de conservation expire après le 1er${NB}janvier${NB}2027. Extrait.`,
+      head: `Article${NB}L102${NB}B`,
       before: `«${NB}Les livres, registres, documents ou pièces […] `, mark: `sont conservés pendant un délai de dix${NB}ans`, after: ` à compter […] de la date à laquelle les documents ou pièces ont été établis.${NB}»` },
   ],
-  // passages traduits du français : la légende le dit
+  // passages translated from French: the caption says so
   en: [
     { from: `French Commercial Code, article${NB}L123‑22, second paragraph. Légifrance, translated from${NB}French.`,
-      before: '“Accounting records and ', mark: `supporting documents shall be kept for ten${NB}years`, after: '.”' },
-    { from: `French Tax Procedure Code, article${NB}L102${NB}B, version effective January${NB}1, 2027. Excerpt, translated from${NB}French.`,
+      head: `Article${NB}L123‑22`,
+      above: 'Accounting records shall be drawn up in euros and in French.',
+      before: '“Accounting records and ', mark: `supporting documents shall be kept for ten${NB}years`, after: '.”',
+      below: 'Accounting records relating to the recording of transactions and to the inventory shall be drawn up and kept without blanks or alterations of any kind, under conditions set by decree of the Conseil d’État.' },
+    { from: `French Tax Procedure Code, article${NB}L102${NB}B, as amended by the law of June${NB}25, 2026, for records whose retention period ends after January${NB}1, 2027. Excerpt, translated from${NB}French.`,
+      head: `Article${NB}L102${NB}B`,
       before: '“Books, registers, documents, or records […] ', mark: `shall be kept for ten${NB}years`, after: ` from […] the date the documents or records were${NB}issued.”` },
   ],
 }[LANG];
-let readTimers = [];
-
-function openSource(i, animate) {
-  plateRefs.forEach((r, k) => r.setAttribute('aria-pressed', String(k === i)));
+// on the page itself the passage stands without the quotation marks of the citation
+const bare = (t) => t.replace(/^[«“][\s\u00a0]?/, '').replace(/[\s\u00a0]?[»”]$/, '');
+const articles = SOURCES.map((s) => {
+  const art = el('div', 'leaf-art'), p = el('p', 'leaf-hit'), mk = el('mark', '', s.mark);
+  p.append(bare(s.before), mk, bare(s.after));
+  art.append(el('p', 'leaf-head', s.head));
+  if (s.above) art.append(el('p', '', s.above));
+  art.append(p);
+  if (s.below) art.append(el('p', '', s.below));
+  leafStrip.append(art);
+  return { art, p, mk };
+});
+let opened = -1;
+function openSource(i) {
+  opened = i;
+  plateRefs.forEach((r) => r.setAttribute('aria-pressed', String(Number(r.dataset.src) === i)));
   srcBtns.forEach((r) => r.setAttribute('aria-pressed', String(Number(r.dataset.src) === i)));
   srcItems.forEach((li) => li.classList.toggle('is-on', Number(li.dataset.src) === i));
-  readTimers.forEach(clearTimeout); readTimers = [];
-  const src = SOURCES[i];
-  const text = $('#extrait-text');
-  text.textContent = '';
-  text.append(src.before);
-  const mk = document.createElement('mark');
-  const cells = [...src.mark].map((ch) => { const sp = document.createElement('span'); sp.className = 'c'; sp.textContent = ch; mk.append(sp); return sp; });
-  text.append(mk, src.after);
-  $('#extrait-from').textContent = src.from;
-  if (animate && !isReduced()) {
-    // l'agent relit le passage : chaque caractère retenu reçoit sa case, un par un
-    mk.classList.add('is-reading');
-    cells.forEach((c, k) => readTimers.push(setTimeout(() => c.classList.add('on'), 260 + k * 20)));
-  }
+  articles.forEach((a, k) => a.art.classList.toggle('is-open', k === i));
+  leafFrom.textContent = SOURCES[i].from;
+  placeLeaf();
 }
-plateRefs.forEach((r, k) => r.addEventListener('click', () => openSource(k, true)));
-// au téléphone, le passage s'ouvre sous la réponse, souvent sous les onglets ou hors de l'écran :
-// un défilement court l'amène au-dessus des onglets, sans faire sortir le renvoi touché par le haut
-plateRefs.forEach((r) => r.addEventListener('click', () => {
+// the passage comes to the middle of the window; the page never shows past its ends
+function placeLeaf() {
+  const { p } = articles[opened], h = leafWindow.clientHeight, y = p.offsetTop + p.offsetHeight / 2 - h * 0.56;
+  const up = Math.round(clamp(y, 0, Math.max(0, leafStrip.offsetHeight - h)));
+  leafStrip.style.transform = `translateY(${-up}px)`;
+  // whole lines only, at both ends. A fade would do it too, but its first drawing held the scroll for 200 ms
+  let top = 0, end = h;
+  for (const q of $$('p', leafStrip)) {
+    const a = q.offsetTop - up, b = a + q.offsetHeight, line = parseFloat(getComputedStyle(q).lineHeight);
+    if (a < 8 && b > 8) top = Math.min(b, a + Math.ceil((8 - a) / line) * line);
+    if (a < h - 8 && b > h - 8) end = a + Math.floor((h - 8 - a) / line) * line;
+  }
+  leafView.style.clipPath = `inset(${Math.round(top)}px 0 ${Math.round(h - end)}px)`;
+}
+for (const b of [...plateRefs, ...srcBtns]) b.addEventListener('click', () => {
+  openSource(Number(b.dataset.src));
   if (!phone.matches) return;
-  const need = Math.min(extract.getBoundingClientRect().bottom - (innerHeight - 96), r.getBoundingClientRect().top - 16);
-  if (need > 4) scrollBy({ top: need, behavior: isReduced() ? 'auto' : 'smooth' });
-}));
-srcBtns.forEach((r) => r.addEventListener('click', () => openSource(Number(r.dataset.src), true)));
-
-// à l'arrivée de la section, la réponse s'écrit, puis la première source se tire
-const plateAnswer = $('#plate-answer');
+  // on a phone the page is under the answer: brought above the tabs, without losing the cell that was touched
+  const l = leaf.getBoundingClientRect(), t = b.getBoundingClientRect().top;
+  const need = l.top > t ? Math.max(0, Math.min(l.bottom - (innerHeight - 96), t - 16)) : Math.min(0, l.top - 16);
+  if (Math.abs(need) > 4) scrollBy({ top: need, behavior: isReduced() ? 'auto' : 'smooth' });
+});
+openSource(0);
+leaf.classList.add('is-still');
+const markLeaf = () => { articles.forEach((a) => highlight(a.p, a.mk, 560)); placeLeaf(); };
+new ResizeObserver(() => { leaf.classList.add('is-still'); markLeaf(); }).observe(leafWindow);
+document.fonts.ready.then(markLeaf);
 if (!isReduced()) {
-  const chars = [];
-  const walk = (node) => {
-    for (const n of [...node.childNodes]) {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        for (const ch of n.data) { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = ch; frag.append(sp); chars.push(sp); }
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1 && !n.classList.contains('ref')) walk(n);
-      else if (n.nodeType === 1) chars.push(n);
-    }
-  };
-  walk(plateAnswer);
-  plateAnswer.classList.add('is-writing');
-  openSource(0, false);
-  extract.classList.add('is-shut');
-  const io = new IntersectionObserver((es) => {
+  // the passage is marked once, when the page comes into view; its words are there from the start
+  articles[0].art.classList.remove('is-open');
+  new IntersectionObserver((es, io) => {
     if (!es[0].isIntersecting) return;
-    io.disconnect();
-    chars.forEach((c, k) => setTimeout(() => c.classList.add('on'), k * 11));
-    setTimeout(() => { extract.classList.remove('is-shut'); openSource(0, true); }, chars.length * 11 + 200);
-  }, { threshold: 0.4 });
-  io.observe(plateAnswer);
-} else openSource(0, false);
+    io.disconnect(); leaf.classList.remove('is-still');
+    articles[opened].art.classList.add('is-open');
+  }, { threshold: 0.35 }).observe(leaf);
+}
+
 
 /* =====================================================================
    5. Inscription (sans envoi)
@@ -822,11 +1045,12 @@ signup.addEventListener('submit', (e) => {
     return;
   }
   mail.removeAttribute('aria-invalid');
+  signupBtn.style.minWidth = `${signupBtn.offsetWidth}px`;          // the button never changes width
   signupBtn.classList.add('is-busy'); signupBtn.setAttribute('aria-disabled', 'true');
   msg.textContent = '';
   signupTimer = setTimeout(() => {
     signupBtn.classList.remove('is-busy');
-    signupBtn.classList.add('is-done'); $('.btn-txt', signupBtn).textContent = T.signupDone;
+    signupBtn.classList.add('is-done');                              // the message says thank you, once
     signup.classList.add('is-done');
     msg.textContent = T.signupNote;
   }, isReduced() ? 0 : 900);
@@ -837,7 +1061,7 @@ new ResizeObserver(() => {
 mail.addEventListener('input', () => {
   if (signupBtn.classList.contains('is-done')) {
     signupBtn.classList.remove('is-done'); signupBtn.removeAttribute('aria-disabled');
-    $('.btn-txt', signupBtn).textContent = T.signup; signup.classList.remove('is-done'); msg.textContent = '';
+    signup.classList.remove('is-done'); msg.textContent = '';
   }
   if (signup.classList.contains('is-error')) { signup.classList.remove('is-error'); msg.textContent = ''; msg.classList.remove('is-error'); mail.removeAttribute('aria-invalid'); }
 });
@@ -852,149 +1076,69 @@ $$('[data-nowhere]').forEach((a) => a.addEventListener('click', (e) => {
 }));
 
 /* =====================================================================
-   7. Le nom en caractères, au pied de page : la même matière que le banc du hero.
-   Un petit banc traverse le mot ; chaque case s'allume au passage d'un poisson.
+   7. The name, in the matter of the school: the word stands in the water, a small school goes round it, behind the tall
+   letters and in front of the low ones. Created when the footer comes near, stopped off screen
    ===================================================================== */
-const F_RAMP = ['.', ':', '-', '=', '+', '*', '#'];
-const F_EDGE = ['-', '\\', '|', '/'];
-const F_INK = [[167, 176, 186], [78, 98, 118], [15, 21, 28]];
 const foot = $('.foot-word');
-let fc = null;                        // cases du mot
-let footRaf = 0, footStarted = false, footDone = false;
-function footInk(t) {
-  const [a, b, c] = F_INK;
-  const m = (x, y, k) => x.map((v, i) => Math.round(v + (y[i] - v) * k));
-  return t < 0.5 ? m(a, b, t / 0.5) : m(b, c, (t - 0.5) / 0.5);
-}
-function prepFoot() {
-  const r = foot.getBoundingClientRect();
-  if (!r.width) return false;
-  const d = Math.min(window.devicePixelRatio || 1, 2);
-  foot.width = Math.round(r.width * d); foot.height = Math.round(r.height * d);
-  const cssCell = r.width >= 1024 ? 10 : r.width >= 600 ? 9 : 8;
-  const cell = Math.round(cssCell * d);
-  const cols = Math.floor(foot.width / cell), rows = Math.floor(foot.height / cell);
-  // le mot, en masque fin, puis flouté : la case suit la lettre, le caractère suit son épaisseur
-  const m = document.createElement('canvas'); m.width = cols * 4; m.height = rows * 4;
-  const mx = m.getContext('2d', { willReadFrequently: true });
-  mx.fillStyle = '#000'; mx.textBaseline = 'alphabetic'; mx.textAlign = 'center';
-  let fs = m.height * 1.22;
-  mx.font = `400 ${fs}px Manrope, sans-serif`;
-  const tw = mx.measureText('banc').width;
-  if (tw > m.width * 0.97) { fs *= (m.width * 0.97) / tw; mx.font = `400 ${fs}px Manrope, sans-serif`; }
-  mx.fillText('banc', m.width / 2, m.height * 0.9);
-  const bl = document.createElement('canvas'); bl.width = m.width; bl.height = m.height;
-  const bx = bl.getContext('2d', { willReadFrequently: true });
-  bx.filter = `blur(${Math.max(2, fs * 0.03)}px)`; bx.drawImage(m, 0, 0);
-  const px = mx.getImageData(0, 0, m.width, m.height).data, pb = bx.getImageData(0, 0, m.width, m.height).data;
-  const A = new Float32Array(cols * rows), T = new Float32Array(cols * rows);
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    let a = 0, t = 0;
-    for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) { const k = ((j * 4 + v) * m.width + i * 4 + u) * 4 + 3; a += px[k]; t += pb[k]; }
-    A[j * cols + i] = a / (16 * 255); T[j * cols + i] = t / (16 * 255);
+const footSea = (function mountFoot() {
+  let sea = null, tried = false, seen = false, id = 0, before = 0;
+  const live = () => sea && seen && running && !paused && !document.hidden;
+  function frame(now) {
+    id = 0;
+    if (!live()) { before = 0; return; }
+    id = requestAnimationFrame(frame);
+    if (before) { sea.step(Math.min(now - before, 40) / 1000); sea.render(); }
+    before = now;
   }
-  // atlas : chaque caractère en huit encres, dessiné une fois
-  const glyphs = [...F_RAMP, ...F_EDGE], inks = 8;
-  const atlas = document.createElement('canvas'); atlas.width = cell * glyphs.length; atlas.height = cell * inks;
-  const ax = atlas.getContext('2d');
-  ax.textAlign = 'center'; ax.textBaseline = 'middle';
-  ax.font = `500 ${Math.round(cell * 1.08)}px "JetBrains Mono", monospace`;
-  for (let k = 0; k < inks; k++) {
-    ax.fillStyle = `rgb(${footInk(0.22 + 0.6 * k / (inks - 1)).join(',')})`;
-    glyphs.forEach((g, gi) => ax.fillText(g, gi * cell + cell / 2, k * cell + cell * 0.56));
+  const go = () => { if (live() && !id) id = requestAnimationFrame(frame); };
+  function rest() { if (!sea || live()) return; (function draw(n) { if (!sea.render() && n < 200) setTimeout(draw, 30, n + 1); })(0); }
+  function size(first) {
+    const W = foot.clientWidth, H = foot.clientHeight;
+    if (!W) return;
+    sea.resize(W, H); sea.st.foot = 1;
+    const small = W < 601;
+    sea.set([{ dir: -1, cx: W / 2, cy: H * 0.55, rx: W * (small ? 0.44 : 0.43), ry: H * 0.29, rz: small ? 110 : 330, thick: small ? 0.9 : 0.8, speed: 0.95 }], { now: true });
+    if (first) sea.seat();
+    sea.settle(first ? 0.5 : 0);
+    rest();
   }
-  const at = (i, j) => (i < 0 || j < 0 || i >= cols || j >= rows ? 0 : A[j * cols + i]);
-  const cells = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const a = A[j * cols + i];
-    if (a < 0.07) continue;
-    const dens = clamp(a * (0.4 + T[j * cols + i] * 0.85), 0, 1);
-    let g = Math.round(Math.pow(dens, 0.85) * (F_RAMP.length - 1));
-    const gx = at(i + 1, j) - at(i - 1, j), gy = at(i, j + 1) - at(i, j - 1);
-    if (a < 0.72 && Math.hypot(gx, gy) > 0.2) {
-      const ang = Math.atan2(gx, -gy);                 // le trait suit le bord
-      g = F_RAMP.length + (Math.round(((ang / Math.PI * 4) % 4 + 4) % 4) % 4);
-    }
-    const ink = Math.round(clamp(0.15 + dens * 0.8, 0, 1) * (inks - 1));
-    cells.push({ i, j, g, ink, lit: 0 });
+  function warm() {
+    if (tried) return;
+    tried = true;
+    const pad = () => $('.foot-grid').offsetLeft;
+    try {
+      sea = createSchool(foot, {
+        seed: 5, count: (W) => (W >= 1024 ? 92 : W >= 601 ? 64 : 18), size: (W, H) => (W >= 601 ? clamp(H * 0.25, 84, 150) : 70),
+        word: (W, H) => ({ text: 'banc', font: (px) => `600 ${px}px Manrope, "Manrope Repli", sans-serif`, x: pad(), width: W - 2 * pad(), y: H * 0.87 }),
+      });
+    } catch (e) { console.warn('banc, pied', e); }
   }
-  const ox = Math.floor((foot.width - cols * cell) / 2);
-  // le petit banc : des poissons qui traversent dans les deux sens, en ondulant
-  const r0 = rows * 0.12, r1 = rows * 0.95;
-  const fish = Array.from({ length: 9 }, (_, k) => {
-    const dir = k % 2 ? -1 : 1;
-    return { dir, y0: r0 + (r1 - r0) * ((k * 0.618) % 1), amp: rows * (0.08 + 0.1 * ((k * 0.37) % 1)), w: 2.2 + ((k * 0.71) % 1) * 1.6, ph: k * 1.7, delay: k * 0.11, speed: cols / (1.5 + ((k * 0.43) % 1) * 0.6) };
-  });
-  fc = { cells, cols, rows, cell, ox, atlas, glyphs: glyphs.length, fish, start: 0 };
-  return true;
-}
-function drawFoot(now) {
-  if (!fc) return;
-  const x = foot.getContext('2d');
-  const { cells, cell, ox, atlas, cols, rows } = fc;
-  x.clearRect(0, 0, foot.width, foot.height);
-  const t = fc.start ? (now - fc.start) / 1000 : 99;
-  const heads = [];
-  if (t < 99) for (const f of fc.fish) {
-    const tt = t - f.delay;
-    if (tt < 0) continue;
-    const cx = f.dir > 0 ? -4 + tt * f.speed : cols + 4 - tt * f.speed;
-    const cy = f.y0 + f.amp * Math.sin(tt * f.w + f.ph);
-    if (cx < -6 || cx > cols + 6) continue;
-    heads.push([cx, cy, f.dir]);
+  function create() {
+    warm();
+    if (!sea) { foot.remove(); return; }
+    size(true);
+    new ResizeObserver(() => size(false)).observe(foot);
+    whenMono(() => { sea.font(); rest(); });
+    sea.back = rest;
+    go();
   }
-  let left = 0;
-  for (const k of cells) {
-    if (!k.lit) {
-      for (const [hx, hy] of heads) if ((k.i - hx) ** 2 + ((k.j - hy) * 1.25) ** 2 < 5.5) { k.lit = now || 1; break; }
-      if (!k.lit && t > 2.6) k.lit = (now || 1) + (k.i * 7 + k.j * 13) % 380;   // les dernières cases, en fondu
-    }
-    if (!k.lit) { left++; continue; }
-    const age = now ? (now - k.lit) / 280 : 1;
-    if (age < 0) { left++; continue; }
-    x.globalAlpha = Math.min(1, age);
-    if (age < 1) left++;
-    x.drawImage(atlas, k.g * cell, k.ink * cell, cell, cell, ox + k.i * cell, k.j * cell, cell, cell);
-  }
-  // les poissons du petit banc : un trait dans le sens de la nage
-  x.globalAlpha = 1;
-  for (const [hx, hy, dir] of heads) {
-    for (let s2 = 0; s2 < 4; s2++) {
-      const i = Math.round(hx - dir * s2), j = Math.round(hy);
-      if (i < 0 || i >= cols || j < 0 || j >= rows) continue;
-      x.globalAlpha = 1 - s2 * 0.22;
-      x.drawImage(atlas, (s2 ? 2 : 6) * cell, 6 * cell, cell, cell, ox + i * cell, j * cell, cell, cell);
-    }
-  }
-  x.globalAlpha = 1;
-  return left === 0 && t > 2.6;
-}
-function footLoop(now) {
-  footRaf = 0;
-  if (!fc.start) fc.start = now;
-  if (drawFoot(now)) { footDone = true; drawFoot(0); return; }
-  footRaf = requestAnimationFrame(footLoop);
-}
-function footFinal() { if (!fc) return; for (const k of fc.cells) k.lit = 1; fc.start = 0; drawFoot(0); }
-const footIo = new IntersectionObserver((es) => {
-  if (!es[0].isIntersecting || footStarted || !fc) return;
-  footStarted = true; footIo.disconnect();
-  if (isReduced()) { footDone = true; footFinal(); return; }
-  footRaf = requestAnimationFrame(footLoop);
-}, { threshold: 0.4 });
-document.fonts.ready.then(() => {
-  if (prepFoot()) footIo.observe(foot);
-  new ResizeObserver(() => {
-    if (!prepFoot()) return;
-    if (footDone || (footStarted && !footRaf)) { footDone = true; footFinal(); }
-    else if (footStarted) { cancelAnimationFrame(footRaf); footDone = true; footFinal(); }
-  }).observe(foot);
-});
+  const near = new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    document.fonts.load('600 100px Manrope', 'banc').then(create, create);
+  }, { rootMargin: '900px 0px' });
+  Promise.resolve(window.__gl).then(() => near.observe(foot));      // never before the worker has opened WebGL (index.html)
+  new IntersectionObserver((es) => { const r = es[0]; seen = r.isIntersecting; pauseShown('foot', running && r.intersectionRatio > 0.3); go(); }, { threshold: [0, 0.3] }).observe(foot);
+  document.addEventListener('visibilitychange', go);
+  pauseFns.push(go);
+  RMQ.addEventListener('change', () => { go(); rest(); });
+  return { warm };
+})();
 
 /* =====================================================================
    8. Le recoupement : quand les sources se contredisent (banc-split.js)
    ===================================================================== */
-mountSplit({ texts: T, isReduced, cssOn, phone, isPaused: () => paused, setPaused, onPause: (fn) => pauseFns.push(fn) });
+const splitScene = mountSplit({ isReduced, cssOn, isPaused: () => paused, onPause: (fn) => pauseFns.push(fn), onScreen: (v) => pauseShown('split', v) });
 
 // le verre : monté une fois la page posée (les polices changent la taille des pièces)
 monterVerre();

@@ -11,10 +11,20 @@
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="fr" href="fr.html">
 <script src="../../lang.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Host+Grotesk:wght@300..800&display=swap">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/hostgrotesk/v5/co3BmWBnlCJ3U42vbbfdwMjZpFjm.woff2">
+<link rel="preload" as="image" type="image/avif" href="silk.avif" media="(min-width: 901px)">
+<link rel="preload" as="image" type="image/avif" href="silk-s.avif" media="(max-width: 900px)">
 <link rel="stylesheet" href="weft.css">
+<script>
+/* the first screen waits for its typeface, 450 ms at most, so its lines never break twice */
+(function (r) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.fonts) return;
+  r.classList.add('is-early');
+  var go = function () { r.classList.remove('is-early'); };
+  window.weftReady = Promise.race([Promise.all([document.fonts.load('500 70px "Host Grotesk"'), document.fonts.load('400 17px "Host Grotesk"')]), new Promise(function (k) { setTimeout(k, 450); })]).then(go, go);
+})(document.documentElement);
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -37,13 +47,10 @@
   <symbol id="link" viewBox="0 0 20 20"><path d="M8.5 11.5l3-3M7 9.5L5.6 10.9a2.6 2.6 0 0 0 3.6 3.6L10.6 13M13 10.5l1.4-1.4a2.6 2.6 0 0 0-3.6-3.6L9.4 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="cursor" viewBox="0 0 24 24"><path d="M5 3.5l13.5 8.2-6.1 1.3-3.3 5.6z" fill="#f4f1ea" stroke="#0e1110" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-airtable" viewBox="0 0 24 24"><path d="M11.992 1.966c-.434 0-.87.086-1.28.257L1.779 5.917c-.503.208-.49.908.012 1.116l8.982 3.558a3.266 3.266 0 0 0 2.454 0l8.982-3.558c.503-.196.503-.908.012-1.116l-8.957-3.694a3.255 3.255 0 0 0-1.272-.257zM23.4 8.056a.589.589 0 0 0-.222.045l-10.012 3.877a.612.612 0 0 0-.38.564v8.896a.6.6 0 0 0 .821.552L23.62 18.1a.583.583 0 0 0 .38-.551V8.653a.6.6 0 0 0-.6-.596zM.676 8.095a.644.644 0 0 0-.48.19C.086 8.396 0 8.53 0 8.69v8.355c0 .442.515.737.908.54l6.27-3.006.307-.147 2.969-1.436c.466-.22.43-.908-.061-1.092L.883 8.138a.57.57 0 0 0-.207-.044z"/></symbol>
-  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
   <symbol id="i-gmail" viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
   <symbol id="i-googlesheets" viewBox="0 0 24 24"><path d="M11.318 12.545H7.91v-1.909h3.41v1.91zM14.728 0v6h6l-6-6zm1.363 10.636h-3.41v1.91h3.41v-1.91zm0 3.273h-3.41v1.91h3.41v-1.91zM20.727 6.5v15.864c0 .904-.732 1.636-1.636 1.636H4.909a1.636 1.636 0 0 1-1.636-1.636V1.636C3.273.732 4.005 0 4.909 0h9.318v6.5h6.5zm-3.273 2.773H6.545v7.909h10.91v-7.91zm-6.136 4.636H7.91v1.91h3.41v-1.91z"/></symbol>
   <symbol id="i-hubspot" viewBox="0 0 24 24"><path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/></symbol>
   <symbol id="i-intercom" viewBox="0 0 24 24"><path d="M21 0H3C1.343 0 0 1.343 0 3v18c0 1.658 1.343 3 3 3h18c1.658 0 3-1.342 3-3V3c0-1.657-1.342-3-3-3zm-5.801 4.399c0-.44.36-.8.802-.8.44 0 .8.36.8.8v10.688c0 .442-.36.801-.8.801-.443 0-.802-.359-.802-.801V4.399zM11.2 3.994c0-.44.357-.799.8-.799s.8.359.8.799v11.602c0 .44-.357.8-.8.8s-.8-.36-.8-.8V3.994zm-4 .405c0-.44.359-.8.799-.8.443 0 .802.36.802.8v10.688c0 .442-.36.801-.802.801-.44 0-.799-.359-.799-.801V4.399zM3.199 6c0-.442.36-.8.802-.8.44 0 .799.358.799.8v7.195c0 .441-.359.8-.799.8-.443 0-.802-.36-.802-.8V6zM20.52 18.202c-.123.105-3.086 2.593-8.52 2.593-5.433 0-8.397-2.486-8.521-2.593-.335-.288-.375-.792-.086-1.128.285-.334.79-.375 1.125-.09.047.041 2.693 2.211 7.481 2.211 4.848 0 7.456-2.186 7.479-2.207.334-.289.839-.25 1.128.086.289.336.25.84-.086 1.128zm.281-5.007c0 .441-.36.8-.801.8-.441 0-.801-.36-.801-.8V6c0-.442.361-.8.801-.8.441 0 .801.357.801.8v7.195z"/></symbol>
-  <symbol id="i-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol>
-  <symbol id="i-linear" viewBox="0 0 24 24"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></symbol>
   <symbol id="i-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
   <symbol id="i-quickbooks" viewBox="0 0 24 24"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm.642 4.1335c.9554 0 1.7296.776 1.7296 1.7332v9.0667h1.6c1.614 0 2.9275-1.3156 2.9275-2.933 0-1.6173-1.3136-2.9333-2.9276-2.9333h-.6654V7.3334h.6654c2.5722 0 4.6577 2.0897 4.6577 4.667 0 2.5774-2.0855 4.6666-4.6577 4.6666H12.642zM7.9837 7.333h3.3291v12.533c-.9555 0-1.73-.7759-1.73-1.7332V9.0662H7.9837c-1.6146 0-2.9277 1.316-2.9277 2.9334 0 1.6175 1.3131 2.9333 2.9277 2.9333h.6654v1.7332h-.6654c-2.5725 0-4.6577-2.0892-4.6577-4.6665 0-2.5771 2.0852-4.6666 4.6577-4.6666Z"/></symbol>
   <symbol id="i-salesforce" viewBox="0 0 24 24"><path d="M10.006 5.415a4.195 4.195 0 013.045-1.306c1.56 0 2.954.9 3.69 2.205.63-.3 1.35-.45 2.1-.45 2.85 0 5.159 2.34 5.159 5.22s-2.31 5.22-5.176 5.22c-.345 0-.69-.044-1.02-.104a3.75 3.75 0 01-3.3 1.95c-.6 0-1.155-.15-1.65-.375A4.314 4.314 0 018.88 20.4a4.302 4.302 0 01-4.05-2.82c-.27.062-.54.076-.825.076-2.204 0-4.005-1.8-4.005-4.05 0-1.5.811-2.805 2.01-3.51-.255-.57-.39-1.2-.39-1.846 0-2.58 2.1-4.65 4.65-4.65 1.53 0 2.85.705 3.72 1.8"/></symbol>
@@ -56,7 +63,7 @@
 <a class="skip" href="#main">Aller au contenu</a>
 
 
-<header class="top" id="top">
+<header class="top is-quiet" id="top">
   <div class="wrap top__in">
     <a class="logo" href="#main" aria-label="Weft, retour en haut de page">
       <svg aria-hidden="true"><use href="#mark"/></svg><span>weft</span>
@@ -89,9 +96,9 @@
         <div class="stack">
           <div class="dock">
             <div class="sheet-clip sheet-clip--up">
-              <div class="sheet sheet--skill" data-skill>
+              <div class="sheet sheet--skill is-out" data-skill>
                 <svg aria-hidden="true"><use href="#mark"/></svg>
-                <p>Procédure enregistrée <b data-skill-name>Rapprochement des factures, version&nbsp;8</b></p>
+                <p>Procédure enregistrée <b data-skill-name>Rapprochement des factures, version&nbsp;6</b></p>
               </div>
             </div>
             <div class="card board">
@@ -110,17 +117,17 @@
                 </ol>
               </div>
               <div class="board__panel" role="tabpanel" id="bp-wait" aria-labelledby="bt-wait" hidden>
-                <ol class="runs">
-                  <li class="run"><time>8&nbsp;h&nbsp;34</time><div><b>Payer 7&nbsp;200&nbsp;€ à&nbsp;Brightline</b><span>Limite de 5&nbsp;000&nbsp;€ dépassée</span></div><em class="warm">Voir</em></li>
-                  <li class="run"><time>8&nbsp;h&nbsp;21</time><div><b>Envoyer 2&nbsp;e-mails de renouvellement</b><span>Brouillons prêts dans Gmail</span></div><em class="warm">Voir</em></li>
+                <ol class="runs" data-book>
+                  <li class="run"><time>8&nbsp;h&nbsp;40</time><div><b>Envoyer 4&nbsp;offres de reconquête</b><span>Bilan des résiliations</span></div><em class="warm">Voir</em></li>
                   <li class="run"><time>8&nbsp;h&nbsp;12</time><div><b>Fusionner 4&nbsp;fiches en&nbsp;double</b><span>Une fusion est irréversible</span></div><em class="warm">Voir</em></li>
+                  <li class="run" data-until="554"><time>7&nbsp;h&nbsp;04</time><div><b>Payer 18&nbsp;420&nbsp;€ à 6&nbsp;fournisseurs</b><span>Limite de 5&nbsp;000&nbsp;€ dépassée</span></div><em class="warm">Voir</em></li>
                 </ol>
               </div>
               <div class="board__panel" role="tabpanel" id="bp-skills" aria-labelledby="bt-skills" hidden>
-                <ol class="runs">
-                  <li class="run"><time>v8</time><div><b>Rapprochement des factures</b><span>Utilisée 212&nbsp;fois, corrigée mardi</span></div><em>Active</em></li>
-                  <li class="run"><time>v5</time><div><b>Remboursements</b><span>Utilisée 640&nbsp;fois</span></div><em>Active</em></li>
-                  <li class="run"><time>v4</time><div><b>Bilan des résiliations</b><span>Utilisée 31&nbsp;fois</span></div><em>Active</em></li>
+                <ol class="runs" data-saved>
+                  <li class="run"><time>v6</time><div><b>Rapprochement des factures</b><span>Utilisée 212&nbsp;fois</span></div><em>Active</em></li>
+                  <li class="run"><time>v4</time><div><b>Remboursements</b><span>Utilisée 640&nbsp;fois</span></div><em>Active</em></li>
+                  <li class="run"><time>v3</time><div><b>Bilan des résiliations</b><span>Utilisée 31&nbsp;fois</span></div><em>Active</em></li>
                 </ol>
               </div>
             </div>
@@ -130,15 +137,15 @@
             <div class="card now" aria-live="off">
               <div class="now__top"><span class="now__label">En cours</span><span class="now__end"><span class="now__step" data-step>Étape 4 sur&nbsp;4</span><button class="btn-icon btn-icon--sm frame__pause" type="button" data-pause aria-label="Mettre l’animation en pause" aria-pressed="false"><svg aria-hidden="true"><use href="#pause"/></svg></button></span></div>
               <p class="now__job"><b data-job>Bilan des résiliations</b> <span data-doing>Attend votre accord</span></p>
-              <div class="track" aria-hidden="true"><span data-bar style="transform: scaleX(.875)"></span></div>
+              <div class="track" aria-hidden="true"><span data-bar><i></i></span></div>
             </div>
             <div class="sheet-clip sheet-clip--down">
-              <div class="sheet sheet--ask" data-ask>
+              <div class="sheet sheet--ask is-out" data-ask>
                 <div class="sheet__text">
                   <p class="sheet__q" data-ask-q>Envoyer 4&nbsp;offres de reconquête&nbsp;?</p>
                   <p class="sheet__who" data-ask-who>Demandé à Jo à 8&nbsp;h&nbsp;40</p>
                 </div>
-                <span class="mini mini--apricot" data-ask-btn>Valider</span>
+                <button class="mini mini--apricot" type="button" data-ask-btn>Valider</button>
               </div>
             </div>
           </div>
@@ -150,7 +157,7 @@
   </div>
 </section>
 
-<section class="tools" aria-label="Outils compatibles" data-rv>
+<section class="tools" aria-label="Outils compatibles">
   <p class="tools__lead">Weft se connecte aux outils que vous payez déjà</p>
   <div class="marquee" data-marquee>
     <ul class="marquee__row">
@@ -168,7 +175,7 @@
 
 <section class="block product" id="product" aria-labelledby="product-title">
   <div class="wrap">
-    <header class="head" data-rv>
+    <header class="head">
       <div class="head__text">
         <h2 id="product-title" class="h2">Une équipe d’agents&nbsp;IA <span class="tone">pour&nbsp;les&nbsp;tâches répétitives</span></h2>
         <p class="sub">Choisissez votre service pour voir Weft traiter l’une de ses tâches.</p>
@@ -181,22 +188,21 @@
       </div>
     </header>
 
-    <div class="bento" id="bento" role="tabpanel" aria-labelledby="tt-finance" data-rv>
+    <div class="bento" id="bento" role="tabpanel" aria-labelledby="tt-finance">
       <article class="cell cell--plan" id="how-plan" data-lit>
         <div class="cell__text">
           <h3>Un plan, puis un agent par étape</h3>
           <p>Vous décrivez la tâche comme à un collègue. Weft la découpe en étapes et confie chacune à un agent qui travaille dans le bon outil.</p>
         </div>
         <div class="flow" data-flow>
-          <svg class="flow__wires" aria-hidden="true"></svg>
           <div class="flow__msg node" data-node="msg"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><p><b data-k="who">Dana</b> <span data-k="ask">Peux-&#8288;tu rapprocher les factures de la semaine et leurs bons de commande&nbsp;? Signale-&#8288;moi les écarts de plus de&nbsp;2&nbsp;%.</span></p></div>
           <div class="flow__plan node" data-node="plan"><svg class="ico" aria-hidden="true"><use href="#mark"/></svg><span data-k="plan">Plan prêt&nbsp;: 3&nbsp;agents, 1&nbsp;validation</span></div>
           <div class="flow__agents">
-            <div class="flow__agent node" data-node="a1"><svg class="ico" aria-hidden="true"><use data-ki="i1" href="#i-gmail"/></svg><span data-k="a1">Lit 41&nbsp;factures</span><em data-state>Fait</em></div>
-            <div class="flow__agent node" data-node="a2"><svg class="ico" aria-hidden="true"><use data-ki="i2" href="#i-airtable"/></svg><span data-k="a2">Retrouve chaque bon de commande</span><em data-state>Fait</em></div>
-            <div class="flow__agent node" data-node="a3"><svg class="ico" aria-hidden="true"><use data-ki="i3" href="#i-googlesheets"/></svg><span data-k="a3">Compare les totaux</span><em data-state>Fait</em></div>
+            <div class="flow__agent node" data-node="a1"><span class="eyelet" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use data-ki="i1" href="#i-gmail"/></svg><span data-k="a1">Lit 41&nbsp;factures</span><em data-state>Fait</em></div>
+            <div class="flow__agent node" data-node="a2"><span class="eyelet" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use data-ki="i2" href="#i-airtable"/></svg><span data-k="a2">Retrouve chaque bon de commande</span><em data-state>Fait</em></div>
+            <div class="flow__agent node" data-node="a3"><span class="eyelet" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use data-ki="i3" href="#i-googlesheets"/></svg><span data-k="a3">Compare les totaux</span><em data-state>Fait</em></div>
           </div>
-          <div class="flow__out node" data-node="out"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><span data-k="out">Compte rendu publié dans #finance</span></div>
+          <div class="flow__out node" data-node="out"><svg class="ico" aria-hidden="true"><use href="#mark"/></svg><span data-k="out">Virement groupé pour 38&nbsp;factures</span><em data-out>Fait</em></div>
         </div>
       </article>
 
@@ -205,16 +211,18 @@
           <h3>Rien d’irréversible sans votre accord</h3>
           <p>Paiements, remboursements, e-&#8288;mails aux clients&nbsp;: vous fixez les limites outil par outil. Au-&#8288;delà, c’est vous qui validez.</p>
         </div>
-        <div class="approve lift is-done" data-approve>
-          <div class="approve__head"><span><svg aria-hidden="true"><use href="#mark"/></svg>Weft attend votre accord</span><time data-k="atime">9&nbsp;h&nbsp;12</time></div>
+        <div class="approve lift" data-approve>
+          <div class="approve__head"><span><svg aria-hidden="true"><use href="#mark"/></svg><b data-head>Weft attend votre accord</b></span></div>
           <p class="approve__act" data-k="act">Lancer un virement groupé de&nbsp;18&nbsp;420&nbsp;€</p>
           <dl class="approve__facts">
             <div><dt>Pour</dt><dd data-k="to">6&nbsp;fournisseurs, 38&nbsp;factures</dd></div>
-            <div><dt>Motif</dt><dd data-k="why">Limite de 5&nbsp;000&nbsp;€ dépassée</dd></div>
+            <div data-why><dt>Motif</dt><dd data-k="why">Limite de 5&nbsp;000&nbsp;€ dépassée</dd></div>
+            <div><dt>Demandé</dt><dd data-k="atime">à Dana, 7&nbsp;h&nbsp;04</dd></div>
           </dl>
           <div class="approve__end">
-            <div class="approve__btns"><span class="mini">Modifier</span><span class="mini mini--apricot" data-approve-btn>Valider</span></div>
-            <p class="approve__done" data-k="done">Validé par Dana à 9&nbsp;h&nbsp;14, puis ajouté au fichier de virements.</p>
+            <span class="eyelet" data-eye="ask" aria-hidden="true"></span>
+            <div class="approve__btns"><button class="mini" type="button" data-change aria-expanded="false">Modifier</button><button class="mini mini--apricot" type="button" data-approve-btn>Valider</button></div>
+            <p class="approve__done" data-k="done" role="status">Validé par Dana à 9&nbsp;h&nbsp;14, avec une correction.</p>
           </div>
           <svg class="pointer" data-pointer aria-hidden="true"><use href="#cursor"/></svg>
         </div>
@@ -225,16 +233,16 @@
           <h3>Chaque tâche devient une procédure</h3>
           <p>Une fois la tâche terminée, Weft enregistre la procédure suivie. Vos corrections s’y ajoutent et servent dès la prochaine exécution.</p>
         </div>
-        <div class="skill lift" data-skillcard>
-          <div class="skill__head"><code data-k="skill">rapprochement</code><span>version <b data-k="ver">8</b></span></div>
+        <div class="skill" data-skillcard>
+          <div class="skill__head"><code data-k="skill">rapprochement</code><span>version <b data-k="ver">7</b></span></div>
           <ol class="skill__steps">
             <li data-k="s1">Lire les nouvelles factures reçues sur compta@</li>
             <li data-k="s2">Retrouver les commandes dans Airtable</li>
-            <li class="skill__new" data-new><span data-k="s3">Ignorer les achats par carte de moins de 50&nbsp;€</span></li>
+            <li class="skill__new" data-new><span class="skill__slot">Votre prochaine correction ira ici</span><span class="skill__win"><span class="skill__fix"><span data-k="s3">Ignorer les achats par carte de moins de 50&nbsp;€</span></span></span><span class="skill__sew" aria-hidden="true"><i></i></span></li>
             <li data-k="s4">Comparer les totaux, à&nbsp;2&nbsp;%&nbsp;près</li>
             <li data-k="s5">Signaler les écarts dans #finance</li>
           </ol>
-          <p class="skill__note" data-k="note">Étape ajoutée mardi, après une correction de&nbsp;Dana.</p>
+          <p class="skill__note" data-k="note">Étape ajoutée à 9&nbsp;h&nbsp;14, après une correction de&nbsp;Dana.</p>
         </div>
       </article>
 
@@ -245,15 +253,15 @@
         </div>
         <div class="report">
           <p class="report__when">Exécution <b data-k="when">du lundi au vendredi, à&nbsp;7&nbsp;h et à&nbsp;10&nbsp;h</b></p>
-          <div class="msg lift">
-            <div class="msg__head"><svg aria-hidden="true"><use href="#mark"/></svg><b>Weft</b><time data-k="rtime">7&nbsp;h&nbsp;04</time><span data-k="chan">#finance</span></div>
+          <div class="msg">
+            <div class="msg__head"><svg aria-hidden="true"><use href="#mark"/></svg><b>Weft</b><time data-k="rtime">9&nbsp;h&nbsp;15</time><span data-k="chan">#finance</span></div>
             <p data-k="r1">38&nbsp;factures rapprochées sur&nbsp;41. Trois sont à vérifier.</p>
             <ul class="msg__list">
               <li><span data-k="l1a">Northwind Fournitures</span><span data-k="l1b">4,1&nbsp;% de trop</span></li>
               <li><span data-k="l2a">Halden et Cie</span><span data-k="l2b">Sans bon de commande</span></li>
               <li><span data-k="l3a">Brightline</span><span data-k="l3b">2,6&nbsp;% de trop</span></li>
             </ul>
-            <span class="mini">Voir l’exécution</span>
+            <button class="mini" type="button" data-log aria-pressed="false">Voir l’exécution</button>
           </div>
         </div>
       </article>
@@ -265,11 +273,11 @@
 
 <section class="block pricing" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
-    <header class="head" data-rv>
+    <header class="head">
       <h2 id="pricing-title" class="h2">Vous payez le travail fait, <span class="tone">pas le nombre d’utilisateurs</span></h2>
-      <p class="sub">Chaque formule commence par 14&nbsp;jours d’essai sur vos outils. Une exécution, c’est une tâche menée du début à la fin, même si plusieurs agents y travaillent.</p>
+      <p class="sub">Chaque formule commence par 14&nbsp;jours d’essai gratuit sur vos outils. Une exécution, c’est une tâche menée du début à la fin, même si plusieurs agents y travaillent.</p>
     </header>
-    <div class="plans" data-rv>
+    <div class="plans">
       <article class="plan">
         <h3>Équipe</h3>
         <p class="price"><b>390&nbsp;€</b><span>HT par&nbsp;mois</span></p>
@@ -312,10 +320,10 @@
 
 <section class="block qa" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
-    <header class="head" data-rv>
+    <header class="head">
       <h2 id="faq-title" class="h2">Les premières questions <span class="tone">qu’on nous pose</span></h2>
     </header>
-    <dl class="faq__list" data-rv>
+    <dl class="faq__list">
       <div><dt>Quelle est la différence avec Zapier ou n8n&nbsp;?</dt><dd>Avec Zapier ou n8n, vous définissez vous-&#8288;même des étapes fixes. Weft écrit les étapes à partir de votre description, les adapte quand une donnée change et vous interroge en cas de doute. Vous pouvez toujours verrouiller l’étape de votre choix.</dd></div>
       <div><dt>Quels modèles d’IA Weft utilise-&#8288;t-&#8288;il&nbsp;?</dt><dd>Vous choisissez pour chaque tâche&nbsp;: Claude, GPT ou Gemini par notre intermédiaire, ou bien vos propres clés et des modèles ouverts. Si vous changez de modèle, la tâche, ses validations et sa procédure restent en place.</dd></div>
       <div id="faq-data"><dt>Où vont nos données&nbsp;?</dt><dd>Nous hébergeons Weft dans l’Union européenne ou aux États-Unis. Avec la formule Entreprise, il peut tourner dans votre propre cloud. Vos données ne servent jamais à entraîner un modèle, et chaque action reste inscrite dans un journal que vous pouvez exporter.</dd></div>
@@ -327,8 +335,10 @@
 </main>
 
 <footer class="foot">
+  <div class="closing" data-loom-host>
+  <canvas class="loom" data-loom="label" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="close" data-rv>
+    <div class="close">
       <div class="close__text">
         <h2 class="foot__say">Votre rapport du lundi, <span class="tone">prêt quand vous arrivez.</span></h2>
         <p class="foot__sub">Venez avec une tâche que votre équipe refait chaque semaine. Nous la mettons en place avec vous pendant la démo.</p>
@@ -337,6 +347,10 @@
         <button class="weave" type="button" data-demo><span>Réserver une démo de 30&nbsp;min</span><span class="weave__eye" aria-hidden="true"><svg><use href="#arrow"/></svg><svg><use href="#arrow"/></svg></span></button>
       </div>
     </div>
+    <div class="label" aria-hidden="true"></div>
+  </div>
+  </div>
+  <div class="wrap">
     <div class="foot__in">
       <nav class="foot__cols" aria-label="Pied de page">
         <div><h3>Produit</h3><a href="#how-plan">Plan et agents</a><a href="#how-ask">Validations</a><a href="#how-skill">Procédures</a><a href="#pricing">Tarifs</a></div>
@@ -354,11 +368,6 @@
     </div>
   </div>
   <div class="wrap foot__base"><p>Un produit fictif, conçu par Martin&nbsp;Gerspach.</p><a href="#main">Retour en haut</a></div>
-  <div class="wrap">
-    <div class="label" data-loom-host>
-      <canvas class="loom" data-loom="label" aria-hidden="true"></canvas>
-    </div>
-  </div>
 </footer>
 
 <dialog class="demo" id="demo" aria-labelledby="demo-title">
@@ -420,6 +429,7 @@
 </dialog>
 
 <script src="loom.js"></script>
+<script src="thread.js"></script>
 <script src="weft.js"></script>
 </body>
 </html>

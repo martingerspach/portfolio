@@ -12,12 +12,10 @@
   const TEXTS = {
     fr: {
       menu: 'Menu', close: 'Fermer',
-      pause: 'Mettre en pause l’animation du personnage', resume: 'Reprendre l’animation du personnage',
-      heroStart: 'Six mois avant la fin',
       spoken: (q) => `${q.a} Source${NB}: ${q.file}, ${q.page}.`,
       qa: [
         {
-          a: 'Six mois avant la fin de chaque période de trois ans.',
+          a: 'Au moins six mois avant la fin de chaque période de trois ans.',
           file: 'Bail commercial Lyon 3e.pdf', path: 'Drive, Juridique, Baux', page: 'page 3', h: 'Article 4. Durée',
           nh: 'Article 5. Loyer', next: `Le présent bail est consenti et accepté moyennant un loyer annuel hors taxes et hors charges, payable par trimestre et d’avance.`,
           body: [`Le présent bail est consenti pour neuf années entières et consécutives. Le Preneur pourra donner congé `, `à${NB}l’expiration de chaque période triennale, en respectant un préavis de six mois`, `, par lettre recommandée avec demande d’avis de réception ou par acte de commissaire de justice.`],
@@ -47,8 +45,9 @@
         empty: 'Écrivez votre question dans le champ.',
         none: 'Je ne trouve pas cette information sur cette page.',
         quote: (t) => `«${NB}${t}${NB}»`,
+        near: ['combien', 'comment', 'gratuit', 'essai', 'tarif', 'dossiers', 'fichiers', 'securite', 'fiable', 'preuve', 'verifier', 'reponse', 'google', 'sharepoint', 'dropbox'],
         index: [
-          { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer', 'commenc', 'inscri', 'premier'], w: ['mois', 'version'], ids: ['p-essai'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
+          { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer', 'commenc', 'inscri', 'premier'], w: ['mois', 'version', 'duree'], ids: ['p-essai'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
           { s: ['prix', 'cout', 'tarif', 'cher', 'chere', 'euro', 'paye', 'paya', 'paie', 'ttc', 'tva', 'taxe', 'mensuel', 'abonn', 'facture', 'facturat', 'budget', 'personne', 'utilisateur'], w: ['combien'], ids: ['p-prix'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
           { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'confidenti', 'acces', 'prive', 'autoris', 'permission', 'ouvr', 'brancher', 'connect', 'compatib', 'lit', 'lire', 'lis', 'lisez', 'chois', 'lesquel', 'dossier', 'voit', 'voyez', 'logiciel', 'outil', 'accord', 'proteg'], w: ['fichier', 'voir', 'donnee', 'document', 'contrat', 'factur', 'pdf', 'mail', 'mails'], ids: ['p-acces', 'p-sources'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
           { s: ['tromp', 'erreur', 'fiable', 'invent', 'verifi', 'preuve', 'cite', 'citation', 'sourc', 'halluc', 'faux', 'fauss', 'passage', 'juste', 'exactes', 'viennent', 'confiance', 'origin'], w: ['repons', 'voir', 'vient', 'sur', 'indiqu', 'affich', 'montr', 'vrai', 'vraie'], ids: ['p-preuve'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
@@ -64,8 +63,6 @@
     },
     en: {
       menu: 'Menu', close: 'Close',
-      pause: 'Pause the character animation', resume: 'Resume the character animation',
-      heroStart: 'At least six months',
       spoken: (q) => `${q.a} Source: ${q.file}, ${q.page}.`,
       qa: [
         {
@@ -99,6 +96,7 @@
         empty: 'Type your question in the box.',
         none: 'I can’t find that on this page.',
         quote: (t) => `“${t}”`,
+        near: ['much', 'price', 'pricing', 'trial', 'folders', 'files', 'secure', 'security', 'reliable', 'answers', 'google', 'sharepoint', 'dropbox'],
         index: [
           { s: ['trial', 'free', 'try', 'test', 'start'], w: ['first', 'month', 'version'], ids: ['p-essai'], where: 'On this page, under “Pricing”' },
           { s: ['pric', 'cost', 'fee', 'fees', 'expens', 'cheap', 'afford', 'dollar', 'pay', 'paid', 'payment', 'charg', 'monthly', 'subscri', 'billing', 'billed', 'budget', 'rate', 'plan', 'tax', 'taxes', 'person', 'people', 'user', 'seat'], w: ['much', 'many', 'month', 'per', 'extra', 'number', 'bill', 'invoic'], ids: ['p-prix'], where: 'On this page, under “Pricing”' },
@@ -124,8 +122,6 @@
   const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const lerp = (a, b, t) => a + (b - a) * t;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -134,167 +130,14 @@
     sleep(1600),
   ]);
   const onView = (el, th, fn) => new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); fn(); } }, { threshold: th }).observe(el);
-  function rng(seed) {
-    let s = (seed >>> 0) || 1;
-    return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
-  }
-  /* Boucle d'animation plafonnée à 60 images/s (l'écran de la machine de test tourne à 144 Hz). */
-  const BENCH = /[?&]bench/.test(location.search) ? (window.__tiroirFrames = []) : null;
-  function loop(step) {
-    let last = -1e9;
-    const f = () => {
-      const now = performance.now();   // même base de temps partout (rAF et horloges de test)
-      if (now - last < 15.5) { requestAnimationFrame(f); return; }
-      last = now;
-      const t = BENCH ? performance.now() : 0;
-      const more = step(now);
-      if (BENCH) BENCH.push(performance.now() - t);
-      if (more) requestAnimationFrame(f);
-    };
-    requestAnimationFrame(f);
-  }
-
   /* =========================================================
-     La matière : le ciel cobalt et le papier sont imprimés. Pour chacun, une tuile de 640 px CSS, périodique (aucun raccord),
-     est calculée une fois par WebGL à la densité de l'écran (au plus 2) : marbrure lente de l'encre, nuage plus fin,
-     grain de 1,3 px, fibres du papier (segments courts, orientés au hasard), et sur le cobalt quelques points où le papier
-     perce sous l'encre. Sa moyenne est recalée sur la couleur exacte du jeton (une lecture, une correction).
-     Posée sous le contenu (tiroir.css, .tx::before), elle arrive en fondu et défile avec la page :
-     aucun calcul par image, aucun décalage au défilement. Sans WebGL, les aplats restent.
+     La matière : l'encre cobalt et le papier imprimés, deux tuiles de 640 px sans raccord, de la couleur exacte des jetons.
+     Elles arrivent en fondu une fois décodées et défilent avec la page (tiroir.css, --tx).
      ========================================================= */
-  const TX = 640;                                   // la tuile, en px CSS (tiroir.css : --tx-size)
-  const SURF = [
-    { v: '--tex-sky', base: [14, 76, 158], kind: 0, seed: 0.137 },
-    { v: '--tex-paper', base: [246, 244, 239], kind: 1, seed: 0.611 },
-  ];
-  const MATTER_FS = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform vec2 uRes; uniform float uPx; uniform vec3 uBase; uniform float uKind; uniform float uSeed; uniform vec3 uShift;
-const float T = ${TX.toFixed(1)};
-vec2 h22(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973) + uSeed);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.xx + q.yz) * q.zy);
-}
-/* bruit de gradient périodique : n cases sur la largeur de la tuile */
-float gn(vec2 x, float n) {
-  vec2 p = x * n, i = floor(p), f = fract(p);
-  vec2 u = f * f * f * (f * (f * 6. - 15.) + 10.);
-  float a = dot(h22(mod(i, n)) * 2. - 1., f);
-  float b = dot(h22(mod(i + vec2(1., 0.), n)) * 2. - 1., f - vec2(1., 0.));
-  float c = dot(h22(mod(i + vec2(0., 1.), n)) * 2. - 1., f - vec2(0., 1.));
-  float d = dot(h22(mod(i + vec2(1., 1.), n)) * 2. - 1., f - vec2(1., 1.));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-/* fibres : jusqu'à deux segments courts par case, effilés aux bouts ; distance en px CSS, bord adouci d'un demi-pixel d'écran */
-float fibers(vec2 x, float n, out float sgn) {
-  vec2 pc = x * T; float cs = T / n; vec2 cell = floor(x * n);
-  float best = 0.; sgn = 1.;
-  for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
-    vec2 c = cell + vec2(float(j), float(k)); vec2 cw = mod(c, n);
-    for (int m = 0; m < 2; m++) {
-      vec2 r1 = h22(cw * 1.37 + float(m) * 17.1), r2 = h22(cw * 2.11 + float(m) * 5.3 + 9.7);
-      if (r2.y < .35) continue;
-      vec2 ctr = (c + r1) * cs;
-      float ang = r2.x * 6.2831853; vec2 dir = vec2(cos(ang), sin(ang));
-      float L = cs * (.35 + .65 * fract(r1.x * 7.13 + r1.y * 3.7));
-      vec2 d = pc - ctr; float t = clamp(dot(d, dir), -L * .5, L * .5);
-      float dist = length(d - dir * t), taper = 1. - pow(abs(t) / (L * .5), 3.);
-      float w = .4 + .22 * fract(r2.y * 11.), aa = .6 / uPx;
-      float v = (1. - smoothstep(w - aa, w + aa, dist)) * taper;
-      if (v > best) { best = v; sgn = fract(r1.y * 13.7) < .55 ? 1. : -1.; }
-    }
-  }
-  return best;
-}
-/* le papier qui perce sous l'encre : de rares points clairs */
-float specks(vec2 x, float n) {
-  vec2 pc = x * T; float cs = T / n; vec2 cell = floor(x * n); float v = 0.;
-  for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
-    vec2 c = cell + vec2(float(j), float(k)); vec2 cw = mod(c, n);
-    vec2 r = h22(cw * 3.17 + 41.);
-    if (r.x < .988) continue;
-    vec2 ctr = (c + h22(cw * 1.9 + 7.)) * cs;
-    float rad = .45 + .5 * fract(r.y * 9.1), aa = .6 / uPx;
-    v = max(v, (1. - smoothstep(rad - aa, rad + aa, length(pc - ctr))) * (.5 + .5 * fract(r.y * 23.)));
-  }
-  return v;
-}
-void main() {
-  vec2 x = gl_FragCoord.xy / uRes;
-  float mottle = gn(x, 3.) * .5 + gn(x, 6.) * .3 + gn(x, 12.) * .2;      // 213, 107, 53 px
-  float cloud = gn(x, 24.) * .6 + gn(x, 48.) * .4;                        // 27 et 13 px
-  float grain = gn(x, 480.) * .65 + gn(x, 240.) * .35;                    // 1,3 et 2,7 px
-  float sg; float fib = fibers(x, 24., sg);
-  vec3 col;
-  if (uKind < .5) {
-    col = uBase * (1. + mottle * .16 + cloud * .065 + grain * .13);
-    col += vec3(.017) * fib * (sg > 0. ? 1. : .35) + vec3(.045) * specks(x, 96.);
-  } else {
-    col = uBase * (1. + mottle * .04 + cloud * .018 + grain * .045);
-    col += vec3(.02 * sg) * fib;
-  }
-  col += uShift + (h22(gl_FragCoord.xy + 31.7).x - .5) / 255.;
-  gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
-}`;
-  function matter() {
-    const sc = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), N = Math.round(TX * sc);
-    const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
-    let gl = null;
-    try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true }); } catch (e) { /* aplats */ }
-    if (!gl) return;
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-    const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'), fs = sh(gl.FRAGMENT_SHADER, MATTER_FS);
-    if (!vs || !fs) return;
-    const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = (n) => gl.getUniformLocation(prog, n);
-    gl.uniform1f(U('uPx'), sc);
-    const S = 256, px = new Uint8Array(S * S * 4);
-    const tiles = SURF.map((s) => {
-      gl.uniform3f(U('uBase'), s.base[0] / 255, s.base[1] / 255, s.base[2] / 255);
-      gl.uniform1f(U('uKind'), s.kind); gl.uniform1f(U('uSeed'), s.seed); gl.uniform3f(U('uShift'), 0, 0, 0);
-      /* la moyenne : la même tuile échantillonnée sur 256 × 256 points (la fonction est continue, la moyenne ne dépend pas
-         de la finesse de l'échantillon), puis le décalage qui la ramène sur la couleur du jeton */
-      gl.viewport(0, 0, S, S); gl.uniform2f(U('uRes'), S, S);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      const m = [0, 0, 0];
-      for (let i = 0; i < px.length; i += 4) { m[0] += px[i]; m[1] += px[i + 1]; m[2] += px[i + 2]; }
-      const n = S * S;
-      gl.uniform3f(U('uShift'), (s.base[0] - m[0] / n) / 255, (s.base[1] - m[1] / n) / 255, (s.base[2] - m[2] / n) / 255);
-      gl.viewport(0, 0, N, N); gl.uniform2f(U('uRes'), N, N);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const c2 = document.createElement('canvas'); c2.width = N; c2.height = N;
-      c2.getContext('2d').drawImage(cv, 0, 0);
-      return { s, c2 };
-    });
-    const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-    /* une image par tuile (blob, sinon data URL si le cadre refuse les blobs), décodée avant d'être posée */
-    const toURL = (c) => new Promise((res) => {
-      const viaData = () => { try { res(c.toDataURL('image/webp', 0.95)); } catch (e) { res(null); } };
-      c.toBlob((b) => {
-        if (!b) { viaData(); return; }
-        const u = URL.createObjectURL(b), im = new Image();
-        im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => res(u), () => res(u));
-        im.onerror = () => { URL.revokeObjectURL(u); viaData(); };
-        im.src = u;
-      }, 'image/png');
-    });
-    Promise.all(tiles.map(({ s, c2 }) => toURL(c2).then((u) => { if (u) document.documentElement.style.setProperty(s.v, `url("${u}")`); })))
-      .then(() => requestAnimationFrame(() => document.documentElement.classList.add('tx-on')));
-  }
-  /* juste après le premier affichage : le calcul (une vingtaine de millisecondes) tombe avant l'entrée du hero,
-     qui attend la police et la colline (tiroir.js, « L'ouverture ») ; la tuile arrive ensuite en fondu */
-  if (!/[?&]matiere=0/.test(location.search)) requestAnimationFrame(() => setTimeout(matter, 0));
+  Promise.all([['--tex-sky', 'ciel'], ['--tex-paper', 'papier']].map(([v, n]) => {
+    const im = new Image(); im.src = `img/${n}${DPR() > 1.2 ? '-2x' : ''}.webp`;
+    return im.decode().then(() => document.documentElement.style.setProperty(v, `url("${im.src}")`));
+  })).then(() => document.documentElement.classList.add('tx-on'), () => {});
 
   /* =========================================================
      En-tête : la façade. En haut de page, posé sur le ciel ; la bande cobalt se forme sur les premiers pixels
@@ -425,246 +268,9 @@ void main() {
   $$('.trait').forEach(roll);
   $$('.btn').forEach((btn) => { const lab = $('.btn-label', btn) || btn; if (!lab.children.length) roll(lab); });
 
-  /* Saisie caractère par caractère ; « from » permet de reprendre une phrase déjà commencée. */
-  async function typeIn(el, text, speed, alive, from) {
-    const node = document.createTextNode(text.slice(0, from || 0)), caret = document.createElement('span');
-    caret.className = 'caret';
-    el.textContent = ''; el.append(node, caret);
-    for (let i = from || 0; i < text.length; i++) {
-      if (alive && !alive()) return false;
-      node.data = text.slice(0, i + 1);
-      const c = text[i];
-      await sleep(speed * (0.6 + Math.random() * 0.8) + (c === ',' ? 140 : 0));
-    }
-    await sleep(450);
-    if (!alive || alive()) caret.remove();
-    return true;
-  }
-
-  /* Le surligneur : un aplat vert à bords droits sur le bas de chaque ligne (de 30 à 94 % de sa hauteur),
-     posé de gauche à droite d'une ligne à l'autre. Bords calés sur les pixels de l'écran : net, sans flou. */
-  function crayon(rects) {
-    return { lines: rects.map((r) => ({ r })), total: rects.reduce((s, r) => s + r.w, 0) };
-  }
-  function drawCrayon(ctx, cv, w, h, hl, p) {
-    const d = DPR();
-    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-    if (!hl) return;
-    ctx.fillStyle = 'rgba(134, 184, 62, .42)';
-    let budget = p * hl.total;
-    for (const { r } of hl.lines) {
-      if (budget <= 0) break;
-      const ww = Math.min(r.w, budget);
-      budget -= r.w;
-      const x0 = Math.round((r.x - 2) * d), x1 = Math.round((r.x + ww + (ww >= r.w ? 2 : 0)) * d);
-      const y0 = Math.round((r.y + r.h * 0.3) * d), y1 = Math.round((r.y + r.h * 0.94) * d);
-      if (x1 > x0) ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    }
-  }
-  function tween(ms, fn, alive) {
-    return new Promise((res) => {
-      const t0 = performance.now();
-      loop((now) => {
-        if (alive && !alive()) { res(false); return false; }
-        const p = clamp((now - t0) / ms, 0, 1); fn(p);
-        if (p >= 1) { res(true); return false; }
-        return true;
-      });
-    });
-  }
-
-  /* Les trois questions et leurs fiches (documents fictifs, rédaction plausible). */
-  const QA = TXT.qa;
-
   /* =========================================================
-     Hero : la question est posée, la fiche sort du tiroir, la réponse s'écrit
+     Gestures. One clock for everything drawn by hand: it stops when nothing moves.
      ========================================================= */
-  const hero = $('.hero');
-  const hillImg = $('.hill img', hero);
-  const ask = $('.ask', hero);
-  const askA = $('.ask-a', ask), askS = $('.ask-src', ask);
-  const ANSWER = askA.textContent;
-  /* Premier affichage : la question est déjà posée et la réponse est en cours d'écriture. */
-  const START = TXT.heroStart.length;
-  if (!RM && !TWIN) {
-    askA.textContent = ANSWER.slice(0, START);
-    const c = document.createElement('span'); c.className = 'caret'; askA.append(c);
-    askS.classList.add('wait');
-  }
-  /* la bouche du tiroir tiré (son bord haut) et sa largeur, en pixels de l'image de la colline */
-  const COM = { mouthX: 816, mouthY: 108, drawerW: 128 };
-  let HF = null;
-  const PX = !RM && window.CSS && CSS.supports('animation-timeline: view()');
-  const heroShift = () => (PX ? Math.min(Math.max(scrollY, 0), innerHeight) * 0.08 : 0);
-  const relRect = (el, ref) => { const r = el.getBoundingClientRect(); return { l: r.left - ref.left, t: r.top - ref.top, w: r.width, h: r.height }; };
-
-  /* Un chemin fait de courbes de Bézier cubiques à la suite, parcouru à la longueur d'arc : d de 0 à 1. */
-  function pathOf(segs) {
-    const pts = [], len = [0];
-    segs.forEach((g, si) => {
-      for (let i = si ? 1 : 0; i <= 48; i++) {
-        const t = i / 48, m = 1 - t;
-        pts.push([m * m * m * g[0][0] + 3 * m * m * t * g[1][0] + 3 * m * t * t * g[2][0] + t * t * t * g[3][0],
-                  m * m * m * g[0][1] + 3 * m * m * t * g[1][1] + 3 * m * t * t * g[2][1] + t * t * t * g[3][1]]);
-        const n = pts.length - 1;
-        if (n) len.push(len[n - 1] + Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]));
-      }
-    });
-    const N = pts.length - 1, T = len[N] || 1;
-    const at = (d) => {
-      const target = clamp(d, 0, 1) * T;
-      let i = 1;
-      while (i < N && len[i] < target) i++;
-      const f = (target - len[i - 1]) / ((len[i] - len[i - 1]) || 1);
-      return [lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)];
-    };
-    at.total = T;
-    return at;
-  }
-  let heroFlying = false, heroStale = false;
-  /* Le vol de la fiche du hero : elle sort droit de la fente du tiroir tiré, puis rejoint sa place sur une seule courbe,
-     en grandissant (elle vient vers nous) ; elle s'incline selon sa vitesse et se pose sans rebond.
-     Sous le bord du tiroir, elle est cachée. Mesuré à la place de repos de la fiche, hors glissement du hero. */
-  function buildHero() {
-    if (heroFlying) { heroStale = true; return; }
-    const hr = hero.getBoundingClientRect();
-    const ir = relRect(hillImg, hr), k = ir.w / 1456;
-    const S = { x: ir.l + COM.mouthX * k, y: ir.t + COM.mouthY * k };
-    const ar = relRect(ask, hr);
-    ar.t += heroShift();
-    const C = { x: ar.l + ar.w / 2, y: ar.t + ar.h / 2 };
-    const s0 = Math.min(0.4, (COM.drawerW * k * 0.72) / ar.w);
-    const half0 = (ar.h * s0) / 2;
-    const A = [S.x, S.y + half0 + 2];              // départ : la fiche entière dans le tiroir
-    const up = Math.max(60, 0.42 * (S.y - C.y));
-    const path = pathOf([[A, [S.x, S.y - up], [C.x - 0.32 * (C.x - S.x), C.y + 0.2 * (S.y - C.y)], [C.x, C.y]]]);
-    const out = (2 * half0 + 4) / path.total;      // part du chemin parcourue dans la fente
-    const dur = clamp(1000 + path.total * 0.5, 1200, 1600);
-    const xAt = (u) => path(E.vol(clamp(u, 0, 1)))[0];
-    const tl = tilt(xAt, dur);
-    const poseAt = (u) => {
-      const d = E.vol(u), [x, y] = path(d);
-      return { d, x, y, sc: lerp(s0, 1, Math.pow(smooth(out * 1.1, 0.97, d), 1.4)), rot: 2.2 * tl(u) * smooth(out * 0.8, out * 3, d) };
-    };
-    HF = { S, C, ar, poseAt, dur };
-  }
-  /* Le vol, joué par le navigateur (animation de transformation : nette à l'arrivée, sans calcul par image). */
-  function heroFly(delay) {
-    const { C, ar, poseAt, dur, S } = HF;
-    const N = 40, frames = [];
-    for (let i = 0; i <= N; i++) {
-      const u = i / N, p = poseAt(u);
-      const cut = Math.max(0, (p.y + (ar.h * p.sc) / 2 - S.y) / p.sc);   // sous le bord du tiroir, la fiche est cachée
-      frames.push({
-        offset: u,
-        transform: `translate(${(p.x - C.x).toFixed(2)}px, ${(p.y - C.y).toFixed(2)}px) rotate(${p.rot.toFixed(3)}deg) scale(${p.sc.toFixed(4)})`,
-        clipPath: `inset(0px 0px ${Math.min(ar.h, cut).toFixed(1)}px 0px)`,
-      });
-    }
-    heroFlying = true;
-    const an = ask.animate(frames, { duration: dur, delay, easing: 'linear', fill: 'backwards' });
-    const done = () => { heroFlying = false; if (heroStale) { heroStale = false; buildHero(); } };
-    return an.finished.then(done, done);
-  }
-
-  /* =========================================================
-     Le chercheur (perso.js), en option : ?chercheur=1. Un personnage au trait assis à droite du tiroir tiré,
-     qui fouille et se gratte la tête (boucle de 10 s). Retiré par défaut le 2026-11-06 : le trait d'enfant sur la photo
-     tirait l'affiche vers le dessin naïf. Chargé seulement s'il est demandé (son calcul de ressorts ne coûte rien sinon).
-     ========================================================= */
-  const CHERCHEUR = /[?&]chercheur=1/.test(location.search);
-  const persoCv = $('.perso', hero), persoBtn = $('.perso-pause', hero), hillBox = $('.hill', hero);
-  let PERSO = null, heroVisible = true;
-  const PV = { x0: 790, y0: 40, x1: 1004, y1: 196 };   // la zone du canevas (personnage et ombre), en pixels de l'image
-  const PERSO_STILL = 6.75;                              // en mouvement réduit : il se gratte la tête devant le tiroir
-  let persoT = 0, persoLast = null, persoRun = false, persoPaused = false, persoOn = false, persoReady = false;
-  function placePerso() {
-    if (!PERSO || !persoReady) return;
-    const hb = hillBox.getBoundingClientRect(), ib = hillImg.getBoundingClientRect(), k = ib.width / 1456;
-    if (!k) return;
-    persoCv.style.left = (ib.left - hb.left + PV.x0 * k).toFixed(2) + 'px';
-    persoCv.style.top = (ib.top - hb.top + PV.y0 * k).toFixed(2) + 'px';
-    persoCv.style.width = ((PV.x1 - PV.x0) * k).toFixed(2) + 'px';
-    persoCv.style.height = ((PV.y1 - PV.y0) * k).toFixed(2) + 'px';
-    PERSO.setView({ ...PV, s: k * DPR() });
-    PERSO.draw(RM ? PERSO_STILL : persoT);
-  }
-  function kickPerso() {
-    if (!PERSO || RM || !persoOn || !persoReady || persoRun || persoPaused || !heroVisible) return;
-    persoRun = true; persoLast = null;
-    const f = (now) => {
-      if (persoPaused || !heroVisible) { persoRun = false; return; }
-      if (persoLast != null) persoT = (persoT + Math.min(0.1, (now - persoLast) / 1000)) % PERSO.PERIOD;
-      persoLast = now;
-      PERSO.draw(persoT);
-      requestAnimationFrame(f);
-    };
-    requestAnimationFrame(f);
-  }
-  function initPerso() {
-    PERSO = window.TiroirPerso && persoCv ? window.TiroirPerso.create(persoCv, { img: hillImg }) : null;
-    if (!PERSO) return;
-    if (/[?&]perso=/.test(location.search)) persoT = parseFloat(location.search.split(/[?&]perso=/)[1]) || 0;
-    Promise.all([hillImg.decode ? hillImg.decode().catch(() => {}) : Promise.resolve(), window.TiroirPerso.ready])
-      .then(() => { persoReady = true; placePerso(); kickPerso(); });
-    if (!RM && persoBtn) {
-      persoBtn.hidden = false;
-      const label = $('.sr-only', persoBtn);
-      persoBtn.addEventListener('click', () => {
-        persoPaused = !persoPaused;
-        persoBtn.setAttribute('aria-pressed', String(persoPaused));
-        label.textContent = persoPaused ? TXT.resume : TXT.pause;
-        kickPerso();
-      });
-    }
-  }
-  if (CHERCHEUR) {
-    const sc = document.createElement('script');
-    sc.src = 'perso.js'; sc.onload = initPerso;
-    document.body.append(sc);
-  }
-  new IntersectionObserver((es) => { heroVisible = es[0].isIntersecting; if (heroVisible) kickPerso(); }).observe(hero);
-
-  /* =========================================================
-     L'ouverture : on attend la police et l'image de la colline (au plus 1,6 s), puis tout arrive ensemble.
-     La colline se pose (tiroir.css, 1,1 s), le titre sort, et la fiche part du tiroir quand la commode est en place.
-     ========================================================= */
-  const root = document.documentElement;
-  const FLY_AT = 520;
-  async function heroPlay() {
-    buildHero();                                   // mesuré avant les entrées (aucune transformation en cours)
-    if (!TWIN) root.classList.add('rv-open');
-    persoOn = true; placePerso(); kickPerso();
-    if (RM || TWIN) return;
-    await heroFly(FLY_AT);
-    await sleep(120);
-    await typeIn(askA, ANSWER, 26, null, START);
-    askS.classList.remove('wait');
-  }
-  /* Écran large et peu haut (1 920 × 900) : la colline se coupe sous les pieds de la commode (au plus 40 % de l'image)
-     plutôt que de sortir de l'écran. Les pieds sont à 51 % de la hauteur de l'image. */
-  const heroIn = $('.hero-in', hero);
-  function fitHill() {
-    if (innerWidth < 880) { hero.style.removeProperty('--hill-crop'); return; }
-    const hh = (innerWidth * 346) / 1456;           // tiroir.css : .hill
-    const free = innerHeight - (heroIn.offsetTop + heroIn.offsetHeight);
-    hero.style.setProperty('--hill-crop', clamp(hh - free, 0, hh * 0.4).toFixed(1) + 'px');
-  }
-  fitHill();
-  fontsReady.then(fitHill);
-  /* chaque image est marquée prête une fois décodée (tiroir.css : elle se fond si elle arrive en retard) */
-  $$('.hill img, .end-hill img, .end-commode').forEach((im) => {
-    const ok = () => im.classList.add('is-ready');
-    (im.decode ? im.decode() : Promise.resolve()).then(ok, ok);
-  });
-  const opened = Promise.race([
-    Promise.all([fontsReady, hillImg.decode ? hillImg.decode().catch(() => {}) : Promise.resolve()]),
-    sleep(1600),
-  ]);
-  opened.then(heroPlay);
-
-  /* Courbes de mouvement partagées */
   function cubicBezier(x1, y1, x2, y2) {
     return (x) => {
       if (x <= 0) return 0;
@@ -682,46 +288,284 @@ void main() {
     };
   }
   const E = {
-    vol: cubicBezier(0.45, 0, 0.2, 1),        // sortie et vol : départ souple, arrivée posée
+    slide: cubicBezier(0.42, 0.05, 0.24, 1),    // a wooden drawer: it gives way, runs, and stops by itself
+    shut: cubicBezier(0.5, 0.02, 0.2, 1),
+    fly: cubicBezier(0.52, 0, 0.2, 1),
   };
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  /* Vitesse horizontale le long d'un trajet minuté, rapportée à son maximum : l'inclinaison suit une cloche, sans plafond ni à-coup. */
-  function tilt(xAt, dur) {
-    const v = (p) => (xAt(p + 0.004) - xAt(p - 0.004)) / (0.008 * dur);
-    let vmax = 1e-6;
-    for (let i = 0; i <= 60; i++) vmax = Math.max(vmax, Math.abs(v(i / 60)));
-    return (p) => v(p) / vmax;
+  const jobs = new Set();
+  const dirty = new Set();       // what has to be drawn again: once per frame, when every gesture has moved
+  let ticking = false;
+  function tick(now) {
+    jobs.forEach((job) => { if (!job(now)) jobs.delete(job); });
+    dirty.forEach((draw) => draw()); dirty.clear();
+    ticking = jobs.size > 0;
+    if (ticking) requestAnimationFrame(tick);
+  }
+  function run(job) {
+    jobs.add(job);
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+  }
+  const glide = (ms, delay, ease, fn) => new Promise((done) => {
+    let t0 = null;
+    run((now) => {
+      if (t0 === null) t0 = now + delay;
+      if (now < t0) return true;
+      const u = clamp((now - t0) / ms, 0, 1);
+      fn(ease(u));
+      if (u < 1) return true;
+      done(); return false;
+    });
+  });
+
+  /* An answer arrives word by word. The whole sentence is laid out from the start: no line moves. */
+  function say(el, text, delay = 0, step = 38) {
+    const my = el._say = (el._say || 0) + 1;
+    if (RM) { el.textContent = text; return Promise.resolve(true); }
+    el.textContent = '';
+    el.style.setProperty('--wd', `${delay}ms`); el.style.setProperty('--ws', `${step}ms`);
+    const parts = text.split(' ');
+    parts.forEach((p, i) => {
+      const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', i); s.textContent = p;
+      el.append(s); if (i < parts.length - 1) el.append(' ');
+    });
+    return sleep(delay + parts.length * step + 200).then(() => { if (el._say !== my) return false; el.textContent = text; return true; });
   }
 
+  /* The highlighter on a quoted passage: one plain rectangle per line, behind the words, that grows from the left (tiroir.css, .hl).
+     A plain colour and a transform: nothing has to be painted when it starts. */
+  const CRAYON = ['.crayon', [0.265, 0.73, 4]];      // the marker of a chosen question: lower, and 4 px wider at both ends
+  function felt(p, sel = 'mark', [y0, h, pad] = [0.12, 0.78, 2]) {
+    $$('.hl', p).forEach((e) => e.remove());
+    const m = $(sel, p), sheet = p.closest('.ask');
+    if (!m || !p.offsetWidth) return;
+    if (sheet) sheet.style.setProperty('transform', 'none', 'important');      // measured flat, even while the card flies
+    const o = p.getBoundingClientRect(), words = document.createRange();
+    words.selectNodeContents(m);
+    const q = p.offsetWidth / o.width, rs = [...(sel === 'mark' ? m : words).getClientRects()].filter((r) => r.width > 1), total = rs.reduce((a, r) => a + r.width, 0);
+    if (sheet) sheet.style.removeProperty('transform');
+    let done = 0;
+    rs.forEach((r, i) => {
+      const e = document.createElement('i'), ms = 640 * (r.width / total);
+      e.className = 'hl';
+      e.style.cssText = `left:${((r.left - o.left) * q - pad).toFixed(2)}px;top:${((r.top - o.top + r.height * y0) * q).toFixed(2)}px;width:${(r.width * q + 2 * pad).toFixed(2)}px;height:${(r.height * h * q).toFixed(2)}px;`
+        + `transition-duration:${ms.toFixed(0)}ms;transition-delay:${done.toFixed(0)}ms;transition-timing-function:cubic-bezier(${i ? 0.33 : 0.5}, ${i ? 0.33 : 0}, ${i < rs.length - 1 ? '.67, .67' : '.3, 1'})`;
+      done += ms; p.append(e);
+    });
+  }
+
+  /* Opened in the portfolio, the first gesture waits until its curtain leaves: the page says hello to its parent; told to hold,
+     it waits for the cue (4 s at most); with no answer within 150 ms (alone, or in any other frame) it starts. */
+  const cue = new Promise((go) => {
+    if (window.parent === window) { go(); return; }
+    let held = false;
+    const done = () => { removeEventListener('message', on); go(); };
+    function on(e) {
+      const k = e.source === parent && e.data && e.data.type;
+      if (k === 'portfolio:hold' && !held) { held = true; setTimeout(done, 4000); } else if (k === 'portfolio:reveal') done();
+    }
+    addEventListener('message', on);
+    parent.postMessage({ type: 'landing:hello' }, '*');
+    setTimeout(() => { if (!held) done(); }, 150);
+  });
+
+  const QA = TXT.qa;
+
   /* =========================================================
-     Démo : la réponse à gauche ; à droite, le tiroir. Ses fiches dépassent de la façade, la page lue en sort.
-     À chaque question : la page redescend dans le tiroir, Tiroir feuillette les fiches de l'avant vers le fond,
-     l'étiquette prend le nom du dossier, la bonne page monte, le passage se surligne au crayon, la réponse s'écrit.
-     Tout en transformations composées (la page) et en un petit canevas (le haut des fiches).
+     The photographed dresser (first screen and footer). The page shows the photo of the closed dresser; the two drawers are cut
+     out of the photo of the same dresser, open. Each piece slides along its drawer's axis (an affine map from the open photo to
+     the closed one, measured on the fronts), is cut by the left edge of its opening, and brings its shadow with it.
+     At 0 nothing is drawn: it is the closed photo. At 1 it is the open photo.
+     All coordinates are pixels of the 6122 px photo.
      ========================================================= */
-  const stage = $('.stage');
-  const replyEl = $('.stage-reply', stage), srcEl = $('.stage-src', stage), srcT = $('.stage-src-t', stage);
-  const desk = $('.desk', stage), slotEl = $('.desk-slot', desk);
-  const fiche = $('.fiche', desk), fBody = $('.fiche-body', fiche), fInk = $('.fiche-ink', fiche), fctx = fInk.getContext('2d');
-  const cvBack = $('.desk-cards--back', desk), cvFront = $('.desk-cards--front', desk);
-  const plaque = $('.drawer-plaque', desk);
+  const SHUT = [
+    { a: 0.99417, b: 0.00263, tx: -37.09417, c: -0.00037, d: 0.98703, ty: 12.05312 },
+    { a: 0.98985, b: 0.0037, tx: -91.02285, c: 0.00135, d: 0.97552, ty: 11.39541 },
+  ];
+  const HOLE = [[[2994, 425], [2979, 654]], [[2977, 678], [2961, 910]]];                       // the left edge of each opening
+  const SHADE = [
+    [[2994, 430, 2994, 430], [2993, 440, 2993, 457], [2993, 440, 2931, 487], [2979, 654, 2915, 721], [2979, 654, 2974, 721], [3549, 664, 3500, 692], [3549, 664, 3534, 660]],
+    [[2977, 690, 2977, 690], [2975, 700, 2976, 714], [2975, 700, 2912, 781], [2961, 910, 2890, 1060], [3534, 908, 3416, 1060], [3534, 908, 3419, 1018], [3534, 908, 3434, 1006], [3534, 908, 3524, 906]],
+  ];
+  const FRONT = [[[3040, 426], [3614, 449], [3603, 657], [3026, 646]], [[3088, 685], [3668, 696], [3656, 909], [3073, 910]]];   // the fronts, in the open photo
+  const CUT = { shade: [0, 2880, 400, 680, 680], hole: [[690, 2970, 415, 600, 260], [960, 2950, 665, 610, 255]], front: [[1225, 2900, 415, 730, 255], [1490, 2820, 672, 862, 250]] };   // atlas row, then x, y, w, h in the photo
+  const ZONE = { x0: 2866, y0: 396, x1: 3700, y1: 1084 };
+  const SLOT = { x: 3352, y: 689 };                                                            // where the card comes out, drawer open
+  function dresser(box, shift) {
+    const img = $('.photo', box), cv = $('.tirs', box), ctx = cv.getContext('2d');
+    let atlas = null, asked = 0, k = 0, d = 1, ox = 0, oy = 0;
+    const p = [0, 0];
+    function fit() {
+      const b = box.getBoundingClientRect(), i = img.getBoundingClientRect();
+      k = i.width / 6122; d = DPR();
+      if (!k) return;
+      const x = i.left - b.left + (ZONE.x0 + shift) * k, y = i.top - b.top + (ZONE.y0 - 60) * k;
+      const l = Math.floor(x), t = Math.floor(y), w = Math.ceil((ZONE.x1 - ZONE.x0) * k) + 2, h = Math.ceil((ZONE.y1 - ZONE.y0) * k) + 2;
+      cv.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+      ox = (x - l) * d - ZONE.x0 * k * d; oy = (y - t) * d - ZONE.y0 * k * d;
+      /* the pieces come from the same scale of the photo as the one on screen: same sharpness, no jump when they start to move */
+      const pick = +(/-(\d+)\.\w+$/.exec(img.currentSrc) || [0, 0])[1];
+      if (pick && pick !== asked) {
+        asked = pick;
+        const a = new Image(); a.src = `img/tiroirs-${pick}.webp`;
+        api.ready = (a.decode ? a.decode() : Promise.resolve()).then(() => { atlas = a; draw(); }, () => {});
+      }
+      draw();
+    }
+    const put = (r, m) => {
+      const q = k * d, sx = atlas.naturalWidth / 862, sy = atlas.naturalHeight / 1750;
+      if (m) ctx.setTransform(q * m.a, q * m.c, q * m.b, q * m.d, ox + q * m.tx, oy + q * m.ty); else ctx.setTransform(q, 0, 0, q, ox, oy);
+      ctx.drawImage(atlas, 0, r[0] * sy, r[3] * sx, r[4] * sy, r[1], r[2], r[3], r[4]);
+    };
+    function draw() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      if (!atlas || !k) return;
+      ctx.imageSmoothingQuality = 'high';
+      const q = k * d;
+      for (let i = 0; i < 2; i++) {
+        if (p[i] <= 0) continue;
+        ctx.save(); ctx.setTransform(q, 0, 0, q, ox, oy); ctx.beginPath();
+        SHADE[i].forEach(([x0, y0, x1, y1]) => ctx.lineTo(lerp(x0, x1, p[i]), lerp(y0, y1, p[i])));
+        ctx.closePath(); ctx.clip(); put(CUT.shade); ctx.restore();
+      }
+      for (let i = 0; i < 2; i++) {
+        if (p[i] <= 0) continue;
+        const s = SHUT[i], u = p[i], m = { a: lerp(s.a, 1, u), b: lerp(s.b, 0, u), tx: lerp(s.tx, 0, u), c: lerp(s.c, 0, u), d: lerp(s.d, 1, u), ty: lerp(s.ty, 0, u) };
+        /* the first twentieth of the way: the pieces come over the photo in a fade, the hole only around the front */
+        const a = Math.min(1, u / 0.05);
+        ctx.save(); ctx.globalAlpha = a;
+        if (a < 1) {
+          ctx.setTransform(q, 0, 0, q, ox, oy); ctx.beginPath(); ctx.rect(2800, 380, 1000, 720);
+          FRONT[i].forEach(([x, y], n) => { const X = m.a * x + m.b * y + m.tx, Y = m.c * x + m.d * y + m.ty; if (n) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+          ctx.closePath(); ctx.clip('evenodd');
+        }
+        put(CUT.hole[i]); ctx.restore();
+        const [[x0, y0], [x1, y1]] = HOLE[i], sl = (x1 - x0) / (y1 - y0);
+        ctx.save(); ctx.setTransform(q, 0, 0, q, ox, oy); ctx.beginPath();
+        ctx.moveTo(x0 - 60 * sl, y0 - 60); ctx.lineTo(3800, y0 - 60); ctx.lineTo(3800, y1 + 60); ctx.lineTo(x1 + 60 * sl, y1 + 60); ctx.closePath();
+        ctx.clip(); ctx.globalAlpha = a; put(CUT.front[i], m); ctx.restore();
+      }
+    }
+    const api = {
+      img, fit, ready: Promise.resolve(),
+      set(a, b) { p[0] = a; p[1] = b; draw(); },
+      /* the lower drawer first, the one above 80 ms later */
+      slide(to, ms, ease) {
+        const from = [p[0], p[1]];
+        return Promise.all([90, 0].map((late, i) => glide(ms, late, ease, (e) => { p[i] = lerp(from[i], to, e); dirty.add(draw); })));
+      },
+      at: (x, y) => { const i = img.getBoundingClientRect(); return { x: i.left + (x + shift) * k, y: i.top + (y - 60) * k, k }; },
+    };
+    return api;
+  }
+  const linear = (u) => u;
+  const isIn = (im) => (im.complete && im.naturalWidth ? Promise.resolve() : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))
+    .then(() => (im.decode ? im.decode().catch(() => {}) : null));
+  $$('.photo').forEach((im) => isIn(im).then(() => im.classList.add('is-ready')));
+
+  /* =========================================================
+     First screen: the drawers slide open, the card comes out, the answer and its proof can be read within three seconds
+     ========================================================= */
+  const hero = $('.hero'), root = document.documentElement;
+  const ask = $('.ask', hero), askA = $('.ask-a', ask), ANSWER = askA.textContent;
+  const askP = $('.ask-p', ask);
+  const top = dresser($('.hill', hero), 0);
+  if (RM || TWIN) { top.set(1, 1); ask.classList.add('is-lu'); }
+  fontsReady.then(() => { let w = 0; new ResizeObserver(() => { if (askP.clientWidth !== w) { w = askP.clientWidth; felt(askP); } }).observe(askP); });
+  isIn(top.img).then(top.fit);
+  /* The card comes straight up out of the open drawer, cut by its front, then reaches its place on one curve while it grows
+     (it comes towards us). It leans with its speed and settles without a bounce. */
+  function pathOf(g) {
+    const pts = [], len = [0];
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80, m = 1 - t;
+      pts.push([0, 1].map((c) => m * m * m * g[0][c] + 3 * m * m * t * g[1][c] + 3 * m * t * t * g[2][c] + t * t * t * g[3][c]));
+      if (i) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    const at = (d) => {
+      const target = clamp(d, 0, 1) * len[80];
+      let i = 1;
+      while (i < 80 && len[i] < target) i++;
+      const f = (target - len[i - 1]) / ((len[i] - len[i - 1]) || 1);
+      return [lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)];
+    };
+    at.total = len[80];
+    return at;
+  }
+  /* measured before the hill starts to rise, played when the drawer is open */
+  function prepareCard() {
+    const r = ask.getBoundingClientRect(), S = top.at(SLOT.x, SLOT.y);
+    const C = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const s0 = Math.min(0.42, (430 * S.k) / r.width), half = (r.height * s0) / 2;
+    const A = [S.x, S.y + half + 2], up = Math.max(half * 2 + 40, 0.5 * Math.abs(S.y - C.y));
+    const path = pathOf([A, [S.x, S.y - up], [lerp(S.x, C.x, 0.62), C.y - 0.04 * r.height], [C.x, C.y]]);
+    const out = (2 * half + 6) / path.total, ms = clamp(1080 + path.total * 0.45, 1240, 1500), N = 48;
+    const xs = (u) => path(E.fly(clamp(u, 0, 1)))[0];
+    let vmax = 1e-6;
+    const v = (u) => xs(u + 0.01) - xs(u - 0.01);
+    for (let i = 0; i <= N; i++) vmax = Math.max(vmax, Math.abs(v(i / N)));
+    const frames = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, e = E.fly(u), [x, y] = path(e), s = lerp(s0, 1, Math.pow(smooth(out * 0.9, 1, e), 1.25));
+      const hidden = e < out * 1.02 ? Math.max(0, (y + (r.height * s) / 2 - S.y) / s) : 0;
+      frames.push({
+        offset: u,
+        transform: `translate(${(x - C.x).toFixed(2)}px, ${(y - C.y).toFixed(2)}px) rotate(${(lerp(1.1, 0, smooth(0, 1, e)) + 1.8 * (v(u) / vmax) * smooth(out * 0.8, out * 3, e)).toFixed(3)}deg) scale(${s.toFixed(4)})`,
+        clipPath: `inset(0px 0px ${Math.min(r.height, hidden).toFixed(1)}px 0px)`,
+      });
+    }
+    frames.forEach((f) => { if (f.clipPath === 'inset(0px 0px 0.0px 0px)') f.clipPath = 'inset(-40px -40px -40px -40px)'; });
+    return { ms, play: (delay) => ask.animate(frames, { duration: ms, delay, easing: 'linear', fill: 'backwards' }) };
+  }
+  const photo = Promise.race([isIn(top.img), sleep(1200)]), opened = Promise.all([cue, fontsReady]);        // the words do not wait for the photo
+  opened.then(async () => {
+    if (RM || TWIN) { if (!TWIN) root.classList.add('rv-open'); return; }
+    top.fit();
+    const h1 = $('h1', hero), card = prepareCard(), lines = splitLines(h1), t0 = performance.now();
+    ask.style.visibility = 'hidden';
+    root.classList.add('rv-open');
+    if (lines) setTimeout(lines.restore, 140 + (lines.lines - 1) * 100 + 1100);
+    await photo;
+    const at = Math.max(60, 220 - (performance.now() - t0)), up = at + 460;
+    ask.style.visibility = '';
+    card.play(up);
+    say(askA, ANSWER, up + card.ms * 0.62, 28);
+    setTimeout(() => ask.classList.add('is-lu'), up + card.ms + 60);
+    await sleep(at);
+    await Promise.race([top.ready, sleep(500)]);
+    top.slide(1, 880, E.slide);
+  });
+  if (/[?&]bench/.test(location.search)) window.__tiroir = { get top() { return top; }, get end() { return end; } };
+
+  /* =========================================================
+     Demo. On a question: the page goes back down, Tiroir riffles through the cards, the right page rises out of the drawer,
+     the passage is highlighted and the answer is there, in about a second. Transforms only.
+     ========================================================= */
+  const stage = $('.stage'), replyEl = $('.stage-reply', stage);
+  const desk = $('.desk', stage), slotEl = $('.desk-slot', desk), fiche = $('.fiche', desk), plaque = $('.etiq-t', desk);
   const live = $('.reply-live');
   const folderOf = (q) => q.path.split(', ').pop();
-  function fillFiche(i, el) {
-    const q = QA[i], f = el || fiche;
+  const cards = [4, 3, 1, 2, 0].map((n, i) => {
+    const c = document.createElement('i'); c.className = 'df';
+    c.style.cssText = `--n:${n};left:${19 - i * 1.6}px;right:${19 - i * 1.6}px;top:${1 + i * 8}px`;
+    $('.desk-fond', desk).append(c); return c;
+  });
+  function fillFiche(i, f = fiche) {
+    const q = QA[i];
     $('.fiche-name', f).textContent = q.file;
     $('.fiche-path', f).textContent = q.path;
     $('.fiche-page', f).textContent = q.page;
     $('.fiche-h', f).textContent = q.h;
-    const b = $('.fiche-body', f);
-    b.textContent = ''; b.append(q.body[0]);
-    const m = document.createElement('mark'); m.textContent = q.body[1]; b.append(m); b.append(q.body[2]);
+    const m = document.createElement('mark'); m.textContent = q.body[1];
+    $('.fiche-body', f).replaceChildren(q.body[0], m, q.body[2]);
     $('.fiche-h--next', f).textContent = q.nh;
     $('.fiche-next', f).textContent = q.next;
+    if (f === fiche) felt($('.fiche-body', f));
   }
-  /* La hauteur utile d'une page (l'article cité et le titre du suivant) et de la réponse, pour les trois questions :
-     la scène ne bouge pas d'une question à l'autre. Sur des copies hors champ. */
-  function measure() {
+  /* the tallest page (its article and the title of the next one) and the tallest answer: the scene keeps its height */
+  let hideY = 600, pageUp = true;
+  function layoutStage() {
     let fh = 0, rh = 0;
     const fc = fiche.cloneNode(true), rc = replyEl.cloneNode(false);
     fc.style.cssText = 'visibility:hidden;transform:none;animation:none';
@@ -730,324 +574,237 @@ void main() {
     QA.forEach((q, i) => {
       fillFiche(i, fc);
       const nh = $('.fiche-h--next', fc);
-      fh = Math.max(fh, nh.offsetTop + nh.offsetHeight + 6);    // jusqu'au titre de l'article suivant : son texte est sous les fiches de devant
+      fh = Math.max(fh, nh.offsetTop + nh.offsetHeight + 12);
       rc.textContent = q.a; rh = Math.max(rh, rc.offsetHeight);
     });
     fc.remove(); rc.remove();
-    return { fh, rh };
-  }
-  let hideY = 600, pageUp = true;
-  const COVER = 12;                                 // ce que les deux fiches de devant cachent du bas de la page
-  function layoutStage() {
-    const m = measure();
-    replyEl.style.minHeight = m.rh + 'px';
-    stage.style.setProperty('--page-h', Math.ceil(m.fh) + 'px');
+    felt($('.fiche-body', fiche));
+    qs.forEach((b) => felt(b, ...CRAYON));
+    const sent = $('.signup-msg.is-done');
+    if (sent) felt(sent, '.crayon', [0.265, 0.73, 0]);
+    replyEl.style.minHeight = rh + 'px';
+    stage.style.setProperty('--page-h', Math.ceil(fh) + 'px');
     hideY = slotEl.clientHeight - fiche.offsetTop + 2;
     if (!pageUp && !fiche.getAnimations().length) fiche.style.transform = `translateY(${hideY}px)`;
-    drawDeskCards(performance.now());
   }
-
-  /* Le haut des fiches dans le tiroir : sept derrière la page, deux devant. Vues de face et un peu d'en haut :
-     celles du fond dépassent plus haut, plus sombres ; chacune a son onglet (à gauche, au milieu, à droite). */
-  const BACK = 7, FRONT = 2;
-  const CARDS = [];
-  {
-    const R = rng(23), tones = ['#ffffff', '#f2f0ea', '#e2eaf6'];
-    for (let j = 0; j < BACK + FRONT; j++) CARDS.push({ tone: tones[(j * 2) % 3], tab: [0.07, 0.43, 0.76][(j * 2 + 1) % 3] + (R() - 0.5) * 0.05, tw: 0.13 + R() * 0.04 });
-  }
-  let riffleT0 = null;
-  function canvasFor(cv) {
-    const w = cv.clientWidth, h = cv.clientHeight, d = DPR();
-    if (!w || !h) return null;
-    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-    const x = cv.getContext('2d');
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(d, 0, 0, d, 0, 0);
-    return { x, w, h };
-  }
-  function tabPath(x, l, t, w, h, r) {
-    x.beginPath(); x.moveTo(l, t + h); x.lineTo(l, t + r); x.quadraticCurveTo(l, t, l + r, t);
-    x.lineTo(l + w - r, t); x.quadraticCurveTo(l + w, t, l + w, t + r); x.lineTo(l + w, t + h); x.closePath();
-  }
-  function drawDeskCards(now) {
-    const B = canvasFor(cvBack), F = canvasFor(cvFront);
-    if (!B || !F) return false;
-    const W = B.w, H = B.h, I = Math.max(0, (W - slotEl.clientWidth) / 2), cw = W - 2 * I;
-    /* le tiroir vu d'un peu au-dessus : l'intérieur sombre, le chant du fond, les chants des côtés qui fuient vers lui */
-    {
-      const x = B.x, yb = 3, st = Math.min(7, I * 0.3), dx = Math.min(I * 0.45, 14);
-      x.fillStyle = '#062654';
-      x.beginPath(); x.moveTo(st, H); x.lineTo(dx + st * 0.7, yb); x.lineTo(W - dx - st * 0.7, yb); x.lineTo(W - st, H); x.closePath(); x.fill();
-      x.fillStyle = '#d9d4c8';                      // le chant du fond, dans l'ombre
-      x.fillRect(dx, yb, W - 2 * dx, 3);
-      x.fillStyle = '#ebe8e0';                      // les chants des côtés, éclairés
-      x.beginPath(); x.moveTo(0, H); x.lineTo(dx, yb); x.lineTo(dx + st * 0.7, yb); x.lineTo(st, H); x.closePath(); x.fill();
-      x.beginPath(); x.moveTo(W, H); x.lineTo(W - dx, yb); x.lineTo(W - dx - st * 0.7, yb); x.lineTo(W - st, H); x.closePath(); x.fill();
-    }
-    const N = CARDS.length;
-    let active = false;
-    for (let j = 0; j < N; j++) {                   // du fond vers l'avant
-      const c = CARDS[j], front = j >= BACK, x = front ? F.x : B.x;
-      let y = front ? H - (j === N - 1 ? 5 : COVER) : 10 + (j / (BACK - 1)) * (H - 10 - COVER - 6);
-      if (riffleT0 != null) {
-        const t = (now - riffleT0 - (N - 1 - j) * 42) / 300;   // Tiroir feuillette de l'avant vers le fond
-        if (t < 1) active = true;
-        if (t > 0 && t < 1) y -= 7 * (t < 0.35 ? easeOut(t / 0.35) : 1 - easeIO((t - 0.35) / 0.65));
-      }
-      const tl = I + c.tab * cw, tw = c.tw * cw;
-      x.fillStyle = c.tone;
-      x.fillRect(I, y, cw, H - y + 1);
-      tabPath(x, tl, y - 6.5, tw, 7, 2.5); x.fill();
-      const shade = front ? 0 : 0.06 + 0.24 * (1 - j / (BACK - 1));
-      if (shade) {
-        x.fillStyle = `rgba(6, 38, 84, ${shade.toFixed(3)})`;
-        x.fillRect(I, y, cw, H - y + 1);
-        tabPath(x, tl, y - 6.5, tw, 7, 2.5); x.fill();
-      }
-      x.fillStyle = 'rgba(13, 44, 87, .22)';         // le chant de la fiche
-      x.fillRect(I, y, tl - I, 1); x.fillRect(tl + tw, y, I + cw - tl - tw, 1);
-    }
-    if (!active && riffleT0 != null && now - riffleT0 > 2000) riffleT0 = null;
-    return active;
-  }
-  /* La page monte du tiroir ou y redescend (transformation seulement ; la fente la coupe). */
   function pageTo(up, ms) {
-    const cur = getComputedStyle(fiche).transform;   // la pose en cours, même au milieu d'un geste : on repart d'elle
+    const cur = getComputedStyle(fiche).transform;   // wherever it is, even in the middle of a gesture
     const y0 = cur && cur !== 'none' ? new DOMMatrixReadOnly(cur).m42 : 0;
-    fiche.getAnimations().forEach((a) => a.cancel());
+    fiche.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); });
     const down = `translateY(${hideY}px)`;
     pageUp = up;
     if (RM || !ms) { fiche.style.transform = up ? '' : down; return Promise.resolve(true); }
     fiche.style.transform = '';
-    /* en montant, la page se redresse d'un rien (pivot au bas de la page, dans le tiroir) */
+    /* rising: Tiroir pulls it up by 40 px, holds it for a blink, then takes it out */
     const a = fiche.animate(
-      up ? [{ transform: `translateY(${y0.toFixed(2)}px) rotate(-.6deg)` }, { transform: 'none' }]
+      up ? [{ transform: `translateY(${y0.toFixed(2)}px) rotate(-.5deg)`, easing: 'cubic-bezier(.3, 0, .4, 1)' }, { transform: `translateY(${(y0 - 40).toFixed(2)}px) rotate(-.5deg)`, offset: 0.24, easing: 'cubic-bezier(.3, 0, .12, 1)' }, { transform: 'none' }]
          : [{ transform: `translateY(${y0.toFixed(2)}px)` }, { transform: down }],
-      { duration: ms, easing: up ? 'cubic-bezier(.16, .84, .24, 1)' : 'cubic-bezier(.5, 0, .75, .25)', fill: 'forwards' });
+      { duration: ms, easing: up ? 'linear' : 'cubic-bezier(.4, 0, .8, .5)', fill: 'forwards' });
     return a.finished.then(() => { fiche.style.transform = up ? '' : down; a.cancel(); return true; }, () => false);
   }
-  /* L'étiquette prend le nom du dossier où la page a été trouvée : elle s'éteint, change, se rallume. */
-  let plaqueTok = 0;
-  async function swapPlaque(text) {
+  function riffle() {
+    cards.slice().reverse().forEach((c, i) => c.animate([{ transform: 'none' }, { transform: 'translateY(-9px)', offset: 0.36 }, { transform: 'none' }], { duration: 300, delay: 30 + i * 46, easing: 'ease-in-out' }));
+  }
+  /* the label takes the name of the folder where the page was found */
+  function swapPlaque(text) {
     if (plaque.textContent === text) return;
-    const my = ++plaqueTok;
-    plaque.getAnimations().forEach((a) => a.cancel());
     if (RM) { plaque.textContent = text; return; }
-    const out = plaque.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
-    await out.finished.catch(() => {});
-    if (my !== plaqueTok) return;
-    plaque.textContent = text;
-    out.cancel();
-    plaque.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    plaque.getAnimations().forEach((a) => a.cancel());
+    const box = plaque.animate([{ color: 'var(--c-accent)' }, { color: '#fffaf3' }], { duration: 120, fill: 'forwards' });
+    box.finished.then(() => { plaque.textContent = text; box.cancel(); plaque.animate([{ color: '#fffaf3' }, { color: 'var(--c-accent)' }], { duration: 220 }); }, () => {});
   }
-
-  let hl = null, hlP = 0;
-  function buildHL() {
-    const mark = $('mark', fiche);
-    if (!mark) return null;
-    const cr = fiche.getBoundingClientRect();
-    const rects = [...mark.getClientRects()].filter((r) => r.width > 2).map((r) => ({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height }));
-    return crayon(rects, 17);
-  }
-  const drawHL = (p) => { hlP = p; drawCrayon(fctx, fInk, fiche.offsetWidth, fiche.offsetHeight, hl, p); };
-  /* Le texte de la fiche change de taille (police qui arrive, largeur) : on remesure le crayon. */
-  new ResizeObserver(() => { if (hl && pageUp && !fiche.getAnimations().length) { hl = buildHL(); drawHL(hlP); } }).observe(fBody);
-
   const qs = $$('.q');
-  let tok = 0;
-  function show(i) {
-    const q = QA[i];
-    fillFiche(i); replyEl.textContent = q.a; srcT.textContent = `${q.file}, ${q.page}`; plaque.textContent = folderOf(q);
-    live.textContent = TXT.spoken(q);
-  }
+  let tok = 0, shown = 1;
   async function askDemo(i) {
-    const my = ++tok, alive = () => my === tok;
+    const my = ++tok, alive = () => my === tok, q = QA[i];
+    shown = i;
     qs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-    stage.setAttribute('aria-busy', 'true');
-    const q = QA[i];
     live.textContent = TXT.spoken(q);
-    if (RM) {
-      show(i); layoutStage(); pageTo(true, 0);
-      requestAnimationFrame(() => { hl = buildHL(); drawHL(1); stage.removeAttribute('aria-busy'); });
-      return;
-    }
-    stage.classList.add('is-searching');
-    if (!(await pageTo(false, 460)) || !alive()) return;
-    fillFiche(i); hl = null; drawHL(0);
-    swapPlaque(folderOf(q));
-    riffleT0 = performance.now(); loop((now) => drawDeskCards(now));
-    await sleep(400);
-    if (!alive()) return;
-    srcEl.classList.add('wait'); srcT.textContent = `${q.file}, ${q.page}`;
-    stage.classList.remove('is-searching');
-    const typing = typeIn(replyEl, q.a, 28, alive);
-    if (!(await pageTo(true, 980)) || !alive()) return;
-    await sleep(90);
-    if (!alive()) return;
-    hl = buildHL();
-    await tween(300 + hl.total * 2, (p) => drawHL(p), alive);
-    if (!alive()) return;
-    srcEl.classList.remove('wait');
-    if (typing) await typing;
-    if (alive()) stage.removeAttribute('aria-busy');
+    if (RM) { fillFiche(i); replyEl.textContent = q.a; plaque.textContent = folderOf(q); fiche.classList.add('is-lu'); return; }
+    replyEl.classList.add('is-out');
+    riffle(); swapPlaque(folderOf(q));
+    if (!(await pageTo(false, 250)) || !alive()) return;
+    fiche.classList.remove('is-lu'); fillFiche(i);
+    replyEl.classList.remove('is-out');
+    say(replyEl, q.a, 160, 42);
+    if (!(await pageTo(true, 860)) || !alive()) return;
+    fiche.classList.add('is-lu');
   }
   qs.forEach((b, i) => b.addEventListener('click', () => {
-    /* Au téléphone, la scène est sous les questions : la réponse s'écrirait hors de l'écran. On amène la scène
-       (la réponse en haut de l'écran) quand sa réponse est sous la moitié de l'écran (passe mobile du 2026-11-05). */
-    if (innerWidth < 880) {
-      const top = replyEl.getBoundingClientRect().top;
-      if (top > innerHeight * 0.5) scrollTo({ top: scrollY + stage.getBoundingClientRect().top - 16, behavior: RM ? 'auto' : 'smooth' });
-    }
+    /* Au téléphone, la scène est sous les questions : on l'amène à l'écran quand sa réponse est sous la moitié de l'écran. */
+    if (innerWidth < 880 && replyEl.getBoundingClientRect().top > innerHeight * 0.5) scrollTo({ top: scrollY + stage.getBoundingClientRect().top - 16, behavior: RM ? 'auto' : 'smooth' });
     askDemo(i);
   }));
+  /* at rest the scene already shows an answer, its page out of the drawer; the highlighter passes when the scene arrives */
+  fillFiche(shown); replyEl.textContent = QA[shown].a; plaque.textContent = folderOf(QA[shown]);
   fontsReady.then(() => {
-    /* Au repos, la scène montre déjà une réponse : la page est sortie et lisible. Le crayon passe à l'arrivée de la scène. */
-    show(0); layoutStage();
-    hl = buildHL(); drawHL(RM ? 1 : 0);
-    onView(stage, 0.25, async () => {
-      if (RM) return;
-      const my = tok;
-      await sleep(500);
-      if (my !== tok) return;
-      hl = buildHL();
-      tween(300 + hl.total * 2, (p) => drawHL(p), () => my === tok);
-    });
-    let lastW = stage.clientWidth;
-    new ResizeObserver(() => {
-      const w = stage.clientWidth;
-      layoutStage();
-      if (w !== lastW && hl && pageUp && !fiche.getAnimations().length) { hl = buildHL(); drawHL(hlP); }
-      lastW = w;
-    }).observe(stage);
+    let lastW = 0;
+    new ResizeObserver(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; layoutStage(); } }).observe(stage);
+    onView(slotEl, 0.3, () => { const my = tok; setTimeout(() => { if (my === tok) fiche.classList.add('is-lu'); }, RM ? 0 : 420); });
   });
 
   /* =========================================================
-     « Je ne trouve pas » : Tiroir tire les tiroirs qui lui sont ouverts, en cascade, feuillette leurs fiches,
-     les referme ; les tiroirs fermés à clé ne bougent pas. Puis il écrit qu'il ne trouve pas.
+     « Je ne trouve pas »: the same dresser seen from the front. The drawers Tiroir may read come towards us one by one
+     and stay open; the others do not move. Every front is a piece of the photo, scaled from one vanishing point;
+     the sun of the photo casts its shadow. Coordinates are pixels of the source photo (the file starts at 200, 60).
      ========================================================= */
-  const keys = $('.keys');
-  const meuble = $('.meuble', keys);
-  const nopeA = $('.nope-a', keys);
-  const NOPE = nopeA.textContent;
-  const casiers = $$('.casier.is-ouvert', keys);
-  const AJAR = 0, PULL = 30;                       // tiroir.css : --ajar, --pull
-  /* Le haut des fiches dans un tiroir : vues d'en haut et de face, leurs tranches s'empilent vers le fond, chacune avec
-     son onglet (à gauche, au milieu, à droite, comme dans un vrai fichier), entre les côtés du tiroir.
-     Un canevas par tiroir (dessiné quand le tiroir bouge) : pas de dizaines d'éléments à composer à l'arrivée du meuble. */
-  const NCARD = 10;
-  casiers.forEach((c, k) => {
-    const fond = document.createElement('div'); fond.className = 'casier-fond';
-    const cv = document.createElement('canvas'); cv.className = 'casier-fiches';
-    fond.append(cv);
-    const ombre = document.createElement('i'); ombre.className = 'casier-ombre';
-    c.prepend(fond, ombre);
-    const R = rng(41 + k * 7), cards = [];
-    for (let j = 0; j < NCARD; j++) {
-      cards.push({ y: 42.6 - Math.pow(j / (NCARD - 1), 0.82) * 38, ins: 4 + j * 0.35, tx: [9, 41, 72][(j + k) % 3] + (R() - 0.5) * 6, tw: 15 + R() * 4, op: lerp(0.92, 0.38, j / (NCARD - 1)) });
-    }
-    c._cards = cards; c._fiches = cv; c._ombre = ombre; c._face = $('.casier-face', c); c._t0 = null;
-  });
-  function drawCards(c, now) {
-    const cv = c._fiches, w = cv.clientWidth, h = 44, d = DPR();
-    if (!w) return false;
-    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-    const x = cv.getContext('2d');
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(d, 0, 0, d, 0, 0);
-    x.fillStyle = '#fff';
-    x.globalAlpha = 0.42; x.fillRect(0, 0, 1, h); x.fillRect(w - 1, 0, 1, h);     // les côtés du tiroir
-    let active = false;
-    for (let j = NCARD - 1; j >= 0; j--) {          // du fond vers l'avant
-      const cd = c._cards[j];
-      let lift = 0, op = cd.op;
-      if (c._t0 != null) {
-        const t = (now - c._t0 - j * 46) / 340;
-        if (t < 1) active = true;
-        if (t > 0 && t < 1) { const e = t < 0.38 ? easeOut(t / 0.38) : 1 - easeIO((t - 0.38) / 0.62); lift = 3.5 * e; op = lerp(cd.op, 1, e); }
+  const FACE = {
+    fronts: [[179, 401, 2278, 3049], [179, 400, 3077, 3836], [430, 652, 2279, 3050], [429, 650, 3077, 3837], [680, 902, 2280, 3050], [678, 899, 3078, 3838], [930, 1152, 2279, 3051], [927, 1149, 3078, 3838]],   // top, bottom, left, right
+    out: [0.05, 0.05, 0.057, 0.056, 0, 0.053, 0, 0],        // how far each allowed drawer comes out; the shadows stop above the labels of the closed ones
+    vp: [3062, -600], sun: [-1350, 820],                    // the vanishing point; the shadow, per unit of scale: the sun is low, on the right
+    plate: [0.53, 0.6],                                     // where the label sits on an open front, on a closed one
+    grain: [2232, 196, 14, 180],                            // a piece of the left post, for the sides of the drawers
+    body: [2220, 130, 3897, 1212], zone: [2120, 60, 3990, 1330],
+  };
+  /* A shadow, from its outer edge to the wood it touches: [how far it reaches, how much its far end spreads, its share of dark].
+     The first seven make the penumbra, sharp where the drawer touches the dresser and soft at the far end; the others darken the near part.
+     At the darkest it is the shadow of the photo. */
+  const SHADE_OF = [4.5, 3, 1.5, 0, -1.5, -3, -4.5].map((spread) => [1, spread, 0.108]).concat([0.86, 0.72, 0.58, 0.44, 0.3, 0.16].map((reach) => [reach, -4.5, 0.045]));
+  const DARK = '15, 17, 10';
+  const face = $('.face');
+  (() => {
+    const box = $('.face-photo', face), img = $('.photo', box), cv = $('.face-cv', box), ctx = cv.getContext('2d');
+    const etiqs = $$('.etiq', box), nopeA = $('.nope-a', face), NOPE = nopeA.textContent;
+    const Z = FACE.zone, [vx, vy] = FACE.vp, z = FACE.fronts.map(() => 0), lift = FACE.fronts.map(() => -1);
+    /* the cards: five strips, once for each depth in the drawer (the deeper, the darker) */
+    const strips = new Image(), deep = [];
+    strips.src = 'img/fiches.webp';
+    const bake = strips.decode().then(() => {
+      for (let n = 0; n < 5; n++) {
+        const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 720; c.height = 440;
+        x.drawImage(strips, 0, 0, 720, 440); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(20, 14, 4, ${0.36 * (0.84 - n * 0.17)})`; x.fillRect(0, 0, 720, 440);
+        deep.push(c);
       }
-      const y = cd.y - lift, x0 = (w * cd.ins) / 100, tx = (w * cd.tx) / 100;
-      x.globalAlpha = op;
-      x.fillRect(x0, y - 0.4, w - 2 * x0, 1.5);       // la tranche
-      x.fillRect(tx, y - 3, (w * cd.tw) / 100, 2.6);  // l'onglet
+    }).catch(() => {});
+    let bmp = null, bq = 1, k = 0, d = 1, ox = 0, oy = 0, src = '';
+    const px = (x, s) => vx + (x - vx) * s, py = (y, s) => vy + (y - vy) * s;
+    function fit() {
+      const w0 = box.getBoundingClientRect().width;
+      if (!w0) return;
+      k = w0 / 4600; d = DPR();
+      const x = (Z[0] - 200) * k, y = (Z[1] - 60) * k, l = Math.floor(x), t = Math.floor(y), w = Math.ceil((Z[2] - Z[0]) * k) + 2, h = Math.ceil((Z[3] - Z[1]) * k) + 2;
+      cv.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+      ox = (x - l) * d - Z[0] * k * d; oy = (y - t) * d - Z[1] * k * d;
+      draw();
     }
-    x.globalAlpha = 1;
-    return active;
-  }
-  const drawAllCards = () => casiers.forEach((c) => drawCards(c, performance.now()));
-  requestAnimationFrame(drawAllCards);
-  new ResizeObserver(drawAllCards).observe(meuble);
-  /* La réponse s'écrit dans sa place réservée (le texte entier, invisible, tient la hauteur : rien ne bouge en dessous). */
-  let nopeTyped = nopeA;
-  if (!RM) {
-    nopeA.textContent = '';
-    const full = document.createElement('span'); full.className = 'nope-plein'; full.textContent = NOPE;
-    nopeTyped = document.createElement('span'); nopeTyped.className = 'nope-tape';
-    nopeA.append(full, nopeTyped);                  // pas de curseur seul : il arrive avec la frappe
-  }
-  /* Tirer ou repousser un tiroir : la façade, les fiches et l'ombre bougent ensemble (transformations composées, sans calcul par image). */
-  function pull(c, out, ms, ease) {
-    const A = `translateY(${AJAR}px)`, B = `translateY(${PULL}px)`, Bs = B + ' scale(1.035)';
-    const o = { duration: ms, easing: ease, fill: 'forwards' };
-    c._face.animate([{ transform: out ? A : Bs }, { transform: out ? Bs : A }], o);
-    c._fiches.animate([{ transform: out ? A : B }, { transform: out ? B : A }], o);
-    return c._ombre.animate([{ transform: out ? A : B, opacity: out ? 0 : 0.5 }, { transform: out ? B : A, opacity: out ? 0.5 : 0 }], o).finished;
-  }
-  function riffle(c) {
-    /* Tiroir feuillette : chaque fiche se soulève un peu, de l'avant vers le fond */
-    c._t0 = performance.now();
-    loop((now) => drawCards(c, now));
-    return 340 + (NCARD - 1) * 46;
-  }
-  let firstClose = null;
-  const firstClosing = new Promise((r) => { firstClose = r; });
-  async function readOne(c, i) {
-    await sleep(i * 150);
-    c.classList.add('is-tire');
-    drawCards(c, performance.now());
-    await pull(c, true, 440, 'cubic-bezier(.16, .84, .24, 1)');
-    c.classList.add('is-lu');
-    await sleep(riffle(c) - 120);
-    c.classList.add('is-lu-out');
-    if (i === 0) firstClose();                       // la réponse commence dès que le premier tiroir se referme
-    await pull(c, false, 400, 'cubic-bezier(.55, 0, .3, 1)');
-    [c._face, c._fiches, c._ombre].forEach((e) => e.getAnimations().forEach((a) => a.cancel()));   // retour au repos (tiroir.css)
-    c.classList.remove('is-tire', 'is-lu', 'is-lu-out');
-    c._t0 = null;
-  }
-  onView(meuble, 0.6, () => fontsReady.then(async () => {
-    if (RM) return;
-    await sleep(250);
-    casiers.forEach(readOne);
-    await firstClosing;
-    typeIn(nopeTyped, NOPE, 18);
-  }));
+    /* The gradients are small pictures, painted once without the graphics card: a gradient drawn on the canvas costs about 100 ms
+       the first time it is seen. */
+    const paint = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d', { willReadFrequently: true })); return c; };
+    const fade = (w, h, stops, x1, y1, box) => paint(w, h, (g) => { const f = g.createLinearGradient(0, 0, x1, y1); stops.forEach(([o, c]) => f.addColorStop(o, c)); g.fillStyle = f; box(g); });
+    const DIM = fade(4, 128, [[0, `rgba(${DARK}, .82)`], [0.45, `rgba(${DARK}, .5)`], [1, `rgba(${DARK}, .04)`]], 0, 128, (g) => g.fillRect(0, 0, 4, 128));       // a side of a drawer, dark at the back
+    const RAIL = fade(4, 64, [[0, 'rgba(16, 11, 3, .85)'], [1, 'rgba(16, 11, 3, 0)']], 0, 64, (g) => g.fillRect(0, 0, 4, 64));                                    // the shade of the rail above an opening
+    const INNER = fade(64, 128, [[0, '#171109'], [1, '#8d7b66']], 64, 0, (g) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 128); g.lineTo(0, 128); g.fill(); });  // the inner face of a side
+    /* the convex outline of a set of points: the shadow of a box is the outline of its two ends */
+    function hull(pts) {
+      pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const half = (list) => { const o = []; list.forEach((q) => { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (q[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (q[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(q); }); o.pop(); return o; };
+      return half(pts).concat(half(pts.slice().reverse()));
+    }
+    const corners = ([t, b, l, r], s, dx, dy, g) => [[l, t, -g, -g], [r, t, g, -g], [r, b, g, g], [l, b, -g, g]].map(([x, y, gx, gy]) => [px(x, s) + dx + gx, py(y, s) + dy + gy]);
+    /* the shadows of the drawers that stand further out than « base », on the plane that is « base » out */
+    function shadows(base) {
+      SHADE_OF.forEach(([reach, spread, a]) => {
+        ctx.beginPath();
+        z.forEach((v, i) => {
+          const dz = v - base;
+          if (dz <= 0.0005) return;
+          const far = corners(FACE.fronts[i], 1 + base + dz * reach, FACE.sun[0] * dz * reach, FACE.sun[1] * dz * reach, spread * Math.min(1, dz / 0.05));
+          hull(corners(FACE.fronts[i], 1 + base, 0, 0, 0).concat(far)).forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          ctx.closePath();
+        });
+        ctx.fillStyle = `rgba(${DARK}, ${a})`; ctx.fill();
+      });
+    }
+    /* one side of a drawer, seen from above: its top edge is a piece of the photographed post, laid from the back to the front;
+       its inner face shows on the side of the vanishing point */
+    function side(x0, x1, t, s, inner) {
+      const y0 = t + 5, y1 = py(t, s) + 1, [gx, gy, gw, gh] = FACE.grain;
+      const xi = px(inner, s);
+      if (Math.abs(xi - inner) > 1) { ctx.save(); ctx.transform((xi - inner) / 64, 0, 0, (y1 - y0) / 128, inner, y0); ctx.drawImage(INNER, 0, 0); ctx.restore(); }
+      ctx.save();
+      ctx.transform(1, 0, (px(x0, s) - x0) / (y1 - y0), 1, x0, y0);
+      ctx.drawImage(bmp, (gx - Z[0]) * bq, (gy - Z[1]) * bq, gw * bq, gh * bq, 0, 0, x1 - x0, y1 - y0);
+      ctx.drawImage(DIM, 0, 0, 4, 128, 0, 0, x1 - x0, y1 - y0);
+      ctx.restore();
+    }
+    function draw() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      etiqs.forEach((e, i) => {
+        const [t, b, l, r] = FACE.fronts[i], s = 1 + z[i];
+        e.style.transform = `translate(${((px((l + r) / 2, s) - 200) * k).toFixed(2)}px, ${((py(lerp(t, b, FACE.plate[FACE.out[i] ? 0 : 1]), s) - 60) * k).toFixed(2)}px) translate(-50%, -50%) scale(${s.toFixed(4)})`;
+      });
+      if (!bmp || !z.some((v) => v > 0)) return;
+      const q = k * d;
+      ctx.setTransform(q, 0, 0, q, ox, oy); ctx.imageSmoothingQuality = 'medium';
+      /* 1. on the dresser itself */
+      ctx.save(); ctx.beginPath(); ctx.rect(FACE.body[0], FACE.body[1], FACE.body[2] - FACE.body[0], FACE.body[3] - FACE.body[1]); ctx.clip();
+      shadows(0); ctx.restore();
+      /* 2. the openings: the dark, the two sides of the drawer, the cards from the back to the front */
+      z.forEach((v, i) => {
+        if (v <= 0) return;
+        const [t, b, l, r] = FACE.fronts[i], s = 1 + v;
+        ctx.fillStyle = '#171109'; ctx.fillRect(l + 2, t + 1, r - l - 4, b - t);
+        side(l + 10, l + 26, t, s, l + 26); side(r - 26, r - 10, t, s, r - 26);
+        for (let n = 0; n < deep.length; n++) {
+          const f = 0.16 + n * 0.17, sc = 1 + v * f, x0 = px(l + 40, sc), w = (r - l - 80) * sc, u = clamp((lift[i] - n * 0.12) / 0.46, 0, 1);
+          const y = py(t + 4, sc) - Math.sin(u * Math.PI) * 9;
+          ctx.drawImage(deep[n], 0, ((n + i) % 5) * 88 + 1.5, 720, 85, x0, y, w, (w * 85) / 720);
+        }
+        const up = i > 1 && z[i - 2] > 0 ? py(FACE.fronts[i - 2][1], 1 + z[i - 2]) : t;      // the shade of the rail or of the drawer above
+        const y = Math.max(t + 1, up), cut = (y - up) / 30;                                    // it starts under what throws it
+        if (y > t + 1) { ctx.fillStyle = 'rgba(16, 11, 3, .85)'; ctx.fillRect(l + 2, t + 1, r - l - 4, y - t - 1); }
+        if (cut < 1) ctx.drawImage(RAIL, 0, 64 * cut, 4, 64 * (1 - cut), l + 2, y, r - l - 4, 30 * (1 - cut));
+      });
+      /* 3. the fronts, the nearest last, each one with the shadow of those that stand further out */
+      z.map((v, i) => i).filter((i) => z[i] > 0).sort((a, b) => z[a] - z[b]).forEach((i) => {
+        const [t, b, l, r] = FACE.fronts[i], s = 1 + z[i], x = px(l + 2, s), y = py(t + 2, s), w = (r - l - 4) * s, h = (b - t - 4) * s;
+        const e = 900 * Math.min(z[i], 0.008);                // its top edge, in the sun: the wood of the front, lighter
+        ctx.drawImage(bmp, (l + 70 - Z[0]) * bq, (t + 10 - Z[1]) * bq, (r - l - 140) * bq, 10 * bq, x, y - e, w, e + 1);
+        ctx.fillStyle = 'rgba(255, 247, 236, .5)'; ctx.fillRect(x, y - e, w, e);
+        ctx.drawImage(bmp, (l + 2 - Z[0]) * bq, (t + 2 - Z[1]) * bq, (r - l - 4) * bq, (b - t - 4) * bq, x, y, w, h);
+        if (z.some((v) => v - z[i] > 0.0005)) { ctx.save(); ctx.beginPath(); ctx.rect(x, y - 8, w, h + 8); ctx.clip(); shadows(z[i]); ctx.restore(); }
+      });
+    }
+    async function load() {
+      await Promise.all([isIn(img), bake]);
+      if (img.currentSrc === src) return;
+      src = img.currentSrc;
+      const im = new Image(); im.src = src; await im.decode().catch(() => {});
+      bq = im.naturalWidth / 4600;
+      try { bmp = await createImageBitmap(im, Math.round((Z[0] - 200) * bq), Math.round((Z[1] - 60) * bq), Math.round((Z[2] - Z[0]) * bq), Math.round((Z[3] - Z[1]) * bq)); } catch (e) { return; }
+      fit();
+    }
+    fit();
+    load();
+    let lastW = 0;
+    new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; fit(); load(); } }).observe(box);
+    const rest = () => { FACE.out.forEach((v, i) => { z[i] = v; }); draw(); };
+    if (RM) { const l0 = load; l0().then(rest); isIn(img).then(rest); return; }
+    nopeA.classList.add('is-off');
+    onView(nopeA, 0.2, () => { nopeA.classList.remove('is-off'); say(nopeA, NOPE, 260, 52); });
+    onView(cv, 0.35, () => load().then(() => {
+      [0, 1, 2, 3, 5].forEach((i, n) => {
+        glide(720, 260 + n * 230, E.slide, (e) => { z[i] = FACE.out[i] * e; dirty.add(draw); });
+        glide(900, 260 + n * 230 + 460, linear, (u) => { lift[i] = u < 1 ? u : -1; dirty.add(draw); });
+      });
+    }));
+  })();
 
-  /* ---------- Tarif : le mois offert, surligné au crayon ---------- */
-  const gift = $('.gift'), gcv = $('.gift-ink'), gctx = gcv.getContext('2d');
-  let giftHL = null;
-  function buildGift() {
-    const cr = gcv.getBoundingClientRect();
-    const rects = [...gift.getClientRects()].map((r) => ({ x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height }));
-    return crayon(rects, 31);
-  }
-  onView(gift, 1, () => fontsReady.then(async () => {
-    giftHL = buildGift();
-    if (RM) { drawCrayon(gctx, gcv, gcv.offsetWidth, gcv.offsetHeight, giftHL, 1); return; }
-    await sleep(300);
-    tween(300 + giftHL.total * 2.4, (p) => drawCrayon(gctx, gcv, gcv.offsetWidth, gcv.offsetHeight, giftHL, p));
-  }));
+  /* ---------- Footer: the dresser of the first screen; its drawers close when the hill has arrived ---------- */
+  const end = dresser($('.end-hill'), 1975);
+  isIn(end.img).then(() => { end.fit(); if (!RM) end.set(1, 1); });
+  if (!RM) onView($('.end-hill'), 0.72, () => sleep(260).then(() => { end.slide(0, 720, E.shut); }));
 
-  /* Une police qui arrive après coup déplace les lignes : on remesure le crayon. */
-  if (document.fonts) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(() => {
-    if (hl) { hl = buildHL(); drawHL(hlP); }
-    if (giftHL) { giftHL = buildGift(); drawCrayon(gctx, gcv, gcv.offsetWidth, gcv.offsetHeight, giftHL, 1); }
-  }));
+  /* ---------- Tarif : le mois offert, surligné ---------- */
+  onView($('.gift'), 1, () => setTimeout(() => $('.gift').classList.add('is-lu'), RM ? 0 : 300));
+
   let rz = 0;
-  addEventListener('resize', () => {
-    cancelAnimationFrame(rz);
-    rz = requestAnimationFrame(() => {
-      fitHill(); buildHero(); placePerso();
-      if (giftHL) { giftHL = buildGift(); drawCrayon(gctx, gcv, gcv.offsetWidth, gcv.offsetHeight, giftHL, 1); }
-    });
-  });
+  /* the page stops on a whole pixel: no hairline of sky under the grass */
+  const endEl = $('.end');
+  const whole = () => { endEl.style.paddingBottom = ''; const b = endEl.getBoundingClientRect().bottom + scrollY; endEl.style.paddingBottom = (Math.ceil(b - 0.01) - b).toFixed(3) + 'px'; };
+  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { top.fit(); end.fit(); whole(); }); });
+  onView(endEl, 0, () => { whole(); setTimeout(whole, 900); });
 
   /* =========================================================
      Inscription : aucun envoi. Erreur, chargement, succès.
@@ -1055,21 +812,22 @@ void main() {
   const form = $('.signup');
   const field = form.email, submit = $('button', form), msg = $('.signup-msg', form), btnLabel = $('.btn-label', submit);
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const wait = document.createElement('span'); wait.className = 'btn-wait'; wait.setAttribute('aria-hidden', 'true'); wait.innerHTML = '<i></i><i></i><i></i>';
-  submit.append(wait);
-  function say(text, kind) {
+  const row = $('.signup-say', form);
+  function tell(text, kind) {
+    row.classList.toggle('is-on', !!text);
+    if (!text) { msg.className = 'signup-msg'; setTimeout(() => { if (!row.classList.contains('is-on')) msg.textContent = ''; }, 340); return; }
     msg.className = 'signup-msg' + (kind ? ' is-' + kind : '');
     msg.textContent = '';
-    if (kind === 'done') { const s = document.createElement('span'); s.className = 'crayon'; s.textContent = text; msg.append(s); }
+    if (kind === 'done') { const s = document.createElement('span'); s.className = 'crayon'; s.textContent = text; msg.append(s); felt(msg, '.crayon', [0.265, 0.73, 0]); msg.offsetWidth; msg.classList.add('is-lu'); }
     else msg.textContent = text;
   }
   function invalid(text) {
     field.setAttribute('aria-invalid', 'true');
-    say(text, 'error');
+    tell(text, 'error');
     field.focus();
   }
   field.addEventListener('input', () => {
-    if (field.getAttribute('aria-invalid') === 'true' && EMAIL.test(field.value.trim())) { field.removeAttribute('aria-invalid'); say('', ''); }
+    if (field.getAttribute('aria-invalid') === 'true' && EMAIL.test(field.value.trim())) { field.removeAttribute('aria-invalid'); tell('', ''); }
   });
   form.addEventListener('focusin', () => form.classList.add('is-used'), { once: true });
   form.addEventListener('submit', async (e) => {
@@ -1080,12 +838,12 @@ void main() {
     if (!EMAIL.test(v)) return invalid(TXT.signup.wrong);
     field.removeAttribute('aria-invalid');
     submit.classList.add('is-busy'); submit.setAttribute('aria-disabled', 'true'); btnLabel.textContent = TXT.signup.busy;
-    field.readOnly = true; say('', '');
+    field.readOnly = true; tell('', '');
     await sleep(RM ? 300 : 1100);
     submit.classList.remove('is-busy');
     submit.classList.add('is-done'); btnLabel.textContent = TXT.signup.done;
     field.classList.add('is-done');
-    say(TXT.signup.thanks, 'done');
+    tell(TXT.signup.thanks, 'done');
   });
 
   /* =========================================================
@@ -1124,6 +882,14 @@ void main() {
   const KB = TXT.faq.index;
   const STOP = new Set(TXT.faq.stop.split(' '));
   const stem = (w, k) => (k.length <= 3 || k === 'cher' || k === 'facture' ? w === k : w.startsWith(k));   // « cher » n'est pas « chercher », « facture » parle du prix et « factures » des documents
+  /* une faute de frappe (« conbien », « pirce ») : une lettre en trop, en moins, fausse, ou deux lettres inversées, sur une courte liste de mots */
+  function oneOff(a, b) {
+    let i = 0, j = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    const x = a.slice(i, a.length - j), y = b.slice(i, b.length - j);
+    return (x.length < 2 && y.length < 2) || (x.length === 2 && y.length === 2 && x[0] === y[1] && x[1] === y[0]);
+  }
   let VOCAB = null;
   function vocab() {
     if (VOCAB) return VOCAB;
@@ -1138,12 +904,10 @@ void main() {
     return VOCAB;
   }
   function lookup(q) {
-    const ws = words(q), V = vocab();
+    const V = vocab(), known = (w) => STOP.has(w) || V.has(w) || KB.some((e) => e.s.some((k) => stem(w, k)) || e.w.some((k) => stem(w, k)));
+    const ws = words(q).map((w) => (w.length < 5 || known(w) ? w : TXT.faq.near.find((k) => oneOff(w, k)) || w));
     let best = null, top = 0;
-    for (const w of ws) {
-      const known = STOP.has(w) || V.has(w) || KB.some((e) => e.s.some((k) => stem(w, k)) || e.w.some((k) => stem(w, k)));
-      if (!known && w.length >= 3) return null;              // un mot que la page ne contient pas
-    }
+    if (ws.some((w) => w.length >= 3 && !known(w))) return null;   // un mot que la page ne contient pas
     for (const e of KB) {
       let sc = 0;
       for (const w of ws) {
@@ -1172,10 +936,8 @@ void main() {
     fA.classList.toggle('is-nope', !hit);
     const text = !q.trim() ? TXT.faq.empty : hit ? TXT.faq.quote(quoteOf(hit)) : TXT.faq.none;
     fLive.textContent = hit ? `${text} ${hit.where}.` : text;
-    if (RM) fA.textContent = text;
-    else { fA.textContent = ''; await sleep(220); if (!alive() || !(await typeIn(fA, text, 16, alive))) return; }
-    if (!alive()) return;
-    if (!hit) { showExamples(TXT.faq.instead); return; }
+    if (!(await say(fA, text, 90, 24)) || !alive()) return;
+    if (!hit) { showExamples(q.trim() ? TXT.faq.instead : TXT.faq.examples); return; }
     fSrc.href = '#' + hit.ids[0];
     fWhere.textContent = hit.where;
     fCite.classList.remove('is-off');
@@ -1239,10 +1001,10 @@ void main() {
     return { lines: rows.length, restore: () => { el.innerHTML = html; } };
   }
   const RV = root.classList.contains('rv');
-  const DUR = { slot: 1050, block: 1100, rise: 950, sheet: 1200 };
+  const DUR = { slot: 850, block: 900, rise: 800, sheet: 950, fade: 500 };
   const TARGETS = [
     ['.demo h2', 'slot'], ['.qs .q', 'rise'], ['.stage', 'sheet'],
-    ['.nope-q', 'rise'], ['.meuble', 'sheet'], ['#cles-titre', 'slot'], ['.keys-in p', 'rise'],
+    ['#cles-titre', 'slot'], ['.keys-in p', 'rise'], ['.face-photo', 'fade'], ['.nope-q', 'rise'],
     ['.offer-num', 'block'], ['.offer-unit', 'rise'], ['.offer-side', 'sheet'],
     ['.faq-title', 'slot'], ['.faq-lede', 'rise'], ['.faq-card', 'sheet'], ['.end-id', 'rise'], ['.end-col', 'rise'],
   ];
@@ -1266,8 +1028,8 @@ void main() {
     es.filter((e) => e.isIntersecting && e.intersectionRect.height >= Math.min(56, e.boundingClientRect.height * 0.6) - 0.5)
       .map((e) => e.target).sort(order).forEach((el) => {
         rvIO.unobserve(el);
-        play(el, kindOf.get(el), Math.min(t, 420));
-        t += kindOf.get(el) === 'slot' ? 110 : 85;
+        play(el, kindOf.get(el), Math.min(t, 240));
+        t += 60;
       });
   }, { threshold: [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6] });
   /* les entrées commencent une fois la page ouverte (sinon une section déjà visible entrerait avant le hero) */
@@ -1275,12 +1037,5 @@ void main() {
   /* Le clavier atteint un élément encore caché : il est là tout de suite. */
   document.addEventListener('focusin', (e) => {
     kindOf.forEach((_, el) => { if (!el.classList.contains('rv-in') && el.contains(e.target)) { rvIO.unobserve(el); el.classList.add('rv-in'); } });
-  });
-
-  /* Le titre du hero sort ligne à ligne à l'ouverture (découpé quand la police est là), puis il est remis. */
-  if (RV) opened.then(() => {
-    const h1 = $('h1', hero);
-    const S = splitLines(h1);
-    if (S) setTimeout(S.restore, 140 + (S.lines - 1) * 100 + 1100);
   });
 })();

@@ -6,12 +6,13 @@
    into two canvases at the same density: the dark plate and the light; the light breathes with the screen's
    mean brightness (its opacity only, +-8 %). Reduced motion: the same picture, still. Without a 2D context the panel
    keeps its own black.
-   One camera for everything: a 16 m cinema screen, its foot 0.5 m above a 0.9 m stage, 2 m behind the nosing; the eye
+   One camera for everything: a 16 m cinema screen above a 0.9 m stage, 2 m behind the nosing; the eye
    looks level from the back of the balcony, 30 m from the screen (27 m on a phone), its height chosen per layout (a
    different seat, the same theatre) so that the stalls fill the band under the screen. The focal length and the
-   principal point are solved so that the screen projects exactly onto the monitor's glass; the black masking, the
-   proscenium reveals, the stage, the pit rail, the walls and the rows follow from the same projection. The monitor
-   itself has no box: its bezel is the masking painted here. */
+   principal point are solved so that the screen projects exactly onto the monitor's glass; the opening's height so that
+   the surtitle hangs inside it, above the screen; the screen's height over the stage so that the stage's edge runs
+   under the stage manager's key, which stands on it. The black masking, the proscenium's reveals and soffit, the pit
+   rail, the walls and the rows follow from the same projection. When the performance stops, the house goes down. */
 (() => {
   'use strict';
   const act = document.querySelector('.act--2');
@@ -54,15 +55,13 @@
   const HOUSE = { rows: 11, R0: 3.6, pitch: 0.95, rake: 0.13, seatW: 0.56, backW: 0.53, aisles: [-3, 3], aisleOpen: 0.025, aisleW: 0.55,
     P: 8.8, Zp: -0.6, flare: 0.15, side: 1.0, C: 60 };
   const wallAt = (Z) => HOUSE.P + HOUSE.flare * (Z - HOUSE.Zp);
-  // the stage end, in metres: screen 16 m wide (its height follows the glass), foot 1.4 m above the stalls' floor (stage
-  // 0.9 m, then 0.5 m), 2 m behind the nosing (z = 0 on the axis); proscenium opening +-8.8 m, its face at z = -0.6, where
+  // the stage end, in metres: screen 16 m wide (its height follows the glass), 2 m behind the nosing (z = 0 on the axis);
+  // its foot (bot) and the top of the opening are solved per layout; proscenium opening +-8.8 m, its face at z = -0.6, where
   // the curved nosing meets it; pit rail 2 m out, first row 3.6 m out. Exposure and albedos for the light layer.
-  const STAGE = { W: 16, bot: 1.4, Z: -2, stageY: 0.9, P: HOUSE.P, top: 13.2, Zp: HOUSE.Zp, railZ: 2.0, railY: 0.95, pitY: -0.9,
-    mask: [7, 6, 5], riser: [13, 12, 9], expo: 1, reveal: 0.32, floor: 0.16, nosing: 0.75, cap: 0.45 };
+  const STAGE = { W: 16, Z: -2, stageY: 0.9, P: HOUSE.P, Zp: HOUSE.Zp, railZ: 2.0, railY: 0.95, pitY: -0.9,
+    mask: [7, 6, 5], riser: [13, 12, 9], expo: 1, reveal: 1.15, floor: 0.16, nosing: 0.75, cap: 0.45 };
   // the eye: 30 m from the screen (27 m on a phone); per layout, which row (r) lands how far above the foot of the
-  // panel (foot, px), and the bounds of the eye's height above the first row's floor (lo, hi, m). The split layout
-  // (screen on the left, journal on its right) keeps a band under the screen in proportion to it (understudy.css), so
-  // it takes the wide seat
+  // panel (foot, px), and the bounds of the eye's height above the first row's floor (lo, hi, m)
   const CAM = { Z: 28, phoneZ: 25, wide: { r: 10, foot: 22, lo: 5.5, hi: 11 }, phone: { r: 10, foot: 8, lo: 5.5, hi: 13 } };
   function buildHouse(o) {
     const rows = [];
@@ -149,7 +148,7 @@
 
     // ---------- the stage end: masking, proscenium reveals, stage floor and nosing, pit rail ----------
     // light from the screen as an area source (5 x 4 samples, Lambert at both ends), for the surfaces close to it
-    const S = v.stage, sw = S.W / 2, sTop = S.bot + S.H;
+    const S = v.stage, sw = S.W / 2;
     const E = (X, Y, Z, n) => {
       let e = 0;
       for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) {
@@ -164,27 +163,39 @@
     const curve = (fz, Y, n = 32) => { const a = []; for (let j = 0; j <= n; j++) { const X = -P + 2 * P * j / n; a.push(proj(X, Y, fz(X))); } return a; };
     const poly = (g, pts) => { g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
     const ex = S.expo;
-    // the masking: black velour around the screen, darker than the house; it dissolves into the house above the screen
+    // the masking: black velour around the screen, darker than the house, up to the soffit
     const mk = [proj(-P, S.stageY, S.Z), proj(P, S.stageY, S.Z), proj(P, S.top, S.Z), proj(-P, S.top, S.Z)];
-    const yST = proj(0, sTop, S.Z)[1];
-    const mg = gD.createLinearGradient(0, mk[2][1], 0, yST);
-    mg.addColorStop(0, rgba(mix(AIR, S.mask, 0.35))); mg.addColorStop(0.3, rgba(mix(AIR, S.mask, 0.75))); mg.addColorStop(0.6, rgba(mix(AIR, S.mask, 0.95))); mg.addColorStop(1, rgba(S.mask));
-    gD.fillStyle = mg; poly(gD, mk); gD.fill();
-    // the reveals of the proscenium (inner faces at x = +-P), grazed by the screen from behind; fading above its top
-    for (const side of [-1, 1]) {
-      const X = side * P, n = [-side, 0, 0];
-      const q = [proj(X, S.stageY, S.Z), proj(X, S.top, S.Z), proj(X, S.top, Zp), proj(X, S.stageY, Zp)];
-      if (q.some((p) => p[2] < 0.5)) continue;
-      const hz = gL.createLinearGradient(q[0][0], 0, q[3][0], 0);
-      for (let j = 0; j <= 6; j++) { const Z = S.Z + (Zp - S.Z) * j / 6; hz.addColorStop(j / 6, rgba(L.col, clamp(ex * S.reveal * E(X, S.bot + S.H * 0.4, Z, n)))); }
-      gL.fillStyle = hz; poly(gL, q); gL.fill();
-      // the same face, darker upwards: the light falls off above the screen's middle and is gone by the top
-      gL.save(); poly(gL, q); gL.clip();
-      const ya = proj(X, S.bot + S.H * 0.45, Zp)[1], yb = proj(X, S.top, S.Z)[1];
-      const vf = gL.createLinearGradient(0, ya, 0, yb);
-      vf.addColorStop(0, 'rgba(0,0,0,0)'); vf.addColorStop(0.4, 'rgba(0,0,0,.45)'); vf.addColorStop(0.75, 'rgba(0,0,0,.85)'); vf.addColorStop(1, 'rgba(0,0,0,1)');
-      gL.globalCompositeOperation = 'destination-out'; gL.fillStyle = vf; gL.fillRect(Math.min(q[0][0], q[3][0]) - 2, Math.min(yb, ya) - 2, Math.abs(q[3][0] - q[0][0]) + 4, Math.abs(ya - yb) + 4);
+    gD.fillStyle = rgba(S.mask); poly(gD, mk); gD.fill();
+    // the frame: the proscenium's inner faces (x = +-P) and its soffit, grazed by the screen from behind. The light falls
+    // off along each face as it does along the wall of a real opening; the front edge catches a fine line of it
+    const face = (pts, n, at, m) => {   // at(u, v): a point of the face; u along it, v from the screen to the front
+      if (pts.some((p) => p[2] < 0.5)) return;
+      gL.save(); poly(gL, pts); gL.clip();
+      // along the face, then across it: two gradients multiplied (the second erases)
+      const [a, b, c, d] = pts, N = 10, e0 = E(...at(0.5, 0.5), n) || 1e-6;
+      const along = gL.createLinearGradient(...(m ? [0, a[1], 0, b[1]] : [a[0], 0, b[0], 0]));
+      for (let j = 0; j <= N; j++) along.addColorStop(j / N, rgba(L.col, clamp(ex * S.reveal * E(...at(j / N, 0.5), n))));
+      const x0 = Math.min(a[0], b[0], c[0], d[0]) - 2, y0 = Math.min(a[1], b[1], c[1], d[1]) - 2, w = Math.max(a[0], b[0], c[0], d[0]) - x0 + 2, h = Math.max(a[1], b[1], c[1], d[1]) - y0 + 2;
+      gL.fillStyle = along; gL.fillRect(x0, y0, w, h);
+      const ma = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], md = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+      const across = gL.createLinearGradient(...(m ? [ma[0], 0, md[0], 0] : [0, ma[1], 0, md[1]]));
+      let hi = 0; const es = []; for (let j = 0; j <= 6; j++) { es.push(E(...at(0.5, j / 6), n) / e0); hi = Math.max(hi, es[j]); }
+      es.forEach((q, j) => across.addColorStop(j / 6, `rgba(0,0,0,${(1 - q / hi).toFixed(3)})`));
+      gL.globalCompositeOperation = 'destination-out'; gL.fillStyle = across; gL.fillRect(x0, y0, w, h);
       gL.restore();
+    };
+    const dz = Zp - S.Z, hgt = S.top - S.stageY;
+    for (const side of [-1, 1]) {
+      const X = side * P;
+      face([proj(X, S.stageY, S.Z), proj(X, S.top, S.Z), proj(X, S.top, Zp), proj(X, S.stageY, Zp)], [-side, 0, 0], (u, q) => [X, S.stageY + hgt * u, S.Z + dz * q], true);
+    }
+    face([proj(-P, S.top, S.Z), proj(P, S.top, S.Z), proj(P, S.top, Zp), proj(-P, S.top, Zp)], [0, -1, 0], (u, q) => [-P + 2 * P * u, S.top, S.Z + dz * q], false);
+    {
+      const fr = [proj(-P, S.stageY, Zp), proj(-P, S.top, Zp), proj(P, S.top, Zp), proj(P, S.stageY, Zp)];
+      const eg = gL.createLinearGradient(0, fr[1][1], 0, fr[0][1]);
+      for (let j = 0; j <= 6; j++) eg.addColorStop(j / 6, rgba(L.col, clamp(ex * 0.5 * E(P, S.top - hgt * j / 6, Zp - 0.02, [-1, 0, 0]) + 0.03)));
+      gL.strokeStyle = eg; gL.lineWidth = 1; gL.lineJoin = 'miter';
+      gL.beginPath(); fr.forEach((p, j) => (j ? gL.lineTo(p[0], p[1]) : gL.moveTo(p[0], p[1]))); gL.stroke();
     }
     // the stage floor, lit most near the nosing, where the screen faces it best; its sides fall off past the screen
     const fl = curve(nose, S.stageY).concat([proj(P, S.stageY, S.Z), proj(-P, S.stageY, S.Z)]);
@@ -341,27 +352,6 @@
     fl2.addColorStop(0, 'rgba(0,0,0,0)'); fl2.addColorStop(0.5, 'rgba(0,0,0,.6)'); fl2.addColorStop(1, 'rgba(0,0,0,1)');
     gL.globalCompositeOperation = 'destination-out'; gL.fillStyle = fl2; gL.fillRect(0, y0, W, v.footFade);
 
-    // calm under the journal and the key: a soft capsule of shade hugging each text box (flat over the text, then a long
-    // smooth fall), never a cut-out; drawn as a middle band and two round ends that share one profile, joined on whole
-    // device pixels so no seam shows
-    for (const e of v.calm) {
-      const rc = e.h * 0.56 + 4, R = rc + e.pad, yc = e.y + e.h / 2;
-      const snap = (x) => Math.round(x * kL) / kL;
-      const x0 = snap(e.x + e.h / 4), x1 = Math.max(x0, snap(e.x + e.w - e.h / 4));
-      const stops = (g, mirror) => {
-        for (let k = 0; k <= 8; k++) {
-          const u = k / 8, a = e.a * (1 - u * u * (3 - 2 * u)), d = (rc + u * e.pad) / R;
-          if (mirror) { g.addColorStop(0.5 - d / 2, `rgba(0,0,0,${a.toFixed(4)})`); g.addColorStop(0.5 + d / 2, `rgba(0,0,0,${a.toFixed(4)})`); } else g.addColorStop(d, `rgba(0,0,0,${a.toFixed(4)})`);
-        }
-        if (mirror) { g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)'); } else g.addColorStop(0, `rgba(0,0,0,${e.a})`);
-      };
-      const band = gL.createLinearGradient(0, yc - R, 0, yc + R); stops(band, true);
-      gL.fillStyle = band; gL.fillRect(x0, yc - R, x1 - x0, 2 * R);
-      for (const [cx, xa, xb] of [[x0, x0 - R, x0], [x1, x1, x1 + R]]) {
-        const rg = gL.createRadialGradient(cx, yc, 0, cx, yc, R); stops(rg, false);
-        gL.fillStyle = rg; gL.fillRect(xa, yc - R, xb - xa, 2 * R);
-      }
-    }
     gL.globalCompositeOperation = 'source-over';
     gD.canvas.__rows = stats;   // per row: top (px), median back width near the axis, seats drawn (read by the review tools)
 
@@ -380,14 +370,6 @@
   act.prepend(cD, cL);
 
   const rel = (el, z) => { const r = el.getBoundingClientRect(); return { x: r.left - z.left, y: r.top - z.top, w: r.width, h: r.height }; };
-  function textExtent(el, z) {
-    const rg = document.createRange(); rg.selectNodeContents(el);
-    const rs = [...rg.getClientRects()].filter((r) => r.width > 0);
-    if (!rs.length) return rel(el, z);
-    const x0 = Math.min(...rs.map((r) => r.left)), x1 = Math.max(...rs.map((r) => r.right)), y0 = Math.min(...rs.map((r) => r.top)), y1 = Math.max(...rs.map((r) => r.bottom));
-    return { x: x0 - z.left, y: y0 - z.top, w: x1 - x0, h: y1 - y0 };
-  }
-
   let drawn = '';
   function draw() {
     const W = act.clientWidth, H = act.clientHeight;
@@ -395,10 +377,11 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const z = act.getBoundingClientRect();
     const gl = rel(screen, z);   // the glass: the screen's own box (the phone's zoom happens inside its pixels)
-    const key = [W, H, dpr, gl.x, gl.y, gl.w, gl.h].map((n) => Math.round(n * 100)).join(',');
+    const sur = rel(act.querySelector('.surtitle'), z), go = rel(act.querySelector('.cue-key'), z);
+    const key = [W, H, dpr, gl.x, gl.y, gl.w, gl.h, sur.y, go.y, go.h].map((n) => Math.round(n * 100)).join(',');
     if (key === drawn) return;
     drawn = key;
-    const phone = W < 640, split = document.documentElement.classList.contains('split');
+    const phone = W < 640;
     // the screen in metres, shaped like the glass; the eye at the back of the balcony, looking level. Its height is the
     // seat we take in this layout: the last row lands at the foot of the panel. Linear in the height, so solved directly.
     const S = Object.assign({}, STAGE, { H: STAGE.W * gl.h / gl.w });
@@ -408,57 +391,52 @@
     const band = H - (gl.y + gl.h);
     const fit = phone ? CAM.phone : CAM.wide;
     const Zr = HOUSE.R0 + fit.r * HOUSE.pitch, Yr = fit.r * HOUSE.rake + 0.98, Dr = cam.Z - Zr;
-    cam.Y = clamp(((band - fit.foot) / f + Yr / Dr - S.bot / Ds) / (1 / Dr - 1 / Ds), fit.lo, fit.hi);
+    // the eye's height sets the seat, the screen's height over the stage puts the stage's edge at the foot of the key: each
+    // depends on the other, a few turns settle both
+    const edge = (go.y + go.h - gl.y - gl.h) / f;
+    S.bot = 1.4;
+    for (let k = 0; k < 8; k++) {
+      cam.Y = clamp(((band - fit.foot) / f + Yr / Dr - S.bot / Ds) / (1 / Dr - 1 / Ds), fit.lo, fit.hi);
+      S.bot = Ds * (edge - (cam.Y - S.stageY) / cam.Z) + cam.Y;
+    }
     cam.f = f;
     cam.cx = gl.x + gl.w / 2 + f * (cam.X - 0) / Ds;
     cam.cy = gl.y - f * (cam.Y - (S.bot + S.H)) / Ds;
-    // the light canvas starts where the reveals fade out above the screen; both canvases at full density (up to 2)
-    const lTop = Math.max(0, Math.floor(Math.min(gl.y - f * (STAGE.top - S.bot - S.H) / Ds, cam.cy - 40, gl.y) - 2));
+    // the opening's top: the surtitle hangs under the soffit's far edge
+    S.top = cam.Y + (cam.cy - (sur.y - (phone ? 14 : 20))) * Ds / f;
+    // the light canvas starts at the frame's top; both canvases at full density (up to 2)
+    const lTop = Math.max(0, Math.floor(Math.min(cam.cy + f * (cam.Y - S.top) / (cam.Z - S.Zp), cam.cy - 40, gl.y) - 4));
     const kL = dpr, kD = dpr;
     cD.width = Math.round(W * kD); cD.height = Math.round(H * kD);
     cL.width = Math.round(W * kL); cL.height = Math.max(1, Math.round((H - lTop) * kL));
     cL.style.top = lTop + 'px'; cL.style.height = (H - lTop) + 'px'; cL.style.bottom = 'auto';
-    // the journal, the key (and the surtitle in the split column) sit in a calm hollow of the light
-    const calm = [];
-    const j = act.querySelector('.journal'), go = act.querySelector('.cue-key'), sur = act.querySelector('.surtitle');
-    const pad = phone ? 24 : 34, a = phone ? 0.55 : 0.66;
-    for (const b of [j && textExtent(j, z), go && rel(go, z), split && sur && textExtent(sur, z)]) if (b) calm.push(Object.assign(b, { pad, a }));
     render(gD, gL, buildHouse(HOUSE), {
       W, H, kD, kL, cam, lTop, stage: S,
       light: { P: [0, S.bot + S.H * 0.5, S.Z], col: [212, 222, 196], power: phone ? 3.1 : 2.2, d0: 11 }, gain: phone ? 2.3 : 1.5,
       sil: [7, 7, 6], hazeCol: [22, 24, 20], floor: [10, 9, 8],
       walls: phone ? null : { z0: S.Zp, z1: cam.Z - 1, bay: 3.1, top: 14, col: [36, 38, 33], gain: 0.12, edge: 0.14 },
-      footFade: phone ? 28 : 24, calm,
+      footFade: phone ? 28 : 24,
     });
   }
 
   // ---------- the light breathes with the screen ----------
-  const probe = document.createElement('canvas'); probe.width = 16; probe.height = 10;
-  const gp = probe.getContext('2d', { willReadFrequently: true });
-  let on = false, raf = 0, last = 0, acc = 0, lum = 0.05, sm = -1, ref = -1;
-  function read() {
-    try {
-      gp.drawImage(screen, 0, 0, 16, 10);
-      const d = gp.getImageData(0, 0, 16, 10).data;
-      let s = 0;
-      for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-      lum = s / (160 * 255);
-      if (sm < 0) sm = lum;
-    } catch (e) { /* the light stays still */ }
-  }
+  let on = false, raf = 0, last = 0, sm = -1, ref = -1, down = 0, dim = 0;
+  // the performance stops: the house goes down with it, then comes back (understudy.js)
+  addEventListener('us:house', (e) => { down = e.detail; });
   let shown = -1;
   function tick(now) {
     raf = 0;
     if (!on || RM.matches) return;
     const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
-    acc += dt;
-    if (acc >= 0.1) { acc = 0; read(); }
+    const lum = screen.__lum || 0.05;   // the screen's mean light, counted by understudy.js as it writes (no read-back)
+    if (sm < 0) sm = lum;
     sm += (lum - sm) * (1 - Math.exp(-dt / 0.9));
+    dim += (down - dim) * (1 - Math.exp(-dt / 0.32));
     if (ref < 0) ref = sm;
     ref += (sm - ref) * (1 - Math.exp(-dt / 12));
     // the screen's mean light (about 0.15 to 0.17) against its own slow average: a change of page lifts or lowers the
     // house by a few per cent, then it settles (0.92, +-8 % at most)
-    const o = Math.round(0.92 * (1 + clamp((sm - ref) / Math.max(ref, 0.02) * 0.8, -0.08, 0.08)) * 1000) / 1000;
+    const o = Math.round(0.92 * (1 + clamp((sm - ref) / Math.max(ref, 0.02) * 0.8, -0.08, 0.08)) * (1 - 0.42 * dim) * 1000) / 1000;
     if (o !== shown) { cL.style.opacity = String(o); shown = o; }
     raf = requestAnimationFrame(tick);
   }
@@ -472,7 +450,7 @@
   // drawn once, early (before the act is reached: no long frame while scrolling), then on every change of layout, in the
   // same frame as the layout (a ResizeObserver runs before paint): the masking never lags behind the screen
   const ro = new ResizeObserver(() => draw());
-  ro.observe(act); ro.observe(screen);
+  ro.observe(act); ro.observe(screen); ro.observe(act.querySelector('.surtitle'));
   let rq = 0;
   addEventListener('resize', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; draw(); }); });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { draw(); run(); });

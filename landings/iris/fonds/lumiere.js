@@ -9,9 +9,9 @@
 const CV = `#version 300 es
 precision highp float;
 uniform mat4 uVP; uniform vec4 uZX, uTh; uniform ivec2 uN; uniform float uT, uL, uU, uWedge, uFlip;
-uniform vec2 uOff;
+uniform vec2 uOff; uniform float uPool;
 uniform vec4 uW[6]; uniform float uPh[6];
-out float vI;
+out float vD, vP;
 void main(){
   // grille indexée : un sommet par nœud, partagé par six triangles (le cache des sommets évite de le recalculer)
   int ix = gl_VertexID % (uN.x + 1), iy = gl_VertexID / (uN.x + 1);
@@ -31,32 +31,31 @@ void main(){
   }
   vec2 P = p - uU * uL * g + vec2(uU * uWedge, 0.0);
   float a11 = 1.0 - uL * H.x, a12 = -uL * H.y, a22 = 1.0 - uL * H.z;
-  float I = min(1.0 / max(abs(a11 * a22 - a12 * a12), 0.06), 9.0);
+  // 2026-12-26 : on interpole le déterminant, pas l'éclairement. 1/|det| calculé aux sommets plaçait ses pics sur les
+  // noeuds de la maille : un perlé le long des filets au DPR 1. Le pli (det = 0) se lit maintenant au fragment.
+  vD = a11 * a22 - a12 * a12;
   // flaques : un champ lent sur le sol, qui glisse avec le motif (la lumière n'est pas un papier peint)
   float pool = 0.5 + 0.5 * sin(r.x * 0.83 + 0.6 * sin(r.y * 0.51 + 1.3)) * sin(r.y * 0.69 + 0.9 + 0.5 * sin(r.x * 0.37));
-  vI = I * mix(0.42, 1.0, smoothstep(0.1, 0.9, pool));
+  vP = mix(uPool, 1.0, smoothstep(0.1, 0.9, pool));
   gl_Position = uVP * vec4(P.x, 0.0, P.y, 1.0);
   gl_Position.y *= uFlip;
 }`;
 const CF = `#version 300 es
 precision highp float;
-uniform vec3 uCol; in float vI; out vec4 o;
-void main(){ o = vec4(uCol * vI, 1.0); }`;
+uniform vec3 uCol; uniform float uTop; in float vD, vP; out vec4 o;
+void main(){ o = vec4(uCol * vP * min(1.0 / max(abs(vD), 1e-3), uTop), 1.0); }`;
 const QV = `#version 300 es
-in vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
+layout(location = 0) in vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
 const NB = 12;
-const QF = `#version 300 es
+const LIB = `#version 300 es
 precision highp float;
 uniform sampler2D uC; uniform vec2 uRes, uTx; uniform float uT, uE, uS, uFloor, uGain, uDim;
-uniform vec4 uTitle;   // titre du héros (px du canvas, origine en haut à gauche)
-uniform vec4 uEnv;     // x : poids du héros (0 en bas de page), y : niveau des sections, z : demi-colonne (px), w : 1 = portrait
 uniform vec4 uBox[${NB}]; uniform vec2 uBoxF[${NB}]; uniform int uNB;
 out vec4 o;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 // v12 : échantillonnage B-spline cubique (quatre lectures bilinéaires) au lieu du flou à cinq points. Même douceur
 // (écart type 0,58 texel dans les deux cas), mais une reconstruction continue jusqu'à la dérivée seconde : au DPR 2, le
-// tampon (1 texel par px CSS) est agrandi 1,5 fois et le seuil qui suit dessinait les coudes de l'interpolation
-// bilinéaire, un perlé au pas du texel le long des filets.
+// tampon (1 texel par px CSS) est agrandi et le seuil qui suit dessinait les coudes de l'interpolation bilinéaire.
 vec3 bspl(sampler2D s, vec2 uv, vec2 n){
   vec2 st = uv * n - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;
   vec2 w0 = (-f3 + 3.0 * f2 - 3.0 * f + 1.0) / 6.0, w1 = (3.0 * f3 - 6.0 * f2 + 4.0) / 6.0;
@@ -66,32 +65,68 @@ vec3 bspl(sampler2D s, vec2 uv, vec2 n){
        + g1.y * (g0.x * texture(s, vec2(h0.x, h1.y)).rgb + g1.x * texture(s, h1).rgb);
 }
 float box(vec2 p, vec4 b, float f){ vec2 c = b.xy + b.zw * 0.5; vec2 q = abs(p - c) - b.zw * 0.5; float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0); float u = 1.0 - smoothstep(0.0, f, d); return u * u * (3.0 - 2.0 * u); }
+float texts(vec2 px){ float m = 0.0; for (int i = 0; i < ${NB}; i++) { if (i >= uNB) break; m = max(m, uBoxF[i].x * box(px, uBox[i], uBoxF[i].y)); } return m; }
+// les filets sur une ardoise : l'éclairement moyen (1) tombe au noir, seules les concentrations restent
+vec3 expose(vec3 c){ return 1.0 - exp(-pow(max(c - uFloor, 0.0) * uGain, vec3(1.35)) * 1.05); }
+// 2026-12-26, passe 2 : la nuit garde de la réserve au-dessus des filets. Ils montent à 0,84 ; seul un noeud, où
+// plusieurs plis se croisent, va jusqu'au blanc : c'est toujours le point le plus vif de la nappe
+vec3 dens(vec3 c){ return pow(max(c - uFloor, 0.0) * uGain, vec3(1.6)) * 1.05; }
+vec3 film(vec3 x){ return 0.84 * (1.0 - exp(-x)) + 0.5 * x / (x + 14.0); }`;
+// la nuit : le héros et les sections sombres
+const QF = LIB + `
+uniform vec4 uTitle;   // titre du héros (px du canvas, origine en haut à gauche)
+uniform vec4 uFoot;    // le pied, sous l'arc du bas : x : l'arc (px), y : profondeur de la nappe, z : demi-colonne, w : 1 s'il est en vue
+uniform vec4 uEnv;     // x : poids du héros (0 en bas de page), y : niveau des sections, z : demi-colonne (px), w : 1 = portrait
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  vec3 c = bspl(uC, gl_FragCoord.xy / uRes, 1.0 / uTx) * uS * uE;
   // héros : la nappe tient le haut et les côtés, et tombe sur le titre (plus faible à mesure qu'elle en approche)
   vec2 tc = uTitle.xy + uTitle.zw * 0.5;
-  float top = mix(1.0, 0.2, smoothstep(uRes.y * 0.02, uTitle.y + uTitle.w * 0.35, px.y));
+  float top = mix(1.0, 0.16, smoothstep(uRes.y * 0.12, uTitle.y + uTitle.w * 0.3, px.y));
   float hw = uTitle.z * (uEnv.w > 0.5 ? 0.42 : 0.5);
-  float side = smoothstep(hw * 0.8, hw * 1.6, abs(px.x - tc.x)) * mix(1.0, 0.5, smoothstep(tc.y - uTitle.w, uRes.y, px.y));
-  float below = smoothstep(uTitle.y + uTitle.w * 1.4, uTitle.y + uTitle.w * 3.0, px.y) * 0.3;
+  float side = smoothstep(hw * 0.8, hw * 1.6, abs(px.x - tc.x)) * mix(1.0, 0.62, smoothstep(tc.y - uTitle.w, uRes.y, px.y));
+  float below = uEnv.w > 0.5 ? 0.0 : smoothstep(uTitle.y + uTitle.w * 1.4, uTitle.y + uTitle.w * 3.0, px.y) * 0.3;
   float eh = max(max(top, side), below);
-  // sections : un fond plus faible, plus vivant dans les gouttières, de part et d'autre de la colonne
-  float g = smoothstep(uEnv.z * 0.78, uEnv.z * 1.04, abs(px.x - uRes.x * 0.5));
-  // revue : rien dans la colonne du contenu (à 0,6, le seuil y laissait des fragments isolés entre titres et phrases)
-  float es = uEnv.y * g;
-  c *= mix(es, eh, uEnv.x);
-  // les textes : boîtes douces
-  float m = 0.0;
-  for (int i = 0; i < ${NB}; i++) { if (i >= uNB) break; m = max(m, uBoxF[i].x * box(px, uBox[i], uBoxF[i].y)); }
-  c *= 1.0 - m;
-  // les filets sur une ardoise sombre : l'éclairement moyen (1) tombe au noir, seules les concentrations restent. La
-  // composition et les boîtes s'appliquent avant ce seuil : la nappe s'éclaircit (moins de filets) au lieu de pâlir.
-  c = max(c - uFloor, 0.0) * uGain;
-  // v12 : la lumière atténuée (uDim) d'un sixième ; le noir et la forme des filets ne bougent pas
-  vec3 col = vec3(0.031, 0.031, 0.035) + (1.0 - exp(-pow(c, vec3(1.6)) * 0.95)) * vec3(0.92, 0.92, 0.9) * uDim;
-  col += (hash(px + fract(uT * 7.13)) - 0.5) / 255.0;
+  // sections : un fond plus vivant dans les gouttières, de part et d'autre de la colonne, et rien dans la colonne
+  float es = uEnv.y * smoothstep(uEnv.z * 0.8, uEnv.z * 1.06, abs(px.x - uRes.x * 0.5));
+  float e = mix(es, eh, uEnv.x);
+  // le pied : la nappe reprend sous le papier et s'éteint en descendant, plus tôt au centre, au-dessus du titre
+  if (uFoot.w > 0.5 && px.y > uFoot.x) {
+    float c = smoothstep(uFoot.z * 0.55, uFoot.z * 1.1, abs(px.x - uRes.x * 0.5));
+    e = 0.92 * (1.0 - smoothstep(0.0, uFoot.y * mix(0.5, 1.0, c), px.y - uFoot.x));
+  }
+  // la composition baisse la densité de lumière, avant la courbe : un filet ou un noeud qui s'éloigne reste entier, garde
+  // ses franges et perd de l'éclat. Appliquée après, elle ternissait les noeuds saturés en pastilles grises
+  float q = 1.0 - texts(px);
+  vec3 L = film(dens(bspl(uC, gl_FragCoord.xy / uRes, 1.0 / uTx) * uS) * e * e * q) * mix(1.0, q, 0.6) * smoothstep(0.0, 0.07, e * q);
+  vec3 col = vec3(0.031, 0.031, 0.035) + L * uE * vec3(0.92, 0.92, 0.9) * uDim;
+  col += (hash(gl_FragCoord.xy + fract(uT * 7.13) * 91.0) - 0.5) / 255.0;
   o = vec4(col, 1.0);
+}`;
+// la planche : la même nappe, au même endroit de la vue, en positif sur le papier. Le fond d'un bassin au soleil : les
+// mailles un rien plus sombres, les filets plus clairs que la feuille, leurs franges à peine teintées. Un filet continue
+// d'un bord à l'autre de l'arc, clair sur la nuit au-dessus, blanc sur le papier au-dessous.
+// Passe 3 : le canevas colle à la vue (sticky, posé par le compositeur) et la planche ne fait que le découper. Il
+// défilait avec elle : dès que la page prenait une image de retard, une bande de papier nu entrait dans la vue.
+const QP = LIB + `
+uniform vec4 uView;    // x : haut de la planche dans la vue, y : sa hauteur, z : flèche de l'arc (tous en px du canvas), w : ombre
+uniform vec3 uAmt;     // x : force des filets, y : part de la teinte, z : avance du défilement (px)
+void main(){
+  // px : dans la planche ; la nappe, elle, se lit dans la vue
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y - uView.x);
+  float t = px.x / uRes.x, bow = uView.z * 4.0 * t * (1.0 - t), up = px.y - (uView.z - bow) - 0.5, dn = (uView.y - uView.z + bow) - px.y - 0.5;
+  // au repos, seuls les deux coins sous les arcs sont évidés ; hors de la planche la lumière est peinte d'avance, sa
+  // découpe la cache (iris.css) et le premier cran de défilement la découvre. En mouvement elle déborde aussi les arcs, de
+  // ce que la page parcourt en 40 ms, puis s'éteint en fondu
+  float m = 0.2 * uAmt.z, s = clamp(m, 1.0, 24.0);
+  float edge = max(clamp((up + m + s - 1.0) / s, 0.0, 1.0), step(px.y, -3.0)) * max(clamp((dn + m + s - 1.0) / s, 0.0, 1.0), step(uView.y + 3.0, px.y));
+  if (edge <= 0.0) { o = vec4(0.0); return; }
+  vec3 L = expose(bspl(uC, gl_FragCoord.xy / uRes, 1.0 / uTx) * uS);
+  float lum = dot(L, vec3(0.3, 0.5, 0.2));
+  float calm = 1.0 - texts(px);
+  vec3 f = mix(vec3(lum), L, uAmt.y) * uAmt.x * calm;
+  float l = max(f.r, max(f.g, f.b)), sh = uView.w * (1.0 - lum);
+  float n = (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+  o = vec4(f + n * l, 1.0 - (1.0 - l) * (1.0 - sh)) * edge * uE;
 }`;
 
 // six ondes : longueur d'onde (unités du sol), direction (degrés), courbure relative σ, vitesse de phase (unités/s)
@@ -115,52 +150,86 @@ function camera(eye, tgt, fovy, asp) {
 }
 
 // « La voûte » (choisie le 2026-11-04 sur le rendu) : la nappe vue comme un plafond, retournée dans l'image : proche et
-// large en haut, elle s'affine en descendant vers le titre. Essayée et écartée : « l'aplomb » (vue presque verticale,
-// pitch 76°, sans retournement), maille régulière sans profondeur, un papier peint. [paysage, portrait]
+// large en haut, elle s'affine en descendant vers le titre. [paysage, portrait]
 // v12 : dim 0,83, la lumière atténuée d'un sixième (demande de l'utilisateur : « légèrement »)
-const LOOK = { flip: -1, pitch: [48, 50], fov: [46, 56], scale: [7, 4.4], floor: 0.6, gain: 1.0, dim: 0.83 };
+// 2026-12-26 : téléphone, échelle 4,4 -> 2,8 : trois mailles franches au lieu d'une poussière.
+// L 1,32 -> 1,75 : les plis se forment (deux bords nets, un voile entre eux) au lieu de larges bandes floues ; exposition
+// plus basse, plafond plus haut : le bord d'un pli reste plus vif que son coeur, à l'échelle 1.
+const LOOK = { flip: -1, pitch: [48, 50], fov: [46, 56], scale: [7, 2.8], L: 1.75, floor: 0.66, gain: 0.6, dim: 0.88, top: 10, pool: 0.62 };
 
+// ce que l'on peint au-delà des bords de la planche, au repos (px) : cinq crans de molette d'un coup
+export const AHEAD = 640;
 export default {
   id: 'lumiere',
   kind: 'page',
   still: 8,
+  // ctx.paper : le canevas de la planche (fond transparent, arcs découpés)
   mount(host, ctx) {
+    const paper = !!ctx.paper;
     const cv = document.createElement('canvas');
     host.appendChild(cv);
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false });
+    const gl = cv.getContext('webgl2', { antialias: false, alpha: paper, premultipliedAlpha: paper });
     if (!gl) { cv.remove(); return {}; }
     const half = !!gl.getExtension('EXT_color_buffer_float');
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; return { p, u: (n) => (u[n] ??= gl.getUniformLocation(p, n)) }; };
-    const PC = prog(CV, CF), PQ = prog(QV, QF);
+    // la planche compile en parallèle, sans bloquer la page ; la nuit, elle, doit être là à la première image
+    const par = paper && gl.getExtension('KHR_parallel_shader_compile');
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = (v, f) => { const p = gl.createProgram(), parts = [sh(gl.VERTEX_SHADER, v), sh(gl.FRAGMENT_SHADER, f)]; parts.forEach((s) => gl.attachShader(p, s)); gl.linkProgram(p); const u = {}; return { p, parts, u: (n) => (u[n] ??= gl.getUniformLocation(p, n)) }; };
+    const PC = prog(CV, CF), PQ = prog(QV, paper ? QP : QF);
+    // un programme refusé : la nuit le dit à mount() ; la planche retire son canevas et garde son papier uni
+    let ok = false, dead = false;
+    const ready = () => {
+      if (ok || dead) return ok;
+      if (gl.isContextLost()) return false;
+      if (par && ![PC, PQ].every((q) => gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR))) return false;
+      for (const q of [PC, PQ]) if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) {
+        const e = new Error(q.parts.map((s) => gl.getShaderInfoLog(s)).join(' ') || gl.getProgramInfoLog(q.p));
+        if (!paper) throw e;
+        console.error(e); dead = true; cv.remove(); return false;
+      }
+      return (ok = true);
+    };
+    if (!paper) ready();
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(PQ.p, 'a');
     const empty = gl.createVertexArray(), ibuf = gl.createBuffer();
-    gl.bindVertexArray(vao); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindVertexArray(vao); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    // 2026-12-26 : trame à quatre échantillons par pixel. Aux plis, les triangles deviennent plus minces qu'un pixel et
+    // échappaient à la trame une fois sur deux : l'autre cause des pointillés
+    const fmt = half ? gl.RGBA16F : gl.RGBA8;
+    const smp = gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES), ms = smp && smp.length ? Math.max(0, ...[...smp].filter((n) => n <= 4)) : 0;
+    const tex = gl.createTexture(), fb = gl.createFramebuffer(), rb = ms ? gl.createRenderbuffer() : null, fbm = ms ? gl.createFramebuffer() : null;
     const sum = [0, 1, 2].map((i) => DISP.reduce((a, [c, , w]) => a + c[i] * w, 0));
     const W = new Float32Array(24), PH = new Float32Array(6);
     WAVES.forEach(([lam, deg, sig, v], i) => { const k = (2 * Math.PI) / lam, r = (deg * Math.PI) / 180; W.set([Math.cos(r) * k, Math.sin(r) * k, sig / (k * k), v * k], i * 4); PH[i] = i * 2.399; });
     const look = LOOK;
-    let k = 1, kb = 1, bw = 1, bh = 1, cam = null, zx = [0, 1, 1, 1], tq = [0, 1, 0, 1], N = [360, 300], U = 1, off0 = [0, 0], dz = 0, tall = false, vw = 1, vh = 1;
+    let k = 1, bw = 1, bh = 1, cam = null, zx = [0, 1, 1, 1], tq = [0, 1, 0, 1], N = [0, 0], U = 1, off0 = [0, 0], dz = 0, tall = false, vh = 1;
     const boxU = new Float32Array(NB * 4), boxF = new Float32Array(NB * 2);
     return {
-      canvas: cv,
+      canvas: cv, ready,
+      // w, h : la vue (px CSS), que le canevas couvre
       resize(w, h) {
-        vw = w; vh = h;
-        k = ctx.dpr() * 0.75;
-        cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        // le tampon des caustiques plafonne à un texel par px CSS (au DPR 2, 44 % du remplissage) ; la passe finale
-        // l'agrandit, ses filets sont déjà adoucis d'un texel
-        kb = Math.min(k, 1); bw = Math.max(1, Math.round(w * kb)); bh = Math.max(1, Math.round(h * kb));
-        gl.texImage2D(gl.TEXTURE_2D, 0, half ? gl.RGBA16F : gl.RGBA8, bw, bh, 0, gl.RGBA, half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        vh = h;
+        // 2026-12-26 : au DPR 1, un texel par pixel (0,75 avant : c'est l'écran où le perlé se voyait) ; au-delà, 1,5 au plus
+        k = Math.max(1, ctx.dpr() * 0.75);
+        const W1 = Math.max(1, Math.round(w * k)), H1 = Math.max(1, Math.round(h * k));
+        if (cv.width !== W1 || cv.height !== H1) { cv.width = W1; cv.height = H1; }
+        // le tampon des caustiques reste à un texel par px CSS ; la passe finale l'agrandit au DPR 2
+        const b0 = Math.max(1, Math.round(w)), b1 = Math.max(1, Math.round(h));
+        if (b0 !== bw || b1 !== bh) {
+          bw = b0; bh = b1;
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, fmt, bw, bh, 0, gl.RGBA, half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+          if (ms) {
+            gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, ms, fmt, bw, bh);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbm); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
         const asp = w / h; tall = asp < 0.9;
         const pitch = look.pitch[tall ? 1 : 0] * Math.PI / 180, fov = look.fov[tall ? 1 : 0] * Math.PI / 180, ht = 1.7;
         cam = camera([0, ht, 0], [0, 0, ht / Math.tan(pitch)], fov, asp);
@@ -176,12 +245,9 @@ export default {
         // parallaxe : un pixel de défilement fait glisser le motif de 0,28 px au milieu de la vue
         const e = 0.02, a = cam.ray(0, -e), b = cam.ray(0, e);
         dz = (b[1] - a[1]) / (e * h) * 0.28 * look.flip;
-        // 2026-11-05, téléphone (vue de moins de 900 px) : la maille garde la densité du bureau en px CSS (colonnes de
-        // 2,6 px, rangées de 2,5 px en moyenne) au lieu de la doubler : 51 000 sommets au lieu de 109 000 à 390 × 844,
-        // rendu identique à 1:1 (écart moyen 1,3 niveau sur les filets). Bureau et cover inchangés.
-        const n0 = w < 900
-          ? [Math.min(tall ? 260 : 400, Math.round(w / 2.6)), Math.min(tall ? 420 : 360, Math.round(h / 2.5))]
-          : tall ? [260, 420] : [400, 360];
+        // la maille : une densité constante en px (4 px de large, 3,6 de haut en moyenne), quelle que soit la vue ; plus fine,
+        // elle ne changeait plus rien à l'image (le déterminant s'évalue au fragment) et doublait le coût
+        const n0 = [Math.round(Math.min(640, Math.max(140, w * 1.15 / 4))), Math.round(Math.min(420, Math.max(220, h * 1.15 / 3.6)))];
         if (n0[0] !== N[0] || n0[1] !== N[1]) {
           N = n0;
           const I = new Uint32Array(N[0] * N[1] * 6), r = N[0] + 1;
@@ -190,46 +256,69 @@ export default {
           gl.bindVertexArray(null);
         }
       },
-      // sc : { sy, title:{x,y,w,h}, boxes:[[x,y,w,h,s,f]], heroW (0..1), level, col (demi-colonne px), cut (px de la vue
-      // sous lesquels rien n'est visible), still (pas de parallaxe) }
+      // sc : { sy, boxes:[[x,y,w,h,s,f]], still (pas de parallaxe) } et
+      //   nuit : { title:{x,y,w,h}, heroW (0..1), level, col (demi-colonne px), cut (px de la vue où la planche commence à couvrir), cut2 (où elle finit), foot (profondeur de la nappe sous elle) }
+      //   planche : { top (haut de la planche dans la vue), ph (sa hauteur), sag (flèche des arcs), shade, amount, tint }
+      //   les deux : lead (px), l'avance que le défilement peut prendre sur la page
       frame(t, sc) {
-        const u = Math.min(1, Math.max(0, t / 2.2)), e = u * u * (3 - 2 * u);
-        const focus = 0.42 + 0.58 * (1 - Math.pow(1 - Math.min(1, t / 2.4), 3));
+        if (!ready()) return;
+        // 2026-12-26 : la première image est déjà éclairée (un tiers de l'exposition, mise au point molle) ; le reste vient en
+        // 1,2 s, l'essentiel dans la première demi-seconde
+        const u = Math.min(1, Math.max(0, t / 1.2)), e = 1 - 0.66 * Math.pow(1 - u, 3);
+        const focus = 0.6 + 0.4 * (1 - Math.pow(1 - Math.min(1, t / 1.6), 3));
+        // la part de la vue à peindre, du haut (a) au bas (b), en px CSS
+        let a = 0, b = vh;
         // sous la planche, rien n'est visible : on ne peint que jusqu'à son arc, plus une marge (le compositeur peut
         // devancer d'une image le défilement que lit la page)
-        const cut = Math.max(0, Math.min(cv.height, Math.ceil(((sc.cut ?? vh) + 120) * k)));
-        if (cut <= 0) return;
-        const cb = Math.min(bh, Math.ceil(cut * kb / k) + 2);
-        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, bh - cb, bw, cb);
+        const m = AHEAD + (sc.lead || 0);
+        if (paper) { a = Math.max(0, sc.top - m); b = Math.min(vh, sc.top + sc.ph + m); } else {
+          const up = (sc.cut ?? vh) + m > 0, low = sc.foot && sc.cut2 - m < vh;
+          a = up ? 0 : Math.max(0, sc.cut2 - m); b = low ? Math.min(vh, sc.cut2 + sc.foot + 80 + (sc.lead || 0)) : Math.min(vh, (sc.cut ?? vh) + m);
+        }
+        if (b <= a) return;
+        const sa = Math.floor(a), sb = Math.ceil(b);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, bh - sb, bw, sb - sa);
         // 1. caustiques
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, bw, bh);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, ms ? fbm : fb); gl.viewport(0, 0, bw, bh);
         gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
         gl.useProgram(PC.p); gl.bindVertexArray(empty);
         gl.uniformMatrix4fv(PC.u('uVP'), false, cam.M);
         gl.uniform4f(PC.u('uZX'), ...zx); gl.uniform4f(PC.u('uTh'), ...tq); gl.uniform2i(PC.u('uN'), N[0], N[1]);
-        gl.uniform1f(PC.u('uT'), t); gl.uniform1f(PC.u('uFlip'), look.flip);
+        gl.uniform1f(PC.u('uT'), t); gl.uniform1f(PC.u('uFlip'), look.flip); gl.uniform1f(PC.u('uTop'), look.top); gl.uniform1f(PC.u('uPool'), look.pool);
         const py = sc.still ? 0 : sc.sy * dz;
         gl.uniform2f(PC.u('uOff'), off0[0], off0[1] + py);
         gl.uniform4fv(PC.u('uW'), W); gl.uniform1f(PC.u('uU'), U); gl.uniform1fv(PC.u('uPh'), PH);
         const s = half ? 1 : 0.25;
         for (const [c, n, wgt, wedge] of DISP) {
-          gl.uniform1f(PC.u('uL'), 1.32 * n * focus); gl.uniform1f(PC.u('uWedge'), wedge * focus);
+          gl.uniform1f(PC.u('uL'), look.L * n * focus); gl.uniform1f(PC.u('uWedge'), wedge * focus);
           gl.uniform3f(PC.u('uCol'), (c[0] * wgt / sum[0]) * s, (c[1] * wgt / sum[1]) * s, (c[2] * wgt / sum[2]) * s);
           gl.drawElements(gl.TRIANGLES, N[0] * N[1] * 6, gl.UNSIGNED_INT, 0);
         }
         gl.disable(gl.BLEND);
-        gl.scissor(0, cv.height - cut, cv.width, cut);
+        if (ms) {
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbm); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
+          gl.blitFramebuffer(0, 0, bw, bh, 0, 0, bw, bh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbm); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
+        }
         // 2. passe finale : composition, textes protégés, tonalité, tramage
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+        gl.scissor(0, Math.floor(cv.height - b * k), cv.width, Math.ceil((b - a) * k) + 1);
+        if (paper) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+        else if (sc.foot && sc.cut2 < vh) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0.031, 0.031, 0.035, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); }
         gl.useProgram(PQ.p); gl.bindVertexArray(vao);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(PQ.u('uC'), 0);
         gl.uniform2f(PQ.u('uRes'), cv.width, cv.height); gl.uniform2f(PQ.u('uTx'), 1 / bw, 1 / bh); gl.uniform1f(PQ.u('uT'), t);
         gl.uniform1f(PQ.u('uE'), e); gl.uniform1f(PQ.u('uS'), 1 / s);
         gl.uniform1f(PQ.u('uFloor'), look.floor); gl.uniform1f(PQ.u('uGain'), look.gain); gl.uniform1f(PQ.u('uDim'), look.dim);
-        const T = sc.title;
-        gl.uniform4f(PQ.u('uTitle'), T.x * k, T.y * k, T.w * k, T.h * k);
-        gl.uniform4f(PQ.u('uEnv'), sc.heroW, sc.level, sc.col * k, tall ? 1 : 0);
+        if (paper) {
+          gl.uniform4f(PQ.u('uView'), sc.top * k, sc.ph * k, sc.sag * k, sc.shade); gl.uniform3f(PQ.u('uAmt'), sc.amount, sc.tint, (sc.lead || 0) * k);
+        } else {
+          const T = sc.title;
+          gl.uniform4f(PQ.u('uTitle'), T.x * k, T.y * k, T.w * k, T.h * k);
+          gl.uniform4f(PQ.u('uFoot'), (sc.cut2 ?? 0) * k, (sc.foot || 0) * k, sc.col * k, sc.foot && sc.cut2 < vh ? 1 : 0);
+          gl.uniform4f(PQ.u('uEnv'), sc.heroW, sc.level, sc.col * k, tall ? 1 : 0);
+        }
         const n = Math.min(NB, sc.boxes.length);
         sc.boxes.forEach((b, i) => { if (i >= NB) return; boxU.set([b[0] * k, b[1] * k, b[2] * k, b[3] * k], i * 4); boxF.set([b[4], b[5] * k], i * 2); });
         gl.uniform4fv(PQ.u('uBox'), boxU); gl.uniform2fv(PQ.u('uBoxF'), boxF); gl.uniform1i(PQ.u('uNB'), n);

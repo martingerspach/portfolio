@@ -51,15 +51,7 @@
   }
 
   // ---------- Géométrie : rectangle arrondi ----------
-  // Distance signée au bord (négative dedans) et normale sortante, pour un point relatif au centre.
-  function sdf(px, py, hx, hy, r) {
-    const qx = Math.abs(px) - (hx - r), qy = Math.abs(py) - (hy - r);
-    let d, nx, ny;
-    if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); d = l - r; nx = qx / l; ny = qy / l; }
-    else if (qx > qy) { d = qx - r; nx = 1; ny = 0; }
-    else { d = qy - r; nx = 0; ny = 1; }
-    return { d, nx: nx * Math.sign(px || 1), ny: ny * Math.sign(py || 1) };
-  }
+  // Distance signée au bord (négative dedans) et normale sortante : calculées dans carteDeplacement.
 
   // Profil du bord. Un rayon vertical qui traverse un biseau convexe est dévié vers l'intérieur : le bord montre, étiré,
   // ce qui est un peu plus loin sous la pièce. Point échantillonné à la profondeur d : s(d) = d + m(d), avec
@@ -81,17 +73,30 @@
     const s = w * h > 320000 ? 0.5 : 1;
     const W = Math.max(2, Math.round(w * s)), H = Math.max(2, Math.round(h * s));
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), px = img.data;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H), px = img.data;
     const hx = w / 2, hy = h / 2, kz = 1 - 1 / zoom;
     const max = deviation(0, force) + Math.max(hx, hy) * kz / Math.max(1e-6, bord);   // en largeurs de biseau
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const X = (x + 0.5) / s - hx, Y = (y + 0.5) / s - hy;
-      const g = sdf(X, Y, hx, hy, r), dedans = -g.d;
-      let dx = 0, dy = 0;
-      if (dedans < bord) { const m = deviation(dedans / bord, force) / max; dx = -g.nx * m; dy = -g.ny * m; }   // vers l'intérieur
-      if (kz && dedans >= 0) { dx -= (X * kz) / bord / max; dy -= (Y * kz) / bord / max; }
-      const i = (y * W + x) * 4;
-      px[i] = Math.round(127.5 + dx * 127.5); px[i + 1] = Math.round(127.5 + dy * 127.5); px[i + 2] = 128; px[i + 3] = 255;
+    // Only the rim bends the light: the inside of the map is one flat value, filled at once, and the rows away from the
+    // corners only visit their two ends. Same map, to the pixel, about ten times faster.
+    new Uint32Array(px.buffer).fill(0xff808080);
+    const coin = Math.max(bord, r), bout = kz ? W : Math.ceil(bord * s) + 1;
+    for (let y = 0; y < H; y++) {
+      const Y = (y + 0.5) / s - hy, ay = Math.abs(Y), sy = Math.sign(Y || 1), saut = !kz && ay < hy - coin;
+      for (let x = 0; x < W; x++) {
+        if (saut && x === bout && W - bout > bout) x = W - bout;
+        const X = (x + 0.5) / s - hx, ax = Math.abs(X), qx = ax - (hx - r), qy = ay - (hy - r);
+        let d, nx = 0, ny = 0;
+        if (qx > 0 && qy > 0) { const l = Math.sqrt(qx * qx + qy * qy); d = l - r; nx = qx / l; ny = qy / l; }
+        else if (qx > qy) { d = qx - r; nx = 1; }
+        else { d = qy - r; ny = 1; }
+        const dedans = -d;
+        let dx = 0, dy = 0;
+        if (dedans < bord) { const m = deviation(dedans / bord, force) / max; dx = -nx * Math.sign(X || 1) * m; dy = -ny * sy * m; }   // towards the inside
+        else if (!kz) continue;
+        if (kz && dedans >= 0) { dx -= (X * kz) / bord / max; dy -= (Y * kz) / bord / max; }
+        const i = (y * W + x) * 4;
+        px[i] = Math.round(127.5 + dx * 127.5); px[i + 1] = Math.round(127.5 + dy * 127.5);
+      }
     }
     ctx.putImageData(img, 0, 0);
     const url = cv.toDataURL('image/png');

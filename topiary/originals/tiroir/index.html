@@ -13,10 +13,9 @@
 <meta name="theme-color" content="#0e4c9e">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Karla:ital,wght@0,400..700;1,400..500&display=swap">
-<link rel="preload" as="image" href="img/colline.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/bodoni.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/karla.woff2" crossorigin>
+<link rel="preload" as="image" type="image/avif" imagesrcset="img/colline-1680.avif 1680w, img/colline-2400.avif 2400w, img/colline-3840.avif 3840w" imagesizes="(max-width: 879px) max(1040px, 158vw), (max-width: 1239px) 137vw, 112vw" fetchpriority="high">
 <link rel="stylesheet" href="tiroir.css">
 <script>(function(d){d.classList.remove('no-js');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.classList.contains('is-twin')&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
 </head>
@@ -24,16 +23,16 @@
 <a class="skip" href="#demo">Aller à la démonstration</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!--logo--><symbol id="logo" viewBox="-9.6 -23.8 76.2 42.1"><path class="lp" fill="currentColor" fill-rule="evenodd" d="M-5.28 -19.50h67.56v24.45h-67.56zM3.21 0V-0.18H5.41V-14.82H3.84Q3.01 -14.82 2.42 -14.48Q1.84 -14.14 1.46 -13.52Q1.08 -12.91 0.88 -12.09Q0.67 -11.27 0.6 -10.32H0.42V-15H13.01V-10.32H12.83Q12.76 -11.27 12.56 -12.09Q12.35 -12.91 11.97 -13.52Q11.59 -14.14 11 -14.48Q10.42 -14.82 9.58 -14.82H8.03V-0.18H10.23V0ZM16.51 -12.18Q15.89 -12.18 15.45 -12.62Q15.01 -13.06 15.01 -13.68Q15.01 -14.32 15.45 -14.75Q15.89 -15.19 16.51 -15.19Q17.15 -15.19 17.58 -14.75Q18.01 -14.32 18.01 -13.68Q18.01 -13.06 17.58 -12.62Q17.15 -12.18 16.51 -12.18ZM17.71 -9.2V-0.18H19V0H14.02V-0.18H15.31V-9.02H14.02V-9.2ZM23.72 -4.37Q23.72 -5.35 23.86 -6.25Q24 -7.15 24.33 -7.86Q24.65 -8.57 25.2 -8.98Q25.74 -9.4 26.54 -9.4Q27.17 -9.4 27.62 -9.13Q28.07 -8.86 28.3 -8.43Q28.53 -8 28.53 -7.51Q28.53 -6.89 28.14 -6.44Q27.74 -5.99 27.08 -5.99Q26.41 -5.99 26.01 -6.39Q25.6 -6.79 25.6 -7.35Q25.6 -8.02 26.03 -8.42Q26.47 -8.81 27.07 -8.81Q27.48 -8.81 27.81 -8.63Q28.14 -8.45 28.33 -8.15Q28.52 -7.86 28.52 -7.51H28.35Q28.35 -7.96 28.12 -8.34Q27.9 -8.73 27.49 -8.97Q27.08 -9.21 26.52 -9.21Q25.79 -9.21 25.28 -8.82Q24.77 -8.42 24.45 -7.74Q24.13 -7.05 23.98 -6.19Q23.84 -5.32 23.84 -4.37ZM23.84 -9.2V-0.18H25.25V0H20.16V-0.18H21.45V-9.02H20.16V-9.2ZM34.73 0.2Q33.26 0.2 32.19 -0.46Q31.12 -1.12 30.54 -2.21Q29.96 -3.3 29.96 -4.6Q29.96 -5.9 30.54 -6.99Q31.12 -8.08 32.19 -8.74Q33.26 -9.4 34.73 -9.4Q36.2 -9.4 37.26 -8.74Q38.33 -8.08 38.91 -6.99Q39.48 -5.9 39.48 -4.6Q39.48 -3.3 38.91 -2.21Q38.33 -1.12 37.26 -0.46Q36.2 0.2 34.73 0.2ZM34.73 0.02Q35.38 0.02 35.8 -0.39Q36.22 -0.8 36.45 -1.47Q36.68 -2.15 36.77 -2.97Q36.86 -3.79 36.86 -4.6Q36.86 -5.42 36.77 -6.24Q36.68 -7.05 36.45 -7.73Q36.22 -8.4 35.8 -8.81Q35.38 -9.22 34.73 -9.22Q34.07 -9.22 33.65 -8.81Q33.23 -8.4 33 -7.73Q32.77 -7.05 32.68 -6.24Q32.59 -5.42 32.59 -4.6Q32.59 -3.79 32.68 -2.97Q32.77 -2.15 33 -1.47Q33.23 -0.8 33.65 -0.39Q34.07 0.02 34.73 0.02ZM43.65 -12.18Q43.03 -12.18 42.59 -12.62Q42.15 -13.06 42.15 -13.68Q42.15 -14.32 42.59 -14.75Q43.03 -15.19 43.65 -15.19Q44.29 -15.19 44.72 -14.75Q45.15 -14.32 45.15 -13.68Q45.15 -13.06 44.72 -12.62Q44.29 -12.18 43.65 -12.18ZM44.85 -9.2V-0.18H46.14V0H41.16V-0.18H42.45V-9.02H41.16V-9.2ZM50.86 -4.37Q50.86 -5.35 51 -6.25Q51.14 -7.15 51.47 -7.86Q51.79 -8.57 52.34 -8.98Q52.88 -9.4 53.68 -9.4Q54.31 -9.4 54.76 -9.13Q55.21 -8.86 55.44 -8.43Q55.67 -8 55.67 -7.51Q55.67 -6.89 55.28 -6.44Q54.88 -5.99 54.22 -5.99Q53.55 -5.99 53.15 -6.39Q52.74 -6.79 52.74 -7.35Q52.74 -8.02 53.17 -8.42Q53.61 -8.81 54.21 -8.81Q54.62 -8.81 54.95 -8.63Q55.28 -8.45 55.47 -8.15Q55.66 -7.86 55.66 -7.51H55.49Q55.49 -7.96 55.26 -8.34Q55.04 -8.73 54.63 -8.97Q54.22 -9.21 53.66 -9.21Q52.93 -9.21 52.42 -8.82Q51.91 -8.42 51.59 -7.74Q51.27 -7.05 51.12 -6.19Q50.98 -5.32 50.98 -4.37ZM50.98 -9.2V-0.18H52.39V0H47.3V-0.18H48.59V-9.02H47.3V-9.2Z"/><path d="M-8.80 -23.02H65.79V8.47H36.60A8.11 8.80 0 0 1 20.39 8.47H-8.80Z" style="opacity:var(--logo-frame,1)" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol><!--/logo-->
-  <symbol id="i-poignee" viewBox="0 0 28 10"><path d="M1 1h26" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 1a7.5 7 0 0 0 15 0z" fill="currentColor"/></symbol>
-  <symbol id="i-serrure" viewBox="0 0 14 18"><path d="M3.6 1.2h6.8a2.4 2.4 0 0 1 2.4 2.4v10.8a2.4 2.4 0 0 1-2.4 2.4H3.6a2.4 2.4 0 0 1-2.4-2.4V3.6a2.4 2.4 0 0 1 2.4-2.4z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="7.2" r="1.9" fill="currentColor"/><path d="M6.15 8.2h1.7l.55 4.1H5.6z" fill="currentColor"/></symbol>
-  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 2.5h6.5L15.5 6.5v11h-10.5z M11.5 2.5v4h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.6" cy="8.6" r="5.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <!--logo--><symbol id="logo" viewBox="-9.6 -23.8 76.2 42.1"><path class="lp" fill="currentColor" fill-rule="evenodd" d="M-5.28 -19.50h67.56v24.45h-67.56zM3.21 0V-0.18H5.41V-14.82H3.84Q3.01 -14.82 2.42 -14.48Q1.84 -14.14 1.46 -13.52Q1.08 -12.91 0.88 -12.09Q0.67 -11.27 0.6 -10.32H0.42V-15H13.01V-10.32H12.83Q12.76 -11.27 12.56 -12.09Q12.35 -12.91 11.97 -13.52Q11.59 -14.14 11 -14.48Q10.42 -14.82 9.58 -14.82H8.03V-0.18H10.23V0ZM16.51 -12.18Q15.89 -12.18 15.45 -12.62Q15.01 -13.06 15.01 -13.68Q15.01 -14.32 15.45 -14.75Q15.89 -15.19 16.51 -15.19Q17.15 -15.19 17.58 -14.75Q18.01 -14.32 18.01 -13.68Q18.01 -13.06 17.58 -12.62Q17.15 -12.18 16.51 -12.18ZM17.71 -9.2V-0.18H19V0H14.02V-0.18H15.31V-9.02H14.02V-9.2ZM23.72 -4.37Q23.72 -5.35 23.86 -6.25Q24 -7.15 24.33 -7.86Q24.65 -8.57 25.2 -8.98Q25.74 -9.4 26.54 -9.4Q27.17 -9.4 27.62 -9.13Q28.07 -8.86 28.3 -8.43Q28.53 -8 28.53 -7.51Q28.53 -6.89 28.14 -6.44Q27.74 -5.99 27.08 -5.99Q26.41 -5.99 26.01 -6.39Q25.6 -6.79 25.6 -7.35Q25.6 -8.02 26.03 -8.42Q26.47 -8.81 27.07 -8.81Q27.48 -8.81 27.81 -8.63Q28.14 -8.45 28.33 -8.15Q28.52 -7.86 28.52 -7.51H28.35Q28.35 -7.96 28.12 -8.34Q27.9 -8.73 27.49 -8.97Q27.08 -9.21 26.52 -9.21Q25.79 -9.21 25.28 -8.82Q24.77 -8.42 24.45 -7.74Q24.13 -7.05 23.98 -6.19Q23.84 -5.32 23.84 -4.37ZM23.84 -9.2V-0.18H25.25V0H20.16V-0.18H21.45V-9.02H20.16V-9.2ZM34.73 0.2Q33.26 0.2 32.19 -0.46Q31.12 -1.12 30.54 -2.21Q29.96 -3.3 29.96 -4.6Q29.96 -5.9 30.54 -6.99Q31.12 -8.08 32.19 -8.74Q33.26 -9.4 34.73 -9.4Q36.2 -9.4 37.26 -8.74Q38.33 -8.08 38.91 -6.99Q39.48 -5.9 39.48 -4.6Q39.48 -3.3 38.91 -2.21Q38.33 -1.12 37.26 -0.46Q36.2 0.2 34.73 0.2ZM34.73 0.02Q35.38 0.02 35.8 -0.39Q36.22 -0.8 36.45 -1.47Q36.68 -2.15 36.77 -2.97Q36.86 -3.79 36.86 -4.6Q36.86 -5.42 36.77 -6.24Q36.68 -7.05 36.45 -7.73Q36.22 -8.4 35.8 -8.81Q35.38 -9.22 34.73 -9.22Q34.07 -9.22 33.65 -8.81Q33.23 -8.4 33 -7.73Q32.77 -7.05 32.68 -6.24Q32.59 -5.42 32.59 -4.6Q32.59 -3.79 32.68 -2.97Q32.77 -2.15 33 -1.47Q33.23 -0.8 33.65 -0.39Q34.07 0.02 34.73 0.02ZM43.65 -12.18Q43.03 -12.18 42.59 -12.62Q42.15 -13.06 42.15 -13.68Q42.15 -14.32 42.59 -14.75Q43.03 -15.19 43.65 -15.19Q44.29 -15.19 44.72 -14.75Q45.15 -14.32 45.15 -13.68Q45.15 -13.06 44.72 -12.62Q44.29 -12.18 43.65 -12.18ZM44.85 -9.2V-0.18H46.14V0H41.16V-0.18H42.45V-9.02H41.16V-9.2ZM50.86 -4.37Q50.86 -5.35 51 -6.25Q51.14 -7.15 51.47 -7.86Q51.79 -8.57 52.34 -8.98Q52.88 -9.4 53.68 -9.4Q54.31 -9.4 54.76 -9.13Q55.21 -8.86 55.44 -8.43Q55.67 -8 55.67 -7.51Q55.67 -6.89 55.28 -6.44Q54.88 -5.99 54.22 -5.99Q53.55 -5.99 53.15 -6.39Q52.74 -6.79 52.74 -7.35Q52.74 -8.02 53.17 -8.42Q53.61 -8.81 54.21 -8.81Q54.62 -8.81 54.95 -8.63Q55.28 -8.45 55.47 -8.15Q55.66 -7.86 55.66 -7.51H55.49Q55.49 -7.96 55.26 -8.34Q55.04 -8.73 54.63 -8.97Q54.22 -9.21 53.66 -9.21Q52.93 -9.21 52.42 -8.82Q51.91 -8.42 51.59 -7.74Q51.27 -7.05 51.12 -6.19Q50.98 -5.32 50.98 -4.37ZM50.98 -9.2V-0.18H52.39V0H47.3V-0.18H48.59V-9.02H47.3V-9.2Z"/><path d="M66.59 -23.82H-9.6V9.27H19.64Q19.8 10.74 20.37 12.1Q21.06 13.77 22.28 15.04Q23.51 16.33 25.08 17.03Q26.71 17.76 28.49 17.76Q30.28 17.76 31.91 17.03Q33.48 16.33 34.71 15.04Q35.93 13.77 36.62 12.1Q37.19 10.74 37.35 9.27H66.59V-23.82ZM-8 -22.22V7.67H21.16L21.19 8.44Q21.24 10.04 21.84 11.49Q22.43 12.88 23.44 13.94Q24.45 15 25.73 15.57Q27.06 16.16 28.49 16.16Q29.93 16.16 31.26 15.57Q32.54 15 33.55 13.94Q34.56 12.88 35.15 11.49Q35.75 10.04 35.8 8.44L35.83 7.67H64.99V-22.22H-8Z" style="opacity:var(--logo-frame,1)" fill="currentColor" fill-rule="evenodd"/></symbol><!--/logo-->
+  <symbol id="i-poignee" viewBox="0 0 28 10"><path d="M1 .25h26v1.5H1z" fill="currentColor"/><path d="M6.5 1a7.5 7 0 0 0 15 0z" fill="currentColor"/></symbol>
+  <symbol id="i-serrure" viewBox="0 0 14 18"><path d="M3.6 0.55Q2.98 0.55 2.41 0.79Q1.87 1.02 1.44 1.44Q1.02 1.87 0.79 2.41Q0.55 2.98 0.55 3.6V14.4Q0.55 15.02 0.79 15.59Q1.02 16.13 1.44 16.56Q1.87 16.98 2.41 17.21Q2.98 17.45 3.6 17.45H10.4Q11.02 17.45 11.59 17.21Q12.13 16.98 12.56 16.56Q12.98 16.13 13.21 15.59Q13.45 15.02 13.45 14.4V3.6Q13.45 2.98 13.21 2.41Q12.98 1.87 12.56 1.44Q12.13 1.02 11.59 0.79Q11.02 0.55 10.4 0.55ZM3.6 1.85H10.4Q10.76 1.85 11.08 1.99Q11.39 2.12 11.64 2.36Q11.88 2.61 12.01 2.92Q12.15 3.24 12.15 3.6V14.4Q12.15 14.76 12.01 15.08Q11.88 15.39 11.64 15.64Q11.39 15.88 11.08 16.01Q10.76 16.15 10.4 16.15H3.6Q3.24 16.15 2.92 16.01Q2.61 15.88 2.36 15.64Q2.12 15.39 1.99 15.08Q1.85 14.76 1.85 14.4V3.6Q1.85 3.24 1.99 2.92Q2.12 2.61 2.36 2.36Q2.61 2.12 2.92 1.99Q3.24 1.85 3.6 1.85Z" fill="currentColor" fill-rule="evenodd"/><circle cx="7" cy="7.2" r="1.9" fill="currentColor"/><path d="M6.15 8.2h1.7l.55 4.1H5.6z" fill="currentColor"/></symbol>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 1.8Q4.93 1.8 4.86 1.81Q4.8 1.83 4.73 1.85Q4.67 1.88 4.61 1.92Q4.55 1.96 4.51 2.01Q4.46 2.05 4.42 2.11Q4.38 2.17 4.35 2.23Q4.33 2.3 4.31 2.36Q4.3 2.43 4.3 2.5V17.5Q4.3 17.57 4.31 17.64Q4.33 17.7 4.35 17.77Q4.38 17.83 4.42 17.89Q4.46 17.95 4.51 17.99Q4.55 18.04 4.61 18.08Q4.67 18.12 4.73 18.15Q4.8 18.17 4.86 18.19Q4.93 18.2 5 18.2H15.5Q15.57 18.2 15.64 18.19Q15.7 18.17 15.77 18.15Q15.83 18.12 15.89 18.08Q15.95 18.04 15.99 17.99Q16.04 17.95 16.08 17.89Q16.12 17.83 16.15 17.77Q16.17 17.7 16.19 17.64Q16.2 17.57 16.2 17.5V6.5Q16.2 6.21 15.99 6.01L11.99 2.01Q11.79 1.8 11.5 1.8ZM5.7 3.2V16.8H14.8V7.2H11.5Q11.43 7.2 11.36 7.19Q11.3 7.17 11.23 7.15Q11.17 7.12 11.11 7.08Q11.05 7.04 11.01 6.99Q10.96 6.95 10.92 6.89Q10.88 6.83 10.85 6.77Q10.83 6.7 10.81 6.64Q10.8 6.57 10.8 6.5V3.2H5.7ZM12.2 4.19 13.81 5.8H12.2V4.19Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><path d="M2.4 8.6Q2.4 9.86 2.89 11.01Q3.36 12.13 4.22 12.98Q5.07 13.84 6.19 14.31Q7.34 14.8 8.6 14.8Q9.86 14.8 11.01 14.31Q12.13 13.84 12.98 12.98Q13.84 12.13 14.31 11.01Q14.8 9.86 14.8 8.6Q14.8 7.34 14.31 6.19Q13.84 5.07 12.98 4.22Q12.13 3.36 11.01 2.89Q9.86 2.4 8.6 2.4Q7.34 2.4 6.19 2.89Q5.07 3.36 4.22 4.22Q3.36 5.07 2.89 6.19Q2.4 7.34 2.4 8.6ZM4 8.6Q4 7.66 4.36 6.81Q4.71 5.98 5.35 5.35Q5.98 4.71 6.81 4.36Q7.66 4 8.6 4Q9.54 4 10.39 4.36Q11.22 4.71 11.85 5.35Q12.49 5.98 12.84 6.81Q13.2 7.66 13.2 8.6Q13.2 9.54 12.84 10.39Q12.49 11.22 11.85 11.85Q11.22 12.49 10.39 12.84Q9.54 13.2 8.6 13.2Q7.66 13.2 6.81 12.84Q5.98 12.49 5.35 11.85Q4.71 11.22 4.36 10.39Q4 9.54 4 8.6Z" fill="currentColor" fill-rule="evenodd"/><path d="M13.17 12.03Q13.11 11.98 13.04 11.93Q12.98 11.89 12.91 11.86Q12.83 11.83 12.76 11.82Q12.68 11.8 12.6 11.8Q12.52 11.8 12.44 11.82Q12.37 11.83 12.29 11.86Q12.22 11.89 12.16 11.93Q12.09 11.98 12.03 12.03Q11.98 12.09 11.93 12.16Q11.89 12.22 11.86 12.29Q11.83 12.37 11.82 12.44Q11.8 12.52 11.8 12.6Q11.8 12.68 11.82 12.76Q11.83 12.83 11.86 12.91Q11.89 12.98 11.93 13.04Q11.98 13.11 12.03 13.17L16.43 17.57Q16.49 17.62 16.56 17.67Q16.62 17.71 16.69 17.74Q16.77 17.77 16.84 17.78Q16.92 17.8 17 17.8Q17.08 17.8 17.16 17.78Q17.23 17.77 17.31 17.74Q17.38 17.71 17.44 17.67Q17.51 17.62 17.57 17.57Q17.62 17.51 17.67 17.44Q17.71 17.38 17.74 17.31Q17.77 17.23 17.78 17.16Q17.8 17.08 17.8 17Q17.8 16.92 17.78 16.84Q17.77 16.77 17.74 16.69Q17.71 16.62 17.67 16.56Q17.62 16.49 17.57 16.43Z" fill="currentColor"/></symbol>
 </svg>
 
 <header class="head" data-state="top">
   <div class="head-strip" aria-hidden="true">
-    <svg class="head-pull" viewBox="0 0 40 14" preserveAspectRatio="none"><path class="head-pull-fill" d="M0 0H40V1H34.5A14.5 12 0 0 1 5.5 1H0Z"/><path class="head-pull-line" d="M0 .5H5.5A14.5 12 0 0 0 34.5 .5H40"/></svg>
+    <svg class="head-pull" viewBox="0 0 40 14" preserveAspectRatio="none"><path class="head-pull-fill" d="M0 0H40V1H34.5A14.5 12 0 0 1 5.5 1H0Z"/><path class="head-pull-line" d="M0 0V1H5.01Q5.06 2.03 5.31 3.04Q5.61 4.26 6.19 5.4Q6.77 6.52 7.59 7.53Q8.4 8.52 9.43 9.37Q11.5 11.09 14.19 12.03Q16.97 13 20 13Q23.04 13 25.81 12.03Q28.5 11.09 30.57 9.37Q31.6 8.52 32.41 7.53Q33.23 6.52 33.81 5.4Q34.39 4.26 34.69 3.04Q34.94 2.03 34.99 1H40V0H34V0.5Q34 2.82 32.92 4.94Q31.86 7.01 29.93 8.6Q28 10.2 25.48 11.09Q22.87 12 20 12Q17.13 12 14.52 11.09Q12 10.2 10.07 8.6Q8.14 7.01 7.08 4.94Q6 2.82 6 0.5V0Z" fill-rule="evenodd"/></svg>
   </div>
   <div class="head-in">
     <nav class="head-nav" aria-label="Sections de la page">
@@ -77,30 +76,27 @@
           <a class="btn btn--sheet" href="#essai">Essayer avec vos dossiers</a>
         </div>
         <div class="sheet ask" aria-hidden="true">
-          <p class="ask-q"><svg class="i"><use href="#i-search"/></svg><span>Quel est notre délai de préavis pour le bail de Lyon&nbsp;?</span></p>
-          <p class="ask-a ruled">Six mois avant la fin de chaque période de trois ans, par lettre recommandée ou acte de commissaire de justice.</p>
+          <p class="ask-q"><span>Quel est notre délai de préavis pour le bail de Lyon&nbsp;?</span></p>
+          <p class="ask-a ruled">Au moins six mois avant la fin de chaque période de trois ans.</p>
           <p class="ask-src"><svg class="i"><use href="#i-file"/></svg>Bail commercial Lyon 3e.pdf, page 3</p>
+          <p class="ask-p ruled">« …<mark>à l’expiration de chaque période triennale, en respectant un préavis de six mois</mark>… »</p>
         </div>
-        <p class="sr-only">Exemple&nbsp;: à la question «&nbsp;Quel est notre délai de préavis pour le bail de Lyon&nbsp;?&nbsp;», Tiroir répond «&nbsp;Six mois avant la fin de chaque période de trois ans, par lettre recommandée ou acte de commissaire de justice.&nbsp;» et cite le bail commercial de Lyon, page 3.</p>
+        <p class="sr-only">Exemple&nbsp;: à la question «&nbsp;Quel est notre délai de préavis pour le bail de Lyon&nbsp;?&nbsp;», Tiroir répond «&nbsp;Au moins six mois avant la fin de chaque période de trois ans.&nbsp;» et cite le bail commercial de Lyon, page 3.</p>
       </div>
     </div>
     <div class="hill" aria-hidden="true">
-      <img src="img/colline.webp" width="1456" height="346" alt="" decoding="async" fetchpriority="high">
-      <canvas class="perso"></canvas>
+      <picture><source type="image/avif" srcset="img/colline-1680.avif 1680w, img/colline-2400.avif 2400w, img/colline-3840.avif 3840w" sizes="(max-width: 879px) max(1040px, 158vw), (max-width: 1239px) 137vw, 112vw">
+        <img class="photo" src="img/colline-2400.webp" width="6122" height="1700" alt="" decoding="async" fetchpriority="high"></picture>
+      <canvas class="tirs"></canvas>
     </div>
-    <button class="perso-pause" type="button" aria-pressed="false" hidden>
-      <svg class="perso-ico perso-ico--pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg>
-      <svg class="perso-ico perso-ico--play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8 12 7l-8.5 5.2z" fill="currentColor"/></svg>
-      <span class="sr-only">Mettre en pause l’animation du personnage</span>
-    </button>
   </section>
 
   <section class="demo" id="demo" aria-labelledby="demo-titre">
     <div class="demo-head wrap">
       <h2 id="demo-titre">Choisissez une question. Tiroir répond, preuve à l’appui.</h2>
       <div class="qs" role="group" aria-label="Questions d’exemple">
-        <button type="button" class="q" data-q="0" aria-pressed="true"><span class="crayon">Quel est notre délai de préavis pour le bail de Lyon&nbsp;?</span></button>
-        <button type="button" class="q" data-q="1" aria-pressed="false"><span class="crayon">Qui peut signer un devis de plus de 5&nbsp;000&nbsp;€&nbsp;?</span></button>
+        <button type="button" class="q" data-q="0" aria-pressed="false"><span class="crayon">Quel est notre délai de préavis pour le bail de Lyon&nbsp;?</span></button>
+        <button type="button" class="q" data-q="1" aria-pressed="true"><span class="crayon">Qui peut signer un devis de plus de 5&nbsp;000&nbsp;€&nbsp;?</span></button>
         <button type="button" class="q" data-q="2" aria-pressed="false"><span class="crayon">Notre assurance couvre-t-elle le matériel prêté aux clients&nbsp;?</span></button>
       </div>
     </div>
@@ -109,10 +105,9 @@
       <div class="stage" aria-hidden="true">
         <div class="stage-say">
           <p class="stage-reply"></p>
-          <p class="stage-src"><svg class="i"><use href="#i-file"/></svg><span class="stage-src-t"></span></p>
         </div>
         <div class="desk">
-          <canvas class="desk-cards desk-cards--back"></canvas>
+          <div class="desk-fond"></div>
           <div class="desk-slot">
             <div class="sheet fiche">
               <div class="fiche-top">
@@ -124,11 +119,9 @@
               <p class="fiche-body ruled"></p>
               <p class="fiche-h fiche-h--next"></p>
               <p class="fiche-next ruled"></p>
-              <canvas class="fiche-ink"></canvas>
             </div>
           </div>
-          <canvas class="desk-cards desk-cards--front"></canvas>
-          <div class="drawer"><span class="drawer-plaque">Baux</span><svg class="drawer-poignee"><use href="#i-poignee"/></svg></div>
+          <div class="drawer"><span class="etiq etiq--desk"><span class="etiq-t">Vos dossiers</span><svg class="etiq-p"><use href="#i-poignee"/></svg></span></div>
         </div>
       </div>
     </div>
@@ -141,45 +134,46 @@
         <h2 id="cles-titre"><span class="cite" id="p-acces">Tiroir ne lit que les dossiers que vous lui ouvrez.</span></h2>
         <p><span class="cite" id="p-sources">Vous les choisissez dans Google Drive, SharePoint ou Dropbox.</span> <span class="cite" id="p-preuve">Chaque réponse cite son passage.</span></p>
       </div>
-      <div class="keys-grid">
-      <div class="nope" aria-hidden="true">
-        <p class="sheet nope-q"><svg class="i"><use href="#i-search"/></svg><span>Quel est le code du portail de l’entrepôt&nbsp;?</span></p>
+    </div>
+    <div class="face" aria-hidden="true">
+      <div class="face-photo">
+        <picture><source type="image/avif" srcset="img/face-1400.avif 1400w, img/face-2300.avif 2300w, img/face-2760.avif 2760w, img/face-3450.avif 3450w, img/face-4600.avif 4600w" sizes="(max-width: 879px) min(262vw, 1560px), min(152vw, 2720px)">
+          <img class="photo" src="img/face-2300.webp" width="4600" height="1640" alt="" loading="lazy" decoding="async"></picture>
+        <canvas class="face-cv"></canvas>
+        <div class="face-etiqs">
+          <span class="etiq is-ouvert" data-k="0"><span class="etiq-t">Baux</span></span>
+          <span class="etiq is-ouvert" data-k="1"><span class="etiq-t">Contrats</span></span>
+          <span class="etiq is-ouvert" data-k="2"><span class="etiq-t">Assurances</span></span>
+          <span class="etiq is-ouvert" data-k="3"><span class="etiq-t">Direction</span></span>
+          <span class="etiq" data-k="4"><span class="etiq-t">RH</span><svg class="etiq-s"><use href="#i-serrure"/></svg></span>
+          <span class="etiq is-ouvert" data-k="5"><span class="etiq-t">Comptabilité</span></span>
+          <span class="etiq" data-k="6"><span class="etiq-t">Paie</span><svg class="etiq-s"><use href="#i-serrure"/></svg></span>
+          <span class="etiq" data-k="7"><span class="etiq-t">Entrepôt</span><svg class="etiq-s"><use href="#i-serrure"/></svg></span>
+        </div>
+      </div>
+      <div class="wrap nope">
+        <p class="sheet nope-q"><span>Quel est le code du portail de l’entrepôt&nbsp;?</span></p>
         <p class="nope-a">Je ne trouve pas cette information dans les dossiers que vous m’avez ouverts.</p>
       </div>
-      <figure class="meuble" aria-hidden="true">
-        <div class="meuble-plateau"></div>
-        <div class="meuble-caisson">
-          <div class="casier is-ouvert"><div class="casier-face"><span class="casier-plaque">Baux</span><svg class="casier-poignee"><use href="#i-poignee"/></svg></div></div>
-          <div class="casier is-ouvert"><div class="casier-face"><span class="casier-plaque">Contrats</span><svg class="casier-poignee"><use href="#i-poignee"/></svg></div></div>
-          <div class="casier is-ouvert"><div class="casier-face"><span class="casier-plaque">Assurances</span><svg class="casier-poignee"><use href="#i-poignee"/></svg></div></div>
-          <div class="casier is-ouvert"><div class="casier-face"><span class="casier-plaque">Direction</span><svg class="casier-poignee"><use href="#i-poignee"/></svg></div></div>
-          <div class="casier"><div class="casier-face"><span class="casier-plaque">RH</span><svg class="casier-serrure"><use href="#i-serrure"/></svg></div></div>
-          <div class="casier is-ouvert"><div class="casier-face"><span class="casier-plaque">Comptabilité</span><svg class="casier-poignee"><use href="#i-poignee"/></svg></div></div>
-          <div class="casier"><div class="casier-face"><span class="casier-plaque">Paie</span><svg class="casier-serrure"><use href="#i-serrure"/></svg></div></div>
-          <div class="casier"><div class="casier-face"><span class="casier-plaque">Entrepôt</span><svg class="casier-serrure"><use href="#i-serrure"/></svg></div></div>
-        </div>
-        <div class="meuble-socle"></div>
-      </figure>
-      </div>
-      <p class="sr-only">Exemple&nbsp;: à une question dont la réponse n’est dans aucun dossier ouvert, Tiroir répond qu’il ne trouve pas l’information.</p>
     </div>
+    <p class="sr-only">Exemple&nbsp;: à une question dont la réponse n’est dans aucun dossier ouvert, Tiroir répond qu’il ne trouve pas l’information.</p>
   </section>
 
   <section class="offer" id="tarif" aria-labelledby="tarif-titre">
     <div class="offer-grid wrap">
       <h2 id="tarif-titre" class="offer-price"><span class="cite-src" id="p-prix">
-        <span class="offer-num">15<span class="offer-cur">€&nbsp;HT</span></span>
+        <span class="offer-num cite">15<span class="offer-cur">€&nbsp;HT</span></span>
         <span class="offer-unit"><span class="cite">par mois et par personne, pour tous vos dossiers.</span></span></span>
       </h2>
       <div class="sheet offer-side">
-        <p class="offer-gift"><span class="gift cite" id="p-essai">Le premier mois est offert.</span><canvas class="gift-ink" aria-hidden="true"></canvas></p>
+        <p class="offer-gift"><span class="gift cite" id="p-essai">Le premier mois est offert.</span></p>
         <form class="signup" id="essai" novalidate>
           <label class="field-label" for="email">Votre adresse e-mail</label>
           <div class="signup-row">
             <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nom@entreprise.fr" aria-describedby="signup-msg" required>
             <button class="btn btn--sky" type="submit"><span class="btn-label">Commencer l’essai</span></button>
           </div>
-          <p class="signup-msg" id="signup-msg" role="status"></p>
+          <div class="signup-say"><p class="signup-msg" id="signup-msg" role="status"></p></div>
         </form>
       </div>
     </div>
@@ -249,9 +243,11 @@
     </nav>
   </div>
   <div class="end-scene" aria-hidden="true">
-  <p class="end-word">Tir<span class="end-o">o<img class="end-commode" src="img/commode-fin.webp" width="148" height="136" alt="" decoding="async" fetchpriority="low"></span>ir</p>
+  <p class="end-word">Tiroir</p>
   <div class="end-hill">
-    <img src="img/colline-fin-nue.webp" width="1456" height="446" alt="" decoding="async" fetchpriority="low">
+    <picture><source type="image/avif" srcset="img/fin-1456.avif 1456w, img/fin-2400.avif 2400w, img/fin-3840.avif 3840w" sizes="(max-width: 879px) 170vw, 100vw">
+      <img class="photo" src="img/fin-2400.webp" width="6122" height="1624" alt="" loading="lazy" decoding="async"></picture>
+    <canvas class="tirs"></canvas>
   </div>
   </div>
 </footer>

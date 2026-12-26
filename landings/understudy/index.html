@@ -16,9 +16,9 @@
 <link rel="preload" href="fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/courier-prime-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/cover-2400.webp" imagesrcset="img/cover-1200.webp 1200w, img/cover-2400.webp 2400w" imagesizes="(max-width: 760px) 250vw, 100vw">
-<script>(function (d) { d.classList.add('js', 'preload'); var w = innerWidth, h = innerHeight, s = Math.min(1040, (h - 372) * 1.52), c = w - 2 * Math.min(Math.max(.014 * w, 10), 20) - 2 * Math.min(Math.max(.04 * w, 16), 56); if (w >= 900 && s < Math.min(.55 * w, 1000) && Math.min((h - 142) / .645 + 32, 1000, c - 552) > Math.min(c, Math.max(480, s))) d.classList.add('split'); })(document.documentElement)</script>
+<script>document.documentElement.classList.add('js', 'preload')</script>
 <link rel="stylesheet" href="understudy.css">
-<script>(function (d) { var h = d.documentElement; if (!d.fonts || !d.fonts.load) return; h.classList.add('fonts-wait'); var done = function () { h.classList.remove('fonts-wait'); }; Promise.all(['400 16px "Caslon Display"', '400 16px "Caslon Text"', '400 16px "Courier Prime"', '700 16px "Courier Prime"'].map(function (f) { return d.fonts.load(f); })).then(done, done); setTimeout(done, 3000); })(document)</script>
+<script>(function (d) { var h = d.documentElement; if (!d.fonts || !d.fonts.load) return; h.classList.add('fonts-wait'); var done = function () { h.classList.remove('fonts-wait'); }; /* the empty chair, asked for with the photo: if it is here with the fonts (or a quarter of a second later), the page opens on the empty room */ var pic = new Image(), chair = new Promise(function (ok) { if (h.classList.contains('is-twin') || matchMedia('(prefers-reduced-motion: reduce)').matches) return ok(); pic.onload = function () { if (h.classList.contains('fonts-wait')) h.classList.add('room'); ok(); }; pic.onerror = ok; d.fonts.load('400 16px "Caslon Text"').then(function () { setTimeout(ok, 250); }, ok); pic.sizes = '(max-width: 760px) 138vw, 55vw'; pic.srcset = 'img/chair-1200.webp 660w, img/chair-2400.webp 1320w'; }); Promise.all(['400 16px "Caslon Display"', '400 16px "Caslon Text"', '400 16px "Courier Prime"', '700 16px "Courier Prime"'].map(function (f) { return d.fonts.load(f); }).concat(chair)).then(done, done); setTimeout(done, 3000); })(document)</script>
 <script src="understudy.js" defer></script>
 <script src="light.js" defer></script>
 <script src="house.js" defer></script>
@@ -43,7 +43,6 @@
   <a class="mast-logo" href="#top" aria-label="Understudy, back to the cover"><svg viewBox="0 0 5884 1090" aria-hidden="true"><use href="#us-word-sm"/></svg></a>
   <div class="mast-end">
     <div class="mast-nav mast-nav--r">
-      <a href="#tickets">Pricing</a>
       <a class="btn btn--small" href="#tickets">Book a rehearsal</a>
     </div>
     <div class="lang" role="group" aria-label="Language">
@@ -83,7 +82,10 @@
     <div class="stage-photo">
       <div class="ph" data-allow-overflow>
         <img src="img/cover-2400.webp" srcset="img/cover-1200.webp 1200w, img/cover-2400.webp 2400w" sizes="(max-width: 760px) 250vw, 100vw" width="2400" height="1345" fetchpriority="high"
-          alt="Long exposure of an office at night. A translucent figure in a white shirt sits at a beige computer whose screen glows green, between shelves of binders and stacks of paper.">
+          alt="Long exposure of an office at night. A translucent figure in a white shirt sits at a beige computer whose pale screen lights the desk, between shelves of binders and stacks of paper.">
+        <!-- the same frame with nobody in it: only the part the clerk filled, laid over the photo, its opacity on the scroll -->
+        <div class="vacant" aria-hidden="true"><img src="img/chair-2400.webp" srcset="img/chair-1200.webp 660w, img/chair-2400.webp 1320w" sizes="(max-width: 760px) 138vw, 55vw" width="1320" height="1345" alt="" data-chair></div>
+        <img class="exposure" aria-hidden="true" src="img/chair-2400.webp" srcset="img/chair-1200.webp 660w, img/chair-2400.webp 1320w" sizes="(max-width: 760px) 138vw, 55vw" width="1320" height="1345" alt="">
         <canvas class="crt" aria-hidden="true" data-crt></canvas>
       </div>
     </div>
@@ -97,7 +99,7 @@
     <p>At this performance, the role of</p>
     <span class="typed">Purchasing clerk</span>
     <p>will be played by</p>
-    <span class="typed">Understudy</span>
+    <span class="typed" data-name>Understudy</span>
   </aside>
 </section>
 
@@ -110,12 +112,16 @@
   <div class="script">
     <article class="page" data-page aria-label="Script, page 3">
       <canvas class="pencil" aria-hidden="true" data-pencil></canvas>
+      <div class="hand hand--you" aria-hidden="true" data-you>
+        <svg class="arrow" viewBox="-1 -1 14 21" width="14" height="21"><path d="M0 0V16.2L4 12.4L6.7 18.6L9.3 17.4L6.7 11.4H11.7Z"/></svg>
+        <p class="tag"><b>You</b> <span data-you-act></span></p>
+      </div>
       <p class="pg" aria-hidden="true">3.</p>
       <div class="typo">
         <p class="slug">Scene 1. Purchasing, 6:00&nbsp;a.m.</p>
         <p class="dir">The office is dark. One screen is lit: HD/400, the purchasing system. UNDERSTUDY sits down.</p>
         <p class="cue">UNDERSTUDY</p>
-        <p class="par" data-tick>(at the menu, types 1, then Enter)</p>
+        <p class="par" data-tick>(at the menu, types 1, <span class="nw">then Enter)</span></p>
         <p class="cue">THE SCREEN</p>
         <p class="dia" data-tick>Purchase Order Entry.</p>
         <p class="dir">UNDERSTUDY opens the first order in the inbox.</p>
@@ -130,6 +136,7 @@
         <p class="cue">THE SCREEN</p>
         <p class="dia" data-tick>Order <span class="nw">4471-0201</span> posted.</p>
         <p class="dir" data-tick>UNDERSTUDY plays the scene again for each order in the inbox.</p>
+        <p class="dir" data-tick>If the screen refuses an order, UNDERSTUDY holds it and asks Marie.</p>
       </div>
     </article>
   </div>
@@ -145,16 +152,17 @@
     <p class="surtitle" aria-hidden="true" data-surtitle><span><span class="who" data-who></span><span data-line>Scene 1. Purchasing, 6:00&nbsp;a.m.</span></span></p>
     <div class="monitor" data-terminal>
       <canvas aria-hidden="true" data-screen width="1008" height="650"></canvas>
-      <div class="glass" aria-hidden="true">
+      <div class="wings" aria-hidden="true" data-wings>
+        <canvas class="trail" data-trail></canvas>
+        <div class="ask" data-ask><p class="ask-to">To Marie, 6:14&nbsp;a.m.</p><p>I held order <span class="nw">4471-0231.</span></p><p>Supplier 20981 has no tax&nbsp;ID. Should I post the order&nbsp;anyway?</p></div>
+        <div class="postit" data-postit><svg class="scrawl" viewBox="-3.0 2.5 177.1 139.6"><!--postit--><defs><linearGradient id="pw0g" gradientUnits="userSpaceOnUse" x1="-8.98" x2="3.02" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw0" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw0g)"/></mask><linearGradient id="pw1g" gradientUnits="userSpaceOnUse" x1="-3.61" x2="8.39" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw1" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw1g)"/></mask><linearGradient id="pw2g" gradientUnits="userSpaceOnUse" x1="4.43" x2="16.43" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw2" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw2g)"/></mask><linearGradient id="pw3g" gradientUnits="userSpaceOnUse" x1="113.28" x2="125.28" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw3" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw3g)"/></mask></defs><g mask="url(#pw0)" data-x="3.02 132.81"><image href="img/note-0.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw1)" data-x="8.39 144.29"><image href="img/note-1.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw2)" data-x="16.43 108.17"><image href="img/note-2.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw3)" data-x="125.28 168.13"><image href="img/note-3.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><!--/postit--></svg></div>
         <div class="hand" data-hand>
           <svg class="arrow" viewBox="-1 -1 14 21" width="14" height="21"><path d="M0 0V16.2L4 12.4L6.7 18.6L9.3 17.4L6.7 11.4H11.7Z"/></svg>
           <p class="tag" data-tag><b>Understudy</b> <span data-act>Ready</span></p>
         </div>
       </div>
-      <div class="postit" aria-hidden="true" data-postit><svg class="scrawl" viewBox="-3.0 2.5 177.1 139.6"><!--postit--><defs><linearGradient id="pw0g" gradientUnits="userSpaceOnUse" x1="-8.98" x2="3.02" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw0" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw0g)"/></mask><linearGradient id="pw1g" gradientUnits="userSpaceOnUse" x1="-3.61" x2="8.39" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw1" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw1g)"/></mask><linearGradient id="pw2g" gradientUnits="userSpaceOnUse" x1="4.43" x2="16.43" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw2" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw2g)"/></mask><linearGradient id="pw3g" gradientUnits="userSpaceOnUse" x1="113.28" x2="125.28" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw3" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw3g)"/></mask></defs><g mask="url(#pw0)" data-x="3.02 132.81"><image href="img/note-0.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw1)" data-x="8.39 144.29"><image href="img/note-1.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw2)" data-x="16.43 108.17"><image href="img/note-2.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw3)" data-x="125.28 168.13"><image href="img/note-3.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><!--/postit--></svg></div>
     </div>
     <div class="desk">
-      <p class="journal" aria-hidden="true" data-journal>Ready at 6:00&nbsp;a.m. with 38 orders in the inbox.</p>
       <button class="cue-key" type="button" data-go aria-label="Go, play the morning" aria-describedby="journal-live">Go</button>
     </div>
     <p class="sr" id="journal-live" aria-live="polite" data-live>Ready at 6:00&nbsp;a.m. with 38 orders in the inbox.</p>
@@ -165,7 +173,7 @@
 <section class="morning" id="tickets" aria-labelledby="t-title">
   <figure class="still">
     <img src="img/morning-us-2400.webp" srcset="img/morning-us-1200.webp 1200w, img/morning-us-1600.webp 1600w, img/morning-us-2400.webp 2400w" sizes="100vw" width="2400" height="976" fetchpriority="low" decoding="async"
-      alt="The same office later that morning, in cold daylight. The screen still shows the order entry in green, and a yellow note on its corner reads: Hold it. I’ll call them. M.">
+      alt="The same office later that morning, in cold daylight. The screen shows the finished list of orders in green, the held one lit, and a yellow note on its corner reads: Hold it. I’ll call them. M.">
   </figure>
   <form class="ticket" data-form novalidate>
     <div class="ticket-body">
@@ -182,6 +190,7 @@
       <svg viewBox="0 0 48 48"><use href="#us-mark"/></svg>
       <p>Admit one</p>
       <p class="no">No. 004471</p>
+      <p class="stub-date" data-date></p>
     </div>
   </form>
   <footer class="credits">

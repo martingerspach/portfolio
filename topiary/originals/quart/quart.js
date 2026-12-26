@@ -9,7 +9,6 @@
   const q = (s, r = document) => r.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
-  const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
   const r2 = (n) => Math.round(n * 100) / 100;
   const params = new URLSearchParams(location.search);
   const HTML = document.documentElement;
@@ -27,13 +26,17 @@
       hour: (h) => h + NB + 'h',
       time: (h, m) => h + NB + 'h' + NB + mm(m),
       logTime: (h, m) => String(h).padStart(2, '0') + ':' + mm(m),
-      night: 'de 22' + NB + 'h à 7' + NB + 'h',
       noteAgent: ['l’agent', 'travaille'],
       notePr: ['sa PR', 'vous attend'],
       noteKeys: ['vos clés', 'restent ici'],
       machineHour: ['une heure de machine', '1' + NB + 'h de machine'],
-      off: 'éteinte', working: 'travaille', waiting: 'attend votre réponse', missing: 'variable manquante',
+      off: 'éteinte', working: 'travaille', waiting: 'attend votre réponse',
       starting: 'Machines en route',
+      facts: (f, n) => '<span class="pr__fich">' + f + NB + (f > 1 ? 'fichiers' : 'fichier') + ', </span>' + n + NB + 'tests passent',
+      added: 'Ajoutée au coffre',
+      span: (m) => Math.floor(m / 60) + NB + 'h' + NB + mm(m % 60),
+      total: (d) => d + ' à 0,10' + NB + '€',
+      money: (c) => Math.floor(c / 100) + ',' + mm(c % 100) + NB + '€',
       count: (n) => (n === 0 ? 'Aucune machine au travail' : n === 1 ? '1 machine au travail' : n + ' machines au travail'),
       asleep: ', 1' + NB + 'en' + NB + 'veille',
       play: 'Lire la nuit', pause: 'Mettre la nuit en pause', replay: 'Rejouer la nuit',
@@ -47,13 +50,17 @@
       hour: (h) => h12(h) + NB + ampm(h),
       time: (h, m) => h12(h) + ':' + mm(m) + NB + ampm(h),
       logTime: (h, m) => h12(h) + ':' + mm(m) + NB + ampm(h),
-      night: '10' + NB + 'PM to 7' + NB + 'AM',
       noteAgent: ['the agent', 'at work'],
       notePr: ['its PR', 'is waiting'],
       noteKeys: ['your keys', 'stay here'],
       machineHour: ['per machine-hour', 'per hour'],
-      off: 'off', working: 'working', waiting: 'waiting on you', missing: 'needs an env' + NB + 'var',
+      off: 'off', working: 'working', waiting: 'waiting on you',
       starting: 'Machines starting up',
+      facts: (f, n) => '<span class="pr__fich">' + f + NB + (f > 1 ? 'files' : 'file') + ', </span>' + n + NB + 'tests passed',
+      added: 'Added to vault',
+      span: (m) => Math.floor(m / 60) + NB + 'h' + NB + mm(m % 60) + NB + 'min',
+      total: (d) => d + ' at $0.10',
+      money: (c) => '$' + Math.floor(c / 100) + '.' + mm(c % 100),
       count: (n) => (n === 0 ? 'No machines running' : n === 1 ? '1 machine running' : n + ' machines running'),
       asleep: ', 1 asleep',
       play: 'Play the night shift', pause: 'Pause the night shift', replay: 'Replay the night shift',
@@ -98,7 +105,7 @@
   const pt = (p) => r2(p[0]) + ' ' + r2(p[1]);
   const poly = (ps, close) => 'M' + ps.map(pt).join('L') + (close ? 'Z' : '');
   // Pointillés précalculés (tiret 2 px, blanc 3 px) : stroke-dasharray coûtait ~120 ms au premier rendu du hero.
-  const DG = (params.get('dg') || '2,3').split(',').map(Number);
+  const DG = [2, 3];
   const dashed = (ps, close) => {
     const pts = close ? ps.concat([ps[0]]) : ps;
     let d = '', carry = 0;
@@ -117,33 +124,20 @@
     }
     return d || poly(ps, close);
   };
-  const solidH = params.has('solidh');
-  const shape = (ps, close, cls) => (/\bln-h\b/.test(cls) && !solidH ? dashed(ps, close) : poly(ps, close));
-
-  // Chaque trait reçoit un instant de tracé (data-a="début,durée") pour la planche d'accueil.
-  function Sheet() {
-    this.out = [];
-    this.t = 0;
-  }
+  let clipSeq = 0;
+  function Sheet() { this.out = []; }
   Sheet.prototype = {
     push(s) { this.out.push(s); return this; },
-    at(t) { this.t = t; return this; },
-    wait(dt) { this.t += dt; return this; },
-    anim(d) { return this.timed ? ` data-a="${Math.round(this.t)},${Math.round(d)}"` : ''; },
-    line(a, b, cls, d = 260) { return this.path([a, b], false, cls, d); },
-    path(ps, close, cls, d = 420) {
+    line(a, b, cls) { return this.path([a, b], false, cls); },
+    path(ps, close, cls) {
       // Lignes cachées : un tiret = un trait simple (un tracé à plusieurs contours fait passer le premier rendu par un chemin lent).
-      if (/\bln-h\b/.test(cls) && !solidH) {
-        const segs = dashed(ps, close).split('M').filter(Boolean).map((x) => `<path d="M${x}"/>`).join('');
-        return this.push(`<g class="${cls}"${this.anim(d)}>${segs}</g>`);
-      }
-      return this.push(`<path class="${cls}" d="${poly(ps, close)}"${this.anim(d)}/>`);
+      if (/\bln-h\b/.test(cls)) return this.push(`<g class="${cls}">${dashed(ps, close).split('M').filter(Boolean).map((x) => `<path d="M${x}"/>`).join('')}</g>`);
+      return this.push(`<path class="${cls}" d="${poly(ps, close)}"/>`);
     },
-    face(ps, cls) { return this.push(`<path class="${cls}" d="${poly(ps, true)}"${this.timed ? ` data-f="${Math.round(this.t)}"` : ''}/>`); },
-    raw(s) { return this.push(s); },
-    text(x, y, str, cls, extra = '') {
-      return this.push(`<text class="${cls}" x="${r2(x)}" y="${r2(y)}"${extra}${this.timed ? ` data-f="${Math.round(this.t)}"` : ''}>${str}</text>`);
-    },
+    face(ps, cls) { return this.push(`<path class="${cls}" d="${poly(ps, true)}"/>`); },
+    clip(ps) { const id = 'qc' + (++clipSeq); return this.push(`<clipPath id="${id}"><path d="${poly(ps, true)}"/></clipPath><g clip-path="url(#${id})">`); },
+    unclip() { return this.push('</g>'); },
+    text(x, y, str, cls, extra = '') { return this.push(`<text class="${cls}" x="${r2(x)}" y="${r2(y)}"${extra}>${str}</text>`); },
     toString() { return this.out.join(''); },
   };
 
@@ -166,7 +160,7 @@
     if (fc) { S.face([A, B, Cc, D], fc[0]); S.face([D, Cc, F, G], fc[1]); S.face([Cc, B, E, F], fc[2]); }
     if (o.after) o.after(S, { A, B, Cc, D });
     if (o.glassFill) {
-      S.push(`<path class="glass" d="${poly([A, B, Cc, D], true)}"/><path class="glass" d="${poly([D, Cc, F, G], true)}"/><path class="glass" d="${poly([Cc, B, E, F], true)}"/>`);
+      S.face([A, B, Cc, D], 'glass'); S.face([D, Cc, F, G], 'glass'); S.face([Cc, B, E, F], 'glass');
     }
     const ci = o.inner || 'ln ln-i';
     S.path([A, B, E, F, G, D], true, o.outer || 'ln ln-o', o.dur || 520);
@@ -174,21 +168,18 @@
     return { A, B, Cc, D, E, F, G, H };
   }
 
-  // Le quart blanc sur le dessus du cube de l'agent : le logo inversé (diagonales du dessus, quart de 12 h à 3 h).
-  // Sous 110 px de large, le quart blanc reste seul : les deux diagonales chargeaient trop un petit cube (effet d'enveloppe).
+  // Le quart blanc sur le dessus du cube de l'agent : le logo inversé, de 12 h à 3 h, cerné d'un trait fin sur ses deux bords.
   function agentQuarter(S, c) {
     const F = [(c.A[0] + c.Cc[0]) / 2, (c.A[1] + c.Cc[1]) / 2];
     S.face([c.A, c.B, F], 'o-q');
-    if (Math.abs(c.B[0] - c.D[0]) < 110) return;
-    S.line(c.A, c.Cc, 'ln ln-d', 160);
-    S.line(c.D, c.B, 'ln ln-d', 160);
+    S.path([c.A, F, c.B], false, 'ln ln-i', 200);
   }
 
   // Verre devant le cube : les arêtes avant du dessus du verre, redessinées en clair sur la seule silhouette du cube.
-  function glassOver(S, id, cube, glass, d = 200) {
-    S.raw(`<clipPath id="${id}"><path d="${poly([cube.D, cube.Cc, cube.B, cube.E, cube.F, cube.G], true)}"/></clipPath><g clip-path="url(#${id})">`);
-    S.path([glass.D, glass.Cc, glass.B], false, 'ln-glass', d);
-    S.raw('</g>');
+  function glassOver(S, cube, glass) {
+    S.clip([cube.D, cube.Cc, cube.B, cube.E, cube.F, cube.G]);
+    S.path([glass.D, glass.Cc, glass.B], false, 'ln-glass', 200);
+    S.unclip();
   }
 
   // Évents d'une machine sur la face +y.
@@ -200,30 +191,23 @@
     }
   }
 
-  // Empreinte d'une machine effacée.
-  function ghost(S, P, x, y, w, d) {
-    S.path([P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], true, 'ln ln-h', 300);
-  }
-
   // Feuille de PR posée au sol, trois lignes de texte.
   function prSheet(S, P, x, y, z, w = 1.5, d = 1.1) {
     box(S, P, x, y, z, w, d, 0.05, { fill: ['f-t', 'f-l', 'f-r'], dur: 260 });
-    dogEar(S, P, x, y, z + 0.05, w, Math.min(0.24, w * 0.14));
     for (let i = 0; i < 3; i++) {
       const yy = y + 0.3 + i * 0.22;
       S.line(P(x + 0.22, yy, z + 0.05), P(x + 0.22 + (i === 2 ? 0.5 : 0.95), yy, z + 0.05), 'ln ln-d', 80);
     }
   }
 
-  // Clé à plat sur un plan horizontal : anneau percé, tige à deux traits, panneton à trois dents.
+  // Clé à plat : la tige et ses deux dents d'un seul contour, l'anneau percé posé dessus.
   function key(S, P, cx, cy, z, sc = 1) {
-    S.path(isoCircle(P, 'z', [cx, cy, z], 0.26 * sc, 32), true, 'ln ln-i', 240);
-    S.path(isoCircle(P, 'z', [cx - 0.06 * sc, cy, z], 0.09 * sc, 16), true, 'ln ln-d', 80);
-    const x0 = cx + 0.26 * sc, x1 = cx + 1.05 * sc, t = 0.035 * sc;
-    S.line(P(x0 - 0.01 * sc, cy - t, z), P(x1, cy - t, z), 'ln ln-i', 160);
-    S.path([P(x0 - 0.01 * sc, cy + t, z), P(x1 - 0.3 * sc, cy + t, z)], false, 'ln ln-i', 120);
-    const u = (xx, yy) => P(x1 - xx * sc, cy + yy * sc, z);
-    S.path([P(x1, cy - t, z), u(0, 0.22), u(0.08, 0.22), u(0.08, 0.14), u(0.15, 0.14), u(0.15, 0.2), u(0.22, 0.2), u(0.22, 0.12), u(0.3, 0.12), u(0.3, 0.035)], false, 'ln ln-i', 200);
+    const at = (x, y) => P(cx + x * sc, cy + y * sc, z), t = 0.055;
+    const tige = [at(0.2, -t), at(1.16, -t), at(1.16, 0.25), at(1.02, 0.25), at(1.02, t), at(0.9, t), at(0.9, 0.19), at(0.76, 0.19), at(0.76, t), at(0.2, t)];
+    S.face(tige, 'f-t'); S.path(tige, true, 'ln ln-i', 260);
+    const anneau = isoCircle(P, 'z', [cx, cy, z], 0.27 * sc, 40), trou = isoCircle(P, 'z', [cx, cy, z], 0.13 * sc, 28);
+    S.face(anneau, 'f-t'); S.path(anneau, true, 'ln ln-i', 240);
+    S.face(trou, 'f-r'); S.path(trou, true, 'ln ln-i', 120);
   }
 
   /* ---------- détails des planches (v7) ---------- */
@@ -277,31 +261,16 @@
     S.line(P(x + w - m - 0.12, yy, h * 0.66), P(x + w - m - 0.12, yy, h * 0.38), 'ln ln-i', 80);
   }
 
-  // Coin corné d'une feuille posée (coin arrière droit) : le pli se rabat sur la feuille.
-  function dogEar(S, P, x, y, z, w, k = 0.2) {
-    const a = P(x + w - k, y, z), b = P(x + w, y + k, z), f = P(x + w - k, y + k, z), c0 = P(x + w, y, z);
-    S.push(`<path class="f-under" d="${poly([a, c0, b], true)}"/>`);
-    S.face([a, f, b], 'f-l');
-    S.path([a, f, b], false, 'ln ln-d', 80);
-    S.line(a, b, 'ln ln-i', 60);
-  }
-
-  // Cadenas debout : corps plus large que haut, anse épaisse (deux arcs concentriques et leurs jambes), entrée de serrure.
+  // Cadenas debout : l'anse, d'épaisseur constante, est plantée dans le dessus du corps.
   function padlock(S, P, x, y, z, sc = 1) {
-    const w = 0.4 * sc, d = 0.14 * sc, h = 0.26 * sc, cx = x + w / 2, cy = y + d / 2, z0 = z + h, leg = 0.07 * sc;
-    const shackle = (r, n = 18) => {
-      const pts = [P(cx - r, cy, z0), P(cx - r, cy, z0 + leg)];
-      for (let i = 0; i <= n; i++) { const a = Math.PI - Math.PI * (i / n); pts.push(P(cx + Math.cos(a) * r, cy, z0 + leg + Math.sin(a) * r)); }
-      pts.push(P(cx + r, cy, z0));
-      return pts;
-    };
-    S.path(shackle(w * 0.36), false, 'ln ln-i', 160);
-    S.path(shackle(w * 0.22), false, 'ln ln-d', 140);
-    box(S, P, x, y, z, w, d, h, { dur: 200 });
-    S.path(isoCircle(P, 'y', [cx, y + d, z + h * 0.6], 0.04 * sc, 14), true, 'ln ln-d', 40);
-    S.line(P(cx, y + d, z + h * 0.52), P(cx, y + d, z + h * 0.26), 'ln ln-d', 40);
+    const w = 0.46 * sc, d = 0.2 * sc, h = 0.34 * sc, cx = x + w / 2, cy = y + d / 2, z0 = z + h, leg = 0.13 * sc, r0 = 0.165 * sc, r1 = 0.095 * sc;
+    box(S, P, x, y, z, w, d, h, { dur: 200, outer: 'ln ln-i' });
+    const arc = (r, back) => { const o = []; for (let i = 0; i <= 20; i++) { const a = Math.PI * (back ? i / 20 : 1 - i / 20); o.push(P(cx + Math.cos(a) * r, cy, z0 + leg + Math.sin(a) * r)); } return o; };
+    const anse = [P(cx - r0, cy, z0), ...arc(r0), P(cx + r0, cy, z0), P(cx + r1, cy, z0), ...arc(r1, true), P(cx - r1, cy, z0)];
+    S.face(anse, 'f-t'); S.path(anse, true, 'ln ln-i', 200);
+    S.path(isoCircle(P, 'y', [cx, y + d, z + h * 0.58], 0.045 * sc, 16), true, 'ln ln-i', 40);
+    S.line(P(cx, y + d, z + h * 0.45), P(cx, y + d, z + h * 0.22), 'ln ln-i', 40);
   }
-
 
   // Trait de cote oblique, à 45° de la ligne de cote à l'écran.
   function tick(a, b, at, len = 6) {
@@ -403,92 +372,211 @@
     return [body, h1, h2];
   }
 
-  // Ellipse tracée à la main : départ et arrivée se chevauchent, la pression monte puis se relâche.
-  // Le raccord (environ 10 px de chevauchement) est en bas à droite ; l'épaisseur suit la direction du trait comme une
-  // plume à bec tenue à 35° (pleins sur les montants, déliés en haut et en bas), avec une attaque et un relâché.
-  function inkLoopStroke(cx, cy, rx, ry, seed, wMax = 1.8) {
-    const R = rnd(seed);
-    const a0 = 0.45 + R() * 0.1, sweep = Math.PI * 2 + 10 / ((rx + ry) / 2);
-    const ph1 = R() * 6, ph2 = R() * 6;
-    const n = Math.max(90, Math.round((rx + ry) * Math.PI * 1.1 / 1.2));
-    const pts = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, a = a0 + sweep * t;
-      const k = 1 + 0.03 * Math.sin(a * 2 + ph1) + 0.04 * t;
-      pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k + Math.sin(a * 3 + ph2) * 0.6]);
-    }
-    const nib = -0.61;
-    const ws = pts.map((p, i) => {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)];
-      const th = Math.atan2(b[1] - a[1], b[0] - a[0]), t = i / n;
-      return wMax * (0.42 + 0.58 * Math.abs(Math.sin(th - nib))) * (0.3 + 0.7 * sstep(0, 0.1, t)) * (1 - 0.6 * sstep(0.86, 1, t));
-    });
-    return [pen(pts, ws)];
-  }
-
-  // Halo de papier sous l'encre : le même contour rempli, élargi de 5 px (2,5 px de chaque côté). Il interrompt proprement
-  // les traits que l'encre croise. Un remplissage, jamais un trait épais : tracer un trait de contour sur ces courbes
-  // coûtait jusqu'à 120 ms de rastérisation.
-  const haloOf = (strokes) => strokes.map((st) => ({ ...st, ws: st.ws.map((w) => w + 5) }));
-
-  // Registre des encres (le tracé progressif retrouve ici la géométrie de chaque encre et de son halo).
-  const INK = new Map();
-  let inkSeq = 0;
-  function inkPath(strokes, S, t0 = 0, dur = 600) {
-    const id = 'k' + (++inkSeq);
-    INK.set(id, strokes);
-    const timing = S && S.timed ? ` data-k="${Math.round(t0)},${Math.round(dur)}"` : '';
-    return `<path class="ink-halo" data-ink="${id}"${timing} d="${inkD(haloOf(strokes), 1)}"/><path class="ink" data-ink="${id}"${timing} d="${inkD(strokes, 1)}"/>`;
-  }
+  // La réserve autour d'un trait à la plume : le même contour, élargi de 2 px de chaque côté.
+  const haloOf = (strokes) => strokes.map((st) => ({ ...st, ws: st.ws.map((w) => w + 4) }));
 
   // Les hachures sont définies une seule fois, dans le sprite du document (index.html) : aucun identifiant en double.
   function svgEl(inner, W, H, cls = '') {
     return `<svg xmlns="${NS}"${cls ? ` class="${cls}"` : ''} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" focusable="false">${inner}</svg>`;
   }
-  // Rattache à chaque encre sa géométrie (pour le tracé progressif), puis libère le registre.
-  function bindInk(root) {
-    const els = [...root.querySelectorAll('path[data-ink]')];
-    els.forEach((el) => { const st = INK.get(el.dataset.ink); el._ink = st && el.classList.contains('ink-halo') ? haloOf(st) : st; });
-    els.forEach((el) => INK.delete(el.dataset.ink));
+  function mount(host, inner, W, H) { host.innerHTML = svgEl(inner, W, H); return host.firstChild; }
+
+  /* ---------- canevas : un dessin enregistré une fois, peint à l'encre du jour ou de la nuit ---------- */
+
+  // Le hero et la scène de la nuit sont des canevas : redessinés en entier à chaque image utile, déplacés par le
+  // compositeur au défilement. Rien n'y est rastérisé à nouveau pendant qu'on fait défiler la page.
+  const VIOLET = ['#C7B8FB', '#A991F5', '#8B70E4'];
+  const JOUR = {
+    ln: '#1A1B19', soft: '#6E7068', grid: '#B9BAB2', dash: '#6E7068', lead: '#6E7068', glass: 'rgba(251,250,247,.6)', verre: 'rgba(251,250,247,.16)',
+    'f-t': '#FBFAF7', 'f-l': '#ECEAE3', 'f-r': '#E2E0D8', 'f-p': '#F4F3EE', 'f-under': '#ECEAE3', 'o-q': '#FBFAF7',
+    hl: '#ECEAE3', hr: '#E2E0D8', hi: '#8E9088', lab: '#1A1B19', ink: '#2B2C28',
+    papier: ['#FBFAF7', '#ECEAE3', '#E2E0D8'], bord: '#1A1B19', mots: '#1A1B19', coupe: ['#FBFAF7', '#55574F'], branche: '#8B70E4', 'o-dot': '#C7B8FB',
+  };
+  const NUIT = {
+    ln: '#D9D8D1', soft: '#6B6D66', grid: '#2A2B26', dash: '#64665F', lead: '#6B6D66', glass: 'rgba(230,229,222,.34)', verre: 'rgba(236,235,228,.035)',
+    'f-t': '#1F201C', 'f-l': '#191A17', 'f-r': '#141512', 'f-p': '#121311', 'f-under': '#141512', 'o-q': '#F1EDFF',
+    hl: '#1A1B18', hr: '#151613', hi: '#83857D', lab: '#ECEBE4', ink: '#E6E5DE',
+    papier: ['#E6E4DC', '#BDBBB2', '#A5A39A'], bord: '#F4F3EE', mots: '#4A4B45', coupe: ['#1A1B18', '#83857D'], branche: '#A991F5', 'o-dot': '#C7B8FB',
+  };
+  const TRAITS = { 'ln-o': [1.5, 'ln'], 'ln-i': [1, 'ln'], 'ln-d': [0.75, 'ln'], 'ln-f': [0.5, 'soft'], 'ln-g': [0.5, 'grid'], 'ln-h': [0.75, 'dash', 1], 'ln-l': [1, 'lead'], 'ln-v': [1.5, 'branche'], 'ln-glass': [1, 'glass'] };
+  const TIRETS = [2.5, 3.5];
+
+  function fitCanvas(cv, w, h, x = 0, y = 0) {
+    const d = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    Object.assign(cv.style, { width: w + 'px', height: h + 'px', left: x + 'px', top: y + 'px' });
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(d, 0, 0, d, -x * d, -y * d);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    return ctx;
   }
-  function mount(host, inner, W, H) {
-    host.innerHTML = svgEl(inner, W, H);
-    bindInk(host);
-    return host.firstChild;
+  function wipe(ctx) {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+  }
+  const trail = (ctx, ps, close) => {
+    ctx.beginPath(); ctx.moveTo(ps[0][0], ps[0][1]);
+    for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i][0], ps[i][1]);
+    if (close) ctx.closePath();
+  };
+  function area(ctx, ps, col) { trail(ctx, ps, true); ctx.fillStyle = col; ctx.fill(); }
+  function seg(ctx, ps, w, col, close, dash) {
+    trail(ctx, ps, close); ctx.lineWidth = w; ctx.strokeStyle = col;
+    if (dash) { ctx.lineCap = 'butt'; ctx.setLineDash(TIRETS); }
+    ctx.stroke();
+    if (dash) { ctx.setLineDash([]); ctx.lineCap = 'round'; }
+  }
+  // Hachures à 45°, calées sur le canevas : elles se suivent d'une face à l'autre.
+  function hatch(ctx, ps, bg, ink, gap = 5, w = 0.6) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y] of ps) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    ctx.save(); trail(ctx, ps, true);
+    if (bg) { ctx.fillStyle = bg; ctx.fill(); }
+    ctx.clip(); ctx.beginPath();
+    const st = gap * Math.SQRT2, h = y1 - y0;
+    for (let c = Math.floor((x0 + y0) / st) * st; c <= x1 + y1; c += st) { ctx.moveTo(c - y0, y0); ctx.lineTo(c - y0 - h, y1); }
+    ctx.lineWidth = w; ctx.strokeStyle = ink; ctx.stroke(); ctx.restore();
+  }
+
+  // Même interface que Sheet, mais pour le canevas.
+  function Rec() { this.it = []; this.sols = []; this.t = 0; this.fix = false; }
+  Rec.prototype = {
+    timed: false,
+    add(o) { o.t = this.fix ? -1 : this.t; this.it.push(o); return this; },
+    at(t) { this.t = t; return this; },
+    wait(dt) { this.t += dt; return this; },
+    line(a, b, cls, d = 260) { return this.path([a, b], false, cls, d); },
+    path(ps, close, cls, d = 420) {
+      const pts = close ? ps.concat([ps[0]]) : ps, cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      return this.add({ k: 'l', ps, pts, close, cum, L: cum[cum.length - 1], d, st: TRAITS[cls.split(' ').pop()] || TRAITS['ln-i'] });
+    },
+    face(ps, cls) { return this.add({ k: 'f', ps, cls }); },
+    clip(ps) { return this.add({ k: 'c', ps }); },
+    unclip() { return this.add({ k: 'u' }); },
+    text(x, y, str, anchor) { return this.add({ k: 't', x, y, str, anchor }); },
+    ink(strokes, d) { return this.add({ k: 'i', strokes, d }); },
+    call(fn) { return this.add({ k: 'x', fn }); },
+  };
+
+  // Peint l'enregistrement à l'instant e (ms) de l'ouverture ; Infinity : dessin fini.
+  function paintRec(ctx, rec, pal, e) {
+    for (const o of rec.it) {
+      const done = e === Infinity || o.t < 0;
+      if (o.k === 'l') {
+        const p = done ? 1 : traceEase((e - o.t) / o.d);
+        if (p <= 0) continue;
+        const [w, key, dash] = o.st;
+        if (p >= 1) { seg(ctx, o.ps, w, pal[key], o.close, dash); continue; }
+        const L = o.L * p, part = [o.pts[0]];
+        for (let i = 1; i < o.pts.length; i++) {
+          if (o.cum[i] <= L) { part.push(o.pts[i]); continue; }
+          const f = (L - o.cum[i - 1]) / ((o.cum[i] - o.cum[i - 1]) || 1), a = o.pts[i - 1], b = o.pts[i];
+          part.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); break;
+        }
+        seg(ctx, part, w, pal[key], false, dash);
+        continue;
+      }
+      if (o.k === 'c') { ctx.save(); trail(ctx, o.ps, true); ctx.clip(); continue; }
+      if (o.k === 'u') { ctx.restore(); continue; }
+      const a = done ? 1 : smooth((e - o.t) / 420);
+      if (o.k === 'x') { o.fn(ctx, pal, a); continue; }
+      if (o.k === 'i') {
+        const p = done ? 1 : traceEase((e - o.t) / o.d);
+        if (p <= 0) continue;
+        // Le trait à la plume interrompt de 2 px ce qu'il croise : dehors il efface, sur la dalle il rend la teinte du sol.
+        ctx.save(); ctx.globalCompositeOperation = 'destination-out'; const h = new Path2D(inkD(haloOf(o.strokes), p)); ctx.fill(h); ctx.restore();
+        for (const on of rec.sols) { ctx.save(); trail(ctx, on, true); ctx.clip(); ctx.fillStyle = pal['f-t']; ctx.fill(h); ctx.restore(); }
+        ctx.fillStyle = pal.ink; ctx.fill(new Path2D(inkD(o.strokes, p)));
+        continue;
+      }
+      if (a <= 0) continue;
+      ctx.globalAlpha = a;
+      if (o.k === 'f') {
+        if (o.cls === 'hatch-l' || o.cls === 'hatch-r') hatch(ctx, o.ps, o.cls === 'hatch-l' ? pal.hl : pal.hr, pal.hi);
+        else if (o.cls === 'hatch-s') hatch(ctx, o.ps, pal.coupe[0], pal.coupe[1], 4, 0.7);
+        else if (o.cls === 'glass') area(ctx, o.ps, pal.verre);
+        else area(ctx, o.ps, pal[o.cls]);
+      } else if (o.k === 't') {
+        ctx.font = '400 15px "Fragment Mono", "Mono Repli", monospace'; ctx.textAlign = o.anchor; ctx.fillStyle = pal.lab; ctx.fillText(o.str, o.x, o.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- la machine, vivante : cube de l'agent, cage, PR ---------- */
+
+  const mixHex = (a, b, t) => {
+    const n = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+    return 'rgb(' + [0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t)).join(',') + ')';
+  };
+  function block(ctx, P, x, y, z, w, d, h, cols, ln, wo = 1.5, wi = 1) {
+    const A = P(x, y, z + h), B = P(x + w, y, z + h), Cc = P(x + w, y + d, z + h), D = P(x, y + d, z + h), E = P(x + w, y, z), F = P(x + w, y + d, z), G = P(x, y + d, z);
+    if (cols) { area(ctx, [A, B, Cc, D], cols[0]); area(ctx, [D, Cc, F, G], cols[1]); area(ctx, [Cc, B, E, F], cols[2]); }
+    if (ln) { seg(ctx, [A, B, E, F, G, D], wo, ln, true); seg(ctx, [D, Cc, B], wi, ln); seg(ctx, [Cc, F], wi, ln); }
+    return { A, B, Cc, D, E, F, G };
+  }
+  // Le quart : un secteur de 90° du dessus, posé de 12 h à 3 h comme dans le logo, tourné de th (radians).
+  function quarter(P, x, y, z, w, d, th) {
+    const h = 1, at = (a) => { const c = Math.cos(a), s = Math.sin(a), m = Math.max(Math.abs(c), Math.abs(s)); return P(x + w / 2 + (c / m) * w / 2, y + d / 2 + (s / m) * d / 2, z); };
+    const a0 = -0.75 * Math.PI + th, out = [P(x + w / 2, y + d / 2, z), at(a0)];
+    for (let k = Math.ceil((a0 + 0.75 * Math.PI) / (Math.PI / 2) + 1e-6); k * Math.PI / 2 - 0.75 * Math.PI < a0 + Math.PI / 2 - 1e-6; k++) out.push(at(k * Math.PI / 2 - 0.75 * Math.PI));
+    out.push(at(a0 + Math.PI / 2));
+    return out;
+  }
+  // Le cube de l'agent : lv, le niveau de violet (1 au travail, 0 en veille : le cube se vide et reste hachuré).
+  function agentCube(ctx, P, pal, x, y, z, cs, lv, th) {
+    if (lv < 1) {
+      const A = P(x, y, z + cs), B = P(x + cs, y, z + cs), Cc = P(x + cs, y + cs, z + cs), D = P(x, y + cs, z + cs), E = P(x + cs, y, z), F = P(x + cs, y + cs, z), G = P(x, y + cs, z);
+      hatch(ctx, [A, B, E, F, G, D], pal['f-l'], pal.hi, 5, 0.75);
+      seg(ctx, [A, B, E, F, G, D], 1.25, pal.ln, true); seg(ctx, [D, Cc, B], 1, pal.ln); seg(ctx, [Cc, F], 1, pal.ln);
+    }
+    if (lv <= 0.004) return;
+    const h = cs * lv;
+    block(ctx, P, x, y, z, cs, cs, h, VIOLET, null);
+    const q = quarter(P, x, y, z + h, cs, cs, th), a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * smooth((lv - 0.55) / 0.45);
+    area(ctx, q, pal['o-q']); seg(ctx, [q[1], q[0], q[q.length - 1]], 1, pal.ln);
+    ctx.globalAlpha = a0;
+    block(ctx, P, x, y, z, cs, cs, h, null, pal.ln, 1.5, 1);
+  }
+  // La cage de verre, quatre coins de hauteurs libres (A arrière, B droite, C avant, D gauche) : elle se dresse et se replie coin après coin.
+  function cageBack(ctx, P, pal, x, y, M, hA) {
+    seg(ctx, [P(x, y + M), P(x, y), P(x + M, y)], 0.75, pal.dash, false, 1);
+    if (hA > 0.02) seg(ctx, [P(x, y, 0), P(x, y, hA)], 0.75, pal.dash, false, 1);
+  }
+  function cageFront(ctx, P, pal, x, y, M, [a, b, c, d]) {
+    const A = P(x, y, a), B = P(x + M, y, b), Cc = P(x + M, y + M, c), D = P(x, y + M, d), E = P(x + M, y), F = P(x + M, y + M), G = P(x, y + M);
+    seg(ctx, [A, B, E, F, G, D], 1.5, pal.ln, true); seg(ctx, [D, Cc, B], 1, pal.ln); seg(ctx, [Cc, F], 1, pal.ln);
+    return { D, Cc, B };
+  }
+  // Devant le cube, les arêtes du verre passent en clair.
+  function glassEdges(ctx, P, pal, c, x, y, z, cs, h) {
+    ctx.save(); trail(ctx, [P(x, y, z + h), P(x + cs, y, z + h), P(x + cs, y, z), P(x + cs, y + cs, z), P(x, y + cs, z), P(x, y + cs, z + h)], true); ctx.clip();
+    seg(ctx, [c.D, c.Cc, c.B], 1, pal.glass); ctx.restore();
+  }
+  const footprint = (ctx, P, pal, x, y, M) => seg(ctx, [P(x, y), P(x + M, y), P(x + M, y + M), P(x, y + M)], 0.75, pal.dash, true, 1);
+  // La PR : une feuille, trois lignes ; ecrit de 0 à 1.
+  function sheetInk(ctx, P, pal, x, y, z, w, d, ecrit) {
+    for (let i = 0; i < 3; i++) {
+      const p = clamp(ecrit * 1.6 - i * 0.25), yy = y + d * (0.27 + i * 0.21);
+      if (p > 0) seg(ctx, [P(x + w * 0.14, yy, z), P(x + w * (0.14 + (i === 2 ? 0.32 : 0.62) * p), yy, z)], 1, pal.mots);
+    }
   }
 
   /* ---------- planche d'accueil ---------- */
 
-  // Largeur réelle d'une annotation (Fragment Mono 15 px, approche -0,01 em), mesurée sur la police chargée.
   let mctx = null;
   const monoW = (s) => {
     if (!mctx) mctx = document.createElement('canvas').getContext('2d');
     mctx.font = '400 15px "Fragment Mono", "Mono Repli", monospace';
-    return mctx.measureText(s).width - 0.15 * s.length;
+    return mctx.measureText(s).width;
   };
-  // Largeur d'un libellé de cote (Hanken Grotesk 15 px, chiffres tabulaires) : les cotes parlent la même langue que les heures de la démo.
+  // Largeur d'un libellé de cote (Hanken Grotesk 15 px, chiffres tabulaires).
   const sansW = (s) => {
     if (!mctx) mctx = document.createElement('canvas').getContext('2d');
     mctx.font = '400 15px "Hanken Grotesk", "Hanken Repli", sans-serif';
     return mctx.measureText(s).width;
   };
-
-  // Ce que la planche du hero a le droit d'occuper, dans le repère de l'hôte :
-  // à droite, le filet du cadre moins 18 px ; à gauche, la colonne du texte ; jamais sur le bloc du chapeau et des boutons.
-  function heroLimits(host) {
-    const hr = host.getBoundingClientRect();
-    const bw = document.documentElement.clientWidth;
-    const gutter = Math.min(72, Math.max(20, innerWidth * 0.05));
-    const framed = innerWidth > 760;
-    const fx = framed ? Math.floor(Math.max(gutter / 2, (bw - 1312) / 2)) : 0;
-    const h1 = q('.hero h1').getBoundingClientRect();
-    const cp = q('.hero__copy').getBoundingClientRect();
-    return {
-      minX: Math.max(-hr.left, h1.left - hr.left),
-      maxX: framed ? bw - fx - 18 - hr.left : bw - gutter - hr.left,
-      copy: { x0: cp.left - hr.left - 20, y0: cp.top - hr.top - 20, x1: cp.right - hr.left + 20, y1: cp.bottom - hr.top + 20 },
-    };
-  }
 
   // Un rectangle touche-t-il un polygone convexe (séparation des axes) ?
   function hitsConvex(poly, b, m) {
@@ -505,217 +593,225 @@
   }
   const boxesHit = (a, b, m) => !(a.x1 + m < b.x0 || b.x1 + m < a.x0 || a.y1 + m < b.y0 || b.y1 + m < a.y0);
 
-  // Ligne de base de la première ligne du chapeau (repère pour caler la première note du dessin).
-  function leadBaseline() {
-    const lead = q('.hero .lead');
-    if (!lead || !lead.firstChild) return null;
-    const r = document.createRange(); r.setStart(lead.firstChild, 0); r.setEnd(lead.firstChild, 1);
-    const rect = r.getClientRects()[0];
-    if (!rect) return null;
-    const cs = getComputedStyle(lead);
-    if (!mctx) mctx = document.createElement('canvas').getContext('2d');
-    mctx.font = `${cs.fontWeight} ${cs.fontSize} "Hanken Grotesk", "Hanken Repli", sans-serif`;
-    return rect.top + mctx.measureText('Q').fontBoundingBoxAscent;
-  }
+  const Hero = { jour: null, nuit: null, e: Infinity, raf: 0, cubes: [], th: [0, 0, 0], line: 0, cle: '' };
+  const SLAB = { w: 12, d: 8, z: -0.46 }, HM = 2;
 
-  function drawHero(host, intro) {
-    const W = host.clientWidth, H = host.clientHeight;
+  function buildHero() {
+    const fixe = q('.passage__fixe'), W = fixe.clientWidth, H = fixe.clientHeight;
     if (!W || !H) return;
-    // Téléphone : la planche entière tient dans la largeur, sans la cote (rognée à droite, elle coupait la troisième
-    // machine : retour de l'utilisateur, 2026-11-05).
-    const crop = matchMedia('(max-width: 640px)').matches;
-    const side = !crop && matchMedia('(min-width: 1024px)').matches; // texte et planche côte à côte
-    const lim = heroLimits(host);
-    const right = crop ? W : Math.min(W, lim.maxX);
-    const M = 2, Z0 = -0.4;
-    const pts = [[0, 0, Z0], [12, 0, Z0], [12, 8, Z0], [0, 8, Z0], [1.5, 1.2, M], [-1.2, 1, 2.6]];
-    if (!crop) pts.push([13.5, 8, Z0], [13.5, 0, Z0]);
-
-    // La planche peut s'étendre à gauche, sous les boutons, tant que la dalle et la machine de verre restent à 28 px
-    // du chapeau et des boutons : elle grandit dans le vide au lieu de le laisser.
-    const project = (extra, dy) => {
-      const pad = crop ? { l: 4, r: 22, t: 6, b: 6 } : { l: 8, r: Math.max(4, W - right), t: 8, b: 8 };
-      const pr = projector(pts, (crop ? right : W) + extra, H, { ...pad, ax: crop ? 0.5 : 1, dy });
-      return { s: pr.s, k: pr.k, P: (x, y, z = 0) => { const p = pr.P(x, y, z); return [p[0] - extra, p[1]]; } };
-    };
-    const hexOf = (P, x, y, z, w, d, h) => [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z), P(x, y + d, z + h)];
-    let extra = 0;
-    if (side) {
-      const copy = { x0: lim.copy.x0 - 8, y0: lim.copy.y0 - 8, x1: lim.copy.x1 + 8, y1: lim.copy.y1 + 8 };
-      for (let e = Math.max(0, Math.floor(-lim.minX)); e > 0; e -= 8) {
-        const { P } = project(e, 0);
-        const slab = [P(0, 0, 0), P(12, 0, 0), P(12, 0, Z0), P(12, 8, Z0), P(0, 8, Z0), P(0, 8, 0)];
-        const glass = hexOf(P, 1.5, 1.2, 0, M, M, M);
-        if (P(0, 8, 0)[0] < lim.minX) continue;
-        if (!hitsConvex(slab, copy, 0) && !hitsConvex(glass, copy, 0)) { extra = e; break; }
-      }
+    // Reconstruite seulement si la place, la densité ou la largeur des lettres ont changé.
+    const cle = [W, H, innerWidth, window.devicePixelRatio, monoW(TXT.noteAgent[1] + TXT.noteKeys[0]), q('.hero__copy').offsetTop, q('.lead').offsetHeight].join();
+    if (cle === Hero.cle) return;
+    Hero.cle = cle;
+    const side = matchMedia('(min-width: 1024px)').matches, framed = innerWidth > 760;
+    const cs0 = getComputedStyle(fixe), pose = parseFloat(cs0.marginTop);
+    const text = q('.hero__text'), max = parseFloat(getComputedStyle(text).maxWidth) || 1312;
+    const gutter = parseFloat(getComputedStyle(text).paddingLeft);
+    const fx = framed ? Math.floor(Math.max(gutter / 2, (W - max) / 2)) : 0;
+    const X1 = framed ? W - fx - 26 : W - 14, X0 = framed ? fx + 26 : 14;
+    const Z0 = SLAB.z, w = SLAB.w, d = SLAB.d;
+    // Le texte, dans le repère de la dalle au repos : elle grandit jusqu'à lui sans le toucher.
+    const rects = [];
+    if (side) for (const el of [q('.hero h1'), q('.lead'), q('.hero__actions .btn')]) {
+      let x = 0, y = 0, n = el; while (n && n !== text) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      rects.push({ x0: x + text.offsetLeft, y0: y - pose, x1: x + text.offsetLeft + (el.tagName === 'H1' ? Math.max(...[...el.children].map((c) => { const r = document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect().width; })) : el.offsetWidth), y1: y - pose + el.offsetHeight });
     }
+    let P, s, k;
+    for (k = 90; k >= 12; k -= 2) {
+      s = k / C;
+      const wide = (w + d) * k, top = 1.55 * s, tall = top + (w + d) / 2 * s - Z0 * s;
+      if (wide > X1 - X0 || tall > H - (side ? 24 : 8)) continue;
+      const ox = Math.round(side ? X1 - w * k : (W - wide) / 2 + d * k) + 0.5, oy = Math.round((H - tall) / 2 + top);
+      P = (x, y, z = 0) => [ox + (x - y) * k, oy + ((x + y) * 0.5 - z) * s];
+      const slab = [P(0, 0), P(w, 0), P(w, 0, Z0), P(w, d, Z0), P(0, d, Z0), P(0, d)];
+      const glass = [P(1.5, 1.2, HM), P(3.5, 1.2, HM), P(3.5, 1.2), P(3.5, 3.2), P(1.5, 3.2), P(1.5, 3.2, HM)];
+      if (rects.some((r) => hitsConvex(slab, r, 22) || hitsConvex(glass, r, 26))) continue;
+      break;
+    }
+    const col = (x, y) => y + Math.round((x - y) * k) / k, sz = (v) => Math.round(v * k) / k;
+    const M = sz(HM);
+    Hero.cubes = [];
 
-    const build = (dy) => {
-      const { P, s, k } = project(extra, dy);
-      // Positions recalées pour que toutes les arêtes verticales tombent au milieu d'une colonne de pixels.
-      const col = (x, y) => y + Math.round((x - y) * k) / k;
-      const sz = (v) => Math.round(v * k) / k;
-      const S = new Sheet();
-      S.timed = intro;
-      const sil = []; // silhouettes du dessin, que les annotations ne doivent pas toucher
-      const hex = (c) => [c.A, c.B, c.E, c.F, c.G, c.D];
+    const build = (nuit) => {
+      const S = new Rec(), sil = [];
+      const hex = (x, y, z, ww, dd, h) => [P(x, y, z + h), P(x + ww, y, z + h), P(x + ww, y, z), P(x + ww, y + dd, z), P(x, y + dd, z), P(x, y + dd, z + h)];
+      // La dalle est là dès la première image.
+      S.fix = true;
+      const A = P(0, 0), B = P(w, 0), Cc = P(w, d), D = P(0, d), E = P(w, 0, Z0), F = P(w, d, Z0), G = P(0, d, Z0);
+      S.face([A, B, Cc, D], 'f-t'); S.face([D, Cc, F, G], 'hatch-l'); S.face([Cc, B, E, F], 'hatch-r');
+      S.fix = false; S.at(0);
+      for (let i = 1; i < w; i++) S.line(P(i, 0), P(i, d), 'ln ln-g', 420).wait(14);
+      for (let j = 1; j < d; j++) S.line(P(0, j), P(w, j), 'ln ln-g', 420).wait(14);
+      S.fix = true;
+      S.path([A, B, E, F, G, D], true, 'ln ln-o'); S.path([D, Cc, B], false, 'ln ln-i'); S.line(Cc, F, 'ln ln-i');
+      S.fix = false;
+      sil.push([A, B, E, F, G, D]); S.sols.push([A, B, Cc, D]);
 
-      // Socle : dalle coupée, tranche hachurée comme une coupe.
-      S.at(0);
-      const A = P(0, 0, 0), B = P(12, 0, 0), Cc = P(12, 8, 0), D = P(0, 8, 0);
-      const E = P(12, 0, Z0), F = P(12, 8, Z0), G = P(0, 8, Z0);
-      S.face([A, B, Cc, D], 'f-t');
-      S.face([D, Cc, F, G], 'hatch-l');
-      S.face([Cc, B, E, F], 'hatch-r');
-      S.path([A, B, E, F, G, D], true, 'ln ln-o', 760);
-      S.line(D, Cc, 'ln ln-i', 300); S.line(Cc, B, 'ln ln-i', 300); S.line(Cc, F, 'ln ln-i', 120);
-      sil.push([A, B, E, F, G, D]);
-      S.at(420);
-      for (let i = 1; i < 12; i++) S.line(P(i, 0), P(i, 8), 'ln ln-g', 320).wait(16);
-      for (let j = 1; j < 8; j++) S.line(P(0, j), P(12, j), 'ln ln-g', 320).wait(16);
+      // Machine au travail : verre, cube violet. Machine close : la même, fermée.
+      let cs = Math.round(1.08 * k); if ((Math.round(M * k) - cs) % 2) cs -= 1; cs /= k;
+      const co = (M - cs) / 2;
+      const verre = (x, y, i) => {
+        S.face([P(x, y), P(x + M, y), P(x + M, y + M), P(x, y + M)], 'f-p');
+        S.path([P(x + co - 0.14, y + co - 0.14), P(x + co + cs + 0.14, y + co - 0.14), P(x + co + cs + 0.14, y + co + cs + 0.14), P(x + co - 0.14, y + co + cs + 0.14)], true, 'ln ln-f', 200);
+        S.call((ctx, pal, a) => { ctx.globalAlpha = a; cageBack(ctx, P, pal, x, y, M, M); ctx.globalAlpha = 1; });
+        S.face(hex(x, y, 0, M, M, M), 'glass');
+        S.path(hex(x, y, 0, M, M, M), true, 'ln ln-o', 460);
+        S.path([P(x, y + M, M), P(x + M, y + M, M), P(x + M, y, M)], false, 'ln ln-i', 260); S.line(P(x + M, y + M, M), P(x + M, y + M), 'ln ln-i', 200);
+        S.call((ctx, pal, a) => {
+          if (a <= 0) return;
+          ctx.globalAlpha = a;
+          agentCube(ctx, P, pal, x + co, y + co, 0.22, cs, 1, Hero.th[i]);
+          glassEdges(ctx, P, pal, { D: P(x, y + M, M), Cc: P(x + M, y + M, M), B: P(x + M, y, M) }, x + co, y + co, 0.22, cs, cs);
+          ctx.globalAlpha = 1;
+        });
+        if (nuit) Hero.cubes[i] = P(x + co + cs / 2, y + co + cs / 2, 0.22 + cs / 2)[1];
+      };
+      const machine = (x, y, i) => {
+        x = col(x, y); sil.push(hex(x, y, 0, M, M, M));
+        if (nuit || i === 0) { verre(x, y, i); return; }
+        box(S, P, x, y, 0, M, M, M, { dur: 460 }); machineDetails(S, P, x, y, 0, M, M, M, s);
+      };
+      S.at(160); machine(1.5, 1.2, 0);
+      S.at(330); machine(5, 1.2, 1);
 
-      // Cote : la nuit mesurée le long du bord avant droit. Attaches à 5 px de la dalle, 7 px au-delà de la ligne de cote ;
-      // traits obliques de 9 px à 45° ; le texte posé à plat dans le plan du sol, centré dans sa coupure.
-      if (!crop) {
-        S.at(760);
-        const xd = 12 + Math.max(0.8, 34 / s), g0 = 12 + 5 / s, g1 = xd + 7 / s;
-        S.line(P(g0, 0, Z0), P(g1, 0, Z0), 'ln ln-f', 160);
-        S.line(P(g0, 8, Z0), P(g1, 8, Z0), 'ln ln-f', 160);
-        const label = TXT.night;
-        const tl = (sansW(label) + 22) / s;
-        const showLabel = tl < 6.2; // sous cette échelle, la cote reste sans texte
-        if (showLabel) {
-          S.line(P(xd, 0, Z0), P(xd, 4 - tl / 2, Z0), 'ln ln-d', 260);
-          S.line(P(xd, 4 + tl / 2, Z0), P(xd, 8, Z0), 'ln ln-d', 260);
-        } else S.line(P(xd, 0, Z0), P(xd, 8, Z0), 'ln ln-d', 360);
-        for (const yy of [0, 8]) S.line(...tick(P(xd, 0, Z0), P(xd, 8, Z0), P(xd, yy, Z0), 4.5), 'ln ln-i', 80);
-        const tp = P(xd, 4, Z0);
-        if (showLabel) S.text(0, 5, label, 'lab lab-c', ` text-anchor="middle" transform="translate(${r2(tp[0])} ${r2(tp[1])}) matrix(${r2(C)} -0.5 ${r2(C)} 0.5 0 0)"`);
-        sil.push([P(12, 0, Z0), P(g1 + 0.3, 0, Z0), P(g1 + 0.3, 8, Z0), P(12, 8, Z0)]);
-      }
-
-      // Arrière : la machine de verre (l'agent), deux machines fermées.
-      S.at(980);
-      const gy = 1.2, gx = col(1.5, gy);
-      let csk = Math.round(1.08 * k); if ((M * k - csk) % 2) csk -= 1;
-      const cs = csk / k, co = (M - cs) / 2;
-      const glassFloor = [P(gx, gy), P(gx + M, gy), P(gx + M, gy + M), P(gx, gy + M)];
-      S.face(glassFloor, 'f-p');
-      S.line(P(gx, gy), P(gx + M, gy), 'ln ln-h', 200); S.line(P(gx, gy), P(gx, gy + M), 'ln ln-h', 200); S.line(P(gx, gy), P(gx, gy, M), 'ln ln-h', 200);
-      S.path([P(gx + co - 0.14, gy + co - 0.14), P(gx + co + cs + 0.14, gy + co - 0.14), P(gx + co + cs + 0.14, gy + co + cs + 0.14), P(gx + co - 0.14, gy + co + cs + 0.14)], true, 'ln ln-f', 200);
-      S.wait(160);
-      const glass = box(S, P, gx, gy, 0, M, M, M, { fill: null, glassFill: true });
-      sil.push(hex(glass));
-      S.wait(220);
-      const cube = box(S, P, gx + co, gy + co, 0.22, cs, cs, cs, { fill: ['o-t', 'o-l', 'o-r'], dur: 380, after: agentQuarter });
-      glassOver(S, 'qcl-hero', cube, glass);
-      S.wait(200);
-      const sealed = (x, y) => { sil.push(hex(box(S, P, col(x, y), y, 0, M, M, M))); machineDetails(S, P, col(x, y), y, 0, M, M, M, s); S.wait(170); };
-      sealed(5, 1.2);
-
-      // Coffre et clé, au fond à droite. La clé est posée vers l'avant du dessus, loin des arêtes arrière.
+      // Le coffre et sa clé, au fond à droite.
+      S.at(480);
       const vy = 1.3, vx = col(9.1, vy), vw = sz(1.7), vh = 1.3;
-      sil.push(hex(box(S, P, vx, vy, 0, vw, vw, vh)));
-      vaultDoor(S, P, vx, vy, vw, vw, vh, s);
-      const kx = vx + 0.6, ky = vy + 0.85;
-      key(S, P, kx, ky, vh, 0.9);
-      S.wait(160);
-
-      // Les clés prêtées : un chemin en tirets au sol, du pied du coffre à la machine de verre, par l'allée entre les rangées.
+      sil.push(hex(vx, vy, 0, vw, vw, vh)); box(S, P, vx, vy, 0, vw, vw, vh, { dur: 420 });
+      vaultDoor(S, P, vx, vy, vw, vw, vh, s); S.sols.push([P(vx, vy, vh), P(vx + vw, vy, vh), P(vx + vw, vy + vw, vh), P(vx, vy + vw, vh)]);
+      key(S, P, vx + 0.44, vy + 0.86, vh, 0.8);
+      // Les clés prêtées : un chemin en tirets, du coffre à la machine de verre, par l'allée.
       if (s >= 26) {
-        const ay = 3.82, kxs = vx + vw * 0.5, gxe = gx + M * 0.62;
-        S.path([P(kxs, vy + vw + 0.14), P(kxs, ay), P(gxe, ay), P(gxe, gy + M + 0.2)], false, 'ln ln-h', 600);
-        const tipK = P(gxe, gy + M + 0.14), backK = P(gxe, gy + M + 0.42);
-        const ang = Math.atan2(tipK[1] - backK[1], tipK[0] - backK[0]);
-        for (const da of [0.45, -0.45]) S.line(tipK, [tipK[0] - Math.cos(ang + da) * 6, tipK[1] - Math.sin(ang + da) * 6], 'ln ln-f', 60);
+        const ay = 3.82, kxs = vx + vw * 0.5, gxe = 1.5 + M * 0.62;
+        S.path([P(kxs, vy + vw + 0.14), P(kxs, ay), P(gxe, ay), P(gxe, 1.2 + M + 0.2)], false, 'ln ln-h', 700);
+        const tip = P(gxe, 1.2 + M + 0.14), bk = P(gxe, 1.2 + M + 0.42), ang = Math.atan2(tip[1] - bk[1], tip[0] - bk[0]);
+        S.wait(500);
+        S.path([[tip[0] - Math.cos(ang + 0.45) * 7, tip[1] - Math.sin(ang + 0.45) * 7], tip, [tip[0] - Math.cos(ang - 0.45) * 7, tip[1] - Math.sin(ang - 0.45) * 7]], false, 'ln ln-d', 80);
       }
 
-      // Avant : deux machines effacées, leur PR posée devant, une machine fermée.
-      // Les feuilles laissent 0,45 unité jusqu'au bord de la dalle : la pointe de la flèche s'y loge sans toucher un trait.
-      ghost(S, P, col(1.5, 4.45), 4.45, M, M); S.wait(80);
-      ghost(S, P, col(5, 4.45), 4.45, M, M); S.wait(140);
-      prSheet(S, P, col(1.6, 6.6), 6.6, 0, sz(1.8), sz(0.95)); S.wait(120);
-      prSheet(S, P, col(5.1, 6.6), 6.6, 0, sz(1.8), sz(0.95)); S.wait(160);
-      sealed(8.5, 4.45);
+      // Devant : deux machines effacées, leur PR posée devant, une machine close.
+      S.at(560);
+      const pr = (x, y) => {
+        S.path([P(x, y), P(x + M, y), P(x + M, y + M), P(x, y + M)], true, 'ln ln-h', 360);
+        const px = col(x + 0.1, 6.6), pw = sz(1.8), pd = sz(0.95);
+        S.wait(90);
+        S.call((ctx, pal, a) => {
+          if (a <= 0) return;
+          ctx.globalAlpha = a; block(ctx, P, px, 6.6, 0, pw, pd, 0.05, pal.papier, pal.bord, 1.25, 0.75);
+          sheetInk(ctx, P, pal, px, 6.6, 0.05, pw, pd, a); ctx.globalAlpha = 1;
+        });
+        S.wait(90);
+      };
+      pr(col(1.5, 4.45), 4.45); pr(col(5, 4.45), 4.45);
+      S.at(700); machine(8.5, 4.45, 2);
 
-      /* Annotations au crayon. Chaque note essaie ses places dans l'ordre et prend la première qui tient :
-         dans la zone permise (cadre, colonne du texte, hôte visible), hors du dessin (6 px de marge), hors du chapeau et des
-         boutons, à distance des autres notes, avec une flèche de 26 à 150 px. Sinon, la note n'est pas posée.
-         Un halo de papier sous chaque encre interrompt proprement les traits qu'elle croise. */
-      let ink = '', firstBase = null;
+      // Trois notes à la plume. Chacune essaie ses places et prend la première qui tient hors du dessin et du texte.
       if (s >= 18) {
-        S.at(1500);
-        const X0 = crop ? 6 : lim.minX, X1 = crop ? W - 6 : Math.min(W, lim.maxX);
-        const LH = 19;
-        const block = (lines, anchor, x, y) => {
-          const w = Math.max(...lines.map(monoW));
-          const x0 = anchor === 'end' ? x - w : x;
-          return { lines, anchor, x, y, w, b: { x0, y0: y - 12, x1: x0 + w, y1: y + LH * (lines.length - 1) + 4 } };
+        S.at(1050);
+        const LH = 19, placed = [];
+        const lim0 = framed ? fx + 20 : 8, lim1 = framed ? W - fx - 18 : W - 8;
+        const blockOf = (lines, anchor, x, y) => {
+          const tw = Math.max(...lines.map(monoW)), x0 = anchor === 'right' ? x - tw : x;
+          return { lines, anchor, x, y, w: tw, b: { x0, y0: y - 12, x1: x0 + tw, y1: y + LH * (lines.length - 1) + 4 } };
         };
         const startOf = (nb, sd) => {
-          const b = nb.b, my = (b.y0 + b.y1) / 2, inset = Math.min(22, nb.w / 3);
+          const b = nb.b, my = (b.y0 + b.y1) / 2, ins = Math.min(22, nb.w / 3);
           if (sd === 'right') return [b.x1 + 9, my];
           if (sd === 'left') return [b.x0 - 9, my];
-          const x = nb.anchor === 'end' ? b.x1 - inset : b.x0 + inset;
+          const x = nb.anchor === 'right' ? b.x1 - ins : b.x0 + ins;
           return sd === 'top' ? [x, b.y0 - 7] : [x, b.y1 + 7];
         };
-        const placed = [];
         const fits = (nb, from, tip) => {
           const b = nb.b;
-          if (b.x0 < X0 || b.x1 > X1 || b.y0 < 4 || b.y1 > H - 4) return false;
-          if (!crop && boxesHit(b, lim.copy, 0)) return false;
-          if (sil.some((pl) => hitsConvex(pl, b, 6))) return false;
-          if (placed.some((o) => boxesHit(b, o.b, 14))) return false;
+          if (b.x0 < lim0 || b.x1 > lim1 || b.y0 < 2 || b.y1 > H - 2) return false;
+          if (rects.some((r) => boxesHit(b, r, 14)) || sil.some((pl) => hitsConvex(pl, b, 8)) || placed.some((o) => boxesHit(b, o.b, 14))) return false;
           const L = Math.hypot(tip[0] - from[0], tip[1] - from[1]);
-          return L >= 26 && L <= 170;
+          return L >= 24 && L <= 190;
         };
-        const g1 = P(gx, gy + M * 0.5, M);
-        const agentTip = [(cube.D[0] + cube.G[0]) / 2 - 5, (cube.D[1] + cube.G[1]) / 2];
-        const pr = P(col(1.6, 6.6) + 0.55, 6.6 + sz(0.95), 0.05); // milieu du bord avant gauche de la feuille
-        const kp = P(kx, ky, vh);                                    // anneau de la clé
+        const gx = col(1.5, 1.2), top = P(gx, 1.2 + M * 0.5, M);
+        const cube = P(gx + co, 1.2 + co + cs, 0.22 + cs * 0.55);
+        const px = col(1.6, 6.6), pe = P(px + 0.55, 6.6 + sz(0.95), 0.05), kp = P(vx + 0.44, vy + 0.86, vh), pw0 = P(px, 6.6 + sz(0.95) * 0.7, 0.05), pm = P(px, 6.6 + sz(0.95) * 0.4, 0.05), pw1 = [pm[0] - 3, pm[1] - 5];
+        const cm = P(gx + co + cs * 0.3, 1.2 + co + cs * 0.5, 0.22 + cs), ct = [cm[0], cm[1] - 5], cq = P(gx + co + cs, 1.2 + co, 0.22 + cs), cr = [cq[0] + 6, cq[1] - 3], pg = [pw0[0] - 5, pw0[1]];
+        const u = Math.min(s, 40); // la distance des notes ne grandit pas avec la dalle
         const notes = [
-          { text: TXT.noteAgent, ref: [g1[0] - 4, g1[1] - 5], tip: agentTip, first: true, tries: [
-            ['end', -1.3, -0.95, 'right', 0.2], ['end', -1.7, -0.15, 'right', 0.16], ['end', -0.9, -1.55, 'right', 0.22]] },
-          { text: TXT.notePr, tip: [pr[0] - 4.3, pr[1] + 2.6], head: 0.85, tries: [
-            ['end', -1.1, 0.75, 'right', -0.2], ['start', -0.6, 1.8, 'top', 0.2], ['start', -0.8, 2.5, 'top', 0.18], ['start', -1.0, 3.2, 'top', 0.16]] },
-          { text: TXT.noteKeys, tip: [kp[0], kp[1] - 0.17 * s - 6], head: 0.85, tries: [
-            ['start', 0.25, -2.7, 'bottom', -0.16], ['end', -0.25, -2.7, 'bottom', 0.16], ['start', 1.0, -1.7, 'left', 0.2]] },
+          { text: TXT.noteAgent, ref: [top[0] - 4, top[1] - 5], tip: [cube[0] - 5, cube[1]], tries: [['right', -1.1, -0.7, 'right', 0.2], ['right', -0.7, -1.2, 'right', 0.22], ['right', -1.5, -0.1, 'right', 0.16], ['left', 4.7, -0.1, 'left', -0.2, cr], ['left', 5.6, -0.1, 'left', -0.2, cr], ['left', -0.9, -2.7, 'bottom', -0.14, ct]] },
+          { text: TXT.notePr, tip: side ? [pw0[0] - 5, pw0[1]] : [pe[0] - 4.3, pe[1] + 2.6], tries: [['right', -3.0, -1.15, 'right', -0.2], ['right', -3.0, -0.5, 'right', -0.16], ['right', -2.8, -1.95, 'right', -0.2, pg], ['right', -2.8, -2.3, 'right', -0.2, pg], ['left', -2.1, -2.5, 'bottom', 0.2, pw1], ['left', -2.3, -3.1, 'bottom', 0.2, pw1], ['right', -1.0, 1.0, 'right', -0.2], ['right', -1.6, 1.4, 'right', -0.2], ['left', -1.4, 2.2, 'top', 0.2], ['left', -1.0, 3.2, 'top', 0.16]] },
+          { text: TXT.noteKeys, tip: [kp[0] + 0.1 * s, kp[1] - 0.17 * s - 5], tries: [['left', 0.7, -2.6, 'bottom', -0.18], ['left', 0.25, -3, 'bottom', -0.16], ['right', -0.25, -3, 'bottom', 0.16], ['right', 1.5, -3, 'bottom', 0.16]] },
         ];
         notes.forEach((nt, i) => {
-          for (const [anchor, ux, uy, sd, bend] of nt.tries) {
-            const ref = nt.ref || nt.tip; // la note se place par rapport à son repère, la flèche va à sa pointe
-            const nb = block(nt.text, anchor, ref[0] + ux * s, ref[1] + uy * s);
-            const from = startOf(nb, sd);
-            if (!fits(nb, from, nt.tip)) continue;
+          for (const [anchor, ux, uy, sd, bend, tip = nt.tip] of nt.tries) {
+            const ref = nt.ref || tip, nb = blockOf(nt.text, anchor, Math.round(ref[0] + ux * u), Math.round(ref[1] + uy * u)), from = startOf(nb, sd);
+            if (!fits(nb, from, tip)) continue;
             placed.push(nb);
-            if (nt.first) firstBase = nb.y;
-            ink += inkPath(inkArrow(from, nt.tip, bend, 7 + i * 13, 1.55, nt.head || 1), S, S.t, 560);
-            S.wait(300);
-            const an = anchor === 'end' ? ' text-anchor="end"' : '';
-            nt.text.forEach((ln, j) => S.text(nb.x, nb.y + j * LH, ln, 'lab lab--k halo', an));
-            S.wait(100);
+            S.at(1000 + i * 160);
+            nt.text.forEach((ln, j) => S.text(nb.x, nb.y + j * LH, ln, anchor));
+            S.ink(inkArrow(from, tip, bend, 7 + i * 13, 1.6, 0.9), 480);
             break;
           }
         });
       }
-      // Emprise verticale du dessin et des notes (pour savoir jusqu'où on peut le déplacer).
-      const ys = sil.flat().map((p) => p[1]);
-      return { html: S.toString() + `<g class="ink-g">${ink}</g>`, firstBase, top: Math.min(...ys), bottom: Math.max(...ys) };
+      S.box = placedBox(S, sil);
+      return S;
     };
-
-    let g = build(0);
-    // Côte à côte : la première note se cale sur la première ligne du chapeau (même ligne de base), si la place le permet.
-    if (side && g.firstBase != null) {
-      const lb = leadBaseline();
-      if (lb != null) {
-        const want = Math.round(lb - host.getBoundingClientRect().top - g.firstBase);
-        const dy = Math.max(Math.min(want, H - 8 - g.bottom), 8 - g.top);
-        if (Math.abs(dy) >= 1) { INK.clear(); const g2 = build(dy); if (g2.firstBase != null) g = g2; else g = build(0); }
+    const jour = build(false), nuit = build(true);
+    // Les deux canevas couvrent la même emprise : la dalle et ses notes, pas tout l'écran.
+    const b = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(jour.box[i], nuit.box[i]));
+    const x = Math.max(0, Math.floor(b[0] - 6)), y = Math.floor(b[1] - 6), cw = Math.min(W, Math.ceil(b[2] + 6)) - x, ch = Math.ceil(b[3] + 6) - y;
+    Hero.jour = { ctx: fitCanvas(q('#plan-jour'), cw, ch, x, y), rec: jour, pal: JOUR };
+    Hero.nuit = { ctx: fitCanvas(q('#plan-nuitee'), cw, ch, x, y), rec: nuit, pal: NUIT };
+    Hero.geo = { pose, tenue: parseFloat(cs0.top) };
+    paintHero(Hero.e);
+  }
+  function placedBox(S, sil) {
+    const b = [1e9, 1e9, -1e9, -1e9], put = (x, y) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); };
+    sil.flat().forEach((p) => put(p[0], p[1]));
+    for (const o of S.it) if (o.k === 't') { const w = monoW(o.str), x0 = o.anchor === 'right' ? o.x - w : o.x; put(x0 - 2, o.y - 14); put(x0 + w + 2, o.y + 6); }
+    return b;
+  }
+  function paintHero(e, only) {
+    for (const l of only ? [only] : [Hero.jour, Hero.nuit]) if (l) { wipe(l.ctx); paintRec(l.ctx, l.rec, l.pal, e); }
+  }
+  // Ouverture au traceur : la dalle est déjà posée, les machines se dessinent dessus en 1,8 s.
+  const INTRO = 1800;
+  function playHero() {
+    // Le tracé part quand les images s'enchaînent (le tout premier affichage peut retenir l'écran), 0,5 s d’attente au plus ;
+    // une image en retard le ralentit, elle ne le fait pas sauter.
+    let last = 0, calm = 0, wait = 0;
+    const step = (now) => {
+      const dt = last ? now - last : 0; last = now;
+      if (calm < 2 && wait < 500) { wait += dt; calm = dt && dt < 40 ? calm + 1 : 0; requestAnimationFrame(step); return; }
+      Hero.e += Math.min(34, dt);
+      if (Hero.e >= INTRO) Hero.e = Infinity;
+      paintHero(Hero.e);
+      if (Hero.e !== Infinity) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  // Quand la nuit atteint une machine, son agent se met au travail : le quart tourne d'un cran (et revient au jour).
+  function wakeHero() {
+    const on = [false, false, false], from = [0, 0, 0], t0 = [0, 0, 0];
+    let raf = 0;
+    const T = 620, Q = Math.PI / 2;
+    const step = (now) => {
+      raf = 0; let busy = false;
+      for (let i = 0; i < 3; i++) {
+        const p = clamp((now - t0[i]) / T), to = on[i] ? Q : 0;
+        Hero.th[i] = from[i] + (to - from[i]) * smooth(p);
+        if (p < 1) busy = true;
       }
-    }
-    const svg = mount(host, g.html, W, H);
-    if (intro) playIntro(svg);
+      if (Hero.nuit) paintHero(Hero.e, Hero.nuit);
+      if (busy) raf = requestAnimationFrame(step);
+    };
+    return (sy) => {
+      if (!Hero.geo || RM.matches) return;
+      const line = Hero.line - sy - Math.max(Hero.geo.tenue, Hero.geo.pose + Hero.top - sy);
+      Hero.cubes.forEach((cy, i) => {
+        const v = line < cy - 6;
+        if (v === on[i]) return;
+        on[i] = v; from[i] = Hero.th[i]; t0[i] = performance.now();
+        if (!raf) raf = requestAnimationFrame(step);
+      });
+    };
   }
 
   // Courbe du tracé (cubic-bezier(.45, .05, .25, 1)), résolue en x.
@@ -731,131 +827,49 @@
     };
   })();
 
-  // Tracé de la planche comme au traceur : chaque trait grandit de son début à sa fin (trait plein, partiel).
-  // Pas de stroke-dasharray : animé sur de nombreux traits à la fois, il coûtait une image de ~140 ms.
-  // prepare() vide les traits ; run() lance (une fois) ; run.finish() pose l'état final sans animation.
-  function prepareTrace(svg) {
-    const lines = [];
-    svg.querySelectorAll('[data-a]').forEach((el) => {
-      const [t0, d] = el.dataset.a.split(',').map(Number);
-      el.style.setProperty('--t0', t0 + 'ms');
-      if (el.tagName.toLowerCase() !== 'path') return; // les lignes cachées (groupes de tirets) apparaissent en fondu
-      const full = el.getAttribute('d');
-      const nums = full.match(/-?[\d.]+/g).map(Number);
-      const pts = [];
-      for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
-      if (/Z\s*$/.test(full)) pts.push(pts[0]);
-      const cum = [0];
-      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-      lines.push({ el, full, pts, cum, L: cum[cum.length - 1], t0, d, last: -1 });
-    });
-    svg.querySelectorAll('[data-f]').forEach((el) => { el.style.setProperty('--t0', (+el.dataset.f + 200) + 'ms'); });
-    // Encres : la plume avance le long du geste (contour recalculé jusqu'à la longueur parcourue).
-    const inks = [];
-    svg.querySelectorAll('path[data-ink][data-k]').forEach((el) => {
-      const [t0, d] = el.dataset.k.split(',').map(Number);
-      if (el._ink) inks.push({ el, st: el._ink, full: el.getAttribute('d'), t0, d, last: -1, halo: el.classList.contains('ink-halo') });
-    });
-    let end = 0;
-    lines.forEach((l) => { end = Math.max(end, l.t0 + l.d); });
-    inks.forEach((k) => { end = Math.max(end, k.t0 + k.d); });
-    svg.querySelectorAll('[data-a]').forEach((el) => { const [t0, d] = el.dataset.a.split(','); end = Math.max(end, +t0 + +d); });
-    svg.querySelectorAll('[data-f]').forEach((el) => { end = Math.max(end, +el.dataset.f + 700); });
-    svg.classList.add('is-intro', 'is-wait');
-    lines.forEach((l) => l.el.setAttribute('d', 'M0 0'));
-    lines.forEach((l) => l.el.setAttribute('visibility', 'hidden'));
-    inks.forEach((k) => k.el.setAttribute('d', ''));
+  /* ---------- l'encre qui convient à une teinte de la page ---------- */
 
-    const partial = (l, p) => {
-      const target = l.L * p;
-      let s = 'M' + pt(l.pts[0]);
-      for (let i = 1; i < l.pts.length; i++) {
-        if (l.cum[i] <= target) { s += 'L' + pt(l.pts[i]); continue; }
-        const seg = l.cum[i] - l.cum[i - 1] || 1, u = (target - l.cum[i - 1]) / seg;
-        const a = l.pts[i - 1], b = l.pts[i];
-        s += 'L' + pt([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
-        break;
-      }
-      return s;
-    };
-    let ran = false, done = false, raf = 0, start = 0, lastFrame = 0;
-    const finish = () => {
-      if (done) return; done = true;
-      cancelAnimationFrame(raf);
-      lines.forEach((l) => { l.el.setAttribute('d', l.full); l.el.removeAttribute('visibility'); });
-      inks.forEach((k) => k.el.setAttribute('d', k.full));
-      svg.classList.remove('is-intro', 'is-wait');
-    };
-    const frame = (now) => {
-      raf = 0;
-      if (done) return;
-      if (lastFrame && now - lastFrame < 15.5) { raf = requestAnimationFrame(frame); return; } // 60 images/s au plus
-      lastFrame = now;
-      const e = now - start;
-      let busy = false;
-      for (const l of lines) {
-        const p = traceEase((e - l.t0) / l.d);
-        if (p < 1) busy = true;
-        const q = Math.round(p * 400);
-        if (q === l.last) continue;
-        l.last = q;
-        if (p <= 0) continue;
-        if (l.el.hasAttribute('visibility')) l.el.removeAttribute('visibility');
-        l.el.setAttribute('d', p >= 1 ? l.full : partial(l, p));
-      }
-      for (const k of inks) {
-        const p = traceEase((e - k.t0) / k.d);
-        if (p < 1) busy = true;
-        const qv = Math.round(p * 600);
-        if (qv === k.last) continue;
-        k.last = qv;
-        if (p <= 0) continue;
-        k.el.setAttribute('d', p >= 1 ? k.full : inkD(k.st, p));
-      }
-      if (busy) raf = requestAnimationFrame(frame);
-      else setTimeout(() => { if (!done) { done = true; svg.classList.remove('is-intro'); } }, Math.max(0, end - e) + 900);
-    };
-    const run = () => {
-      if (ran) return; ran = true;
-      svg.classList.remove('is-wait');
-      start = performance.now();
-      if (params.has('film')) (window.__qruns = window.__qruns || []).push([svg, start]); // films image par image (_outils/film_ink.py)
-      raf = requestAnimationFrame(frame);
-    };
-    run.finish = finish;
-    return run;
-  }
-  function playIntro(svg) { prepareTrace(svg)(); }
+  // Entre le jour et la nuit, la page passe par tous les gris. Un texte posé dessus prend l'encre la plus douce qui tient
+  // 4,6:1 : du gris du texte courant à l'encre pleine, puis jusqu'au noir (ou au blanc) à l'approche de la ligne où les deux
+  // encres se valent (4,58:1 des deux côtés). p : part de nuit, de 0 (papier) à 1 (nuit).
+  const Encre = {
+    stops: [], ligne: 0.5,
+    tons: { jour: [[85, 87, 79], [26, 27, 25], [0, 0, 0]], nuit: [[180, 182, 174], [236, 235, 228], [255, 255, 255]] },
+    lum: (c) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); },
+    fond(p) {
+      const S = this.stops, n = S.length - 1, i = Math.min(n - 1, Math.floor(clamp(p) * n)), f = clamp(p) * n - i;
+      return S[i].map((v, j) => v + (S[i + 1][j] - v) * f);
+    },
+    init() {
+      this.stops = [...getComputedStyle(HTML).getPropertyValue('--fondu').matchAll(/#([\da-f]{6})/gi)].map((m) => [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)));
+      let a = 0, b = 1;
+      for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (this.lum(this.fond(m)) > 0.1791) a = m; else b = m; }
+      this.ligne = a;
+    },
+    // Rend [texte courant, texte fort].
+    pour(nuit, p) {
+      const T = nuit ? this.tons.nuit : this.tons.jour, b = this.lum(this.fond(p)) + 0.05, ton = (i) => { const k = Math.min(1, i >> 4), f = i / 16 - k; return T[k].map((v, j) => Math.round(v + (T[k + 1][j] - v) * f)); };
+      let i = 0;
+      for (; i < 32; i++) { const l = this.lum(ton(i)) + 0.05; if ((nuit ? l / b : b / l) >= 4.6) break; }
+      return [i, Math.max(16, i)].map((n) => 'rgb(' + ton(n) + ')');
+    },
+    mettre(el, nuit, p) {
+      const [doux, fort] = this.pour(nuit, p), k = doux + fort;
+      if (el.dataset.encre === k) return;
+      el.dataset.encre = k; el.style.setProperty('--c-text-2', doux); el.style.setProperty('--c-text', fort);
+    },
+  };
 
-  // Une arrivée par section : quand la planche entre à l'écran, on la trace.
-  const arrivals = new Map();
-  const arrIO = new IntersectionObserver((ents) => {
-    for (const e of ents) {
-      if (!e.isIntersecting) continue;
-      const fn = arrivals.get(e.target);
-      arrIO.unobserve(e.target);
-      arrivals.delete(e.target);
-      e.target.dataset.arrived = '1';
-      if (fn) fn();
-    }
-  }, { threshold: 0.3 });
-  function onArrive(el, fn) {
-    if (el.dataset.arrived) { fn(); return; }
-    arrivals.set(el, fn); arrIO.observe(el);
-  }
-  const animate = () => !RM.matches && !TWIN && !params.has('t') && params.get('intro') !== '0';
+  /* ---------- vue éclatée : la machine, couche par couche ---------- */
 
-  /* ---------- vue éclatée : les couches s'écartent à l'arrivée ---------- */
-
-  /* Chaque couche est un SVG à part, composité (will-change) : le flottement ne redessine rien, il déplace des calques.
+  /* L'aube répond au crépuscule : le même fondu, à l'envers, et le même procédé. Un seul dessin, deux encres : l'agent est
+     encore dans la nuit, sa machine est déjà dans le jour. La ligne passe entre les deux premières légendes. Section immobile.
      Bureau : chaque légende est attachée à sa couche par un trait horizontal de 1 px, posé sur une ligne de pixels entière,
-     qui part d'un point sur l'arête droite de la couche. La couche, son trait et sa légende flottent ensemble : le trait
-     reste horizontal et net à chaque image. Sous 900 px (ou si les légendes ne tiennent pas), les légendes passent en
-     liste numérotée sous le dessin. */
-  let exOpened = false, exBuilt = false;
+     qui part d'un point sur l'arête droite. Sous 900 px, les légendes passent en liste numérotée sous le dessin. */
+  let exBuilt = false, exCle = '';
   const EX_KEY = { agent: 'core', repo: 'repo', keys: 'keys', box: 'base' };
   function drawExploded(host) {
-    const wrap = q('#eclate'), notes = q('#eclate-notes'), leadsBox = q('#eclate-leads');
+    const notes = q('#eclate-notes'), leadsBox = q('#eclate-leads');
     const lis = [...notes.children];
     if (!exBuilt) {
       exBuilt = true;
@@ -865,123 +879,119 @@
     const W = host.clientWidth, H = host.clientHeight;
     if (!W || !H) return;
     const stacked = matchMedia('(max-width: 900px)').matches;
+    const cle = [W, H, stacked, window.devicePixelRatio, monoW('1'), notes.offsetHeight].join();
+    if (cle === exCle) return;
+    exCle = cle;
     // Les légendes commencent sur la colonne 8 de la grille, comme le texte du tarif.
     const noteW = stacked ? 0 : W - Math.round(7 * (W + 32) / 12);
     if (!stacked) lis.forEach((li) => { li.style.width = noteW + 'px'; });
     else lis.forEach((li) => { li.style.left = li.style.top = li.style.width = ''; });
     const noteH = lis.map((li) => li.offsetHeight);
+    const lead = stacked ? 0 : Math.max(48, Math.min(160, Math.round(W * 0.137))); // longueur des traits d'attache
 
-    // Écarts entre couches (en unités) ; on les ouvre un peu si une légende ne tient pas face à sa couche.
-    let g = 1, geo;
-    for (;;) {
+    // Écarts entre couches (en unités), de haut en bas ; on ouvre celui dont la légende ne tient pas face à sa couche.
+    const ec = stacked ? [1.3, 1.25, 1.05] : [1.3, 1.05, 0.8];
+    let geo;
+    for (let essai = 0; ; essai++) {
       const Z = { base: 0 };
-      Z.keys = 0.7 + 1.2 * g; Z.repo = Z.keys + 0.1 + 1.4 * g; Z.core = Z.repo + 0.1 + 1.35 * g;
+      Z.keys = 0.7 + ec[2]; Z.repo = Z.keys + 0.1 + ec[1]; Z.core = Z.repo + 0.1 + ec[0];
       const pts = [[0, 0, -0.1], [3, 0, -0.1], [3, 3, -0.1], [0, 3, -0.1], [0.75, 0.75, Z.core + 1.5], [2.25, 0.75, Z.core + 1.5], [0.75, 2.25, Z.core + 1.5]];
       // Le dessin est posé sur le bas de son cadre : le vide jusqu'au filet suivant est exactement le pas des sections.
-      // Au bureau, le dessin part du bord gauche de la colonne, sous le titre (même axe).
-      const pr = projector(pts, W, H, { l: stacked ? 4 : 1, r: stacked ? 64 : noteW + 64, t: 14, b: 1, ax: stacked ? 0.42 : 0, ay: 1, maxS: 132 });
+      // Au bureau, il s'arrête à une longueur de trait des légendes : l'ensemble tient au milieu du cadre.
+      const pr = projector(pts, W, H, { l: stacked ? 4 : 1, r: stacked ? 64 : noteW + 14 + lead, t: 6, b: 1, ax: stacked ? 0.42 : 1, ay: 1, maxS: 132 });
       const anchors = { core: pr.P(2.25, 0.75, Z.core + 0.75), repo: pr.P(2.75, 0.25, Z.repo + 0.05), keys: pr.P(2.75, 0.25, Z.keys + 0.05), base: pr.P(3, 0, 0.35) };
       geo = { Z, ...pr, anchors };
-      if (stacked || g >= 1.9) break;
+      if (stacked || essai > 40) break;
       // La légende i (titre centré sur son point d'attache) doit finir 16 px avant le titre de la suivante.
       const ys = lis.map((li) => Math.round(anchors[EX_KEY[li.dataset.k]][1]) + 0.5);
       let fit = true;
-      for (let i = 0; i + 1 < lis.length; i++) if (ys[i + 1] - ys[i] < noteH[i] + 16) fit = false;
+      for (let i = 0; i + 1 < lis.length; i++) if (ys[i + 1] - ys[i] < noteH[i] + (i ? 16 : 44)) { ec[i] += 0.08; fit = false; } // la première laisse passer la ligne du jour
       if (fit) break;
-      g += 0.1;
     }
     const { Z, P, s, anchors } = geo;
 
-    // Au téléphone, le repère numéroté voyage avec sa couche.
-    const tag = {};
-    if (stacked) {
-      // Même règle qu'au bureau : un point sur l'arête de la couche, puis le trait jusqu'au numéro.
-      lis.forEach((li, i) => {
-        const a = anchors[EX_KEY[li.dataset.k]];
-        const y = Math.round(a[1] - 0.5) + 0.5, x = a[0], t = 400 + i * 140;
-        const L = new Sheet(); L.timed = true; L.at(t);
-        L.raw(`<circle class="ex-dot" cx="${r2(x)}" cy="${y}" r="3" data-f="${t}"/>`);
-        L.line([x + 6, y], [x + 28, y], 'ln ln-l', 200);
-        L.raw(`<text class="lab lab--k" x="${r2(x + 36)}" y="${r2(y + 5)}" data-f="${t + 120}">${i + 1}</text>`);
-        tag[EX_KEY[li.dataset.k]] = L.toString();
-      });
-    }
+    // Un seul enregistrement, du fond vers l'avant.
+    const S = new Rec(); S.fix = true;
+    // Au téléphone, chaque couche porte son repère numéroté : un point sur l'arête, puis le trait jusqu'au numéro.
+    const tag = (name) => {
+      if (!stacked) return;
+      const i = lis.findIndex((li) => EX_KEY[li.dataset.k] === name), a = anchors[name], y = Math.round(a[1] - 0.5) + 0.5, x = a[0];
+      S.call((ctx, pal) => { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fillStyle = pal.ln; ctx.fill(); });
+      S.line([x + 6, y], [x + 28, y], 'ln ln-l'); S.text(x + 36, y + 5, String(i + 1), 'left');
+    };
 
     // Lignes d'alignement de l'éclaté (derrière tout, fixes).
-    const al = new Sheet(); al.timed = true; al.at(0);
     // Elles passent par les sommets des plaques : les points d'attache du dépôt et des clés sont posés sur le rail de droite.
-    for (const c of [[0.25, 2.75], [2.75, 2.75], [2.75, 0.25]]) al.line(P(c[0], c[1], 0.7), P(c[0], c[1], Z.repo + 0.1), 'ln ln-h', 400);
-    al.line(P(1.5, 1.5, Z.repo + 0.1), P(1.5, 1.5, Z.core), 'ln ln-h', 300);
+    for (const c of [[0.25, 2.75], [2.75, 2.75], [2.75, 0.25]]) S.line(P(c[0], c[1], 0.7), P(c[0], c[1], Z.repo + 0.1), 'ln ln-h');
+    S.line(P(1.5, 1.5, Z.repo + 0.1), P(1.5, 1.5, Z.core), 'ln ln-h');
 
     // Machine : bac ouvert.
-    const b = new Sheet();
-    for (const [fx, fy] of [[0.12, 2.58], [2.58, 2.58], [2.58, 0.12]]) box(b, P, fx, fy, -0.1, 0.3, 0.3, 0.1, { dur: 120 });
-    box(b, P, 0, 0, Z.base, 3, 3, 0.7, { fill: ['hatch-s', 'f-l', 'f-r'] });
+    for (const [fx, fy] of [[0.12, 2.58], [2.58, 2.58], [2.58, 0.12]]) box(S, P, fx, fy, -0.1, 0.3, 0.3, 0.1, { dur: 120 });
+    box(S, P, 0, 0, Z.base, 3, 3, 0.7, { fill: ['hatch-s', 'f-l', 'f-r'] });
     const ins = 0.24;
     const hole = [P(ins, ins, 0.7), P(3 - ins, ins, 0.7), P(3 - ins, 3 - ins, 0.7), P(ins, 3 - ins, 0.7)];
     // Intérieur de la baie, découpé à la forme de l'ouverture : les deux parois du fond (seules visibles) et le plancher quadrillé.
-    b.raw(`<clipPath id="ex-bay"><path d="${poly(hole, true)}"/></clipPath><g clip-path="url(#ex-bay)">`);
-    b.path([P(ins, ins, 0.7), P(ins, ins, 0.2), P(3 - ins, ins, 0.2), P(3 - ins, ins, 0.7)], true, 'f-l');
-    b.path([P(ins, ins, 0.7), P(ins, ins, 0.2), P(ins, 3 - ins, 0.2), P(ins, 3 - ins, 0.7)], true, 'f-r');
-    b.path([P(ins, ins, 0.2), P(3 - ins, ins, 0.2), P(3 - ins, 3 - ins, 0.2), P(ins, 3 - ins, 0.2)], true, 'f-p');
+    S.clip(hole);
+    S.face([P(ins, ins, 0.7), P(ins, ins, 0.2), P(3 - ins, ins, 0.2), P(3 - ins, ins, 0.7)], 'f-l');
+    S.face([P(ins, ins, 0.7), P(ins, ins, 0.2), P(ins, 3 - ins, 0.2), P(ins, 3 - ins, 0.7)], 'f-r');
+    S.face([P(ins, ins, 0.2), P(3 - ins, ins, 0.2), P(3 - ins, 3 - ins, 0.2), P(ins, 3 - ins, 0.2)], 'f-p');
     for (let k = 1; k < 5; k++) {
       const t = ins + k * (3 - 2 * ins) / 5;
-      b.line(P(t, ins, 0.2), P(t, 3 - ins, 0.2), 'ln ln-g');
-      b.line(P(ins, t, 0.2), P(3 - ins, t, 0.2), 'ln ln-g');
+      S.line(P(t, ins, 0.2), P(t, 3 - ins, 0.2), 'ln ln-g');
+      S.line(P(ins, t, 0.2), P(3 - ins, t, 0.2), 'ln ln-g');
     }
-    b.line(P(ins, ins, 0.2), P(3 - ins, ins, 0.2), 'ln ln-f'); b.line(P(ins, ins, 0.2), P(ins, 3 - ins, 0.2), 'ln ln-f'); b.line(P(ins, ins, 0.7), P(ins, ins, 0.2), 'ln ln-f');
-    b.raw('</g>');
-    b.path(hole, true, 'ln ln-d');
-    machineDetails(b, P, 0, 0, 0, 3, 3, 0.7, 30);
+    S.line(P(ins, ins, 0.2), P(3 - ins, ins, 0.2), 'ln ln-f'); S.line(P(ins, ins, 0.2), P(ins, 3 - ins, 0.2), 'ln ln-f'); S.line(P(ins, ins, 0.7), P(ins, ins, 0.2), 'ln ln-f');
+    S.unclip();
+    S.path(hole, true, 'ln ln-d');
+    machineDetails(S, P, 0, 0, 0, 3, 3, 0.7, 30);
+    tag('base');
     // Clés prêtées : la clé est posée dans la bande avant de la plaque, celle que la couche du dessus ne cache pas.
-    const kk = new Sheet();
-    box(kk, P, 0.25, 0.25, Z.keys, 2.5, 2.5, 0.1);
-    key(kk, P, 0.66, 2.08, Z.keys + 0.1, 1.0);
-    padlock(kk, P, 2.18, 2.28, Z.keys + 0.1, 1.1);
+    box(S, P, 0.25, 0.25, Z.keys, 2.5, 2.5, 0.1);
+    key(S, P, 0.68, 2.2, Z.keys + 0.1, 0.96);
+    padlock(S, P, 2.1, 2.1, Z.keys + 0.1, 1);
+    tag('keys');
     // Dépôt cloné : arborescence.
-    const rp = new Sheet();
-    box(rp, P, 0.25, 0.25, Z.repo, 2.5, 2.5, 0.1);
+    box(S, P, 0.25, 0.25, Z.repo, 2.5, 2.5, 0.1);
     {
       const zz = Z.repo + 0.1, ym = 1.55, yb = 2.35;
       const dot = (x, y, main) => {
         const c = isoCircle(P, 'z', [x, y, zz], 0.085, 20);
-        rp.face(c, main ? 'f-t' : 'o-dot'); rp.path(c, true, main ? 'ln ln-i' : 'ln ln-v', 60);
+        S.face(c, main ? 'f-t' : 'o-dot'); S.path(c, true, main ? 'ln ln-i' : 'ln ln-v', 60);
       };
       // main : de bout en bout, deux commits à l'avant-gauche, un à droite (loin de la pointe de la PR)
-      rp.line(P(0.45, ym, zz), P(2.6, ym, zz), 'ln ln-i', 300);
+      S.line(P(0.45, ym, zz), P(2.6, ym, zz), 'ln ln-i', 300);
       // départ de la branche : courbe douce de main vers la voie de l'agent
       const x0 = 0.9, curve = [];
       for (let i = 0; i <= 16; i++) { const t = i / 16, e = t * t * (3 - 2 * t); curve.push(P(x0 + t * 0.5, ym + (yb - ym) * e, zz)); }
-      rp.path(curve.concat([P(2.05, yb, zz)]), false, 'ln ln-v', 360);
+      S.path(curve.concat([P(2.05, yb, zz)]), false, 'ln ln-v', 360);
       // la PR : tirets qui montent vers main et s'arrêtent avant, pointe ouverte
       const pa = P(2.05, yb - 0.14, zz), pb = P(2.05, ym + 0.2, zz);
-      rp.line(pa, pb, 'ln ln-h', 200);
+      S.line(pa, pb, 'ln ln-h', 200);
       const ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
-      for (const da of [0.5, -0.5]) rp.line(pb, [pb[0] - Math.cos(ang + da) * 6, pb[1] - Math.sin(ang + da) * 6], 'ln ln-f', 60);
+      for (const da of [0.5, -0.5]) S.line(pb, [pb[0] - Math.cos(ang + da) * 6, pb[1] - Math.sin(ang + da) * 6], 'ln ln-f', 60);
       for (const x of [0.62, 0.9, 2.42]) dot(x, ym, true);
       for (const x of [1.45, 1.75, 2.05]) dot(x, yb, false);
     }
-    // L'agent : le cube violet, son quart blanc (le logo inversé).
-    const co = new Sheet();
-    box(co, P, 0.75, 0.75, Z.core, 1.5, 1.5, 1.5, { fill: ['o-t', 'o-l', 'o-r'], after: (S2, c) => agentQuarter(S2, c) });
+    tag('repo');
+    // L'agent : le cube violet, son quart blanc (le logo inversé), encore dans la nuit.
+    S.call((ctx, pal) => agentCube(ctx, P, pal, 0.75, 0.75, Z.core, 1.5, 1, 0));
+    tag('core');
 
-    const layer = (name, inner) => {
-      return svgEl(inner + (tag[name] || ''), W, H, 'ex-svg').replace('<svg ', `<svg data-name="${name}" `);
-    };
-    host.innerHTML = svgEl(al.toString(), W, H, 'ex-align') + layer('base', b) + layer('keys', kk) + layer('repo', rp) + layer('core', co);
-    const layers = [...host.querySelectorAll('.ex-svg')];
-    // Chaque calque est réduit à l'emprise de sa couche (6 px de marge pour les traits) : quatre petites surfaces à
-    // rastériser au lieu de quatre calques de la taille de la section. Décalages entiers : le dessin reste au pixel près.
-    layers.forEach((sv) => {
-      const bb = sv.getBBox();
-      const x = Math.floor(bb.x - 6), y = Math.floor(bb.y - 6);
-      const w = Math.ceil(bb.x + bb.width + 6) - x, h = Math.ceil(bb.y + bb.height + 6) - y;
-      sv.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); sv.setAttribute('width', w); sv.setAttribute('height', h);
-      Object.assign(sv.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-    });
+    // La ligne du jour : entre les deux premières légendes au bureau, entre les deux premiers repères au téléphone.
+    const yc = anchors.core[1], yr = anchors.repo[1];
+    const mi = Math.round(stacked ? (yc + yr) / 2 : (yc - 14 + noteH[0] + yr - 14) / 2);
+    const x0 = Math.floor(P(0, 3)[0]) - 8, x1 = Math.ceil(P(3, 0)[0]) + (stacked ? 56 : 8);
+    let cv = q('canvas', host);
+    if (!cv) { cv = document.createElement('canvas'); host.append(cv); }
+    deuxEncres(cv, S, x1 - x0, H + 8, x0, 0, mi, 88);
+
+    // Le fondu se cale sur cette ligne ; les textes de la section prennent l'encre de leur hauteur.
+    const sec = q('#machine'), sr = sec.getBoundingClientRect().top, py = host.getBoundingClientRect().top - sr;
+    const fh = parseFloat(getComputedStyle(sec, '::after').height) || 1, y0 = Math.round(py + mi - (1 - Encre.ligne) * fh);
+    sec.style.setProperty('--aube-y', y0 + 'px');
+    const teinte = (el, top, bot) => { const nuit = (top + bot) / 2 < py + mi; Encre.mettre(el, nuit, 1 - ((nuit ? bot : top) - y0) / fh); };
 
     // Légendes au bureau : titre centré sur le point d'attache, trait de la couche à la légende.
-    const leads = [];
     if (!stacked) {
       const colX = Math.round(W - noteW);
       lis.forEach((li, i) => {
@@ -992,39 +1002,39 @@
         li.style.top = (row - 14) + 'px';             // milieu des capitales du titre sur la ligne du trait
         const ld = leadEls[i];
         ld.style.left = x0 + 'px'; ld.style.top = row + 'px'; ld.style.width = Math.max(24, colX - 14 - x0) + 'px';
-        leads.push({ name, li, ld });
+        teinte(li, py + row - 10, py + row - 14 + noteH[i]); teinte(ld, py + row - 3, py + row + 3);
       });
-    }
-    const runs = [...host.querySelectorAll('svg')].filter((sv) => sv.querySelector('[data-a]')).map((sv) => prepareTrace(sv));
-    const runAll = () => runs.forEach((r) => r());
-    runAll.finish = () => runs.forEach((r) => r.finish());
-    const open = (instant) => {
-      exOpened = true;
-      layers.forEach((g2, i) => {
-        g2.style.transition = instant ? 'none' : `transform 1.35s cubic-bezier(.2,.75,.18,1) ${i * 90}ms`;
-        g2.style.transform = 'translate3d(0,0,0)';
-      });
-      if (instant) { runAll.finish(); notes.classList.add('is-open'); wrap.classList.add('is-open'); return; }
-      setTimeout(runAll, 900);
-      setTimeout(() => { notes.classList.add('is-open'); wrap.classList.add('is-open'); }, 1000);
-    };
-    open(true); // section immobile : ni ouverture, ni flottement
+    } else lis.forEach((li) => { const r = li.getBoundingClientRect(); teinte(li, r.top - sr, r.bottom - sr); });
+    { const r = q('#machine-titre').getBoundingClientRect(); teinte(q('#machine-titre'), r.top - sr, r.bottom - sr); }
+    if (Page.measure) Page.measure();
   }
-
-
+  // Le dessin peint deux fois, à l'encre de nuit au-dessus de la ligne, à l'encre de jour au-dessous, fondu sur une bande.
+  function deuxEncres(cv, rec, w, h, x, y, mi, bande) {
+    const bis = document.createElement('canvas'), out = fitCanvas(cv, w, h, x, y);
+    [[out, JOUR, 0], [fitCanvas(bis, w, h, x, y), NUIT, 1]].forEach(([ctx, pal, haut]) => {
+      paintRec(ctx, rec, pal, Infinity);
+      const g = ctx.createLinearGradient(0, mi - bande / 2, 0, mi + bande / 2);
+      for (let i = 0; i <= 8; i++) { const a = smooth(i / 8); g.addColorStop(i / 8, `rgba(0,0,0,${haut ? 1 - a : a})`); }
+      ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+    });
+    // Les deux parts s'additionnent : la matière reste pleine dans la bande.
+    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalCompositeOperation = 'lighter'; out.drawImage(bis, 0, 0); out.restore();
+    bis.width = bis.height = 0;
+  }
 
   /* ---------- cote du tarif : une heure de machine ---------- */
 
   function drawCote(host) {
     const num = q('.tarif__chiffre');
     if (!num) return;
-    const r = document.createRange(); r.selectNodeContents(num);
+    const r = document.createRange(); r.selectNodeContents(num.firstChild);
     const w = Math.round(r.getBoundingClientRect().width);
     const H = host.clientHeight;
     if (!w || !H) return;
-    const S = new Sheet(); S.timed = true; S.at(0);
+    drawChiffre(num);
+    const S = new Sheet();
     const y = Math.round(H * 0.5) + 0.5;
-    // Même convention que la cote du hero : attaches qui dépassent de 7 px, traits obliques de 9 px, coupure ajustée au texte.
+    // Attaches qui dépassent de 7 px, traits obliques de 9 px, coupure ajustée au texte.
     // Chaque trait de part et d'autre du libellé garde au moins 26 px (les obliques ne touchent jamais le texte) ;
     // sinon le libellé court, et en dernier recours le libellé passe au-dessus d'un trait continu.
     const GAP = 11, MIN = 26;
@@ -1034,17 +1044,16 @@
     const above = w - tw < 2 * MIN;
     S.line([0.5, y - 7], [0.5, H - 2], 'ln ln-f', 200);
     S.line([w - 0.5, y - 7], [w - 0.5, H - 2], 'ln ln-f', 200);
-    S.wait(160);
     if (above) S.line([0.5, y], [w - 0.5, y], 'ln ln-d', 520);
     else {
       S.line([0.5, y], [Math.round((w - tw) / 2) + 0.5, y], 'ln ln-d', 360);
       S.line([Math.round((w + tw) / 2) - 0.5, y], [w - 0.5, y], 'ln ln-d', 360);
     }
-    S.wait(300);
     for (const x of [0.5, w - 0.5]) S.line(...tick([0, y], [w, y], [x, y], 4.5), 'ln ln-i', 80);
     S.text(w / 2, above ? y - 8 : y + 5, label, 'lab lab-c', ' text-anchor="middle"');
     host.style.width = w + 'px';
-    const svg = mount(host, S.toString(), w, H);
+    q('#note').style.maxWidth = Math.max(300, w) + 'px'; // la note de la nuit tient sous le prix, à sa largeur
+    mount(host, S.toString(), w, H);
     // Côte à côte : le haut des attaches de la cote se cale sur le haut des capitales du titre voisin (sur l'encre, pas sur les boîtes).
     host.style.marginTop = '';
     if (matchMedia('(min-width: 1024px)').matches) {
@@ -1057,9 +1066,32 @@
       const inkTop = host.getBoundingClientRect().top + (y - 7);
       host.style.marginTop = Math.round(capTop - inkTop) + 'px';
     } else host.style.marginTop = -Math.floor(y - 7) + 'px'; // empilé : l'encre de la cote commence au haut de la section
-    const run = prepareTrace(svg);
-    if (!animate() || host.dataset.arrived) { run.finish(); return; }
-    onArrive(host, run);
+  }
+
+  // Les très grands chiffres coûtent cher à leur premier affichage : on les peint d'avance sur un canevas, posé sur le texte
+  // (rendu transparent, toujours lu et sélectionnable). Si les largeurs ne concordent pas, le texte reste seul.
+  function drawChiffre(num) {
+    const cs = getComputedStyle(num), dpr = Math.min(3, devicePixelRatio || 1), box = num.getBoundingClientRect();
+    const r = document.createRange(); r.selectNodeContents(num.firstChild);
+    const t = r.getBoundingClientRect(), cle = [cs.fontSize, dpr, Math.round(t.width * 10)].join();
+    if (num.dataset.cle === cle) return;
+    let cv = num.querySelector('canvas');
+    if (!cv) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); }
+    const ctx = cv.getContext('2d'), pad = 12, fs = parseFloat(cs.fontSize);
+    const pose = () => { ctx.font = `${cs.fontWeight} ${cs.fontSize} "Hanken Grotesk", sans-serif`; ctx.letterSpacing = cs.letterSpacing; };
+    pose();
+    const m = ctx.measureText(num.firstChild.data);
+    if (Math.abs(m.width - t.width) > 1) { num.classList.remove('is-peint'); cv.remove(); return; }
+    const w = Math.ceil(t.width) + 2 * pad, h = Math.ceil(fs * 1.3), haut = Math.round((box.height - h) / 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.cssText = `left:${-pad}px;top:${haut}px;width:${cv.width / dpr}px;height:${cv.height / dpr}px`;
+    ctx.scale(dpr, dpr); pose(); ctx.fillStyle = JOUR.lab;
+    // Même ligne de base que le texte (montante et descendante arrondies, comme le fait la page), et même fraction de pixel :
+    // le navigateur cale le canevas au pixel de l'appareil, pas les lettres.
+    const cale = (v) => Math.round(v * dpr) / dpr, X = box.left - pad, Y = box.top + scrollY;
+    const A = Math.round(m.fontBoundingBoxAscent), D = Math.round(m.fontBoundingBoxDescent);
+    ctx.fillText(num.firstChild.data, pad + X - cale(X), cale(Y + Math.floor((box.height - A - D) / 2) + A) - cale(Y + haut));
+    num.append(cv); num.dataset.cle = cle; num.classList.add('is-peint');
   }
 
   /* ---------- la nuit ---------- */
@@ -1073,12 +1105,23 @@
     return TXT.logTime(h, m);
   };
 
+  // La nuit, tâche par tâche : tout le reste (scène, phrases, PR du matin, note du tarif) se calcule d'ici.
+  // on : la machine s'allume ; pr : la PR est ouverte ; stop : la machine se met en veille ; reprise : minutes de travail
+  // une fois la réponse du visiteur reçue, au matin.
   const TASKS = [
-    { name: { fr: 'formulaires', en: 'forms' }, on: 2, pr: 312, n: '#214' },
-    { name: { fr: 'pagination', en: 'pagination' }, on: 3, pr: 168, n: '#213' },
-    { name: { fr: 'tests du panier', en: 'cart tests' }, on: 4, pr: 455, n: '#215' },
-    { name: { fr: 'webhooks Stripe', en: 'Stripe webhooks' }, on: 5, stop: 82 },
+    { name: { fr: 'formulaires', en: 'forms' }, on: 2, pr: 312, n: '#214', files: 6, tests: 58, path: 'src/forms/contact.tsx', diff: [
+      '-const [email, setEmail] = useState("")', '+const form = useForm(contactSchema)', '-<form onSubmit={send}>', '+<form onSubmit={form.submit(send)}>', '-  <Field value={email} onChange={setEmail} />', '+  <Field {...form.email} />'] },
+    { name: { fr: 'pagination', en: 'pagination' }, on: 3, pr: 168, n: '#213', files: 1, tests: 31, path: 'src/catalog/page.ts', diff: [
+      ' export function page(list, p, n) {', '   const i = (p - 1) * n', '-  return list.slice(i, i + n).filter(live)', '+  const all = list.filter(live)', '+  return all.slice(i, i + n)', ' }'] },
+    { name: { fr: 'tests du panier', en: 'cart tests' }, on: 4, pr: 455, n: '#215', files: 3, tests: 47, path: 'src/cart/total.ts', diff: [
+      ' const net = sum(lines.map((l) => l.net))', '-const vat = lines.map((l) => round(l.net * rate))', '-return net + sum(vat)', '+const vat = round(net * rate)', '+return net + vat'].map((l) => (LANG === 'fr' ? l : l.replace(/\bvat\b/g, 'tax'))) },
+    { name: { fr: 'webhooks Stripe', en: 'Stripe webhooks' }, on: 5, stop: 82, reprise: 12, n: '#216', files: 1, tests: 19, path: 'src/payments/webhook.ts', diff: [
+      '-const event = JSON.parse(body)', '+const key = process.env.STRIPE_WEBHOOK_SECRET', '+const event = stripe.webhooks.constructEvent(', '+  body, signature, key)', ' await handle(event)'] },
   ];
+  const RATE = 10; // centimes de l'heure de machine
+  // Minutes facturées d'une tâche à la minute t de la nuit (suite : part faite de la reprise du matin), et la somme due.
+  const minutes = (T, t, suite) => clamp(t - T.on, 0, (T.pr != null ? T.pr : T.stop) - T.on) + (T.reprise ? T.reprise * suite : 0);
+  const centimes = (t, suite) => Math.round(TASKS.reduce((s, T) => s + minutes(T, t, suite), 0) * RATE / 60);
 
   const LOG = [
     [0, '', { fr: 'quart › 4 tâches, 4 machines', en: 'quart › 4 tickets, 4 machines' }],
@@ -1130,16 +1173,20 @@
     [312, { fr: 'Les formulaires sont migrés. Deux PR vous attendent.', en: 'The forms are migrated. Two\u00a0PRs\u00a0are ready for review.' }],
     [455, { fr: 'Les tests du panier sont écrits. Trois PR sur quatre sont prêtes.', en: 'The cart tests are written. Three of four PRs are ready.' }],
     [539.5, { fr: 'Il est 7\u00a0h. Trois PR sont prêtes, une tâche attend une variable.', en: 'It’s 7\u00a0AM. Three PRs are ready, and one ticket still needs an env\u00a0var.' }],
+    [null, { fr: 'La variable est dans le coffre. La machine 4 se réveille.', en: 'The env\u00a0var is in the vault. Machine\u00a04 wakes up.' }],
+    [null, { fr: 'Quatre PR vous attendent.', en: 'Four PRs are ready for review.' }],
   ];
 
-  // Instants où chaque machine écrit dans le journal : son noyau s'éclaircit un instant.
-  const ACT = [0, 1, 2, 3].map((i) => LOG.filter((l) => l[1] === i + 1).map((l) => l[0]));
+  // Instants où chaque machine écrit dans le journal : à chaque ligne, le quart de son agent tourne d'un cran.
+  const ACT = [0, 1, 2, 3].map((i) => LOG.filter((l) => l[1] === i + 1 && !(TASKS[i].pr && l[0] >= TASKS[i].pr) && !(TASKS[i].stop && l[0] >= TASKS[i].stop)).map((l) => l[0]));
+  // Le matin, une fois la variable reçue : la machine 4 se rallume, écrit trois fois, ouvre sa PR (minutes de la démo).
+  const REPRISE = { plein: 14, act: [15, 25, 35], pr: 48, fin: 74 };
+  const MATIN = 531; // 6 h 51 : le journal cède la place à « Ce matin »
 
   function stateWord(i, t) {
     const T = TASKS[i];
     if (t < T.on) return TXT.off;
-    if (T.stop != null && t >= 532) return TXT.missing;
-    if (T.stop != null && t >= T.stop) return TXT.waiting;
+    if (T.stop != null && t >= T.stop) return Night.ans ? (Night.a >= REPRISE.pr ? 'PR ' + T.n : TXT.working) : TXT.waiting;
     if (T.pr != null && t >= T.pr) return 'PR ' + T.n;
     return TXT.working;
   }
@@ -1148,114 +1195,105 @@
     t: 0, target: 0, playing: false, auto: false, last: 0, raf: 0, visible: false, interacted: false,
     u: 0, uv: 0, tv: 0, // u : position du curseur (heure affichée) ; uv, tv : vitesses des deux ressorts
     rewind: null, cache: new Map(),
+    ans: false, a: 0,           // réponse du visiteur, et minutes de démo écoulées depuis
+    k: null, mix: [1, 1, 1, 1], // tâche suivie, présence de chaque tâche dans la scène
   };
-
-  // États qu'une tâche peut afficher (pour réserver la place de son étiquette).
 
   function buildNight(host) {
     const W = host.clientWidth, H = host.clientHeight;
     if (!W || !H) return;
-    const M0 = 2.2, gapU = 3.6, labZ = M0 + 1.55;
+    const M0 = 2.2, gapU = 3.6, labZ = M0 + 1.15;
     const xs0 = [0, 1, 2, 3].map((i) => i * gapU);
-    const X1 = xs0[3] + M0 + 0.8, Y1 = M0 + 2.6;
-    const pts = [[-0.8, -0.8, 0], [X1, -0.8, 0], [X1, Y1, -0.25], [-0.8, Y1, -0.25]].concat(xs0.map((x) => [x + M0 / 2, M0 / 2, labZ]));
-    // La scène est centrée avec ses étiquettes (leur texte dépasse des points du dessin ; trois passes suffisent).
-    const fit = (padB) => {
-      const pad = W < 460 ? 20 : 32;
-      const labW = TASKS.map((T, i) => monoW(String(i + 1)));
-      let bx = { l: pad, r: pad, t: pad, b: pad + padB, ay: 0.5 }, pr;
-      for (let it = 0; it < 3; it++) {
-        pr = projector(pts, W, H, bx);
-        let gx1 = -Infinity, gy0 = Infinity, tx1 = -Infinity, ty0 = Infinity;
-        for (const p of pts.slice(0, 4)) { const v = pr.P(...p); gx1 = Math.max(gx1, v[0]); gy0 = Math.min(gy0, v[1]); }
-        xs0.forEach((x, i) => {
-          const lab = pr.P(x + M0 / 2, M0 / 2, labZ);
-          tx1 = Math.max(tx1, lab[0] + labW[i] / 2);
-          ty0 = Math.min(ty0, lab[1] - 12);
-          gx1 = Math.max(gx1, lab[0]); gy0 = Math.min(gy0, lab[1]);
-        });
-        bx = { ...bx, r: pad + Math.max(0, tx1 - gx1), t: pad + Math.max(0, gy0 - ty0) };
-      }
-      return pr;
-    };
-    // Même structure à toutes les largeurs : des numéros dans la scène (la scène reste grande), le nom et l'état de
-    // chaque tâche dans la légende. Quand la légende se pose dans la case de la scène (fenêtre en deux colonnes),
-    // on lui réserve le bas de la case.
-    const app = host.closest('.app'), legend = q('#legend');
-    app.classList.add('is-compact');
-    const lr = legend.getBoundingClientRect(), hr = host.getBoundingClientRect();
-    const pr = fit(lr.top < hr.bottom - 1 ? lr.height : 0);
+    const X1 = xs0[3] + M0 + 0.8, Y1 = M0 + 2.5;
+    const pts = [[-0.8, -0.8, 0], [X1, -0.8, 0], [X1, Y1, -0.3], [-0.8, Y1, -0.3], [0, 0, labZ + 0.35]];
+    const pad = W < 460 ? 14 : 26;
+    const pr = projector(pts, W, H, { l: pad, r: pad, t: pad - 6, b: pad, ay: 0.5 });
     const { P, s, k } = pr;
     // Positions et tailles recalées au pixel : arêtes verticales nettes, fils des repères sur la même colonne que les sommets.
-    const xs = xs0.map((x) => Math.round(x * k) / k);
-    const M = Math.round(M0 * k) / k;
-    let csk = Math.round(1.2 * k); if ((Math.round(M * k) - csk) % 2) csk -= 1;
-    const cs = csk / k, co = (M - cs) / 2;
-    const S = new Sheet();
-
-    // Socle mince, trame.
-    box(S, P, -0.8, -0.8, -0.25, X1 + 0.8, Y1 + 0.8, 0.25);
-    for (let i = 0; i <= Math.floor(X1 + 0.8); i++) S.line(P(-0.8 + i, -0.8), P(-0.8 + i, Y1), 'ln ln-g');
-    for (let j = 0; j <= Math.floor(Y1 + 0.8); j++) S.line(P(-0.8, -0.8 + j), P(X1, -0.8 + j), 'ln ln-g');
-
-    TASKS.forEach((T, i) => {
-      const x = xs[i], y = 0;
-      S.raw(`<g class="n-k" data-k="${i + 1}">`);
-      // Feuille de PR (dessinée avant la machine, qui la cache tant qu'elle sort).
-      if (T.pr != null) {
-        const sh = new Sheet();
-        prSheet(sh, P, x + 0.35, y + M + 0.35, 0, 1.5, 1.1);
-        S.raw(`<g class="n-sheet" data-m="${i}">${sh}</g>`);
-      }
-      // Empreinte.
-      const gh = new Sheet();
-      box(gh, P, x, y, 0, M, M, M, { fill: null, outer: 'ln ln-h', inner: 'ln ln-h' });
-      S.raw(`<g class="n-ghost" data-m="${i}">${gh}</g>`);
-      // Machine : verre, puis le noyau devant ses arêtes arrière, puis les arêtes avant du verre en clair sur le noyau.
-      const mc = new Sheet();
-      mc.path([P(x, y), P(x + M, y), P(x + M, y + M), P(x, y + M)], true, 'f-p');
-      mc.line(P(x, y, 0), P(x + M, y, 0), 'ln ln-h'); mc.line(P(x, y, 0), P(x, y + M, 0), 'ln ln-h'); mc.line(P(x, y, 0), P(x, y, M), 'ln ln-h');
-      const glass = box(mc, P, x, y, 0, M, M, M, { fill: null });
-      const core = new Sheet();
-      const cube = box(core, P, x + co, y + co, 0.28, cs, cs, cs, { fill: ['o-t', 'o-l', 'o-r'], after: agentQuarter });
-      const hat = new Sheet();
-      box(hat, P, x + co, y + co, 0.28, cs, cs, cs, { fill: ['hatch', 'hatch', 'hatch'] });
-      const ct = [cube.A, cube.B, cube.Cc, cube.D];
-      mc.raw(`<g class="n-core">${core}<path class="o-act" d="${poly(ct, true)}" opacity="0"/></g><g class="n-hatch">${hat}</g>`);
-      glassOver(mc, 'qcl-n' + i, cube, glass);
-      S.raw(`<g class="n-mach" data-m="${i}">${mc}</g>`);
-      S.raw('</g>');
-    });
-
-    // Repères : le fil descend de l'étiquette jusqu'au sommet arrière de la machine (même colonne), où un point le pose.
-    TASKS.forEach((T, i) => {
-      const x = xs[i];
-      const v = P(x, 0, M);
-      const lab = P(x + M / 2, M / 2, labZ);
-      const fx = Math.round(v[0] - 0.5) + 0.5;
-      S.raw(`<g class="n-k" data-k="${i + 1}">`);
-      S.line([fx, Math.round(lab[1] + 7)], [fx, Math.round(v[1] - 5)], 'ln ln-l');
-      S.raw(`<circle class="n-dot" cx="${fx}" cy="${r2(v[1])}" r="3"/>`);
-      S.raw(`<text class="lab lab--k halo" text-anchor="middle" x="${r2(lab[0])}" y="${r2(lab[1])}">${i + 1}</text>`);
-      S.raw('</g>');
-    });
-
-    // Cercle du matin autour du noyau de la tâche bloquée ; son sommet reste 11 px sous le point du repère.
-    const c4 = P(xs[3] + M / 2, M / 2, M / 2);
-    const ry = Math.max(8, (M * s - 10) / 1.075);
-    S.raw(`<g class="n-loop">${inkPath(inkLoopStroke(c4[0], c4[1] + 4, M * k * 0.74, ry, 41, 1.8))}</g>`);
-
-    const svg = mount(host, S.toString(), W, H);
-    const dirY = [P(0, 1)[0] - P(0, 0)[0], P(0, 1)[1] - P(0, 0)[1]];
-    Night.svg = svg;
-    Night.geo = { dirY, M };
-    Night.sheets = [...svg.querySelectorAll('.n-sheet')].map((el) => ({ el, i: +el.dataset.m }));
-    Night.ghosts = [...svg.querySelectorAll('.n-ghost')];
-    Night.machs = [...svg.querySelectorAll('.n-mach')].map((el) => ({ el, core: q('.n-core', el), hatch: q('.n-hatch', el), act: q('.o-act', el) }));
-    Night.loop = q('.n-loop .ink', svg);
-    Night.loopQ = -1;
-
+    const xs = xs0.map((x) => Math.round(x * k) / k), M = Math.round(M0 * k) / k;
+    let cs = Math.round(1.2 * k); if ((Math.round(M * k) - cs) % 2) cs -= 1; cs /= k;
+    const slab = new Rec(); slab.fix = true;
+    box(slab, P, -0.8, -0.8, -0.3, X1 + 0.8, Y1 + 0.8, 0.3, { fill: ['f-t', 'hatch-l', 'hatch-r'] });
+    for (let i = 1; i < X1 + 0.8; i++) slab.line(P(-0.8 + i, -0.8), P(-0.8 + i, Y1), 'ln ln-g');
+    for (let j = 1; j < Y1 + 0.8; j++) slab.line(P(-0.8, -0.8 + j), P(X1, -0.8 + j), 'ln ln-g');
+    Night.geo = { P, s, k, xs, M, cs, co: (M - cs) / 2, slab, labZ, lab: Math.max(16, 0.62 * s) };
+    Night.ctx = fitCanvas(q('#scene'), W, H);
+    // La légende occupe l'angle vide sous la dalle ; si elle la touche, elle se resserre sur les noms.
+    const lg = q('#legend'); lg.classList.remove('is-serre');
+    if (matchMedia('(min-width: 1024px)').matches) {
+      const x0 = lg.offsetLeft - host.offsetLeft, y0 = lg.offsetTop - host.offsetTop;
+      const edge = [P(-0.8, -0.8), P(X1, -0.8), P(X1, Y1, -0.3), P(-0.8, Y1, -0.3)];
+      const hit = [...lg.children].some((li) => { const y = y0 + li.offsetTop; return hitsConvex(edge, { x0, y0: y + 6, x1: x0 + li.offsetLeft + 34 + sansW(q('.nm', li).textContent), y1: y + 44 }, 4); });
+      lg.classList.toggle('is-serre', hit);
+    }
     renderNight(true);
+  }
+
+  // Une hauteur de coin de la cage ; p de 0 (couchée) à 1 (dressée), chaque coin avec son retard.
+  const LAG = 0.2;
+  const corner = (p, lag) => { const x = clamp((p - lag) / (1 - LAG)); return x * x * (3 - 2 * x); };
+  // L'état d'une machine à l'heure t (et a minutes après la réponse) : une fonction pure, qu'on lise la nuit à l'endroit ou à l'envers.
+  function machineAt(i, t, a, ans) {
+    const T = TASKS[i], o = { up: clamp((t - T.on + 2) / 12), lv: smooth((t - T.on - 2) / 9), th: 0, fold: 0, sheet: 0 };
+    for (const tl of ACT[i]) o.th += smooth((t - tl) / 8);
+    let end = T.pr != null ? t - T.pr : -99;
+    if (T.stop != null) {
+      o.lv *= 1 - smooth((t - T.stop) / 12);
+      if (ans) { o.lv = smooth((a - 2) / (REPRISE.plein - 2)); for (const tl of REPRISE.act) o.th += smooth((a - tl) / 8); end = a - REPRISE.pr; }
+    }
+    o.th *= Math.PI / 2;
+    // Fin de tâche : le cube s'aplatit, glisse devant et devient la PR ; la cage se replie coin après coin.
+    o.plat = smooth((end + 5) / 7); o.glisse = smooth((end + 0.5) / 15); o.ecrit = clamp((end - 9) / 12);
+    o.fold = clamp((end - 1) / 15);
+    return o;
+  }
+
+  function paintScene(t, a, ans) {
+    const { ctx, geo } = Night; if (!ctx) return;
+    const { P, s, xs, M, cs, co, slab, lab } = geo, pal = NUIT;
+    wipe(ctx); paintRec(ctx, slab, pal, Infinity);
+    TASKS.forEach((T, i) => {
+      const x = xs[i], y = 0, m = machineAt(i, t, a, ans), mix = Night.mix[i];
+      const up = m.up * (1 - m.fold), ghost = smooth(Math.max(1 - m.up, m.fold) * 3 - 1.6);
+      // Dressée : le coin arrière d'abord ; repliée : le coin avant d'abord.
+      const hs = [0, LAG / 2, LAG, LAG / 2].map((l) => M * corner(m.up, l) * (1 - corner(m.fold, LAG - l)));
+      ctx.globalAlpha = 0.22 + 0.78 * mix; const A0 = ctx.globalAlpha;
+      if (up > 0.001) area(ctx, [P(x, y), P(x + M, y), P(x + M, y + M), P(x, y + M)], pal['f-p']);
+      if (ghost > 0) { ctx.globalAlpha = A0 * ghost; footprint(ctx, P, pal, x, y, M); ctx.globalAlpha = A0; }
+      const solidA = 1 - ghost;
+      if (solidA > 0) { ctx.globalAlpha = A0 * solidA; cageBack(ctx, P, pal, x, y, M, hs[0]); ctx.globalAlpha = A0; }
+      const front = () => { if (solidA <= 0) return null; ctx.globalAlpha = A0 * solidA; const c = cageFront(ctx, P, pal, x, y, M, hs); ctx.globalAlpha = A0; return c; };
+      if (m.plat <= 0) {
+        const c = front();
+        if (m.up > 0.3) {
+          const inn = smooth((m.up - 0.3) / 0.5);
+          ctx.globalAlpha = A0 * inn;
+          agentCube(ctx, P, pal, x + co, y + co, 0.28, cs, m.lv, m.th);
+          if (c && m.up >= 1) glassEdges(ctx, P, pal, c, x + co, y + co, 0.28, cs, cs);
+          ctx.globalAlpha = A0;
+        }
+      } else {
+        const g = m.glisse, w = cs + (1.95 - cs) * g, d = cs + (1.35 - cs) * g, tx = x + co + (0.125 - co) * g, ty = y + co + (M + 0.4 - co) * g;
+        const z = 0.28 * (1 - m.plat), h = cs * (1 - m.plat) + 0.06 * m.plat, tint = smooth((g - 0.25) / 0.6);
+        const cols = VIOLET.map((v, j) => mixHex(v, pal.papier[j], tint));
+        const inside = g < 0.5;
+        if (!inside) front();
+        block(ctx, P, tx, ty, z, w, d, h, cols, null);
+        if (tint < 1) {
+          const qv = quarter(P, tx, ty, z + h, w, d, m.th); ctx.globalAlpha = A0 * (1 - tint);
+          area(ctx, qv, pal['o-q']); seg(ctx, [qv[1], qv[0], qv[qv.length - 1]], 1, pal.ln); ctx.globalAlpha = A0;
+        }
+        block(ctx, P, tx, ty, z, w, d, h, null, pal.bord, 1.5 - 0.5 * g, 1 - 0.25 * g);
+        if (m.ecrit > 0) sheetInk(ctx, P, pal, tx, ty, z + h, w, d, m.ecrit);
+        if (inside) front();
+      }
+      // Le repère : son fil est pendu au coin arrière et descend avec la cage.
+      const v = P(x, y, hs[0]), fx = Math.round(v[0] - 0.5) + 0.5, ly = v[1] - lab - (0.8 * s + 6 - lab) * (1 - Math.min(1, hs[0] / 0.6)); // couchée : le numéro reste au-dessus de la dalle
+      seg(ctx, [[fx, ly], [fx, v[1] - 5]], 1, pal.lead);
+      ctx.beginPath(); ctx.arc(fx, v[1], 3, 0, 7); ctx.fillStyle = pal.ln; ctx.fill();
+      ctx.font = '400 15px "Fragment Mono", "Mono Repli", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = pal.lab; ctx.fillText(String(i + 1), fx, ly - 6);
+      ctx.globalAlpha = 1;
+    });
   }
 
   function setAttr(el, name, v) {
@@ -1267,39 +1305,13 @@
     if (name === 'text') el.textContent = v; else el.setAttribute(name, v);
   }
 
-  let logEls = [], logLH = 34, logH = [], logViewH = 0, sayIdx = -1, lastValText = '';
+  let logEls = [], logLH = 34, logH = [], logViewH = 0, sayIdx = -1, lastPaint = '';
 
   function renderNight(force) {
     const t = Night.t;
-    if (Night.svg) {
-      const { dirY } = Night.geo;
-      TASKS.forEach((T, i) => {
-        const m = Night.machs[i];
-        const on = smooth((t - T.on) / 5);
-        let alive = on, coreO = on, hatchO = 0;
-        if (T.stop != null) { const b = smooth((t - T.stop) / 6); coreO = on * (1 - b); hatchO = b; alive = on * (1 - 0.45 * b); }
-        if (T.pr != null) { alive = on * (1 - smooth((t - T.pr - 2) / 9)); coreO = alive; }
-        setAttr(m.el, 'opacity', r2(alive));
-        setAttr(m.core, 'opacity', r2(coreO));
-        setAttr(m.hatch, 'opacity', r2(hatchO));
-        setAttr(Night.ghosts[i], 'opacity', r2(1 - alive));
-        if (Night.legend) setAttr(Night.legend[i], 'text', stateWord(i, t));
-        let act = 0;
-        for (const tl of ACT[i]) { const u = (t - tl) / 4; if (u > 0 && u < 1) act = Math.max(act, Math.sin(Math.PI * u)); }
-        setAttr(m.act, 'opacity', r2(act * 0.75));
-      });
-      Night.sheets.forEach(({ el, i }) => {
-        const T = TASKS[i];
-        const p = ease((t - (T.pr - 7)) / 7);
-        const off = (1 - p) * -(Night.geo.M + 0.2);
-        setAttr(el, 'transform', `translate(${r2(dirY[0] * off)} ${r2(dirY[1] * off)})`);
-        setAttr(el, 'opacity', t < T.pr - 7 ? 0 : 1);
-      });
-      // Le cercle du matin se trace à la plume entre 6 h 40 et 6 h 56 (contour recalculé, jamais par paliers).
-      const lp = clamp((t - 520) / 16);
-      const lq = Math.round(lp * 400);
-      if (Night.loop && lq !== Night.loopQ) { Night.loopQ = lq; Night.loop.setAttribute('d', lq ? inkD(Night.loop._ink, traceEase(lp)) : ''); }
-    }
+    const key = t.toFixed(3) + '|' + Night.a.toFixed(3) + '|' + Night.mix.map((m) => m.toFixed(3));
+    if (Night.ctx && (force || key !== lastPaint)) { lastPaint = key; paintScene(t, Night.a, Night.ans); }
+    if (Night.legend) TASKS.forEach((T, i) => setAttr(Night.legend[i], 'text', stateWord(i, t)));
 
     // Journal : chaque ligne entre en glissant ; le décalage dépend seulement de l'heure (et de la hauteur réelle des lignes).
     let shown = 0, now = -1;
@@ -1310,7 +1322,7 @@
       const el = logEls[i];
       if (el) setAttr(el, 'style', `opacity:${r2(e)}`);
     }
-    for (let i = 0; i < logEls.length; i++) setAttr(logEls[i], 'class', i === now ? 'is-now' : '');
+    for (let i = 0; i < logEls.length; i++) setAttr(logEls[i], 'class', (i === now ? 'is-now' : '') + (Night.k && LOG[i][1] === Night.k ? ' is-suivi' : ''));
     if (logEls.length) {
       const y = Math.min(8, logViewH - 10 - shown);
       setAttr(logList, 'style', `transform:translateY(${r2(y)}px)`);
@@ -1320,15 +1332,17 @@
       let work = 0, wait = 0;
       TASKS.forEach((T) => {
         if (t < T.on) return;
-        if (T.stop != null && t >= T.stop) { wait++; return; }
+        if (T.stop != null && t >= T.stop) { if (!Night.ans) wait++; else if (Night.a < REPRISE.pr) work++; return; }
         if (T.pr != null && t >= T.pr) return;
         work++;
       });
       setAttr(appCount, 'text', t < 2 ? TXT.starting : TXT.count(work) + (wait ? TXT.asleep : ''));
     }
 
+    Matin.show(t >= MATIN);
     let idx = 0;
-    for (let i = 0; i < SAY.length; i++) if (t >= SAY[i][0]) idx = i;
+    for (let i = 0; i < SAY.length; i++) if (SAY[i][0] != null && t >= SAY[i][0]) idx = i;
+    if (Night.ans) idx = Night.a >= REPRISE.pr + 4 ? SAY.length - 1 : SAY.length - 2;
     if (idx !== sayIdx) {
       const first = sayIdx === -1;
       sayIdx = idx;
@@ -1337,8 +1351,89 @@
     }
   }
 
-  let clock, say, input, logList, play, appCount;
+  /* ---------- « Ce matin » : les PR de la nuit, un vrai diff, une question ---------- */
 
+  const Matin = {
+    on: false, app: null, box: null, list: null, ask: null,
+    show(v) {
+      if (v === this.on || !this.app) return;
+      this.on = v;
+      this.app.classList.toggle('is-matin', v);
+      this.box.inert = !v;
+      if (!v && Night.ans) this.reset();
+    },
+    reset() {
+      Night.ans = false; Night.a = 0; this.ask.hidden = false;
+      const btn = q('#coffre'); btn.textContent = this.label; btn.removeAttribute('aria-disabled');
+      const li = q('li[data-k="4"]', this.list); if (li) li.remove();
+      const f = this.list.firstElementChild; if (q('.pr__corps', f).hidden) this.open(f, false); drawBill();
+    },
+    row(i) {
+      const T = TASKS[i], id = 'pr' + (i + 1), li = document.createElement('li');
+      li.dataset.k = i + 1;
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const kind = { '+': 'plus', '-': 'moins', ' ': '' };
+      li.innerHTML = `<button class="pr__tete" type="button" aria-expanded="false" aria-controls="${id}"><span class="pr__n">${T.n}</span><span class="pr__nom">${T.name[LANG]}</span><span class="pr__faits">${TXT.facts(T.files, T.tests)}</span><span class="pr__signe" aria-hidden="true"></span></button>`
+        + `<div class="pr__corps" id="${id}" hidden><p class="pr__fichier">${T.path}</p><code class="diff" translate="no">${T.diff.map((l) => `<span${kind[l[0]] ? ` class="${kind[l[0]]}"` : ''}>${esc(l[0].replace('-', '−') + ' ' + l.slice(1))}</span>`).join('')}</code></div>`;
+      return li;
+    },
+    // Une seule PR dépliée à la fois. Les lignes voisines glissent à leur nouvelle place (transform seulement).
+    open(li, move = true) {
+      const box = this.box, at = (r) => r.offsetTop - box.scrollTop, rows = [...this.list.children, this.ask], y0 = rows.map(at);
+      const old = q('.pr__corps:not([hidden], .is-parti)', this.list);
+      for (const r of this.list.children) {
+        const g = q('.is-parti', r); if (g) g.remove();
+        const v = r === li && q('.pr__corps', r).hidden;
+        q('.pr__corps', r).hidden = !v; q('.pr__tete', r).setAttribute('aria-expanded', String(v));
+      }
+      // Volet court : la PR dépliée remonte au-dessus de la question, d'un seul mouvement avec les autres lignes.
+      box.scrollTop = q('.pr__corps:not([hidden], .is-parti)', li) ? li.offsetTop + li.offsetHeight - box.clientHeight + this.ask.offsetHeight : 0;
+      if (!move || RM.matches) return;
+      const ease = 'cubic-bezier(.22, .7, .18, 1)';
+      // Le diff qu'on referme s'enroule sous les lignes qui montent : une copie, retirée à la fin.
+      if (old && old.hidden) {
+        const g = old.cloneNode(true); g.hidden = false; g.removeAttribute('id'); g.classList.add('is-parti'); g.setAttribute('aria-hidden', 'true');
+        old.after(g);
+        g.animate([{ opacity: 1, clipPath: 'inset(0 -8px 0 -8px)' }, { opacity: 0, clipPath: 'inset(0 -8px 100% -8px)' }], { duration: 340, easing: ease }).finished.then(() => g.remove(), () => g.remove());
+      }
+      rows.forEach((r, i) => { const d = y0[i] - at(r); if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 340, easing: ease }); });
+      const c = q('.pr__corps:not([hidden], .is-parti)', this.list);
+      if (c) c.animate([{ opacity: 0, clipPath: 'inset(0 -8px 100% -8px)' }, { opacity: 1, clipPath: 'inset(0 -8px 0 -8px)' }], { duration: 340, easing: ease });
+    },
+    answer() {
+      if (Night.ans) return;
+      Night.ans = true; Night.a = RM.matches ? REPRISE.fin : 0; Night.last = 0;
+      say.setAttribute('aria-live', 'polite');
+      const btn = q('#coffre'), had = document.activeElement === btn; btn.textContent = TXT.added; btn.setAttribute('aria-disabled', 'true');
+      const swap = () => {
+        if (!Night.ans) return;
+        const li = this.row(3), y = this.ask.offsetTop;
+        this.ask.hidden = true; this.list.append(li);
+        if (!RM.matches) li.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22, .7, .18, 1)' });
+        this.open(li); drawBill();
+        if (had) q('.pr__tete', li).focus({ preventScroll: true });
+      };
+      this.swap = swap;
+      if (RM.matches) { swap(); this.swap = null; }
+      renderNight(true); renderRule(); kick();
+      // La machine 4 se rallume plus haut que l'écran (téléphone) : la page y remonte, le visiteur peut l'interrompre.
+      const r = q('#plan-nuit').getBoundingClientRect();
+      if (r.top < Page.h - 40) {
+        const y = () => q('.nuit').getBoundingClientRect().top + scrollY - Page.h;
+        if (RM.matches) scrollTo({ top: y(), behavior: 'instant' }); else glide(y, () => {}, 900);
+      }
+    },
+    init() {
+      this.app = q('.app'); this.box = q('#matin'); this.list = q('#matin-liste'); this.ask = q('#matin-ask');
+      this.label = q('#coffre').textContent; q('#coffre').dataset.long = TXT.added;
+      TASKS.map((T, i) => i).filter((i) => TASKS[i].pr != null).sort((a, b) => TASKS[a].pr - TASKS[b].pr).forEach((i) => this.list.append(this.row(i)));
+      this.open(this.list.firstElementChild, false);
+      this.list.addEventListener('click', (e) => { const b = e.target.closest('.pr__tete'); if (b) this.open(b.closest('li')); });
+      q('#coffre').addEventListener('click', () => this.answer());
+    },
+  };
+
+  let clock, cout, say, input, logList, play, appCount;
   // La phrase sort en remontant (220 ms), la suivante entre d'en dessous (520 ms). Une bascule en cours repart de l'état affiché.
   let sayAnim = null;
   function swapSay(text) {
@@ -1406,6 +1501,20 @@
   }
 
 
+  /* ---------- la note de la nuit : les minutes de TASKS, au tarif affiché ---------- */
+
+  function drawBill() {
+    const box = q('#note-liste');
+    if (!box) return;
+    let sum = 0;
+    const suite = Night.ans ? 1 : 0, rows = TASKS.map((T) => {
+      const min = minutes(T, 540, suite);
+      sum += min;
+      return `<div><dt>${T.name[LANG]}</dt><dd>${TXT.span(min)}</dd></div>`;
+    });
+    box.innerHTML = rows.join('') + `<div><dt>${TXT.total(TXT.span(sum))}</dt><dd>${TXT.money(centimes(540, suite))}</dd></div>`;
+  }
+
   /* ---------- boucle ---------- */
 
   const SPEED = 540 / 26000; // minutes de nuit par milliseconde
@@ -1436,16 +1545,27 @@
       if (Math.abs(Night.u - Night.target) < 0.003 && Math.abs(Night.uv) < 0.03) { Night.u = Night.target; Night.uv = 0; }
       if (Math.abs(Night.t - Night.u) < 0.003 && Math.abs(Night.tv) < 0.03) { Night.t = Night.u; Night.tv = 0; }
     }
+    // Après la réponse : la machine 4 travaille au même pas que la nuit, puis sa PR remplace la question.
+    if (Night.ans && Night.a < REPRISE.fin) {
+      Night.a = Math.min(REPRISE.fin, Night.a + dt * 1000 * SPEED);
+      if (Night.a >= REPRISE.pr + 2 && Matin.swap) { const f = Matin.swap; Matin.swap = null; f(); }
+    }
+    let shift = false;
+    for (let i = 0; i < 4; i++) {
+      const to = Night.k && Night.k !== i + 1 ? 0 : 1;
+      Night.mix[i] = RM.matches || Math.abs(to - Night.mix[i]) < 0.004 ? to : to + (Night.mix[i] - to) * Math.exp(-11 * dt);
+      if (Night.mix[i] !== to) shift = true;
+    }
     renderNight();
     renderRule();
-    if (Night.rewind || Night.playing || Night.u !== Night.target || Night.t !== Night.u) kick();
+    if (Night.rewind || Night.playing || Night.u !== Night.target || Night.t !== Night.u || shift || (Night.ans && Night.a < REPRISE.fin)) kick();
     else Night.last = 0; // au repos : la prochaine reprise part d'un pas d'image, pas d'un écart de plusieurs secondes
   }
   function kick() {
-    if (!Night.raf && Night.visible && !document.hidden) Night.raf = requestAnimationFrame(loop);
+    if (!Night.raf && (Night.visible || (Night.ans && Night.a < REPRISE.fin)) && !document.hidden) Night.raf = requestAnimationFrame(loop);
   }
 
-  const Rule = { el: null, thumb: null, fill: null, tip: null, tipIn: null, w: 1, drag: false, tipAt: null, x: '', min: -1, vt: '' };
+  const Rule = { el: null, thumb: null, fill: null, tip: null, tipIn: null, w: 1, drag: false, tipAt: null, x: '', min: -1, vt: '', du: '' };
   // Le curseur, la part violette, l'heure et la bulle suivent u (la position du curseur), la scène suit t.
   function renderRule() {
     if (!Rule.el) return;
@@ -1457,16 +1577,19 @@
       Rule.fill.style.transform = `scaleX(${p.toFixed(5)})`;
       if (Rule.tipAt === 'thumb') Rule.tip.style.transform = `translate3d(${xs}px,0,0)`;
     }
-    const mn = Math.floor(u);
+    const suite = Night.ans ? clamp(Night.a / REPRISE.pr) : 0, mn = Math.round(u) + Math.floor(TASKS[3].reprise * suite); // arrondi : 7 h s'affiche avec sa phrase
     if (mn !== Rule.min) {
       Rule.min = mn;
       clock.textContent = hm(mn);
+      // Ce que la nuit coûte à cette heure-ci : les mêmes minutes que la note du tarif.
+      const du = TXT.money(centimes(Math.round(u), suite));
+      if (du !== Rule.du) { Rule.du = du; cout.textContent = du; }
       if (Rule.tipAt === 'thumb') Rule.tipIn.textContent = hm(mn);
       input.value = String(Math.round(u));
       for (const h of hourEls) { const past = u >= h.m - 0.5; if (past !== h.past) { h.past = past; h.el.classList.toggle('is-past', past); } }
     }
-    const vt = hm(Math.round(u / 15) * 15);
-    if (vt !== Rule.vt) { Rule.vt = vt; input.setAttribute('aria-valuetext', vt); }
+    const vt = suite ? hm(mn) : hm(Math.round(u / 15) * 15);
+    if (vt !== Rule.vt) { Rule.vt = vt; input.setAttribute('aria-valuetext', vt + ', ' + TXT.money(centimes(Math.round(u / 15) * 15, suite))); }
   }
   function initRule() {
     const track = q('#rule');
@@ -1477,7 +1600,7 @@
     const valAt = (cx) => clamp((cx - track.getBoundingClientRect().left - 11) / Rule.w) * 540;
     const showTip = (at, cx) => {
       Rule.tipAt = at;
-      if (at === 'thumb') { Rule.tip.style.transform = `translate3d(${Rule.x}px,0,0)`; Rule.tipIn.textContent = hm(Math.floor(clamp(Night.u, 0, 540))); }
+      if (at === 'thumb') { Rule.tip.style.transform = `translate3d(${Rule.x}px,0,0)`; Rule.tipIn.textContent = hm(Math.round(clamp(Night.u, 0, 540))); }
       else { const v = valAt(cx); Rule.tip.style.transform = `translate3d(${(v / 540 * Rule.w).toFixed(2)}px,0,0)`; Rule.tipIn.textContent = hm(Math.round(v)); }
       track.classList.add('is-tip');
     };
@@ -1486,14 +1609,16 @@
       Night.interacted = true; Night.rewind = null;
       if (Night.playing) setPlaying(false);
     };
-    let id = null, sx = 0, sy = 0, off = 0, armed = false, moved = false, fromPointer = false;
+    let id = null, sx = 0, sy = 0, off = 0, bas = false, armed = false, moved = false, fromPointer = false;
     const seek = (cx) => {
-      Night.target = valAt(cx - off);
+      const v = valAt(cx - off);
+      Night.target = bas && !Rule.drag ? Math.round(v / 60) * 60 : v; // clic sur un libellé d'heure : cette heure, pile
       syncPlay();
       kick();
     };
     track.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || id !== null) return;
+      bas = e.clientY > q('.rule__rail', track).getBoundingClientRect().bottom + 6;
       id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
       track.classList.remove('is-focus');
       fromPointer = true; input.focus({ preventScroll: true }); fromPointer = false;
@@ -1545,28 +1670,36 @@
     Night.playing = v;
     play.dataset.state = v ? 'playing' : (Night.target >= 540 ? 'ended' : 'paused');
     play.setAttribute('aria-label', v ? TXT.pause : (Night.target >= 540 ? TXT.replay : TXT.play));
+    say.setAttribute('aria-live', v ? 'off' : 'polite'); // pas d'annonces en rafale pendant la lecture
     if (v) { Night.last = 0; kick(); }
   }
 
   function initNight() {
-    clock = q('#clock'); say = q('#say'); input = q('#heure'); play = q('#play');
-    // Au téléphone, les repères 1 à 4 gardent leur nom et leur état dans une légende sous la scène.
-    const lg = q('#legend');
-    if (lg) {
-      lg.innerHTML = TASKS.map((T, i) => `<li data-k="${i + 1}"><span class="n">${i + 1}</span><span class="nm">${T.name[LANG]}</span><span class="st"></span></li>`).join('');
-      Night.legend = [...lg.querySelectorAll('.st')];
-      // Suivre une tâche : survol d'une entrée de la légende ou d'une ligne du journal (pointeur fin seulement).
-      const app = lg.closest('.app');
-      const follow = (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const li = e.target.closest('li[data-k]');
-        if (li) app.dataset.k = li.dataset.k; else delete app.dataset.k;
-      };
-      for (const box of [lg, q('#log-list')]) {
-        box.addEventListener('pointerover', follow);
-        box.addEventListener('pointerleave', () => { delete app.dataset.k; });
-      }
+    clock = q('#clock'); cout = q('#cout'); say = q('#say'); input = q('#heure'); play = q('#play');
+    // Suivre une tâche : les quatre boutons de la légende (survol, toucher, clavier) ; au survol, une ligne du journal ou une PR.
+    const lg = q('#legend'), app = q('.app');
+    lg.innerHTML = TASKS.map((T, i) => `<li><button class="suivre" type="button" aria-pressed="false" data-k="${i + 1}"><span class="n">${i + 1}</span><span class="nm">${T.name[LANG]}</span><span class="st"></span></button></li>`).join('');
+    Night.legend = [...lg.querySelectorAll('.st')];
+    const btns = [...lg.querySelectorAll('.suivre')];
+    let held = null;
+    const follow = (k) => {
+      if (Night.k === k) return;
+      Night.k = k;
+      if (k) app.dataset.k = k; else delete app.dataset.k;
+      btns.forEach((b, i) => b.classList.toggle('is-suivi', i + 1 === k));
+      renderNight(); kick();
+    };
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      held = held === i + 1 ? null : i + 1;
+      btns.forEach((x, j) => x.setAttribute('aria-pressed', String(j + 1 === held)));
+      follow(held);
+    }));
+    for (const z of [lg, q('#log-list'), q('#matin-liste')]) {
+      // pointermove : seul un vrai geste compte, pas une ligne qui arrive sous un pointeur immobile.
+      z.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const el = e.target.closest('[data-k]'); follow(el ? +el.dataset.k : held); } });
+      z.addEventListener('pointerleave', () => follow(held));
     }
+    Matin.init();
     buildLog();
     drawTicks();
     sizeSay();
@@ -1575,8 +1708,9 @@
     const host = q('#plan-nuit');
 
     const fixed = params.get('t');
-    // La démo s'ouvre déjà en route (22 h 09 : machines allumées, premières lignes du journal) ; « Rejouer » repart de 22 h.
-    Night.t = Night.u = Night.target = 9;
+    // La démo s'ouvre déjà en route (22 h 18 : machines allumées, premières lignes du journal) ; « Rejouer » repart de 22 h.
+    // 18,4 : aucune ligne du journal n'est à moitié entrée.
+    Night.t = Night.u = Night.target = 18.4;
     if (RM.matches) { Night.t = Night.u = Night.target = 540; Night.interacted = true; }
     if (fixed != null) { Night.t = Night.u = Night.target = clamp(+fixed, 0, 540); Night.interacted = true; }
     buildNight(host);
@@ -1622,19 +1756,12 @@
       setPlaying(true);
     });
 
-    const sec = q('#nuit');
-    new IntersectionObserver((ents) => {
-      for (const e of ents) {
-        Night.visible = e.isIntersecting;
-        // Part visible rapportée à la plus petite des deux hauteurs (section ou fenêtre).
-        const seen = e.intersectionRect.height / Math.max(1, Math.min(innerHeight, e.boundingClientRect.height));
-        if (e.isIntersecting && seen >= 0.45 && !Night.interacted) {
-          Night.interacted = true;
-          setTimeout(() => setPlaying(true), 500);
-        }
-        if (Night.visible) kick();
-      }
-    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(sec);
+    // La nuit démarre quand la scène elle-même est à l'écran, pas la section.
+    new IntersectionObserver(([e]) => {
+      Night.visible = e.isIntersecting;
+      if (e.intersectionRatio >= 0.6 && !Night.interacted) { Night.interacted = true; setTimeout(() => { if (Night.playing) return; play.classList.add('is-net'); setPlaying(true); setTimeout(() => play.classList.remove('is-net'), 100); }, 350); }
+      if (Night.visible) { Night.last = 0; kick(); }
+    }, { threshold: [0, 0.3, 0.6, 0.9] }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { Night.last = 0; kick(); } });
 
     new ResizeObserver(() => { buildNight(host); measureLog(); drawTicks(); renderNight(true); Rule.min = -1; renderRule(); }).observe(host);
@@ -1704,40 +1831,83 @@
     });
   }
 
-  /* ---------- en-tête : posé au défilement, ton de nuit, section courante ---------- */
+  /* ---------- en-tête : posé au défilement, fond de la page, ton de nuit, section courante ---------- */
+
+  // Les repères de la page (fondus, sections), mesurés quand sa hauteur change, jamais pendant le défilement.
+  const Page = { h: 64, vh: 0, dusk: [0, 1], dawn: [0, 1], tops: [], measure: null };
 
   function initHead() {
-    const head = q('#tete');
-    const nuit = q('#nuit');
-    const machine = q('#machine');
+    const head = q('#tete'), fond = q('#tete-fond'), nuit = q('#nuit'), machine = q('#machine'), crep = q('#crepuscule');
     const links = [...document.querySelectorAll('.lien-nav')];
-    // Une section devient courante quand son contenu (pas son fondu) passe 40 % de la fenêtre.
     const MARK = { '#nuit': '#say', '#machine': '#machine-titre' };
     const secs = links.map((a) => { const h = a.getAttribute('href'); return { s: q(h), m: q(MARK[h] || h) }; });
-    let raf = 0;
+    const linked = CSS.supports('animation-timeline: scroll()');
+    const wake = wakeHero();
+    if (linked) fond.classList.add('is-lie');
+    // Deux encres dans l'en-tête aussi : la ligne où la nuit tombe le traverse, une copie muette dessine l'autre côté.
+    const dessus = q('.tete__in', head), dessous = dessus.cloneNode(true);
+    dessous.classList.add('tete__in--bis'); dessous.inert = true; dessous.setAttribute('aria-hidden', 'true');
+    dessous.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    head.append(dessous);
+    const bis = [...dessous.querySelectorAll('.lien-nav')];
+    // Part de nuit du fond, à la hauteur y de la page.
+    const nuitA = (y) => (y < Page.dawn[0] ? (y - Page.dusk[0]) / Page.dusk[1] : 1 - (y - Page.dawn[0]) / Page.dawn[1]);
+    const T0 = 22, T1 = 42; // le texte de l'en-tête, en hauteur
+    let raf = 0, avant = null;
     const update = () => {
       raf = 0;
-      head.classList.toggle('is-pose', scrollY > 8);
-      const h = head.offsetHeight;
-      // Sombre quand le fond sous le bas de l'en-tête est plus sombre que le gris moyen : du 58 % du crépuscule au 42 % de l'aube.
-      const r = nuit.getBoundingClientRect();
-      const dusk = parseFloat(getComputedStyle(nuit).paddingTop) * 0.76;
-      const m = machine.getBoundingClientRect();
-      const dawn = parseFloat(getComputedStyle(machine, '::before').height) * 0.42;
-      head.classList.toggle('is-nuit', r.top + dusk < h && m.top + dawn > h);
+      const sy = scrollY, at = sy + Page.h / 2;
+      if (!linked) fond.style.transform = `translate3d(0,${-sy}px,0)`;
+      head.classList.toggle('is-pose', sy > 8);
+      // Où passent les deux lignes, vues de l'en-tête ; son bord haut est-il dans la nuit ?
+      const soir = Page.dusk[0] + Encre.ligne * Page.dusk[1] - sy, matin = Page.dawn[0] + (1 - Encre.ligne) * Page.dawn[1] - sy;
+      const nuit = soir <= 0 && matin > 0, l = soir > 0 && soir < Page.h ? soir : matin > 0 && matin < Page.h ? matin : null;
+      const fondu = (at > Page.dusk[0] - 64 && sy < Page.dusk[0] + Page.dusk[1]) || (sy + Page.h > Page.dawn[0] && sy < Page.dawn[0] + Page.dawn[1] + 64);
+      head.classList.toggle('is-fondu', fondu || nuit !== avant);
+      if (nuit !== avant && !fondu) ask();
+      avant = nuit;
+      dessus.classList.toggle('is-nuit', nuit); dessous.classList.toggle('is-nuit', !nuit);
+      head.classList.toggle('is-croise', l !== null); head.classList.toggle('is-bas-nuit', l === null ? nuit : !nuit);
+      if (l !== null) head.style.setProperty('--l', Math.round(l * devicePixelRatio) / devicePixelRatio + 'px');
+      const encre = (el, n, a, b) => { const p = nuitA(sy + a), r = nuitA(sy + b); Encre.mettre(el, n, n ? Math.min(p, r) : Math.max(p, r)); };
+      encre(dessus, nuit, T0, l === null ? T1 : clamp(l, T0, T1));
+      if (l !== null) encre(dessous, !nuit, clamp(l, T0, T1), T1);
       // Section courante : la dernière dont le contenu a passé 40 % de la fenêtre.
       let cur = -1;
-      const line = innerHeight * 0.4;
-      secs.forEach((s, i) => {
-        if (!s.s || !s.m) return;
-        if (s.m.getBoundingClientRect().top < line && s.s.getBoundingClientRect().bottom > h) cur = i;
-      });
-      links.forEach((a, i) => { if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      Page.tops.forEach(([a, b], i) => { if (a < sy + Page.vh * 0.4 && b > sy + Page.h) cur = i; });
+      links.forEach((a, i) => { if ((a.getAttribute('aria-current') === 'true') !== (i === cur)) for (const b of [a, bis[i]]) { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } });
+      wake(sy);
+    };
+    const measure = () => {
+      const sy = scrollY, box = (el) => { const r = el.getBoundingClientRect(); return [r.top + sy, r.bottom + sy]; };
+      const len = (el, at) => parseFloat(getComputedStyle(el, at).height) || 1;
+      Page.h = head.offsetHeight; Page.vh = innerHeight;
+      const c = box(crep), dh = len(crep, '::after'), m = box(machine), mh = len(machine, '::after');
+      m[0] += parseFloat(getComputedStyle(machine, '::after').top) || 0; // le début du fondu de l'aube
+      Page.dusk = [c[0], dh]; Page.dawn = [m[0], mh];
+      Page.tops = secs.map((s) => [box(s.m)[0], box(s.s)[1]]);
+      Hero.top = box(q('.hero__plan'))[0];
+      Hero.line = c[0] + dh / 2;
+      const total = HTML.scrollHeight, n0 = c[0] + dh;
+      fond.style.height = total + 'px';
+      fond.style.background = `linear-gradient(to bottom, var(--fondu)) 0 ${c[0]}px / 100% ${dh}px no-repeat, linear-gradient(var(--night), var(--night)) 0 ${n0 - 1}px / 100% ${m[0] - n0 + 2}px no-repeat, linear-gradient(to top, var(--fondu)) 0 ${m[0]}px / 100% ${mh}px no-repeat, var(--paper)`;
+      fond.style.setProperty('--course', Math.max(0, total - innerHeight) + 'px');
+      update();
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
     addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
-    update();
+    new ResizeObserver(measure).observe(document.body);
+    addEventListener('resize', measure);
+    Encre.init(); Page.measure = measure;
+    measure();
+
+    // « Voir une nuit de travail » : la page descend d'un seul geste, la nuit tombe sur la dalle, la démo se pose.
+    // Le moindre geste du visiteur (molette, doigt, touche) reprend la main.
+    q('.hero__actions .btn').addEventListener('click', (e) => {
+      if (RM.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      glide(() => nuit.getBoundingClientRect().top + scrollY - Page.h, () => { nuit.tabIndex = -1; nuit.classList.add('is-quiet'); nuit.focus({ preventScroll: true }); });
+    });
 
     // Menu du téléphone : dialogue modal (focus gardé dedans, Échap ferme), aria-expanded tenu à jour.
     const btn = q('#menu-btn'), menu = q('#menu'), close = q('#menu-close');
@@ -1813,7 +1983,7 @@
     S.face([P(gx, gy), P(gx + M, gy), P(gx + M, gy + M), P(gx, gy + M)], 'f-p');
     const glass = box(S, P, gx, gy, 0, M, M, M, { fill: null, glassFill: true });
     const cube = box(S, P, gx + co, gy + co, 0.2, cs, cs, cs, { fill: ['o-t', 'o-l', 'o-r'], after: agentQuarter });
-    glassOver(S, 'qcl-menu', cube, glass);
+    glassOver(S, cube, glass);
     box(S, P, 4.2, 0.8, 0, 1.6, 1.6, 1.2);
     vaultDoor(S, P, 4.2, 0.8, 1.6, 1.6, 1.2, s);
     prSheet(S, P, 1.0, 3.3, 0, 1.6, 0.9);
@@ -1836,50 +2006,64 @@
     });
   }
 
-  /* ---------- démarrage ---------- */
-
-  // Mesure facultative (?perf) : durée de chaque dessin, lue par _outils/longtasks.py.
-  const perfOn = params.has('perf');
-  const timed = (name, fn) => (...a) => { const t = performance.now(); const r = fn(...a); if (perfOn) (window.__qperf = window.__qperf || []).push([name, Math.round(t), Math.round(performance.now() - t)]); return r; };
-  drawHero = timed('hero', drawHero); initNight = timed('nuit', initNight); drawExploded = timed('eclate', drawExploded); drawCote = timed('cote', drawCote); buildNight = timed('nuit-plan', buildNight);
-
-  function start() {
-    const hero = q('#plan-hero');
-    let first = true;
-    const intro = animate();
-    const drawH = () => { drawHero(hero, first && intro); first = false; };
-    new ResizeObserver(() => drawH()).observe(hero);
-    initForm();
-    initHead();
-    initNowhere();
-    // Les planches hors écran se montent après le tracé du hero (monter pendant le tracé coûtait une image de ~115 ms),
-    // ou dès que le visiteur quitte le haut de page. Une par tâche.
-    const skip = perfOn ? (params.get('skip') || '').split(',') : [];
-    const later = (fn, ms, name) => { if (!skip.includes(name)) setTimeout(fn, ms); };
-    let mounted = false;
-    const mountRest = () => {
-      if (mounted) return;
-      mounted = true;
-      removeEventListener('scroll', onMove);
-      removeEventListener('keydown', onMove);
-      later(initNight, 0, 'nuit');
-      later(() => { const ex = q('#plan-eclate'); new ResizeObserver(() => drawExploded(ex)).observe(ex); }, 60, 'eclate');
-      // Empilé (sous 1 024 px), la cote décale sa propre colonne : on redessine à l'image suivante (sinon « ResizeObserver loop »).
-      later(() => { const ct = q('#plan-cote'), side = matchMedia('(min-width: 1024px)'); new ResizeObserver(() => (side.matches ? drawCote(ct) : requestAnimationFrame(() => drawCote(ct)))).observe(q('.tarif__prix')); }, 100, 'cote');
+  // Descente en 2,7 s : départ doux, la nuit traverse la dalle sans hâte, puis la démo arrive et se pose.
+  function glide(where, then, T = 2700) {
+    const y0 = scrollY, y1 = where(), d = y1 - y0;
+    // Points de passage (temps, part du chemin, vitesse), reliés par une courbe monotone sans à-coup.
+    const X = [0, 0.13, 0.6, 1], Y = [0, 0.07, 0.52, 1], V = [0, 0.85, 1.3, 0];
+    const f = (x) => {
+      let i = 0; while (i < 2 && x > X[i + 1]) i++;
+      const h = X[i + 1] - X[i], t = (x - X[i]) / h, a = t * t * (3 - 2 * t), b = t * (1 - t) * (1 - t), c = t * t * (t - 1);
+      return Y[i] * (1 - a) + Y[i + 1] * a + h * (V[i] * b + V[i + 1] * c);
     };
-    const onMove = () => mountRest();
-    if (intro && scrollY < 40 && !location.hash) {
-      addEventListener('scroll', onMove, { passive: true });
-      addEventListener('keydown', onMove);
-      setTimeout(mountRest, 4600);
-    } else mountRest();
+    const EV = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    let on = true, last = 0, e = 0;
+    const stop = () => { on = false; for (const n of EV) removeEventListener(n, stop); };
+    for (const n of EV) addEventListener(n, stop, { passive: true });
+    const step = (now) => {
+      if (!on) return;
+      // Une image en retard ralentit la descente, elle ne la fait pas sauter.
+      if (last) e += Math.min(34, now - last);
+      last = now;
+      const p = Math.min(1, e / T);
+      scrollTo({ top: y0 + d * f(p), behavior: 'instant' });
+      if (p < 1) requestAnimationFrame(step); else { stop(); then(); }
+    };
+    requestAnimationFrame(step);
   }
 
-  if (document.fonts && document.fonts.ready) {
-    let done = false;
-    const go = () => { if (!done) { done = true; start(); } };
-    // Fragment Mono sert d'abord aux annotations des planches : on la charge avant le tracé, sinon elle arrive en plein tracé.
-    Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(go);
-    setTimeout(go, 1500);
-  } else start();
+  /* ---------- démarrage ---------- */
+
+  // Ouverte dans le portfolio, la page attend que le rideau parte pour jouer son ouverture (4 s au plus) ; seule, elle part aussitôt.
+  const cue = new Promise((go) => {
+    if (window.parent === window) { go(); return; }
+    let held = false;
+    const done = () => { removeEventListener('message', on); go(); };
+    const on = (e) => {
+      const k = e.source === parent && e.data && e.data.type;
+      if (k === 'portfolio:hold' && !held) { held = true; setTimeout(done, 4000); } else if (k === 'portfolio:reveal') done();
+    };
+    addEventListener('message', on);
+    try { parent.postMessage({ type: 'landing:hello' }, '*'); } catch (e) { done(); }
+    setTimeout(() => { if (!held) done(); }, 150);
+  });
+
+  const intro = !RM.matches && !TWIN && !params.has('t') && params.get('intro') !== '0' && !location.hash && scrollY < 40;
+  Hero.e = intro ? 0 : Infinity;
+  new ResizeObserver(buildHero).observe(q('.passage__fixe'));
+  buildHero();
+  initForm();
+  initHead();
+  initNowhere();
+  drawBill();
+  if (intro) cue.then(playHero);
+  // Les notes à la plume se placent sur la largeur réelle de leur police : redessinées quand elle arrive.
+  if (document.fonts) Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(() => { buildHero(); if (Night.ctx) buildNight(q('#plan-nuit')); });
+  // Le reste se monte une fois la première image partie, une planche par image : rien ne la retarde.
+  const reste = [initNight,
+    () => { const ex = q('#plan-eclate'); new ResizeObserver(() => drawExploded(ex)).observe(ex); },
+    // Empilé (sous 1 024 px), la cote décale sa propre colonne : on redessine à l'image suivante (sinon « ResizeObserver loop »).
+    () => { const ct = q('#plan-cote'), side = matchMedia('(min-width: 1024px)'); new ResizeObserver(() => (side.matches ? drawCote(ct) : requestAnimationFrame(() => drawCote(ct)))).observe(q('.tarif__prix')); }];
+  const monter = () => requestAnimationFrame(() => setTimeout(() => { reste.shift()(); if (reste.length) monter(); }, 0));
+  monter();
 })();

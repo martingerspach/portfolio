@@ -52,12 +52,16 @@ const cartes = new Map();
 function carte(w, h, r, bord, force) {
   const k = [w, h, r, bord, force].join(':');
   if (cartes.has(k)) return cartes.get(k);
-  const s = w * h > 320000 ? 0.5 : 1;
+  const s = 0.5;                                                  // une carte lisse : la moitié des points suffit
   const W = Math.max(2, Math.round(w * s)), H = Math.max(2, Math.round(h * s));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), px = img.data;
+  const ctx = cv.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(W, H), px = img.data;
   const hx = w / 2, hy = h / 2, max = deviation(0, force);
+  new Uint32Array(px.buffer).fill(0xff808080);                  // au repos : aucune déviation
+  // seul le biseau se calcule : le milieu de la vitre ne dévie rien
+  const by = Math.ceil(Math.max(bord, r) * s), bx = by;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (x === bx && y >= by && y < H - by) x = W - bx;
     const X = (x + 0.5) / s - hx, Y = (y + 0.5) / s - hy;
     const g = sdf(X, Y, hx, hy, r), dedans = -g.d;
     let dx = 0, dy = 0;

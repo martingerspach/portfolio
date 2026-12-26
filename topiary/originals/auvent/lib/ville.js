@@ -8,16 +8,17 @@
   const NB = ' ';
   const JOURS = ['mardi', 'mercredi', 'jeudi', 'vendredi'];
   const DATES = ['mardi 13', 'mercredi 14', 'jeudi 15', 'vendredi 16'];
+  const HEURES = Array.from({ length: 15 }, (_, i) => 6 + i);      // la journée montrée : 6 h à 20 h
   const tDe = (j, h) => j * 24 + h - 6;
   const hh = (t) => `${((t + 6) % 24 + 24) % 24}${NB}h`;
   const nombre = (v, d = 0) => v.toFixed(d).replace('.', ',').replace('-', '−');
 
   // Types de travaux et leur créneau type ; « bloque » : l'heure dépasse un seuil par défaut (sourcé dans le produit)
   const TRAVAUX = {
-    coulage: { nom: 'Couler du béton', court: 'le coulage', sujet: 'la dalle', de: 7, a: 13, grandeurs: ['pluie', 'temp'], bloque: (v) => v.pluie > 1 || v.temp < 5, seuil: 'pluie au-delà de 1 mm/h, ou moins de 5 °C' },
-    nacelle: { nom: 'Travailler en nacelle', court: 'la nacelle', sujet: 'la nacelle', de: 8, a: 16, grandeurs: ['rafales'], bloque: (v) => v.rafales > 45, seuil: 'rafales au-delà de 45 km/h (EN 280)' },
-    couverture: { nom: 'Couvrir une toiture', court: 'la couverture', sujet: 'la toiture', de: 8, a: 16, grandeurs: ['pluie', 'rafales'], bloque: (v) => v.pluie > 0.2 || v.rafales > 40, seuil: 'pluie, ou rafales au-delà de 40 km/h' },
-    levage: { nom: 'Lever à la grue', court: 'le levage', sujet: 'la grue', de: 8, a: 16, grandeurs: ['rafales'], bloque: (v) => v.rafales > 50, seuil: 'rafales au-delà de 50 km/h (seuil courant des notices pour les charges à prise au vent)' },
+    coulage: { nom: 'Couler du béton', court: 'le coulage', sujet: 'la dalle', de: 7, a: 13, grandeurs: ['pluie', 'temp'], limite: { pluie: 1 }, bloque: (v) => v.pluie > 1 || v.temp < 5, seuil: 'pluie au-delà de 1 mm/h, ou moins de 5 °C' },
+    nacelle: { nom: 'Travailler en nacelle', court: 'la nacelle', sujet: 'la nacelle', de: 8, a: 16, grandeurs: ['rafales'], limite: { rafales: 45 }, bloque: (v) => v.rafales > 45, seuil: 'rafales au-delà de 45 km/h (EN 280)' },
+    couverture: { nom: 'Couvrir une toiture', court: 'la couverture', sujet: 'la toiture', de: 8, a: 16, grandeurs: ['pluie', 'rafales'], limite: { pluie: 0.2, rafales: 40 }, bloque: (v) => v.pluie > 0.2 || v.rafales > 40, seuil: 'pluie, ou rafales au-delà de 40 km/h' },
+    levage: { nom: 'Lever à la grue', court: 'le levage', sujet: 'la grue', de: 8, a: 16, grandeurs: ['rafales'], limite: { rafales: 50 }, bloque: (v) => v.rafales > 50, seuil: 'rafales au-delà de 50 km/h (seuil courant des notices pour les charges à prise au vent)' },
     enduit: { nom: 'Enduire une façade', court: 'l\'enduit', sujet: 'la façade', de: 8, a: 16, grandeurs: ['pluie', 'temp'], bloque: (v) => v.pluie > 0.1 || v.temp < 5, seuil: 'pluie, ou moins de 5 °C' },
     terrassement: { nom: 'Terrasser', court: 'le terrassement', sujet: 'la pelle', de: 8, a: 16, grandeurs: ['pluie'], bloque: (v) => v.pluie > 2, seuil: 'pluie au-delà de 2 mm/h' },
   };
@@ -50,14 +51,16 @@
     let jour = 0, best = -1;
     for (let j = 0; j < 4; j++) { let s = 0, g = 0; for (let t = tDe(j, 7); t < tDe(j, 17); t++) { s += serie[t].pluie; g = Math.max(g, serie[t].rafales); } const score = s + Math.max(0, g - 40) / 10; if (score > best) { best = score; jour = j; } }
     const heuresPluie = []; let mm = 0, raf = 0;
-    for (let t = tDe(jour, 7); t < tDe(jour, 17); t++) { const p = serie[t].pluie; if (p >= 0.5) heuresPluie.push(t); mm += p; raf = Math.max(raf, serie[t].rafales); }
+    for (let t = tDe(jour, 7); t < tDe(jour, 17); t++) { const p = serie[t].pluie; if (p >= 0.5) heuresPluie.push(t); raf = Math.max(raf, serie[t].rafales); }
+    // la pluie de la journée : la somme des quinze heures que montre le graphique de la page (6 h à 20 h), et rien d'autre
+    for (const h of HEURES) mm += serie[tDe(jour, h)].pluie;
     const types = Object.fromEntries(Object.keys(TRAVAUX).map((k) => [k, travaux(serie, k)]));
     const prochain = (k) => { const js = types[k]; for (let j = jour + 1; j < 4; j++) if (!js[j].bloque) return j; return null; };
     // titre : la tâche la plus parlante parmi celles que le jour bloque
     let titre, cle = null;
     for (const k of ['coulage', 'nacelle', 'couverture', 'levage']) if (types[k][jour].bloque) { cle = k; break; }
     const J = JOURS[jour][0].toUpperCase() + JOURS[jour].slice(1);
-    if (cle === 'coulage') titre = `${J}, la coule de la dalle attendra ${JOURS[prochain('coulage')] || 'la semaine prochaine'}.`;
+    if (cle === 'coulage') titre = `${J}, le coulage de la dalle attendra ${JOURS[prochain('coulage')] || 'la semaine prochaine'}.`;
     else if (cle === 'nacelle') titre = `${J}, la nacelle restera au sol.`;
     else if (cle === 'couverture') titre = `${J}, la pose de la toiture attendra ${JOURS[prochain('couverture')] || 'la semaine prochaine'}.`;
     else if (cle === 'levage') titre = `${J}, le levage attendra que le vent tombe.`;
@@ -87,5 +90,5 @@
     return r;
   }
 
-  A.ville = { TRAVAUX, JOURS, DATES, tDe, hh, nombre, passage, bilan };
+  A.ville = { TRAVAUX, HEURES, JOURS, DATES, tDe, hh, nombre, passage, bilan };
 })();

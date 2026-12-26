@@ -70,6 +70,7 @@
         </div>
       </div>
     </div>
+    <button class="hush" type="button" aria-label="Pause the background animation"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
   </section>
 
   <section class="sec read" id="read" aria-labelledby="h-read">
@@ -78,8 +79,6 @@
       <p class="lead">Each row is a step, drawn as long as it took. <span class="k-model">Blue</span> calls a model, <span class="k-read">green</span> reads, <span class="k-write">amber</span> writes.</p>
     </div>
     <figure class="film" data-film="read">
-      <div class="film-stage" aria-hidden="true"></div>
-      <p class="answer" aria-live="polite"><span class="as">Run 8f2c failed.</span> <span class="as"><code>refund_order</code> timed out after the refund had gone through, so the retry refunded it a&nbsp;second time.</span> <span class="as">Make the tool idempotent.</span></p>
       <div class="film-bar">
         <fieldset class="seg" data-glass="edge:12 force:1 frost:1.2 sat:1.3">
           <legend class="vh">Choose a run</legend>
@@ -89,7 +88,14 @@
           <label><input type="radio" name="run" value="31a7"><span><span class="sl">Address change</span><span class="ss" aria-hidden="true">Address</span></span><small>31a7</small></label>
         </fieldset>
         <button class="ctl" type="button" data-glass="edge:12 force:1 frost:1.2 sat:1.3" aria-label="Pause the demo"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <p class="facts" aria-hidden="true"></p>
       </div>
+      <div class="verdict">
+        <p class="v-big" aria-hidden="true"></p>
+        <p class="v-fix"></p>
+      </div>
+      <div class="film-stage"></div>
+      <p class="answer vh" aria-live="polite"><span class="as">Run 8f2c failed.</span> <span class="as"><code>refund_order</code> timed out after the refund had gone through, so the retry refunded it a&nbsp;second time.</span> <span class="as">Make the tool idempotent.</span></p>
     </figure>
   </section>
 
@@ -99,18 +105,26 @@
       <p class="lead">Iris reruns 8f2c from the same input, with the tool made idempotent. The timeout still happens, and the retry refunds nothing.</p>
     </div>
     <figure class="film" data-film="replay">
-      <div class="film-stage" aria-hidden="true"></div>
       <div class="film-bar">
-        <div class="tally">
-          <p><span class="n">2</span><span class="t">refunds in run <b>8f2c</b></span></p>
-          <p><span class="n">1</span><span class="t">refund in the replay</span></p>
-        </div>
+        <fieldset class="seg" data-glass="edge:12 force:1 frost:1.2 sat:1.3">
+          <legend class="vh">Compare the run with its replay</legend>
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <label><input type="radio" name="side" value="run" checked><span>Run</span><small>8f2c</small></label>
+          <label><input type="radio" name="side" value="replay"><span><span class="sl">Replay with the fix</span><span class="ss" aria-hidden="true">Replay</span></span></label>
+        </fieldset>
         <button class="ctl" type="button" data-glass="edge:12 force:1 frost:1.2 sat:1.3" aria-label="Pause the demo"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+      </div>
+      <div class="film-stage">
+        <div class="tally">
+          <p><span class="vh">Run 8f2c: </span><span class="w"><span class="n">2</span></span><span class="t">refunds in total</span></p>
+          <p><span class="vh">Replay with the fix: </span><span class="w"><span class="n">1</span></span><span class="t">refund in total</span></p>
+        </div>
       </div>
     </figure>
   </section>
 
   <section class="sec paper" id="setup" aria-labelledby="h-setup">
+    <div class="paper-light" aria-hidden="true"></div>
     <div class="cx cx-t" aria-hidden="true"></div>
     <div class="cx cx-l cx-t" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="lz-t" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="rgb(124 150 255)"/><stop offset="0.16" stop-color="rgb(124 150 255)"/><stop offset="0.5" stop-color="#f6f6f2"/><stop offset="0.84" stop-color="rgb(255 166 84)"/><stop offset="1" stop-color="rgb(255 166 84)"/></linearGradient></defs><path d="M0 100Q500 -100 1000 100" fill="none" stroke="url(#lz-t)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="paper-in">
@@ -124,7 +138,10 @@ iris.trace(agent)</code></pre>
         <button class="copy" type="button" data-copy="import iris&#10;iris.trace(agent)"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-l">Copy</span></button>
         <p class="vh" role="status" aria-live="polite"></p>
       </div>
-      <figure class="flow" aria-hidden="true"><svg></svg></figure>
+      <div class="flow-box">
+        <figure class="flow" aria-hidden="true"><svg></svg></figure>
+        <button class="flow-ctl" type="button" aria-label="Pause the demo"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+      </div>
     </div>
     <div class="cx cx-b" aria-hidden="true"></div>
     <div class="cx cx-l cx-b" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="lz-b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="rgb(124 150 255)"/><stop offset="0.16" stop-color="rgb(124 150 255)"/><stop offset="0.5" stop-color="#f6f6f2"/><stop offset="0.84" stop-color="rgb(255 166 84)"/><stop offset="1" stop-color="rgb(255 166 84)"/></linearGradient></defs><path d="M0 0Q500 200 1000 0" fill="none" stroke="url(#lz-b)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>

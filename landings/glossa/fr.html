@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glossa</title>
+<title>Glossa, la traduction de vos logiciels par pull request</title>
 <meta name="description" content="Glossa prépare la traduction de chaque nouveau texte de votre application, la fait valider par des locuteurs natifs sur l’écran où elle s’affiche, puis la renvoie dans votre code avant la sortie.">
 <meta property="og:title" content="Glossa">
 <meta property="og:description" content="Glossa prépare la traduction de chaque nouveau texte de votre application, la fait valider par des locuteurs natifs sur l’écran où elle s’affiche, puis la renvoie dans votre code avant la sortie.">
@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/glossa-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/hero-tone.webp" as="image">
+<link rel="preload" href="img/hero-tone.webp" as="fetch" type="image/webp" crossorigin>
 <link rel="stylesheet" href="glossa.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
@@ -28,6 +28,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.remove('preload'); }); });
   })();
 </script>
+<noscript><style>.mast{position:absolute}.hero{min-height:max(100vh,79vw)}.plate--hero{inset:auto 0 0;aspect-ratio:2048/1607}@media(max-width:599px){.hero{min-height:calc(560px + 64vw)}}</style></noscript>
 </head>
 <body>
 
@@ -47,7 +48,7 @@
 
 <a class="skip" href="#main">Aller au contenu</a>
 
-<header class="mast" data-tone="dark">
+<header class="mast is-quiet" data-tone="dark">
   <div class="wrap mast__row">
     <a class="brand" href="#top" aria-label="Glossa, retour en haut de la page">
       <span class="brand__tile"><svg class="brand__mark" viewBox="0 0 9 9" aria-hidden="true"><use href="#mark"/></svg></span>
@@ -64,8 +65,8 @@
       <span class="lang__on" aria-current="true" lang="fr">FR</span>
     </div>
     <div class="mast__cta">
-      <a class="btn btn--light btn--sm" href="#demo">Essayer gratuitement</a>
-      <a class="btn btn--dark btn--sm" href="#demo">Réserver une démo</a>
+      <a class="btn btn--main btn--sm" href="#demo">Essayer gratuitement</a>
+      <a class="btn btn--second btn--sm" href="#demo">Réserver une démo</a>
     </div>
     <button class="mast__menu" type="button" aria-expanded="false" aria-controls="sheet">
       <span class="mast__menu-label" data-menu-label>Menu</span>
@@ -81,8 +82,8 @@
         <a href="#pricing">Tarifs</a>
       </nav>
       <div class="sheet__cta">
-        <a class="btn btn--light" href="#demo">Essayer gratuitement</a>
-        <a class="btn btn--dark" href="#demo">Réserver une démo</a>
+        <a class="btn btn--main" href="#demo">Essayer gratuitement</a>
+        <a class="btn btn--second" href="#demo">Réserver une démo</a>
       </div>
     </div>
   </div>
@@ -94,8 +95,8 @@
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="plate plate--hero" data-screen="hero" aria-hidden="true">
       <canvas></canvas>
-      <img class="plate__fallback" alt="" data-src="img/hero.webp" data-srcset="img/hero-1x.webp 1600w, img/hero.webp 3200w" sizes="100vw">
-      <noscript><img class="plate__fallback" src="img/hero-1x.webp" srcset="img/hero-1x.webp 1600w, img/hero.webp 3200w" sizes="100vw" alt=""></noscript>
+      <img class="plate__fallback" alt="" data-src="img/hero.webp" data-srcset="img/hero-1x.webp 1440w, img/hero.webp 2880w" sizes="100vw">
+      <noscript><img class="plate__fallback" src="img/hero-1x.webp" srcset="img/hero-1x.webp 1440w, img/hero.webp 2880w" sizes="100vw" alt=""></noscript>
     </div>
 
     <div class="wrap hero__strip">
@@ -110,29 +111,36 @@
     <div class="wrap hero__body">
       <h1 class="hero__title pixel" id="hero-title">Livrez chaque version dans toutes vos langues</h1>
       <p class="hero__lede">Glossa prépare la traduction de chaque nouveau texte de votre application, la fait valider par des locuteurs natifs sur l’écran où elle s’affiche, puis la renvoie dans votre code avant la sortie.</p>
-      <div class="hero__cta">
-        <a class="btn btn--light" href="#demo">Essayer gratuitement</a>
-        <a class="btn btn--dark" href="#workflow">Voir comment ça marche</a>
+      <div class="hero__cta" data-main>
+        <a class="btn btn--main" href="#demo">Essayer gratuitement</a>
+        <a class="btn btn--second" href="#workflow">Voir comment ça marche</a>
       </div>
     </div>
   </section>
 
   <script>
-    /* Hero plate: it keeps the engraving's own shape, hangs from the right edge and sits low enough that its
-       horizon (63.2 % down, haze included) stays under the buttons at every width; the hero grows to hold it whole.
-       Runs here, before the first paint, so nothing moves afterwards. */
+    /* Hero plate: it spans the hero, and its picture keeps the engraving's own shape, hung from the right edge (2100 px at
+       most: on wider screens the plain is drawn out to the left edge). On a computer the horizon (63.2 % down, haze
+       included) stays 32 px under the buttons; on a phone the raised hand (28.3 % down) starts 24 px under them, so hand
+       and head are whole. Runs here, before the first paint, so nothing moves afterwards. */
     window.glossaHero = function () {
       var hero = document.querySelector('.hero'), plate = document.querySelector('.plate--hero'), cta = document.querySelector('.hero__cta');
       if (!hero || !plate || !cta) return;
-      var AR = 2048 / 1607, CLEAR = 0.565;
-      var W = hero.clientWidth, zoom = W < 600 ? 1.55 : W < 1024 ? 1.08 : 1;
-      var pw = Math.ceil(W * zoom), ph = Math.ceil(pw / AR);
+      var AR = 2048 / 1607, W = hero.clientWidth, phone = W < 600;
+      var pw = Math.min(2100, Math.ceil(W * (phone ? 1.5 : W < 1024 ? 1.08 : 1))), ph = Math.ceil(pw / AR);
       hero.style.minHeight = '';
       var hMin = hero.offsetHeight;
       var ctaB = cta.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
-      var top = Math.max(Math.round(ctaB + 32 - CLEAR * ph), hMin - ph);
+      var top = phone ? Math.round(ctaB + 24 - 0.283 * ph) : Math.max(Math.round(ctaB + 32 - 0.565 * ph), hMin - ph);
+      if (!phone) {
+        /* the title never runs into the hand (69 % across the picture): where they would meet, the hand stays under it */
+        var words = document.createRange(), h1 = hero.querySelector('h1');
+        words.selectNodeContents(h1);
+        var t = words.getBoundingClientRect(), box = hero.getBoundingClientRect();
+        if (t.right - box.left > W - 0.32 * pw) top = Math.max(top, Math.round(t.bottom - box.top + 20 - 0.283 * ph));
+      }
       plate.classList.add('is-placed');
-      plate.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px;left:' + (W - pw) + 'px;top:' + top + 'px';
+      plate.style.cssText = 'left:0;width:100%;height:' + ph + 'px;top:' + top + 'px';
       hero.style.minHeight = (top + ph) + 'px';
     };
     window.glossaHero();
@@ -149,7 +157,7 @@
       <div class="bento">
 
         <article class="card card--wide" id="card-drafts">
-          <div class="card__plate"><img src="img/card-drafts.webp" srcset="img/card-drafts-1x.webp 820w, img/card-drafts.webp 1640w" sizes="(min-width: 1101px) 820px, 100vw" alt="" width="1640" height="1120" decoding="async"></div>
+          <div class="card__plate" data-plate="babel" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-babel.webp" width="1640" height="1352"><noscript><img class="plate__fallback" src="img/still-babel.webp" alt="" width="1640" height="1352"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--drafts" data-demo="drafts">
               <div class="ui__head">
@@ -178,7 +186,7 @@
         </article>
 
         <article class="card" id="card-review">
-          <div class="card__plate"><img src="img/card-review.webp" srcset="img/card-review-1x.webp 410w, img/card-review.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" loading="eager" decoding="async"></div>
+          <div class="card__plate" data-plate="sage" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-sage.webp" width="804" height="1352"><noscript><img class="plate__fallback" src="img/still-sage.webp" alt="" width="804" height="1352"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--screen" data-demo="review">
               <div class="shop">
@@ -211,7 +219,7 @@
         </article>
 
         <article class="card" id="card-glossary">
-          <div class="card__plate"><img src="img/card-glossary.webp" srcset="img/card-glossary-1x.webp 410w, img/card-glossary.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" decoding="async"></div>
+          <div class="card__plate" data-plate="library" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-library.webp" width="804" height="1352"><noscript><img class="plate__fallback" src="img/still-library.webp" alt="" width="804" height="1352"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--glossary" data-demo="glossary">
               <div class="ui__bar"><span class="ui__title">Glossaire</span><span class="ui__meta" data-count>48&nbsp;termes</span></div>
@@ -231,7 +239,7 @@
         </article>
 
         <article class="card" id="card-fit">
-          <div class="card__plate"><img src="img/card-fit.webp" srcset="img/card-fit-1x.webp 410w, img/card-fit.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" decoding="async"></div>
+          <div class="card__plate" data-plate="stele" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-stele.webp" width="804" height="1352"><noscript><img class="plate__fallback" src="img/still-stele.webp" alt="" width="804" height="1352"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--fit" data-demo="fit">
               <div class="ui__bar">
@@ -260,10 +268,10 @@
         </article>
 
         <article class="card" id="card-merge">
-          <div class="card__plate"><img src="img/card-merge.webp" srcset="img/card-merge-1x.webp 410w, img/card-merge.webp 820w" sizes="(min-width: 1101px) 402px, (min-width: 761px) 50vw, 100vw" alt="" width="820" height="1120" decoding="async"></div>
+          <div class="card__plate" data-plate="galley" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-galley.webp" width="804" height="1352"><noscript><img class="plate__fallback" src="img/still-galley.webp" alt="" width="804" height="1352"></noscript></div>
           <div class="card__stage" aria-hidden="true">
             <div class="ui ui--pr" data-demo="pr">
-              <div class="ui__bar"><span class="ui__title">Traductions pour&nbsp;#482</span><span class="tag tag--violet">Ouverte</span></div>
+              <div class="ui__bar"><span class="ui__title">Traductions pour&nbsp;#482</span><span class="tag tag--violet" data-pr>Ouverte</span></div>
               <div class="pr__body">
                 <ul class="pr__files">
                   <li><span>locales/de.json</span><em>+4</em></li>
@@ -276,7 +284,7 @@
                   <li data-check="14"><span class="pr__st"><svg class="pr__ok"><use href="#yes"/></svg><i class="pr__run"></i></span><span>Rien ne dépasse</span><em>14 s</em></li>
                 </ul>
                 <div class="pr__people"><span class="pr__faces"><i>H</i><i>Y</i><i>S</i><i>+21</i></span><span>24&nbsp;langues validées</span></div>
-                <div class="pr__foot"><span>96&nbsp;traductions<span class="pr__langs">, 24&nbsp;fichiers</span></span><span class="pr__merge" data-merge>Fusionner</span></div>
+                <div class="pr__foot"><span data-pr-sum>96&nbsp;traductions<span class="pr__langs">, 24&nbsp;fichiers</span></span><span class="pr__merge" data-merge>Fusionner</span></div>
               </div>
             </div>
           </div>
@@ -312,7 +320,7 @@
       </div>
 
       <div class="flow__stage" id="flow-panel" role="tabpanel" aria-labelledby="tab-1">
-        <div class="flow__plate"><img src="img/flow.webp" srcset="img/flow-1x.webp 680w, img/flow.webp 1360w" sizes="(min-width: 1101px) 660px, (min-width: 901px) 55vw, 100vw" alt="" width="1360" height="1040" decoding="async"></div>
+        <div class="flow__plate" data-plate="aqueduct" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-aqueduct.webp" width="1283" height="1240"><noscript><img class="plate__fallback" src="img/still-aqueduct.webp" alt="" width="1283" height="1240"></noscript></div>
         <p class="flow__live" aria-live="polite" data-live>La pull request&nbsp;#482 ajoute 3&nbsp;chaînes et en modifie une.</p>
         <div class="flow__scene" aria-hidden="true">
 
@@ -359,7 +367,7 @@
   </section>
 
   <!-- 4. Dashboard -------------------------------------------------------------------------------------------- -->
-  <section class="sec sec--paper sec--ruled board" aria-labelledby="board-title">
+  <section class="sec board" aria-labelledby="board-title">
     <div class="wrap sec__inner">
       <h2 class="pixel board__title" id="board-title">Toutes vos langues sur un seul écran</h2>
       <p class="board__text">Langue par langue, vous voyez ce qui est en brouillon, ce qui attend un relecteur et ce qui part dans la prochaine version.</p>
@@ -370,7 +378,7 @@
               <div class="dash__brand"><span class="brand__tile brand__tile--sm"><svg viewBox="0 0 9 9"><use href="#mark"/></svg></span><span><b>Glossa</b><small>Appli Northwind</small></span></div>
               <div class="dash__group">Projet</div>
               <ul class="dash__nav">
-                <li class="is-on"><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h3v3H4z"/></svg><span>Vue d’ensemble</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h7v1H0zM0 3h5v1H0zM0 6h6v1H0z"/></svg><span>Chaînes</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M6 0h1v2H6zM5 1h1v2H5zM4 2h1v2H4zM0 3h1v2H0zM1 4h1v2H1zM3 4h1v2H3zM2 5h1v2H2z"/></svg><span>Relecture</span><em>37</em></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h6v7H0zM1 1v5h4V1zM2 2h2v1H2z"/></svg><span>Glossaire</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h1v7H0zM1 0h5v1H1zM5 1h1v2H5zM1 3h5v1H1z"/></svg><span>Versions</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h7v5H0zM1 1v3h5V1zM3 5h1v1H3zM1 6h5v1H1z"/></svg><span>Écrans</span></li>
+                <li class="is-on"><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h3v3H4z"/></svg><span>Vue d’ensemble</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h7v1H0zM0 3h5v1H0zM0 6h6v1H0z"/></svg><span>Chaînes</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M6 0h1v2H6zM5 1h1v2H5zM4 2h1v2H4zM0 3h1v2H0zM1 4h1v2H1zM3 4h1v2H3zM2 5h1v2H2z"/></svg><span>Relecture</span><em data-wait>37</em></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h6v7H0zM1 1v5h4V1zM2 2h2v1H2z"/></svg><span>Glossaire</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h1v7H0zM1 0h5v1H1zM5 1h1v2H5zM1 3h5v1H1z"/></svg><span>Versions</span></li><li><svg class="dash__ico" viewBox="0 0 7 7"><path d="M0 0h7v5H0zM1 1v3h5V1zM3 5h1v1H3zM1 6h5v1H1z"/></svg><span>Écrans</span></li>
               </ul>
               <div class="dash__group">Outils connectés</div>
               <ul class="dash__nav dash__nav--quiet">
@@ -385,25 +393,25 @@
               <div class="dash__kpis">
                 <div><small>Chaînes</small><b>18&nbsp;402</b><em>+312 cette semaine</em></div>
                 <div><small>Langues</small><b>24</b><em>Thaï ajouté en mai</em></div>
-                <div><small>Chaînes à relire</small><b>37</b><em>Dont 14 en coréen</em></div>
+                <div><small>Chaînes à relire</small><b data-wait>37</b><em data-wait-ko>Dont 14 en coréen</em></div>
                 <div><small>Délai de validation</small><b>41&nbsp;min</b><em>Médiane sur 30&nbsp;jours</em></div>
               </div>
               <div class="dash__row">
                 <div class="panel panel--cover">
-                  <div class="panel__head"><b>Couverture, version&nbsp;4.2</b><small>3 en relecture</small></div>
+                  <div class="panel__head"><b>Couverture, version&nbsp;4.2</b><small data-cover-state>3 en relecture</small></div>
                   <div class="cover" data-cover></div>
                 </div>
                 <div class="panel panel--chart">
                   <div class="panel__head"><b>Mots livrés</b><small>24&nbsp;dernières semaines</small></div>
                   <div class="chart" data-chart>
                     <div class="chart__months" data-months></div>
-                    <div class="chart__tip" data-tip><b data-tip-week>Semaine&nbsp;44</b><span data-tip-val>12&nbsp;240&nbsp;mots</span></div>
+                    <div class="chart__tip" data-tip><b data-tip-week>Semaine&nbsp;41</b><span data-tip-val>12&nbsp;240&nbsp;mots</span></div>
                   </div>
                 </div>
               </div>
               <div class="dash__row dash__row--three">
-                <div class="panel">
-                  <div class="panel__head"><b>File de relecture</b><small>37&nbsp;chaînes</small></div>
+                <div class="panel panel--queue">
+                  <div class="panel__head"><b>File de relecture</b><small data-queue-state>37&nbsp;chaînes</small></div>
                   <ul class="queue">
                     <li><span class="who who--a">JS</span><span>cart.add</span><em>Coréen</em></li>
                     <li><span class="who who--a">JS</span><span>cart.free</span><em>Coréen</em></li>
@@ -411,7 +419,7 @@
                     <li><span class="who who--c">DL</span><span>cart.empty</span><em>Hébreu</em></li>
                   </ul>
                 </div>
-                <div class="panel">
+                <div class="panel panel--hits">
                   <div class="panel__head"><b>Termes appliqués</b><small>Cette semaine</small></div>
                   <ul class="hits">
                     <li><span>cart</span><b>212</b></li>
@@ -421,10 +429,10 @@
                   </ul>
                 </div>
                 <div class="panel panel--next">
-                  <div class="panel__head"><b>Prochaine version</b><small>Jeudi</small></div>
+                  <div class="panel__head"><b>Prochaine version</b><small data-next-state>Jeudi</small></div>
                   <div class="next">
                     <b>4.2</b>
-                    <span>21&nbsp;langues validées sur&nbsp;24</span>
+                    <span data-next-langs>21&nbsp;langues validées sur&nbsp;24</span>
                     <div class="next__left"><span><b>HE</b>Hébreu</span><span><b>KO</b>Coréen</span><span><b>TH</b>Thaï</span></div>
                   </div>
                 </div>
@@ -445,7 +453,7 @@
       </div>
 
       <div class="versus">
-        <div class="versus__plate" aria-hidden="true"><img src="img/compare.webp" srcset="img/compare-1x.webp 460w, img/compare.webp 920w" sizes="(min-width: 1101px) 446px, 1px" alt="" width="920" height="1280" decoding="async"></div>
+        <div class="versus__plate" data-plate="scribe" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-scribe.webp" width="892" height="520"><noscript><img class="plate__fallback" src="img/still-scribe.webp" alt="" width="892" height="520"></noscript></div>
         <table class="versus__table" role="table">
           <caption class="sr">Glossa comparé aux tableurs et aux agences</caption>
           <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
@@ -564,13 +572,13 @@
         <div class="offer__text">
           <h2 class="offer__title" id="pricing-title">Vos 10&nbsp;000 premiers mots sont gratuits. Ensuite, chaque mot livré coûte 0,06&nbsp;€.</h2>
           <p class="offer__sub">La relecture par un locuteur natif est incluse pour chaque langue. Vous payez au mot, sans licence par utilisateur, sans minimum et sans engagement.</p>
-          <div class="offer__cta">
-            <a class="btn btn--light" href="#demo">Essayer gratuitement</a>
+          <div class="offer__cta" data-main>
+            <a class="btn btn--main" href="#demo">Essayer gratuitement</a>
             <a class="link link--inverse" href="#demo">Discuter de vos volumes<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
         </div>
         <figure class="offer__figure">
-          <img src="img/hermes.webp" srcset="img/hermes-1x.webp 560w, img/hermes.webp 1120w" sizes="(min-width: 1101px) 540px, (min-width: 961px) 45vw, 100vw" alt="" width="1120" height="1200" decoding="async">
+          <div class="offer__plate" data-plate="hermes" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-hermes.webp" width="1427" height="1160"><noscript><img class="plate__fallback" src="img/still-hermes.webp" alt="" width="1427" height="1160"></noscript></div>
           <figcaption class="bill">
             <span class="sr">Exemple&nbsp;: 48&nbsp;210&nbsp;mots livrés en octobre dans 24&nbsp;langues ont coûté 2&nbsp;892,60&nbsp;€.</span>
             <span class="bill__ui" aria-hidden="true">
@@ -604,10 +612,10 @@
       </div>
       <form class="demo" id="demo" novalidate>
         <label class="demo__label" for="demo-email">E-mail professionnel</label>
-        <div class="demo__row">
+        <div class="demo__row" data-main>
           <input class="demo__input" id="demo-email" name="email" type="email" autocomplete="email" placeholder="prenom@entreprise.fr" required aria-describedby="demo-msg">
-          <button class="btn btn--light" type="submit" value="start">Essayer gratuitement</button>
-          <button class="btn btn--dark" type="submit" value="demo">Réserver une démo</button>
+          <button class="btn btn--main" type="submit" value="start">Essayer gratuitement</button>
+          <button class="btn btn--second" type="submit" value="demo">Réserver une démo</button>
         </div>
         <p class="demo__msg" id="demo-msg" aria-live="polite">Nous répondons sous un jour ouvré.</p>
       </form>
@@ -642,8 +650,8 @@
   <div class="plate plate--foot" data-screen="footer" aria-hidden="true">
     <canvas></canvas>
     <span class="foot__frame"></span>
-    <img class="plate__fallback" alt="" data-src="img/footer.webp" data-srcset="img/footer-1x.webp 1600w, img/footer.webp 3200w" sizes="100vw">
-    <noscript><img class="plate__fallback" src="img/footer-1x.webp" srcset="img/footer-1x.webp 1600w, img/footer.webp 3200w" sizes="100vw" alt=""></noscript>
+    <img class="plate__fallback" alt="" data-src="img/footer.webp" data-srcset="img/footer-1x.webp 1440w, img/footer.webp 2880w" sizes="100vw">
+    <noscript><img class="plate__fallback" src="img/footer-1x.webp" srcset="img/footer-1x.webp 1440w, img/footer.webp 2880w" sizes="100vw" alt=""></noscript>
   </div>
 </footer>
 

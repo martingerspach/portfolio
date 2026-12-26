@@ -11,10 +11,20 @@
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="fr" href="fr.html">
 <script src="../../lang.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Host+Grotesk:wght@300..800&display=swap">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/hostgrotesk/v5/co3BmWBnlCJ3U42vbbfdwMjZpFjm.woff2">
+<link rel="preload" as="image" type="image/avif" href="silk.avif" media="(min-width: 901px)">
+<link rel="preload" as="image" type="image/avif" href="silk-s.avif" media="(max-width: 900px)">
 <link rel="stylesheet" href="weft.css">
+<script>
+/* the first screen waits for its typeface, 450 ms at most, so its lines never break twice */
+(function (r) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.fonts) return;
+  r.classList.add('is-early');
+  var go = function () { r.classList.remove('is-early'); };
+  window.weftReady = Promise.race([Promise.all([document.fonts.load('500 70px "Host Grotesk"'), document.fonts.load('400 17px "Host Grotesk"')]), new Promise(function (k) { setTimeout(k, 450); })]).then(go, go);
+})(document.documentElement);
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -36,14 +46,10 @@
   <symbol id="play" viewBox="0 0 20 20"><path d="M7 5.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L7.9 4.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></symbol>
   <symbol id="link" viewBox="0 0 20 20"><path d="M8.5 11.5l3-3M7 9.5L5.6 10.9a2.6 2.6 0 0 0 3.6 3.6L10.6 13M13 10.5l1.4-1.4a2.6 2.6 0 0 0-3.6-3.6L9.4 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="cursor" viewBox="0 0 24 24"><path d="M5 3.5l13.5 8.2-6.1 1.3-3.3 5.6z" fill="#f4f1ea" stroke="#0e1110" stroke-width="1.4" stroke-linejoin="round"/></symbol>
-  <symbol id="i-airtable" viewBox="0 0 24 24"><path d="M11.992 1.966c-.434 0-.87.086-1.28.257L1.779 5.917c-.503.208-.49.908.012 1.116l8.982 3.558a3.266 3.266 0 0 0 2.454 0l8.982-3.558c.503-.196.503-.908.012-1.116l-8.957-3.694a3.255 3.255 0 0 0-1.272-.257zM23.4 8.056a.589.589 0 0 0-.222.045l-10.012 3.877a.612.612 0 0 0-.38.564v8.896a.6.6 0 0 0 .821.552L23.62 18.1a.583.583 0 0 0 .38-.551V8.653a.6.6 0 0 0-.6-.596zM.676 8.095a.644.644 0 0 0-.48.19C.086 8.396 0 8.53 0 8.69v8.355c0 .442.515.737.908.54l6.27-3.006.307-.147 2.969-1.436c.466-.22.43-.908-.061-1.092L.883 8.138a.57.57 0 0 0-.207-.044z"/></symbol>
-  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
   <symbol id="i-gmail" viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
   <symbol id="i-googlesheets" viewBox="0 0 24 24"><path d="M11.318 12.545H7.91v-1.909h3.41v1.91zM14.728 0v6h6l-6-6zm1.363 10.636h-3.41v1.91h3.41v-1.91zm0 3.273h-3.41v1.91h3.41v-1.91zM20.727 6.5v15.864c0 .904-.732 1.636-1.636 1.636H4.909a1.636 1.636 0 0 1-1.636-1.636V1.636C3.273.732 4.005 0 4.909 0h9.318v6.5h6.5zm-3.273 2.773H6.545v7.909h10.91v-7.91zm-6.136 4.636H7.91v1.91h3.41v-1.91z"/></symbol>
   <symbol id="i-hubspot" viewBox="0 0 24 24"><path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/></symbol>
   <symbol id="i-intercom" viewBox="0 0 24 24"><path d="M21 0H3C1.343 0 0 1.343 0 3v18c0 1.658 1.343 3 3 3h18c1.658 0 3-1.342 3-3V3c0-1.657-1.342-3-3-3zm-5.801 4.399c0-.44.36-.8.802-.8.44 0 .8.36.8.8v10.688c0 .442-.36.801-.8.801-.443 0-.802-.359-.802-.801V4.399zM11.2 3.994c0-.44.357-.799.8-.799s.8.359.8.799v11.602c0 .44-.357.8-.8.8s-.8-.36-.8-.8V3.994zm-4 .405c0-.44.359-.8.799-.8.443 0 .802.36.802.8v10.688c0 .442-.36.801-.802.801-.44 0-.799-.359-.799-.801V4.399zM3.199 6c0-.442.36-.8.802-.8.44 0 .799.358.799.8v7.195c0 .441-.359.8-.799.8-.443 0-.802-.36-.802-.8V6zM20.52 18.202c-.123.105-3.086 2.593-8.52 2.593-5.433 0-8.397-2.486-8.521-2.593-.335-.288-.375-.792-.086-1.128.285-.334.79-.375 1.125-.09.047.041 2.693 2.211 7.481 2.211 4.848 0 7.456-2.186 7.479-2.207.334-.289.839-.25 1.128.086.289.336.25.84-.086 1.128zm.281-5.007c0 .441-.36.8-.801.8-.441 0-.801-.36-.801-.8V6c0-.442.361-.8.801-.8.441 0 .801.357.801.8v7.195z"/></symbol>
-  <symbol id="i-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol>
-  <symbol id="i-linear" viewBox="0 0 24 24"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></symbol>
   <symbol id="i-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
   <symbol id="i-quickbooks" viewBox="0 0 24 24"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm.642 4.1335c.9554 0 1.7296.776 1.7296 1.7332v9.0667h1.6c1.614 0 2.9275-1.3156 2.9275-2.933 0-1.6173-1.3136-2.9333-2.9276-2.9333h-.6654V7.3334h.6654c2.5722 0 4.6577 2.0897 4.6577 4.667 0 2.5774-2.0855 4.6666-4.6577 4.6666H12.642zM7.9837 7.333h3.3291v12.533c-.9555 0-1.73-.7759-1.73-1.7332V9.0662H7.9837c-1.6146 0-2.9277 1.316-2.9277 2.9334 0 1.6175 1.3131 2.9333 2.9277 2.9333h.6654v1.7332h-.6654c-2.5725 0-4.6577-2.0892-4.6577-4.6665 0-2.5771 2.0852-4.6666 4.6577-4.6666Z"/></symbol>
   <symbol id="i-salesforce" viewBox="0 0 24 24"><path d="M10.006 5.415a4.195 4.195 0 013.045-1.306c1.56 0 2.954.9 3.69 2.205.63-.3 1.35-.45 2.1-.45 2.85 0 5.159 2.34 5.159 5.22s-2.31 5.22-5.176 5.22c-.345 0-.69-.044-1.02-.104a3.75 3.75 0 01-3.3 1.95c-.6 0-1.155-.15-1.65-.375A4.314 4.314 0 018.88 20.4a4.302 4.302 0 01-4.05-2.82c-.27.062-.54.076-.825.076-2.204 0-4.005-1.8-4.005-4.05 0-1.5.811-2.805 2.01-3.51-.255-.57-.39-1.2-.39-1.846 0-2.58 2.1-4.65 4.65-4.65 1.53 0 2.85.705 3.72 1.8"/></symbol>
@@ -56,7 +62,7 @@
 <a class="skip" href="#main">Skip to content</a>
 
 
-<header class="top" id="top">
+<header class="top is-quiet" id="top">
   <div class="wrap top__in">
     <a class="logo" href="#main" aria-label="Weft, back to top">
       <svg aria-hidden="true"><use href="#mark"/></svg><span>weft</span>
@@ -89,9 +95,9 @@
         <div class="stack">
           <div class="dock">
             <div class="sheet-clip sheet-clip--up">
-              <div class="sheet sheet--skill" data-skill>
+              <div class="sheet sheet--skill is-out" data-skill>
                 <svg aria-hidden="true"><use href="#mark"/></svg>
-                <p>Saved skill <b data-skill-name>Invoice matching, version 8</b></p>
+                <p>Saved skill <b data-skill-name>Invoice matching, version&nbsp;6</b></p>
               </div>
             </div>
             <div class="card board">
@@ -104,23 +110,23 @@
               <div class="board__head"><span>Monday</span><span class="board__sync"><svg aria-hidden="true"><use href="#link"/></svg>Connected to 9 tools</span></div>
               <div class="board__panel" role="tabpanel" id="bp-today" aria-labelledby="bt-today">
                 <ol class="runs" data-runs>
-                  <li class="run"><time>8:30</time><div><b>Lead routing</b><span>18 sign-ups assigned in HubSpot</span></div><em>Done</em></li>
-                  <li class="run"><time>8:05</time><div><b>Refund requests</b><span>11 tickets closed in Zendesk</span></div><em>Done</em></li>
-                  <li class="run"><time>7:04</time><div><b>Invoice matching</b><span>38 of 41 matched, 3 flagged</span></div><em>Done</em></li>
+                  <li class="run"><time>8:30&nbsp;AM</time><div><b>Lead routing</b><span>18 sign-&#8288;ups assigned in HubSpot</span></div><em>Done</em></li>
+                  <li class="run"><time>8:05&nbsp;AM</time><div><b>Refund requests</b><span>11 tickets closed in Zendesk</span></div><em>Done</em></li>
+                  <li class="run"><time>7:04&nbsp;AM</time><div><b>Invoice matching</b><span>38 of 41 matched, 3 flagged</span></div><em>Done</em></li>
                 </ol>
               </div>
               <div class="board__panel" role="tabpanel" id="bp-wait" aria-labelledby="bt-wait" hidden>
-                <ol class="runs">
-                  <li class="run"><time>8:34</time><div><b>Release $7,200 to Brightline</b><span>Above your $5,000 limit</span></div><em class="warm">Review</em></li>
-                  <li class="run"><time>8:21</time><div><b>Send 2 renewal emails</b><span>Drafts ready in Gmail</span></div><em class="warm">Review</em></li>
-                  <li class="run"><time>8:12</time><div><b>Merge 4 duplicate leads</b><span>Merges can’t be undone</span></div><em class="warm">Review</em></li>
+                <ol class="runs" data-book>
+                  <li class="run"><time>8:40&nbsp;AM</time><div><b>Send 4 win-&#8288;back offers</b><span>Weekly churn review</span></div><em class="warm">Review</em></li>
+                  <li class="run"><time>8:12&nbsp;AM</time><div><b>Merge 4 duplicate leads</b><span>Merges can’t be undone</span></div><em class="warm">Review</em></li>
+                  <li class="run" data-until="554"><time>7:04&nbsp;AM</time><div><b>Release $18,420 to 6 vendors</b><span>Above your $5,000 limit</span></div><em class="warm">Review</em></li>
                 </ol>
               </div>
               <div class="board__panel" role="tabpanel" id="bp-skills" aria-labelledby="bt-skills" hidden>
-                <ol class="runs">
-                  <li class="run"><time>v8</time><div><b>Invoice matching</b><span>Used 212 times, last fix on Tuesday</span></div><em>Active</em></li>
-                  <li class="run"><time>v5</time><div><b>Refund requests</b><span>Used 640 times</span></div><em>Active</em></li>
-                  <li class="run"><time>v4</time><div><b>Weekly churn review</b><span>Used 31 times</span></div><em>Active</em></li>
+                <ol class="runs" data-saved>
+                  <li class="run"><time>v6</time><div><b>Invoice matching</b><span>Used 212 times</span></div><em>Active</em></li>
+                  <li class="run"><time>v4</time><div><b>Refund requests</b><span>Used 640 times</span></div><em>Active</em></li>
+                  <li class="run"><time>v3</time><div><b>Weekly churn review</b><span>Used 31 times</span></div><em>Active</em></li>
                 </ol>
               </div>
             </div>
@@ -130,15 +136,15 @@
             <div class="card now" aria-live="off">
               <div class="now__top"><span class="now__label">Now running</span><span class="now__end"><span class="now__step" data-step>Step 4 of 4</span><button class="btn-icon btn-icon--sm frame__pause" type="button" data-pause aria-label="Pause the animation" aria-pressed="false"><svg aria-hidden="true"><use href="#pause"/></svg></button></span></div>
               <p class="now__job"><b data-job>Weekly churn review</b> <span data-doing>Waiting for your approval</span></p>
-              <div class="track" aria-hidden="true"><span data-bar style="transform: scaleX(.875)"></span></div>
+              <div class="track" aria-hidden="true"><span data-bar><i></i></span></div>
             </div>
             <div class="sheet-clip sheet-clip--down">
-              <div class="sheet sheet--ask" data-ask>
+              <div class="sheet sheet--ask is-out" data-ask>
                 <div class="sheet__text">
                   <p class="sheet__q" data-ask-q>Send 4 win-&#8288;back offers?</p>
-                  <p class="sheet__who" data-ask-who>Asked Jo at 8:40</p>
+                  <p class="sheet__who" data-ask-who>Asked Jo at 8:40&nbsp;AM</p>
                 </div>
-                <span class="mini mini--apricot" data-ask-btn>Approve</span>
+                <button class="mini mini--apricot" type="button" data-ask-btn>Approve</button>
               </div>
             </div>
           </div>
@@ -150,7 +156,7 @@
   </div>
 </section>
 
-<section class="tools" aria-label="Works with" data-rv>
+<section class="tools" aria-label="Works with">
   <p class="tools__lead">Weft connects to the tools you already pay for</p>
   <div class="marquee" data-marquee>
     <ul class="marquee__row">
@@ -168,7 +174,7 @@
 
 <section class="block product" id="product" aria-labelledby="product-title">
   <div class="wrap">
-    <header class="head" data-rv>
+    <header class="head">
       <div class="head__text">
         <h2 id="product-title" class="h2">One agent team <span class="tone">for the work that repeats</span></h2>
         <p class="sub">Pick your team to see how Weft handles one of its recurring jobs.</p>
@@ -181,22 +187,21 @@
       </div>
     </header>
 
-    <div class="bento" id="bento" role="tabpanel" aria-labelledby="tt-finance" data-rv>
+    <div class="bento" id="bento" role="tabpanel" aria-labelledby="tt-finance">
       <article class="cell cell--plan" id="how-plan" data-lit>
         <div class="cell__text">
           <h3>Plans the job, then splits it</h3>
           <p>You describe the job the way you would brief a colleague. Weft turns it into steps and gives each step to an agent that works in the right tool.</p>
         </div>
         <div class="flow" data-flow>
-          <svg class="flow__wires" aria-hidden="true"></svg>
           <div class="flow__msg node" data-node="msg"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><p><b data-k="who">Dana</b> <span data-k="ask">Match this week’s invoices to their purchase orders. Flag anything off by more than 2%.</span></p></div>
           <div class="flow__plan node" data-node="plan"><svg class="ico" aria-hidden="true"><use href="#mark"/></svg><span data-k="plan">Plan ready: 3 agents, 1 approval</span></div>
           <div class="flow__agents">
-            <div class="flow__agent node" data-node="a1"><svg class="ico" aria-hidden="true"><use data-ki="i1" href="#i-gmail"/></svg><span data-k="a1">Reads 41 invoices</span><em data-state>Done</em></div>
-            <div class="flow__agent node" data-node="a2"><svg class="ico" aria-hidden="true"><use data-ki="i2" href="#i-quickbooks"/></svg><span data-k="a2">Finds each purchase order</span><em data-state>Done</em></div>
-            <div class="flow__agent node" data-node="a3"><svg class="ico" aria-hidden="true"><use data-ki="i3" href="#i-googlesheets"/></svg><span data-k="a3">Compares the totals</span><em data-state>Done</em></div>
+            <div class="flow__agent node" data-node="a1"><span class="eyelet" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use data-ki="i1" href="#i-gmail"/></svg><span data-k="a1">Reads 41 invoices</span><em data-state>Done</em></div>
+            <div class="flow__agent node" data-node="a2"><span class="eyelet" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use data-ki="i2" href="#i-quickbooks"/></svg><span data-k="a2">Finds each purchase order</span><em data-state>Done</em></div>
+            <div class="flow__agent node" data-node="a3"><span class="eyelet" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use data-ki="i3" href="#i-googlesheets"/></svg><span data-k="a3">Compares the totals</span><em data-state>Done</em></div>
           </div>
-          <div class="flow__out node" data-node="out"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><span data-k="out">Report posted in #finance</span></div>
+          <div class="flow__out node" data-node="out"><svg class="ico" aria-hidden="true"><use href="#mark"/></svg><span data-k="out">Payment batch for 38&nbsp;invoices</span><em data-out>Done</em></div>
         </div>
       </article>
 
@@ -205,16 +210,18 @@
           <h3>Asks before anything it can’t undo</h3>
           <p>Payments, refunds, emails to customers: you set a limit for each tool. Above it, Weft waits for a person.</p>
         </div>
-        <div class="approve lift is-done" data-approve>
-          <div class="approve__head"><span><svg aria-hidden="true"><use href="#mark"/></svg>Weft needs your approval</span><time data-k="atime">9:12</time></div>
+        <div class="approve lift" data-approve>
+          <div class="approve__head"><span><svg aria-hidden="true"><use href="#mark"/></svg><b data-head>Weft needs your approval</b></span></div>
           <p class="approve__act" data-k="act">Release a payment batch of $18,420</p>
           <dl class="approve__facts">
             <div><dt>For</dt><dd data-k="to">6 vendors, 38 invoices</dd></div>
-            <div><dt>Why it asks</dt><dd data-k="why">Above your $5,000 limit</dd></div>
+            <div data-why><dt>Why it asks</dt><dd data-k="why">Above your $5,000 limit</dd></div>
+            <div><dt>Asked</dt><dd data-k="atime">Dana at 7:04&nbsp;AM</dd></div>
           </dl>
           <div class="approve__end">
-            <div class="approve__btns"><span class="mini">Change</span><span class="mini mini--apricot" data-approve-btn>Approve</span></div>
-            <p class="approve__done" data-k="done">Approved by Dana at 9:14. Added to the ACH file.</p>
+            <span class="eyelet" data-eye="ask" aria-hidden="true"></span>
+            <div class="approve__btns"><button class="mini" type="button" data-change aria-expanded="false">Change</button><button class="mini mini--apricot" type="button" data-approve-btn>Approve</button></div>
+            <p class="approve__done" data-k="done" role="status">Approved by Dana at 9:14&nbsp;AM, with one correction.</p>
           </div>
           <svg class="pointer" data-pointer aria-hidden="true"><use href="#cursor"/></svg>
         </div>
@@ -225,16 +232,16 @@
           <h3>Keeps every finished job as a skill</h3>
           <p>When you correct a run, Weft adds the fix to the job’s skill. The next run starts from&nbsp;it.</p>
         </div>
-        <div class="skill lift" data-skillcard>
-          <div class="skill__head"><code data-k="skill">invoice-matching</code><span>version <b data-k="ver">8</b></span></div>
+        <div class="skill" data-skillcard>
+          <div class="skill__head"><code data-k="skill">invoice-matching</code><span>version <b data-k="ver">7</b></span></div>
           <ol class="skill__steps">
             <li data-k="s1">Read new invoices sent to finance@</li>
             <li data-k="s2">Find each purchase order in QuickBooks</li>
-            <li class="skill__new" data-new><span data-k="s3">Skip card payments under $50</span></li>
+            <li class="skill__new" data-new><span class="skill__slot">Your next correction goes here</span><span class="skill__win"><span class="skill__fix"><span data-k="s3">Skip card payments under $50</span></span></span><span class="skill__sew" aria-hidden="true"><i></i></span></li>
             <li data-k="s4">Compare totals with a 2% tolerance</li>
             <li data-k="s5">Post exceptions in #finance</li>
           </ol>
-          <p class="skill__note" data-k="note">Added after Dana’s correction on Tuesday.</p>
+          <p class="skill__note" data-k="note">Added at 9:14&nbsp;AM, after Dana’s correction.</p>
         </div>
       </article>
 
@@ -244,16 +251,16 @@
           <p>Each job runs at the time you set and sends its result to Slack, Teams, or email, with the run one click away.</p>
         </div>
         <div class="report">
-          <p class="report__when">Runs <b data-k="when">every weekday at 7:00 and 10:00 AM</b></p>
-          <div class="msg lift">
-            <div class="msg__head"><svg aria-hidden="true"><use href="#mark"/></svg><b>Weft</b><time data-k="rtime">7:04</time><span data-k="chan">#finance</span></div>
+          <p class="report__when">Runs <b data-k="when">every weekday at 7:00 and 10:00&nbsp;AM</b></p>
+          <div class="msg">
+            <div class="msg__head"><svg aria-hidden="true"><use href="#mark"/></svg><b>Weft</b><time data-k="rtime">9:15&nbsp;AM</time><span data-k="chan">#finance</span></div>
             <p data-k="r1">Matched 38 of 41 invoices. Three need a look.</p>
             <ul class="msg__list">
               <li><span data-k="l1a">Northwind Supply</span><span data-k="l1b">4.1% over</span></li>
               <li><span data-k="l2a">Halden &amp; Co</span><span data-k="l2b">No purchase order</span></li>
               <li><span data-k="l3a">Brightline</span><span data-k="l3b">2.6% over</span></li>
             </ul>
-            <span class="mini">Open the run</span>
+            <button class="mini" type="button" data-log aria-pressed="false">Open the run</button>
           </div>
         </div>
       </article>
@@ -265,11 +272,11 @@
 
 <section class="block pricing" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
-    <header class="head" data-rv>
+    <header class="head">
       <h2 id="pricing-title" class="h2">Priced by the work, <span class="tone">not by the seat</span></h2>
-      <p class="sub">Every plan starts with a 14-day trial on your own tools. A run is one job from start to finish, however many agents it uses.</p>
+      <p class="sub">Every plan starts with a free 14-day trial on your own tools. A run is one job from start to finish, however many agents it uses.</p>
     </header>
-    <div class="plans" data-rv>
+    <div class="plans">
       <article class="plan">
         <h3>Team</h3>
         <p class="price"><b>$390</b><span>a month</span></p>
@@ -312,10 +319,10 @@
 
 <section class="block qa" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
-    <header class="head" data-rv>
+    <header class="head">
       <h2 id="faq-title" class="h2">Questions <span class="tone">teams ask first</span></h2>
     </header>
-    <dl class="faq__list" data-rv>
+    <dl class="faq__list">
       <div><dt>How is this different from Zapier or n8n?</dt><dd>Those tools run the fixed steps you draw. Weft writes the steps from your description, adjusts them when an input changes, and asks when it’s unsure. You can still lock any step.</dd></div>
       <div><dt>Which AI models does it use?</dt><dd>You choose per job: Claude, GPT, or Gemini through us, or your own keys and open models. You can switch models without losing the job, its approvals, or its skill.</dd></div>
       <div id="faq-data"><dt>Where does our data go?</dt><dd>Weft runs in our EU or US region, or inside your own cloud on Enterprise. Your data never trains a model, and every action stays in a log you can export.</dd></div>
@@ -327,8 +334,10 @@
 </main>
 
 <footer class="foot">
+  <div class="closing" data-loom-host>
+  <canvas class="loom" data-loom="label" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="close" data-rv>
+    <div class="close">
       <div class="close__text">
         <h2 class="foot__say">Your Monday report, <span class="tone">done before you sit&nbsp;down.</span></h2>
         <p class="foot__sub">Bring one job your team repeats every week. We set it up with you during the call.</p>
@@ -337,6 +346,10 @@
         <button class="weave" type="button" data-demo><span>Book a 30-minute demo</span><span class="weave__eye" aria-hidden="true"><svg><use href="#arrow"/></svg><svg><use href="#arrow"/></svg></span></button>
       </div>
     </div>
+    <div class="label" aria-hidden="true"></div>
+  </div>
+  </div>
+  <div class="wrap">
     <div class="foot__in">
       <nav class="foot__cols" aria-label="Footer">
         <div><h3>Product</h3><a href="#how-plan">Plan and agents</a><a href="#how-ask">Approvals</a><a href="#how-skill">Skills</a><a href="#pricing">Pricing</a></div>
@@ -354,11 +367,6 @@
     </div>
   </div>
   <div class="wrap foot__base"><p>A fictional product, designed by Martin&nbsp;Gerspach.</p><a href="#main">Back to top</a></div>
-  <div class="wrap">
-    <div class="label" data-loom-host>
-      <canvas class="loom" data-loom="label" aria-hidden="true"></canvas>
-    </div>
-  </div>
 </footer>
 
 <dialog class="demo" id="demo" aria-labelledby="demo-title">
@@ -399,10 +407,10 @@
     <fieldset class="demo__step" data-dstep="2" hidden>
       <legend data-when>Pick a time, in your time zone</legend>
       <div class="slots">
-        <label class="slot"><input type="radio" name="slot" value="Tuesday at 10:00 AM" checked><b>Tuesday</b><span>10:00 AM</span></label>
-        <label class="slot"><input type="radio" name="slot" value="Tuesday at 2:30 PM"><b>Tuesday</b><span>2:30 PM</span></label>
-        <label class="slot"><input type="radio" name="slot" value="Wednesday at 11:00 AM"><b>Wednesday</b><span>11:00 AM</span></label>
-        <label class="slot"><input type="radio" name="slot" value="Thursday at 4:00 PM"><b>Thursday</b><span>4:00 PM</span></label>
+        <label class="slot"><input type="radio" name="slot" value="Tuesday at 10:00&nbsp;AM" checked><b>Tuesday</b><span>10:00&nbsp;AM</span></label>
+        <label class="slot"><input type="radio" name="slot" value="Tuesday at 2:30&nbsp;PM"><b>Tuesday</b><span>2:30&nbsp;PM</span></label>
+        <label class="slot"><input type="radio" name="slot" value="Wednesday at 11:00&nbsp;AM"><b>Wednesday</b><span>11:00&nbsp;AM</span></label>
+        <label class="slot"><input type="radio" name="slot" value="Thursday at 4:00&nbsp;PM"><b>Thursday</b><span>4:00&nbsp;PM</span></label>
       </div>
     </fieldset>
 
@@ -420,6 +428,7 @@
 </dialog>
 
 <script src="loom.js"></script>
+<script src="thread.js"></script>
 <script src="weft.js"></script>
 </body>
 </html>

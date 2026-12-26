@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banc</title>
+<script>/* le premier contexte WebGL du navigateur s'ouvre dans un worker : la page reste libre */window.__gl=new Promise(function(ok){setTimeout(ok,600);try{var u=URL.createObjectURL(new Blob(["var g=new OffscreenCanvas(8,8).getContext('webgl2',{antialias:false,powerPreference:'high-performance'});if(g)g.getParameter(g.VERSION);postMessage(1)"])),w=new Worker(u),end=function(){w.terminate();URL.revokeObjectURL(u);ok()};w.onmessage=end;w.onerror=end}catch(e){ok()}});</script>
 <meta name="description" content="Banc lit le web à votre place et vous répond en quelques lignes. Chaque phrase cite sa source.">
 <meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#f8f8f6">
@@ -13,9 +14,12 @@
 <script src="../../../lang.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/manrope-250.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
 <link rel="stylesheet" href="banc.css">
 <script>/* le film du recoupement se prépare avant le premier rendu (rien ne s'affiche puis disparaît) ; sans script de page, tout se montre */document.documentElement.classList.add('js');setTimeout(function(){if(!window.__bancSplit)document.documentElement.classList.remove('js')},4000);</script>
 </head>
@@ -31,7 +35,7 @@
     </a>
     <nav class="nav" aria-label="Sections de la page">
       <span class="nav-plate" aria-hidden="true"></span>
-      <a href="#demo" data-sec="demo"><span class="ref" aria-hidden="true">1</span><span class="lbl">Démo</span></a>
+      <a href="#demo" data-sec="demo" aria-current="true"><span class="ref" aria-hidden="true">1</span><span class="lbl">Démo</span></a>
       <a href="#sources" data-sec="sources"><span class="ref" aria-hidden="true">2</span><span class="lbl">Sources</span></a>
       <a href="#tarif" data-sec="tarif"><span class="ref" aria-hidden="true">3</span><span class="lbl">Tarif</span></a>
     </nav>
@@ -46,6 +50,7 @@
 <main id="main">
 <section class="hero" id="demo" aria-labelledby="titre">
   <canvas class="school" aria-hidden="true"></canvas>
+  <button class="pause" type="button" id="pause" aria-pressed="false"><span class="pause-long">Mettre l’animation en pause</span><span class="pause-short" aria-hidden="true">Pause</span></button>
   <a class="logo logo--page" href="#demo" aria-label="Banc">
     <svg class="logo-mark" viewBox="0 0 44 24" aria-hidden="true"><g class="s"><rect x="0" y="5" width="4" height="4"/><rect x="0" y="10" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="0" y="15" width="4" height="4"/></g><g class="l"><rect x="20" y="0" width="4" height="4"/><rect x="25" y="0" width="4" height="4"/><rect x="25" y="20" width="4" height="4"/></g><g class="d"><rect x="15" y="5" width="4" height="4"/><rect x="20" y="5" width="4" height="4"/><rect x="25" y="5" width="4" height="4"/><rect x="30" y="5" width="4" height="4"/><rect x="35" y="5" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="15" y="10" width="4" height="4"/><rect x="20" y="10" width="4" height="4"/><rect x="25" y="10" width="4" height="4"/><rect x="30" y="10" width="4" height="4"/><rect x="40" y="10" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/><rect x="20" y="15" width="4" height="4"/><rect x="25" y="15" width="4" height="4"/><rect x="30" y="15" width="4" height="4"/><rect x="35" y="15" width="4" height="4"/></g></svg>
     <span class="logo-word">banc</span>
@@ -75,15 +80,16 @@
       </div>
     </div>
 
-    <div class="work" id="work" aria-live="polite">
-      <p class="now" id="now"></p>
-      <ol class="reads" id="reads"></ol>
-      <p class="answer" id="answer"></p>
-      <p class="next" id="next"><a class="link" href="#sources">Voir comment Banc cite ses sources</a></p>
+    <div class="work" id="work">
+      <ol class="pages" id="pages"></ol>
+      <div class="reply">
+        <p class="now" id="now" role="status"></p>
+        <p class="answer" id="answer"></p>
+        <ol class="reads" id="reads"></ol>
+        <p class="next" id="next"><a class="link" href="#sources">Voir comment Banc cite ses sources</a></p>
+      </div>
     </div>
   </div>
-
-  <button class="pause" type="button" id="pause" aria-pressed="false" data-verre="bord:14 force:1 flou:3"><span class="pause-long">Mettre l’animation en pause</span><span class="pause-short" aria-hidden="true">Pause</span></button>
 </section>
 
 <section class="proof" id="sources" aria-labelledby="t-sources">
@@ -94,20 +100,18 @@
   <div class="plate">
     <div class="plate-a">
       <p class="plate-q">Combien de temps faut-il garder ses factures en France&nbsp;?</p>
-      <p class="plate-answer" id="plate-answer">Gardez vos factures dix ans&nbsp;: le Code de commerce l’impose pour les pièces <span class="nw">comptables<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button>.</span> L’administration fiscale demande aussi <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></p>
-      <figure class="extract" id="extrait">
-        <blockquote class="extract-text" aria-live="polite"><p id="extrait-text"></p></blockquote>
-        <figcaption id="extrait-from"></figcaption>
-      </figure>
-    </div>
-    <div class="plate-b">
+      <p class="plate-answer" id="plate-answer">Gardez vos factures <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button><button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span> Le Code de commerce l’impose pour les pièces <span class="nw">justificatives<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button>.</span> À partir du 1er&nbsp;janvier&nbsp;2027, le droit fiscal impose aussi <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></p>
       <p class="plate-h">Trois pages lues, deux retenues.</p>
       <ol class="src-list">
         <li data-src="0" class="is-on"><button class="src-btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait"><span class="ref" aria-hidden="true">1</span><span class="src-path">legifrance.gouv.fr › Code de commerce › article&nbsp;L123‑22</span></button></li>
         <li data-src="1"><button class="src-btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait"><span class="ref" aria-hidden="true">2</span><span class="src-path">legifrance.gouv.fr › Livre des procédures fiscales › article&nbsp;L102&nbsp;B</span></button></li>
-        <li class="is-off"><span class="ref ref--off" aria-hidden="true">×</span><span class="src-path">Un site de conseils, page de 2014&nbsp;: elle donne encore l’ancien délai fiscal de six&nbsp;ans.</span></li>
+        <li class="is-off"><span class="ref ref--off" aria-hidden="true">×</span><span class="src-path">Une page de conseils de 2014 donne le délai fiscal de six&nbsp;ans, porté depuis à&nbsp;dix.</span></li>
       </ol>
     </div>
+    <figure class="leaf" id="extrait">
+      <blockquote class="leaf-window"><div class="leaf-view"><div class="leaf-strip" id="extrait-text"></div></div></blockquote>
+      <figcaption id="extrait-from" aria-live="polite"></figcaption>
+    </figure>
   </div>
 </section>
 
@@ -118,19 +122,18 @@
     <p class="split-note">Banc regarde la date de chaque page. Il retient le texte en vigueur et vous montre ce qu’il a écarté.</p>
   </div>
   <div class="split-stage">
-    <p class="split-q">Combien de jours de congés payés gagne-t-on par mois d’arrêt maladie en France&nbsp;?</p>
+    <p class="split-q">Combien de jours de congés payés gagne‑t‑on par mois d’arrêt pour maladie non&nbsp;professionnelle en&nbsp;France&nbsp;?</p>
     <div class="claims">
       <div class="claim claim--off">
         <p class="claim-fig"><span class="claim-n">0</span> <span class="claim-u">jour par mois</span></p>
         <p class="claim-cap"><span class="ref ref--off" aria-hidden="true">×</span><span class="claim-t"><span class="sr">Écarté&nbsp;: 9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span><span class="claim-v" aria-hidden="true">Écarté</span><span class="claim-f" aria-hidden="true">9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span></span></p>
       </div>
       <div class="claim claim--on">
-        <p class="claim-fig"><span class="claim-n">2</span> <span class="claim-u">jours par mois</span></p>
+        <p class="claim-fig"><span class="claim-n">2</span> <span class="claim-u">jours ouvrables par mois</span></p>
         <p class="claim-cap"><span class="ref" aria-hidden="true">1</span><span class="claim-t"><span class="sr">Retenu&nbsp;: Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span><span class="claim-v" aria-hidden="true">Retenu</span><span class="claim-f" aria-hidden="true">Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span></span></p>
       </div>
     </div>
   </div>
-  <button class="pause pause--split" type="button" aria-pressed="false" data-verre="bord:14 force:1 flou:3"><span class="pause-long">Mettre l’animation en pause</span><span class="pause-short" aria-hidden="true">Pause</span></button>
 </section>
 
 <section class="end" id="tarif" aria-labelledby="t-tarif">
@@ -148,14 +151,13 @@
 
 <footer class="foot" aria-labelledby="t-foot">
   <h2 class="sr" id="t-foot">Pied de page</h2>
-  <canvas class="foot-word" aria-hidden="true"></canvas>
   <div class="foot-grid">
     <div class="foot-col">
       <p class="foot-h">Banc</p>
       <ul>
-        <li><a href="#demo"><span class="ref" aria-hidden="true">1</span>Démo</a></li>
-        <li><a href="#sources"><span class="ref" aria-hidden="true">2</span>Sources</a></li>
-        <li><a href="#tarif"><span class="ref" aria-hidden="true">3</span>Tarif</a></li>
+        <li><a href="#demo">Démo</a></li>
+        <li><a href="#sources">Sources</a></li>
+        <li><a href="#tarif">Tarif</a></li>
       </ul>
     </div>
     <div class="foot-col">
@@ -187,6 +189,7 @@
     <p class="foot-note" id="foot-note" role="status"></p>
     <a class="link" href="#demo">Revenir en haut</a>
   </div>
+  <canvas class="foot-word" aria-hidden="true"></canvas>
 </footer>
 
 <script type="module" src="banc.js"></script>

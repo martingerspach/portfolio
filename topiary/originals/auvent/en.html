@@ -15,19 +15,20 @@
 <script src="../../../lang.js"></script>
 <link rel="icon" href="marque/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="marque/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300..600&family=Fragment+Mono&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="images/pluviometre-15.webp" imagesrcset="images/pluviometre-15-680.webp 680w, images/pluviometre-15.webp 1360w" imagesizes="(max-width: 899px) 300px, 600px" fetchpriority="high">
 <link rel="stylesheet" href="tokens/tokens.css">
 <link rel="stylesheet" href="lib/verre.css">
-<link rel="stylesheet" href="landing/landing.css">
+<link rel="stylesheet" href="landing/landing.css?v=26">
 </head>
 <body>
 <a class="evitement" href="#contenu" lang="en">Skip to content</a>
 
-<header class="tete" id="tete" data-contexte="nuit" lang="en">
-  <div class="tete-fond" data-verre="bord:10 flou:10" aria-hidden="true"></div>
-  <a class="tete-marque" href="#haut" aria-label="Auvent, top of page"><span class="tete-plaque" data-verre="bord:12 flou:8" aria-hidden="true"></span><span class="logo" data-logo></span></a>
+<header class="tete av-nuit" id="tete" data-contexte="nuit" lang="en">
+  <!-- le voile : le ciel de la page, repris sous l'en-tête et fondu vers le bas ; ce qui défile s'y efface -->
+  <div class="tete-voilage" id="tete-voilage" aria-hidden="true"></div>
+  <a class="tete-marque" href="#haut" aria-label="Auvent, top of page"><span class="logo" data-logo><svg viewBox="30 -690 3135 704"  role="img" aria-label="Auvent"><g transform="scale(1 -1)" fill="currentColor"><path transform="translate(0.0 0)" d="M390 0L382 91L382 310Q382 362 352 390Q322 418 265 418Q225 418 188.5 402Q152 386 119 350L58 413Q102 459 155.5 480.5Q209 502 272 502Q371 502 425.5 451.5Q480 401 480 310L480 0ZM231 -9Q176 -9 134 11Q92 31 69 66.5Q46 102 46 149Q46 190 63 219.5Q80 249 107 265Q132 281 164.5 287.5Q197 294 234 294L391 294L391 220L248 220Q228 220 206.5 216.5Q185 213 170 202Q158 193 151 179.5Q144 166 144 148Q144 113 171 92Q198 71 243 71Q281 71 312.5 88.5Q344 106 363 136.5Q382 167 382 206L417 160Q408 108 382 69.5Q356 31 317.5 11Q279 -9 231 -9Z"/><path transform="translate(516.0 0)" d="M237 -9Q182 -9 142.5 13.5Q103 36 82.5 78.5Q62 121 62 182L62 493L160 493L160 213Q160 169 171 138.5Q182 108 205.5 92.5Q229 77 265 77Q307 77 333.5 98Q360 119 373 160.5Q386 202 386 264L386 493L483 493L483 0L386 0L386 106L406 102Q384 47 339 19Q294 -9 237 -9Z"/><path transform="translate(1029.2 0)" d="M222.0 0.0L63.1 493.0L171.1 493.0L265.8 127.0L441.1 493.0L547.1 493.0L304.0 0.0Z"/><path transform="translate(1515.3 0)" d="M279.9 -9.0Q264.9 -9.0 251.0 -7.8Q237.0 -6.5 224.0 -4.0Q211.0 -1.5 199.0 2.3Q187.0 6.0 176.1 11.0Q165.2 16.0 155.3 22.0Q145.4 27.9 136.5 34.9Q127.6 41.8 119.8 49.7Q112.0 57.6 105.4 66.5Q98.7 75.4 93.1 84.9Q87.5 94.4 83.0 104.5Q78.4 114.6 75.0 125.4Q71.7 136.1 69.4 147.5Q67.2 158.9 66.0 170.5Q64.9 182.2 64.9 194.1Q64.8 206.1 66.0 218.3Q67.1 230.5 69.3 243.0Q71.6 255.5 74.9 267.8Q78.1 280.1 82.4 292.1Q86.7 304.2 91.9 316.0Q97.2 327.9 103.4 339.5Q109.7 351.1 116.8 362.1Q123.9 373.1 131.8 383.5Q139.8 393.9 148.5 403.6Q157.3 413.4 166.8 422.5Q176.4 431.6 186.7 439.8Q197.0 448.0 207.9 455.3Q218.9 462.5 230.6 468.8Q242.2 475.1 254.5 480.5Q266.8 485.9 279.7 489.9Q292.5 493.9 306.0 496.6Q319.4 499.3 333.3 500.7Q347.3 502.0 361.8 502.0Q376.3 502.0 389.4 500.8Q402.5 499.6 414.2 497.1Q426.0 494.7 436.3 491.0Q446.6 487.4 455.6 482.5Q464.6 477.6 472.4 471.8Q480.2 466.0 486.8 459.3Q493.4 452.5 498.8 444.8Q504.2 437.1 508.5 428.5Q512.8 419.9 516.2 410.7Q519.6 401.6 522.1 391.9Q524.6 382.2 526.3 372.0Q527.9 361.8 528.7 351.0Q529.4 340.3 529.4 329.2Q529.4 318.1 528.6 306.8Q527.8 295.4 526.3 283.7Q524.8 272.0 522.5 260.0Q522.2 258.8 521.9 257.0Q521.5 255.2 521.0 252.9Q520.5 250.6 519.9 247.7Q519.3 244.9 518.6 241.5Q517.8 238.1 517.0 234.8Q516.2 231.6 515.4 228.4Q514.5 225.2 513.6 222.1Q512.7 219.0 511.7 216.0L162.7 216.0Q160.7 199.5 161.5 184.9Q162.3 170.3 165.8 157.6Q169.2 144.9 175.3 134.2Q181.3 123.4 189.8 114.5Q198.3 105.6 208.6 99.0Q218.9 92.3 231.0 87.9Q243.1 83.4 256.9 81.2Q270.7 79.0 286.2 79.0Q296.7 79.0 306.7 79.8Q316.7 80.7 326.2 82.4Q335.7 84.1 344.7 86.6Q353.7 89.1 362.3 92.5Q370.8 95.9 379.1 100.2Q387.4 104.6 395.6 109.9Q403.7 115.2 411.7 121.5Q419.6 127.8 427.4 135.0L481.8 73.0Q474.0 65.8 466.3 59.2Q458.6 52.6 450.9 46.8Q443.2 40.9 435.4 35.7Q427.7 30.5 419.9 26.0Q412.2 21.5 404.3 17.6Q396.4 13.7 388.3 10.4Q380.3 7.1 372.1 4.3Q363.9 1.6 355.5 -0.5Q347.1 -2.6 338.2 -4.2Q329.3 -5.8 319.8 -6.9Q310.4 -7.9 300.4 -8.5Q290.4 -9.0 279.9 -9.0ZM426.4 265.0Q427.3 267.0 428.1 269.0Q428.9 271.0 429.6 273.0Q430.3 275.0 431.0 277.0Q431.6 279.0 432.1 281.0Q432.6 283.0 433.1 285.0Q433.6 287.0 434.1 289.0Q434.6 291.0 435.0 293.0Q435.5 295.0 435.9 297.0Q437.1 302.8 437.9 308.4Q438.6 314.1 438.9 319.8Q439.1 325.4 438.9 330.9Q438.7 336.5 438.0 342.0Q437.3 347.5 436.1 352.7Q434.8 357.9 433.1 362.9Q431.3 367.8 429.0 372.5Q426.7 377.1 423.8 381.5Q420.9 385.9 417.5 389.8Q414.1 393.8 410.1 397.3Q406.1 400.8 401.5 403.8Q396.9 406.9 391.7 409.5Q386.6 412.1 380.8 414.1Q375.0 416.1 368.5 417.4Q362.1 418.7 355.0 419.3Q347.9 420.0 340.1 420.0Q329.9 420.0 320.1 418.8Q310.3 417.7 300.9 415.4Q291.5 413.1 282.5 409.6Q273.6 406.1 265.1 401.5Q256.6 396.9 248.8 391.5Q240.9 386.2 233.8 380.1Q226.7 374.1 220.3 367.3Q213.8 360.5 208.1 353.0Q202.4 345.5 197.5 337.7Q192.6 329.9 188.5 321.8Q184.3 313.6 180.9 305.2Q177.6 296.8 175.0 288.0L463.0 288.0Z"/><path transform="translate(2017.8 0)" d="M68.0 0.0L190.9 493.0L289.9 493.0L246.1 386.0L223.9 380.0Q230.9 390.3 238.4 399.6Q246.0 408.9 254.0 417.4Q262.0 425.8 270.4 433.3Q278.9 440.9 287.8 447.5Q296.6 454.1 305.8 460.0Q315.0 465.8 324.4 470.9Q333.9 475.9 343.6 480.2Q353.2 484.5 363.2 488.0Q373.1 491.5 383.0 494.1Q392.9 496.8 402.8 498.5Q412.6 500.3 422.4 501.1Q432.2 502.0 442.0 502.0Q462.5 502.0 479.4 499.0Q496.4 496.1 509.8 490.1Q523.2 484.2 533.1 475.3Q543.1 466.4 549.7 454.5Q556.3 442.6 559.2 428.0Q562.0 413.4 561.3 396.1Q560.6 378.8 556.5 358.8Q552.4 338.8 545.2 316.0L490.0 0.0L392.0 0.0L436.4 280.0Q441.5 297.8 444.7 313.1Q447.9 328.5 449.1 341.5Q450.3 354.5 449.3 365.1Q448.2 375.8 444.9 384.0Q441.6 392.3 435.8 398.4Q430.1 404.6 421.8 408.8Q413.6 412.9 402.9 414.9Q392.2 417.0 378.9 417.0Q368.9 417.0 359.3 415.9Q349.7 414.8 340.6 412.5Q331.4 410.3 322.6 406.9Q313.8 403.5 305.5 399.0Q297.2 394.5 289.2 388.7Q281.2 382.9 273.5 375.8Q265.9 368.6 258.6 360.2Q251.4 351.8 244.6 342.0Q237.9 332.3 231.7 321.2Q225.6 310.1 220.1 297.8Q214.6 285.4 209.9 271.7Q205.2 258.0 201.4 243.0L167.0 0.0Z"/><path transform="translate(2532.9 0)" d="M239.9 -9.0Q230.9 -9.0 222.2 -8.1Q213.6 -7.3 205.3 -5.5Q197.0 -3.8 189.1 -1.1Q181.1 1.5 173.5 5.0Q166.0 8.5 159.3 13.1Q152.6 17.7 146.9 23.4Q141.2 29.1 136.5 35.8Q131.8 42.6 128.2 50.5Q124.5 58.4 122.3 67.4Q120.1 76.4 119.4 86.6Q118.7 96.8 119.5 108.2Q120.4 119.5 122.9 132.0L349.3 619.0L488.2 674.0L227.7 158.0Q225.3 147.8 224.1 138.7Q223.0 129.6 223.0 121.6Q223.1 113.7 224.3 106.9Q225.4 100.1 227.7 94.5Q229.9 88.9 233.8 84.7Q237.7 80.4 243.1 77.6Q248.6 74.8 255.5 73.4Q262.5 72.0 271.0 72.0Q273.5 72.0 276.3 72.2Q279.0 72.3 282.0 72.6Q285.0 72.9 288.2 73.4Q291.4 73.9 294.8 74.5Q298.3 75.1 301.9 75.8Q305.5 76.6 309.3 77.4Q313.1 78.2 317.1 79.1Q321.1 80.0 325.2 81.0L319.0 5.0Q314.0 3.3 309.0 1.7Q304.0 0.2 299.0 -1.1Q294.0 -2.4 289.0 -3.5Q284.0 -4.6 279.0 -5.5Q273.9 -6.4 269.0 -7.0Q264.0 -7.7 259.2 -8.1Q254.3 -8.6 249.4 -8.8Q244.6 -9.0 239.9 -9.0ZM128.5 417.0L170.2 493.0L479.2 493.0L437.5 417.0Z"/></g></svg></span></a>
   <nav class="tete-nav" aria-label="Page sections">
     <div class="tete-liens" data-verre="bord:12 flou:6">
       <a href="#traduction">How it works</a>
@@ -68,17 +69,16 @@
     <p class="heros-chapeau">Auvent watches the forecast for your job sites and proposes a new schedule before bad weather hits.</p>
     <figure class="heros-objet" id="objet">
       <div class="heros-instrument">
-        <img class="heros-image" src="images/pluviometre-sec.webp" srcset="images/pluviometre-sec-680.webp 680w, images/pluviometre-sec.webp 1360w" sizes="(max-width: 899px) 300px, 600px" fetchpriority="high" width="1360" height="2048" alt="A chrome and glass rain gauge that collects and measures rain.">
-        <div class="eau" id="eau" aria-hidden="true"><div class="eau-colonne"></div><img class="eau-menisque" src="images/menisque.png" alt="" width="384" height="62"></div>
+        <img class="heros-image" src="images/pluviometre-15.webp" srcset="images/pluviometre-15-680.webp 680w, images/pluviometre-15.webp 1360w" sizes="(max-width: 899px) 300px, 600px" fetchpriority="high" width="1360" height="2048" alt="A chrome and glass rain gauge that collects and measures rain.">
+        <canvas class="eau" id="eau" aria-hidden="true"></canvas>
       </div>
-      <svg class="cotes" id="cotes" aria-hidden="true"></svg>
     </figure>
     <div class="heros-entree">
       <label class="heros-entree-libelle" for="ville">Say your job site is in</label>
-      <span class="choix choix--grand" data-verre="bord:14"><select id="ville"></select><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span>
+      <span class="choix choix--grand" data-verre="bord:14"><select id="ville"><option value="grenoble">Grenoble</option><option value="lille">Lille</option><option value="limoges">Limoges</option><option value="marseille">Marseille</option><option value="nantes" selected>Nantes</option><option value="orleans">Orléans</option><option value="paris">Paris</option><option value="rennes">Rennes</option><option value="strasbourg">Strasbourg</option><option value="toulouse">Toulouse</option><hr><option value="bordeaux">Bordeaux</option><option value="brest">Brest</option><option value="caen">Caen</option><option value="clermont">Clermont-Ferrand</option><option value="dijon">Dijon</option><option value="lyon">Lyon</option><option value="metz">Metz</option><option value="montpellier">Montpellier</option><option value="nice">Nice</option><option value="reims">Reims</option><option value="rouen">Rouen</option><option value="tours">Tours</option></select><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span>
     </div>
-    <div class="heros-sortie" id="sortie">
-      <p class="heros-mesure"><b id="cote-mm">14&nbsp;mm (0.55&nbsp;in)</b><span class="sr" id="cote-quand"> of rain in Nantes on Wednesday.</span></p>
+    <div class="heros-sortie" id="sortie" style="--mm:15">
+      <p class="heros-mesure"><b id="cote-mm">15&nbsp;mm<span class="pouces"> (0.59&nbsp;in)</span></b> <span class="heros-quand" id="cote-quand">of rain on Wednesday</span><span class="sr" id="cote-ou"> in Nantes.</span></p>
       <p class="heros-verdict" aria-live="polite"><span id="verdict">Wednesday’s slab pour will have to wait until Thursday.</span></p>
     </div>
     <div class="heros-actions">
@@ -96,8 +96,8 @@
 
       <figure class="releve" id="releve">
         <div class="releve-carte">
-          <p class="releve-tete">Rain forecast for Wednesday in Nantes</p>
-          <p class="releve-legende" id="releve-legende" hidden><span class="releve-tirets" aria-hidden="true"></span>Limit for pouring</p>
+          <p class="releve-tete" id="releve-tete">Rain forecast for Wednesday in Nantes</p>
+          <p class="releve-legende" id="releve-legende"><span class="releve-trait" aria-hidden="true"></span><span id="releve-limite">Limit for pouring, 1&nbsp;mm/h</span></p>
           <div class="releve-graphe" id="releve-graphe" role="img" aria-label="Rain forecast for Wednesday in Nantes, 6 a.m. to 8 p.m. The pour is planned from 7 a.m. to 1 p.m. From 9 a.m. to 1 p.m., the rain is over the limit for pouring."></div>
         </div>
       </figure>
@@ -106,25 +106,25 @@
         <div class="tel" id="tel">
           <div class="tel-ecran av-nuit" id="tel-ecran">
             <div class="tel-ile" id="tel-ile" aria-hidden="true"></div>
-            <div class="tel-statut" aria-hidden="true"><span>6:02</span><span class="tel-icones"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke-width="1"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6"/><path d="M24 4.2v3.6a1.9 1.9 0 0 0 0-3.6z"/></svg></span></div>
+            <div class="tel-statut" aria-hidden="true"><span class="tel-icones"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke-width="1"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6"/><path d="M24 4.2v3.6a1.9 1.9 0 0 0 0-3.6z"/></svg></span></div>
             <p class="tel-date">Tuesday, October 13</p>
             <p class="tel-horloge" aria-hidden="true">6:02</p>
             <div class="tel-notifs" id="tel-notifs" aria-live="polite">
               <div class="notif-place" id="notif-place">
-              <div class="notif notif--neuve" id="notif" data-verre="bord:16 flou:5">
+              <div class="notif notif--neuve" id="notif" data-verre="bord:16 lentille:0">
                 <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">now</span></div>
-                <p class="notif-titre">Les Bateliers, Nantes</p>
-                <p class="notif-texte">No pour Wednesday: too much rain from 9&nbsp;a.m. on. We’ll put up the first-floor partitions instead and pour Thursday at 7&nbsp;a.m.</p>
+                <p class="notif-titre" id="notif-lieu">Les Bateliers, Nantes</p>
+                <p class="notif-texte" id="notif-texte">No pour Wednesday: too much rain from 9&nbsp;a.m. on. We’ll put up the first-floor partitions instead and pour Thursday at 7&nbsp;a.m.</p>
                 <div class="notif-actions">
                   <button type="button" class="notif-action" id="notif-ok">Got it</button>
                   <button type="button" class="notif-action" id="notif-pb">Report a problem</button>
                 </div>
               </div>
               </div>
-              <div class="notif notif--veille" data-verre="bord:16 flou:5">
+              <div class="notif notif--veille" data-verre="bord:16 lentille:0">
                 <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">Yesterday, 5&nbsp;p.m.</span></div>
-                <p class="notif-titre">Les Bateliers, Nantes</p>
-                <p class="notif-texte">Rain possible Wednesday morning. We’ll confirm the pour tomorrow at 6&nbsp;a.m.</p>
+                <p class="notif-titre" id="veille-lieu">Les Bateliers, Nantes</p>
+                <p class="notif-texte" id="veille-texte">Rain possible Wednesday morning. We’ll confirm the pour tomorrow at 6&nbsp;a.m.</p>
               </div>
             </div>
             <p class="tel-retour" id="tel-retour" role="status"></p>
@@ -136,9 +136,8 @@
   </section>
 
   <!-- 3 · Le planning : le produit, en quatre temps ; l'aube en haut de la section -->
-  <section class="planning av-jour" id="planning" aria-labelledby="t-plan" data-contexte="nuit" data-bascule="jour@--aube*0.5 nuit@-230">
+  <section class="planning av-jour" id="planning" aria-labelledby="t-plan" data-contexte="nuit">
     <div class="cadre plan">
-      <div class="guides" aria-hidden="true"><i style="grid-column:1"></i><i style="grid-column:5"></i><i class="fin" style="grid-column:12"></i></div>
       <div class="plan-texte">
         <h2 id="t-plan">Your schedule changes before the rain hits.</h2>
         <p class="plan-chapeau">On Wednesday, rain and wind will pass over five job sites in western France. Nothing moves without your approval.</p>
@@ -174,7 +173,11 @@
             <p class="app-emis fondu" id="app-emis">Saturday evening forecast</p>
           </div>
           <div class="app-defile"><div class="app-grille" id="app-grille"></div></div>
-          <div class="app-etat fondu" id="app-etat-vu" aria-hidden="true"></div>
+          <div class="app-pied">
+            <div class="app-etat fondu" id="app-etat-vu" aria-hidden="true"></div>
+            <button class="bouton bouton--plein app-valider" id="app-valider" type="button"><span class="bouton-texte"><span class="app-valider-o">See the proposal</span><span class="app-valider-a" aria-hidden="true">Approve the schedule</span><span class="app-valider-b" aria-hidden="true">Approved</span></span><span class="bouton-fleche" aria-hidden="true"><svg viewBox="0 0 16 16"><path class="av-fl" d="M3 8h10M9 4l4 4-4 4"/><path class="av-co" d="M3.2 8.4l3.2 3.2 6.4-7.2"/></svg></span></button>
+          </div>
+          <svg class="app-curseur" id="app-curseur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2.2 1.6v17.2l4.5-4.1 2.9 6.6 3.2-1.4-2.9-6.5h6.2z"/></svg>
           <p class="sr" id="app-etat" aria-live="polite"></p>
         </div>
         <p class="onglet-texte" id="onglet-texte"></p>
@@ -193,16 +196,17 @@
           <li>The first month is free, no credit card required.</li>
         </ul>
       </div>
-      <form class="essai" id="essai" data-verre="bord:20 flou:4" aria-labelledby="t-essai" novalidate>
+      <form class="essai" id="essai" data-verre="bord:20 lentille:0" aria-labelledby="t-essai" novalidate>
         <h3 class="essai-titre" id="t-essai">Try it on your next job.</h3>
         <div class="essai-champs">
           <div class="champ">
             <label class="champ-libelle" for="essai-ville">Job site city</label>
-            <span class="choix choix--champ"><select id="essai-ville" name="ville"></select><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span>
+            <span class="choix choix--champ"><select id="essai-ville" name="ville"><option value="grenoble">Grenoble</option><option value="lille">Lille</option><option value="limoges">Limoges</option><option value="marseille">Marseille</option><option value="nantes" selected>Nantes</option><option value="orleans">Orléans</option><option value="paris">Paris</option><option value="rennes">Rennes</option><option value="strasbourg">Strasbourg</option><option value="toulouse">Toulouse</option><hr><option value="bordeaux">Bordeaux</option><option value="brest">Brest</option><option value="caen">Caen</option><option value="clermont">Clermont-Ferrand</option><option value="dijon">Dijon</option><option value="lyon">Lyon</option><option value="metz">Metz</option><option value="montpellier">Montpellier</option><option value="nice">Nice</option><option value="reims">Reims</option><option value="rouen">Rouen</option><option value="tours">Tours</option></select><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span>
           </div>
           <div class="champ">
             <label class="champ-libelle" for="essai-mail">Email address</label>
-            <input class="saisie" id="essai-mail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="name@company.com" aria-describedby="essai-retour">
+            <input class="saisie" id="essai-mail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="name@company.com" aria-describedby="essai-erreur">
+            <p class="champ-erreur" id="essai-erreur" role="alert"></p>
           </div>
         </div>
         <button class="bouton bouton--plein essai-envoi" type="submit"><span class="bouton-texte">Try it for a month</span><span class="bouton-fleche" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
@@ -211,22 +215,26 @@
       <div class="questions" id="questions">
         <h2 class="questions-titre">Frequently asked questions</h2>
         <div class="faq" id="faq">
-          <details class="faq-item">
-            <summary><span>Who decides to stop work?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-            <p>You do. Auvent warns you, proposes a new schedule, and waits for your approval.</p>
-          </details>
-          <details class="faq-item">
-            <summary><span>Can I change the wind and rain limits?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-            <p>Yes. Auvent starts with standard industry limits, such as 45&nbsp;km/h (28&nbsp;mph) winds for a boom lift. You can adjust them task by task to suit your equipment.</p>
-          </details>
-          <details class="faq-item">
-            <summary><span>Where does the forecast come from?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-            <p>From Météo-France, the French national weather service. Auvent updates it for each job site several times a day.</p>
-          </details>
-          <details class="faq-item">
-            <summary><span>What about weather delay claims?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-            <p>Auvent keeps an hour-by-hour weather record for every day work stops. You attach it to your claim.</p>
-          </details>
+          <div class="faq-colonne">
+            <details class="faq-item">
+              <summary><span>Who decides to stop work?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>You do. Auvent warns you, proposes a new schedule, and waits for your approval.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span>Can I change the wind and rain limits?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>Yes. Auvent starts with standard industry limits, such as 45&nbsp;km/h (28&nbsp;mph) winds for a boom lift. You can adjust them task by task to suit your equipment.</p>
+            </details>
+          </div>
+          <div class="faq-colonne">
+            <details class="faq-item">
+              <summary><span>Where does the forecast come from?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>From Météo-France, the French national weather service. Auvent updates it for each job site several times a day.</p>
+            </details>
+            <details class="faq-item">
+              <summary><span>What about weather delay claims?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>Auvent keeps an hour-by-hour weather record for every day work stops. You attach it to your claim.</p>
+            </details>
+          </div>
         </div>
       </div>
     </div>
@@ -271,15 +279,15 @@
   <div class="pied-mot" aria-hidden="true"><span class="logo logo--geant" data-logo></span></div>
 </footer>
 
-<script src="lib/carte.js"></script>
-<script src="lib/scenario.js"></script>
-<script src="lib/ville.js"></script>
-<script src="lib/verre.js"></script>
-<script src="marque/mot-ciel-data.js"></script>
-<script src="marque/logo-ciel.js"></script>
-<script src="marque/vent-pied.js"></script>
-<script src="landing/dessins.js"></script>
-<script src="landing/planning.js"></script>
-<script src="landing/landing.js"></script>
+<script src="lib/carte.js?v=26"></script>
+<script src="lib/scenario.js?v=26"></script>
+<script src="lib/ville.js?v=26"></script>
+<script src="lib/verre.js?v=26"></script>
+<script src="marque/mot-ciel-data.js?v=26"></script>
+<script src="marque/logo-ciel.js?v=26"></script>
+<script src="marque/vent-pied.js?v=26"></script>
+<script src="landing/eau.js?v=26"></script>
+<script src="landing/planning.js?v=26"></script>
+<script src="landing/landing.js?v=26"></script>
 </body>
 </html>

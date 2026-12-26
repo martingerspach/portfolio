@@ -91,7 +91,7 @@ window.PROJECTS = [
     /* the studio's site itself, as it is online (same origin as the portfolio once published): never an old copy */
     site: 'https://martingerspach.github.io/topiary/',
     reveal: 'lift',          // the reel shows the brand, not the page: it lifts away instead of dissolving
-    film: { tab: 'Motion design', title: 'Méthode, launch film', src: 'media/methode/methode-1600.mp4', poster: 'media/methode/poster.webp' },
+    film: { tab: 'Motion design', title: 'Méthode, launch film', src: 'media/methode/methode-1920.mp4', poster: 'media/methode/poster.webp' },
   },
   {
     id: 'aleau',

@@ -199,7 +199,7 @@ window.FR = {
       kind: 'Marque et site du studio', tag: 'Mon studio de production',
       short: 'Mon studio de production : sa marque, son site et un film de lancement en motion design.',
       role: 'Fondateur. Marque, design, code, film', scope: ['Identité', 'Site', 'Motion design'],
-      film: { tab: 'Motion design', title: 'Méthode, le film de lancement', src: 'media/methode/methode-1600.mp4', poster: 'media/methode/poster.webp' },
+      film: { tab: 'Motion design', title: 'Méthode, le film de lancement', src: 'media/methode/methode-1920.mp4', poster: 'media/methode/poster.webp' },
     },
     aleau: {
       kind: 'Site d’entreprise', nature: 'en ligne', tag: 'Entreprise réelle, en ligne sur groupealeau.fr',
@@ -287,7 +287,7 @@ window.FR = {
     'anim-topiary-hero': { title: 'Topiary, haut de page', note: 'Le nom du studio, en lettres noires qui prennent du relief à l’ouverture de la page. Rendu en WebGL2.' },
     'mj-09-grille-suisse-foret': { title: 'Grille suisse, forêt tropicale', note: 'Une grille à la Müller-Brockmann découpe une photo de forêt tropicale en cercles et en bandes, avec une surimpression en rouge vif et noir. {mj}' },
     'anim-relais-pied': { title: 'Relais, pied de page', note: 'Le nom en points de trame, avec une seule touche vert citron. Relais répond au téléphone pendant que vous êtes sur un chantier. Landing page d’un produit IA fictif, l’une des douze conçues en parallèle chez Topiary.' },
-    'methode-methode-1600': { title: 'Méthode, le film de lancement', note: 'La méthode de Topiary en trente secondes : d’un brief tapé la nuit à un site en ligne. Tout est calculé en code, image par image.' },
+    'methode-methode-1600': { title: 'Méthode, le film de lancement', note: 'La méthode de Topiary en trente secondes, en anglais : d’un brief tapé la nuit à un site en ligne. Tout est calculé en code, image par image.' },
     'photo-C07-casque-terre-battue': { title: 'Terre battue', note: 'Le personnage de Topiary, casque blanc et ordinateur portable, sur un court en terre battue. Image IA d’une série Higgsfield Soul, réalisée avec un modèle entraîné sur mes propres photos.' },
     'brayer-hero': { title: 'Brayer, identité de marque', note: 'Un logiciel de prépresse fictif. Le symbole réunit trois points de trame, dont deux se rejoignent comme les points d’encre à l’impression ; la scène imprime ce symbole en deux tons directs, tramés dans un shader. Symbole, logotype et scène sont entièrement rendus en code.' },
     'aleau-couleurs': { title: 'Aleau, couleurs', note: 'Huit couleurs avec leur nom, leurs valeurs et, sauf pour les verts, leur rapport de contraste, puis la version du logo pour chaque fond. Le vert est réservé à la pousse de l’emblème.', alt: 'Huit nuances avec leur nom et leurs valeurs, au-dessus du logo Aleau posé sur huit fonds, du blanc et du crème au bleu canard, au bleu nuit et au noir.' },

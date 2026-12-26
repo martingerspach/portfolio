@@ -410,13 +410,13 @@ window.CONTENT = {
    "id": "methode-methode-1600",
    "src": "media/methode/poster.webp",
    "small": "media/methode/poster.webp",
-   "video": "media/methode/methode-1600.mp4",
+   "video": "media/methode/methode-1920.mp4",
    "loop": false,
-   "w": 1600,
-   "h": 900,
+   "w": 1920,
+   "h": 1080,
    "kind": "motion",
    "title": "Méthode, launch film",
-   "note": "Topiary’s way of working in thirty seconds, in French: from a brief typed at night to a live site. Every frame is computed in code.",
+   "note": "Topiary’s way of working in thirty seconds: from a brief typed at night to a live site. Every frame is computed in code.",
    "project": "topiary"
   },
   {

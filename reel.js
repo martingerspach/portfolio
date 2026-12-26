@@ -29,12 +29,27 @@
   uniform float uDepth, uZoom;
   uniform float uMorphFrame, uMorphK;
   uniform vec4 uMorphRect;          // x, y, w, h (CSS px)
+  uniform float uRibbon;            // how far the strip on both sides follows the flat frame, in frames (0: it does not)
+  uniform vec2 uSpan;               // the piece of strip there is, in absolute frames (the opening unwinds it)
   out vec2 vUV;
   out float vV, vFacing;
   flat out float vFrame;
   flat out float vMorph;
+  out float vLift;
+  uniform float uLight;             // the print catches the light as it bends (the opening's throw; 0 on the page)
+  uniform vec2 uShift;              // CSS px: the shadow is the strip drawn again, beside itself
+  out vec3 vN;
+  // a point of the strip near this one, on the screen and in depth, wherever it is between flat and wound
+  vec3 near_(float u, float v, float along) {
+    float th = u * ${(TAU / TURN).toFixed(8)}, sn = sin(th), cs = cos(th), h = 0.5 * uW * v;
+    float x = uR * sn + h * uK * cs / uLen, y = uK * th - h * uR / uLen, z = uR * cs - h * uK * sn / uLen;
+    float cl = cos(${LOOK.toFixed(4)}), sl = sin(${LOOK.toFixed(4)}), yt = y * cl - z * sl, zt = y * sl + z * cl, k = ${FOV.toFixed(1)} / (${FOV.toFixed(1)} - zt);
+    float e = uMorphK * (1.0 - smoothstep(0.0, max(uRibbon, 1e-3), max(-along, along - 1.0)));
+    return mix(vec3(uCenter + vec2(x, yt) * k * uZoom, zt * k), vec3(uMorphRect.xy + vec2(along, (1.0 - v) * 0.5) * uMorphRect.zw, uR * ${FOV.toFixed(1)} / (${FOV.toFixed(1)} - uR)), e);
+  }
   void main() {
     float slot = aPos.x, s = aPos.y, v = aPos.z;
+    s = clamp(uBase + slot + s, uSpan.x, uSpan.y) - uBase - slot;   // beyond the cut, the mesh folds onto it: nothing is drawn
     float u = slot + s - uFrac - 0.5;
     float th = u * ${(TAU / TURN).toFixed(8)};
     float sn = sin(th), cs = cos(th);
@@ -53,13 +68,21 @@
     float frame = uBase + slot;
     float isMorph = step(abs(frame - uMorphFrame), 0.5);
     vMorph = isMorph;
-    if (isMorph > 0.5 && uMorphK > 0.0) {
-      vec2 flat_ = uMorphRect.xy + vec2(s, (1.0 - v) * 0.5) * uMorphRect.zw;
-      float e = uMorphK;
+    // the strip is one ribbon: beside the flat frame it starts in the same plane, then winds back onto the coil
+    float along = frame - uMorphFrame + s;
+    float e = uMorphK * max(isMorph, uRibbon > 0.0 ? 1.0 - smoothstep(0.0, uRibbon, max(-along, along - 1.0)) : 0.0);
+    vLift = smoothstep(0.0, 0.28, e);
+    if (e > 0.0) {
+      vec2 flat_ = uMorphRect.xy + vec2(along, (1.0 - v) * 0.5) * uMorphRect.zw;
       scr = mix(scr, flat_, e);
       w = mix(w, 1.0, e);
       depth = mix(depth, -0.99, smoothstep(0.0, 0.15, e));
     }
+    // carried by its ribbon, the strip is one surface between flat and wound: each point at its own distance
+    if (uRibbon > 0.0) depth = clamp(-near_(u, v, along).z / (3.0 * uDepth), -0.98, 0.98);
+    vN = vec3(0.0, 0.0, 1.0);
+    if (uLight > 0.0) vN = cross(near_(u, v + 0.05, along) - near_(u, v - 0.05, along), near_(u + 0.02, v, along + 0.02) - near_(u - 0.02, v, along - 0.02));
+    scr += uShift;
     vUV = vec2(s, (1.0 - v) * 0.5);
     vV = v;
     vFacing = cs;
@@ -87,7 +110,14 @@
   in vec2 vUV;
   in float vV, vFacing;
   flat in float vFrame;
+  uniform float uRibbon;
   flat in float vMorph;
+  in float vLift;                   // 1: flat, free of the coil's fades
+  in vec3 vN;
+  uniform float uLight, uShade;     // uShade 1: this pass is the strip's shadow on the page
+  uniform vec2 uSpan;               // no print beyond the cut
+  uniform vec2 uSoft;               // frames: how gently the strip begins and ends while it runs out (0: a clean cut)
+  float ends() { float s = vFrame + vUV.x; return (uSoft.x > 0.0 ? smoothstep(0.0, uSoft.x, s - uSpan.x) : 1.0) * (uSoft.y > 0.0 ? smoothstep(0.0, uSoft.y, uSpan.y - s) : 1.0); }
   out vec4 o;
 
   float smoother(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
@@ -101,19 +131,25 @@
     vec2 uv = vec2(back ? 1.0 - ls : ls, t);
     vec3 c = mix(uTile, textureGrad(uTex, vec3(uv, layer), gx, gy).rgb, uReady[int(layer + 0.5)]);
     if (uLiveK > 0.0 && abs(layer - uLiveLayer) < 0.5) c = mix(c, textureGrad(uLive, uv, gx, gy).rgb, uLiveK);
-    float gut = 1.0 - smoothstep(0.0, fu, min(ls, 1.0 - ls));   // the frame line, like the gutter of a contact sheet
+    float gut = (1.0 - smoothstep(0.0, fu, min(ls, 1.0 - ls))) * (1.0 - smoothstep(0.0, 0.2, uMorphK * vMorph));   // the frame line, like the gutter of a contact sheet
     return mix(c, uBg, gut * 0.55);
   }
 
   void main() {
-    bool back = !gl_FrontFacing && vMorph < 0.5;
+    if (uShade > 0.0) {
+      vec2 q = vec2(gl_FragCoord.x, uView.y * uDpr - gl_FragCoord.y) / uDpr;
+      float on = (1.0 - smoother(0.66, 1.02, abs(q.x - uCenter.x) / max(uR, 1.0))) * smoother(uFade.x, uFade.y, q.y) * (1.0 - smoother(uFade.z, uFade.w, q.y));
+      o = vec4(mix(on * (vFacing < 0.0 ? 0.35 : 1.0), 1.0, vLift) * ends());
+      return;
+    }
+    bool back = !gl_FrontFacing && (vMorph < 0.5 || uRibbon > 0.0);   // carried by its ribbon, the flat frame has a back too
     vec2 gx = dFdx(vUV), gy = dFdy(vUV);
     float fu = max(fwidth(vUV.x), 1e-4);
     vec3 c;
-    if (vMorph > 0.5) {
+    if (vMorph > 0.5 && (uRibbon <= 0.0 || uTaps <= 1)) {
       // the leaving frame: cropped like a cover image toward the shape of the page it opens
       float layer = mod(vFrame, uN);
-      vec2 uv = uCrop.xy + vUV * uCrop.zw;
+      vec2 uv = uCrop.xy + vec2(back ? 1.0 - vUV.x : vUV.x, vUV.y) * uCrop.zw;
       c = mix(uTile, textureGrad(uTex, vec3(uv, layer), gx * uCrop.zw, gy * uCrop.zw).rgb, uReady[int(layer + 0.5)]);
       if (uLiveK > 0.0 && abs(layer - uLiveLayer) < 0.5) c = mix(c, textureGrad(uLive, uv, gx * uCrop.zw, gy * uCrop.zw).rgb, uLiveK);
       float gut = 1.0 - smoothstep(0.0, fu, min(vUV.x, 1.0 - vUV.x));
@@ -129,7 +165,7 @@
         if (i >= uTaps) break;
         float x = clamp((float(i) + 0.5) / n * 2.0 - 1.0 + j * 2.0, -1.0, 1.0);
         float wt = 0.5 + 0.5 * cos(3.14159265 * x);
-        c += strip(vUV.x + x * 0.5 * uBlur, vUV.y, back, gx, gy, fu) * wt;
+        c += strip(clamp(vUV.x + x * 0.5 * uBlur, uSpan.x - vFrame + 1e-3, uSpan.y - vFrame - 1e-3), vUV.y, back, gx, gy, fu) * wt;
         sum += wt;
       }
       c /= max(sum, 1e-4);
@@ -141,19 +177,26 @@
       // own colour (a multiply), where a plain mix turned the dark covers into cold grey slabs
       c = mix(uBg * mix(vec3(1.0), 0.42 + 0.58 * c, 0.62), mix(uBg, c, 0.26), uDark);
     }
+    // a glossy print: the light turns with the bend, and a soft band of it stands still while the strip runs through.
+    // Measured against the strip laid flat, which shows its colours exactly
+    if (uLight > 0.0) {
+      vec3 n = normalize(vN);
+      if (n.z < 0.0) n = -n;
+      float d = (0.5 + 0.5 * dot(n, vec3(-0.5007, -0.2003, 0.8421))) / 0.92105, sp = pow(max(dot(n, vec3(-0.2611, -0.1044, 0.9597)), 0.0), 60.0) - 0.0847;
+      c = c * mix(1.0, d * d, uLight * (back ? 0.5 : 0.9)) + uLight * (back ? 0.05 : 0.20) * max(sp, 0.0) * (0.45 + 0.55 * c);
+    }
     // hairlines on both edges, so the flow of the strip stays readable where turns cross
     float fv = max(fwidth(vV), 1e-4);
     float edge = 1.0 - smoothstep(0.0, 1.25 * fv, 1.0 - abs(vV));
     float face = abs(vFacing);
-    c = mix(c, uInk, edge * 0.26 * face * step(0.14, face) * (1.0 - vMorph));
+    c = mix(c, uInk, edge * 0.26 * face * step(0.14, face) * (1.0 - vLift));
 
     // fades, per pixel: the flanks of the coil dissolve into the page, and so do its top and bottom
     vec2 p = vec2(gl_FragCoord.x, uView.y * uDpr - gl_FragCoord.y) / uDpr;
-    float lift = vMorph * smoothstep(0.0, 0.28, uMorphK);   // the leaving frame sheds its fades early
     float hx = abs(p.x - uCenter.x) / max(uR, 1.0);
     float side = 1.0 - smoother(0.74, 1.02, hx);
     float vert = smoother(uFade.x, uFade.y, p.y) * (1.0 - smoother(uFade.z, uFade.w, p.y));
-    float a = mix(side * vert, 1.0, lift) * mix(uOthers, 1.0, vMorph);
+    float a = mix(side * vert, 1.0, vLift) * mix(uOthers, 1.0, vMorph) * ends();
     a = clamp(a + (hash(gl_FragCoord.yx + 7.0) - 0.5) / 255.0, 0.0, 1.0);   // dither: no banding in the long fades
     o = vec4(c * a, a);
   }`;
@@ -188,8 +231,12 @@
       this.mips = false;
       this.dirty = true;
       this.theme = { bg: [0.957, 0.949, 0.937], ink: [0.12, 0.125, 0.118], tile: [0.9, 0.89, 0.875], dark: 0 };
-      this.morph = { frame: -1e6, k: 0, rect: [0, 0, 1, 1], others: 1, crop: [0, 0, 1, 1] };
+      this.morph = { frame: -1e6, k: 0, rect: [0, 0, 1, 1], others: 1, crop: [0, 0, 1, 1], ribbon: 0 };
+      this.span = [-1e6, 1e6];  // the strip is whole; the opening lets it out from one cover (absolute frames)
+      this.soft = [0, 0];       // and its two ends fade over this much of it, in frames
       this.blur = 0;            // motion blur length, in frames
+      this.light = 0;           // how much the print catches the light, 0..1 (the opening's throw)
+      this.lift = 0;            // how far the strip is off the page, 0..1: its shadow (the opening's throw)
       this.zoom = 1;            // the camera pulls back a little while the reel runs fast
       this.gateDevice = 600;
       this.L = null;
@@ -226,6 +273,7 @@
         this.u[name] = gl.getUniformLocation(pr, info.name);
       }
       this.buildMesh();
+      this.sh = null;
     }
 
     buildMesh() {
@@ -455,6 +503,68 @@
       return [this.project(u0, 1), this.project(u0 + 1, 1), this.project(u0 + 1, -1), this.project(u0, -1)];
     }
 
+    /* The strip's shadow on the page, laid under what is drawn: its silhouette, small, blurred twice, wider as the strip
+       rises. Made the first time it is asked for (the opening does, while its caret waits). */
+    shadow(dark) {
+      const gl = this.gl, u = this.u, h = this.lift, { vw, vh } = this.L, w4 = Math.ceil(vw / 4), h4 = Math.ceil(vh / 4);
+      if (!this.sh) {
+        const VQ = `#version 300 es
+          out vec2 vP; void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); vP = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+        const make = (fs) => {
+          const q = gl.createProgram();
+          gl.attachShader(q, compile(gl, gl.VERTEX_SHADER, VQ)); gl.attachShader(q, compile(gl, gl.FRAGMENT_SHADER, fs)); gl.linkProgram(q);
+          return { q, k: gl.getUniformLocation(q, 'uK') };
+        };
+        this.sh = { w: 0, h: 0, empty: gl.createVertexArray(), t: [gl.createTexture(), gl.createTexture()], f: [gl.createFramebuffer(), gl.createFramebuffer()],
+          blur: make(`#version 300 es
+          precision highp float; uniform sampler2D uM; uniform vec2 uK; in vec2 vP; out vec4 o;
+          void main() { float a = 0.0, w = 0.0; for (int i = -6; i <= 6; i++) { float g = exp(-float(i * i) / 14.0); a += texture(uM, vP + float(i) * uK).r * g; w += g; } o = vec4(a / w); }`),
+          lay: make(`#version 300 es
+          precision highp float; uniform sampler2D uM; uniform vec2 uK; in vec2 vP; out vec4 o;
+          float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+          void main() { float a = texture(uM, vP).r * uK.x; o = vec4(0.0, 0.0, 0.0, a <= 0.0 ? 0.0 : clamp(a + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0, 1.0)); }`) };
+      }
+      const S = this.sh, step = (5 + 17 * h) / 15;
+      gl.activeTexture(gl.TEXTURE0);
+      if (S.w !== w4 || S.h !== h4) {
+        S.w = w4; S.h = h4;
+        S.t.forEach((t, i) => {
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w4, h4, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+          [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+          gl.bindFramebuffer(gl.FRAMEBUFFER, S.f[i]);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        });
+      }
+      gl.disable(gl.DEPTH_TEST);
+      gl.viewport(0, 0, w4, h4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, S.f[0]);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendEquation(gl.MAX);              // where the strip crosses itself, its shadow is one
+      gl.uniform1f(u.uLight, 0); gl.uniform1f(u.uShade, 1);
+      gl.uniform1f(u.uDpr, w4 / vw);
+      gl.uniform2f(u.uShift, 8 * h, 26 * h);
+      gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
+      gl.bindVertexArray(S.empty);
+      gl.useProgram(S.blur.q);
+      for (let i = 0; i < 4; i++) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, S.f[1 - i % 2]);
+        gl.bindTexture(gl.TEXTURE_2D, S.t[i % 2]);
+        gl.uniform2f(S.blur.k, i % 2 ? 0 : step / w4, i % 2 ? step / h4 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.useProgram(S.lay.q);
+      gl.bindTexture(gl.TEXTURE_2D, S.t[0]);
+      gl.uniform2f(S.lay.k, dark * h, 0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+    }
+
     render(pos) {
       const gl = this.gl;
       if (!this.L || this.lost) return;
@@ -491,11 +601,17 @@
       gl.uniform4f(u.uMorphRect, m.rect[0], m.rect[1], m.rect[2], m.rect[3]);
       gl.uniform4f(u.uCrop, m.crop[0], m.crop[1], m.crop[2], m.crop[3]);
       gl.uniform1f(u.uOthers, m.others);
+      gl.uniform1f(u.uRibbon, m.ribbon || 0);
+      gl.uniform2f(u.uSpan, this.span[0], this.span[1]);
+      gl.uniform2f(u.uSoft, this.soft[0], this.soft[1]);
       // blur taps: about one every 1.6 device pixels of smear in the gate, so high-contrast edges stay clean
       const smear = this.blur * this.gateDevice;
       const taps = this.blur > 0.0015 ? Math.min(33, Math.max(3, Math.ceil(smear / 1.6) | 1)) : 1;
       gl.uniform1f(u.uBlur, taps > 1 ? this.blur : 0);
       gl.uniform1i(u.uTaps, taps);
+      gl.uniform1f(u.uLight, this.light);
+      gl.uniform1f(u.uShade, 0);
+      gl.uniform2f(u.uShift, 0, 0);
       const t = this.theme;
       gl.uniform3f(u.uBg, t.bg[0], t.bg[1], t.bg[2]);
       gl.uniform3f(u.uInk, t.ink[0], t.ink[1], t.ink[2]);
@@ -514,6 +630,7 @@
       gl.activeTexture(gl.TEXTURE0);
       gl.bindVertexArray(this.vao);
       gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+      if (this.lift > 0.002) this.shadow(t.dark ? 0.5 : 0.24);
       gl.bindVertexArray(null);
       this.dirty = this.queue.length > 0;
     }

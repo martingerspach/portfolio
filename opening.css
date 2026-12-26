@@ -1,112 +1,71 @@
-/* The opening « L’équipe ». Generated at first from opening-pistes/kit.css and p-equipe.css; edited directly since
-   2026-12-04 (the piste and its build are not in the repository). */
-/* the opening's layer: above the page and its chrome, under the skip link */
-.op-layer { position: fixed; inset: 0; z-index: 85; overflow: hidden; }
-.op-layer:focus { outline: none; }
-
-/* « L’équipe » (piste E): Martin and four agents finish the Work page live, as in a multiplayer design file.
-   Two parts: the page « en chantier » (html.op-equipe-wip, removed at the end, nothing left behind) and the session
-   layer (.op-equipe: cursors, selections, the fill field, the review note, the presence line). */
+/* The opening, « Le relais » (opening.js): the header seen from close, one marker, the cover's frame, the button's coral. */
 
 /* ---------- Before the first paint ---------- */
-/* the head's script sets html.op-boot when the opening will play: the static name is hidden until the opening
-   empties it (otherwise it shows for 0.2 to 0.5 s, vanishes, then gets typed) */
-html.op-boot .chrome .brand > * { visibility: hidden; }
+/* the head's script sets html.op-boot when the opening will play: the sheet is blank until the opening has it */
+html.op-boot .chrome, html.op-boot #main, html.op-boot #reel { visibility: hidden; }
 
-/* ---------- The page, unfinished ---------- */
-/* the button has no fill yet: --op-equipe-fill (0..1, set on the button) mixes it in; at 1 it is the page's own */
-html.op-equipe-wip .w-cta .btn--accent {
-  transition: none;
-  background: color-mix(in oklab, var(--accent) calc(var(--op-equipe-fill, 0) * 100%), transparent);
-  color: color-mix(in oklab, var(--on-accent) calc(var(--op-equipe-fill, 0) * 100%), var(--ink));
-  border-color: color-mix(in oklab, var(--line) calc((1 - var(--op-equipe-fill, 0)) * 100%), transparent);
-}
-/* the reel's texts come with the strip: hidden here, then given the strip's own opacity inline (opening.js sets it on
-   these few blocks, and one transform on the list: a variable on #stage restyled the whole page at every frame).
-   The phone's « View » button is one of them: its empty outline does not wait alone */
-html.op-equipe-wip .w-list,
-html.op-equipe-wip .w-say,
-html.op-equipe-wip .w-pause,
-html.op-equipe-wip .w-meta dd,
-html.op-equipe-wip .w-count__num,
-html.op-equipe-wip .w-count__tot,
-html.op-equipe-wip .w-open { opacity: 0; }
-html.op-equipe-wip .w-list { will-change: transform, opacity; }
+/* ---------- The page while it is built ---------- */
+html.op-wip .chrome { transform-origin: 0 0; }
+/* the button waits for its coral: the finished one is laid over it (.op-coral) */
+html.op-wip .w-cta .btn--accent { transition: none; }
+html.op-wip:not(.op-full) .w-cta .btn--accent:not(.op-coral) { background: transparent; color: var(--ink); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
 
-/* ---------- The session layer ---------- */
-/* --op-s: the scale of the cursors and of their names, 1 at 1440 px and up to 1.25 on a wide screen (opening.js) */
-.op-equipe { pointer-events: auto; cursor: default; --op-s: 1; --op-d: calc(26px * var(--op-s)); }
-.op-equipe * { box-sizing: border-box; }
-.op-equipe__sel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.op-equipe__sel polygon { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-.op-equipe__sel rect { fill: var(--bg); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* the rule under « View the project », drawn plain while its text opens: its two gradients, cut by a window, stopped a
+   browser that had just started for a quarter of a second (the graphics card compiled their program) */
+html.op-wip .w-go { background: none; box-shadow: inset 0 -1px 0 var(--line); }
 
-/* a cursor: the tip of the dart at the element's origin, its name hanging from it by a square corner */
-.op-equipe__cur { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; opacity: 0; }
-.op-equipe__dart {
-  position: absolute; left: calc(var(--op-d) / -11); top: calc(var(--op-d) / -11); width: var(--op-d); height: var(--op-d);
-  overflow: visible; transform-origin: calc(var(--op-d) / 11) calc(var(--op-d) / 11);
-}
-.op-equipe__dart path { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; stroke-linejoin: round; paint-order: stroke; }
-.op-equipe__tag {
-  position: absolute; left: calc(15px * var(--op-s)); top: calc(20px * var(--op-s));
-  display: block; padding: .38em .56em .44em; border-radius: 0 6px 6px 6px;
-  background: var(--ink); color: var(--bg);
-  box-shadow: 0 0 0 1px var(--bg);   /* a keyline in the page's colour: the name stays cut out on a dark cover */
-  font: 500 calc(17px * var(--op-s))/1 var(--f-sans); letter-spacing: -0.005em; white-space: nowrap;
-}
-/* Motion works on the cover, which is dark in both themes: in the light theme its dart is the page's colour with
-   an ink keyline (ink on the dark cover showed its keyline only) */
-html[data-theme="light"] .op-equipe__cur.is-motion .op-equipe__dart path { fill: var(--bg); stroke: var(--ink); }
-/* Colour works on the button: its name hangs up and to the left of the dart, clear of the label it fills */
-.op-equipe__cur.is-colour .op-equipe__tag {
-  left: auto; top: auto; right: calc(6px * var(--op-s)); bottom: calc(6px * var(--op-s)); border-radius: 6px 6px 0 6px;
-}
-.op-equipe__cur.is-martin .op-equipe__tag { background: var(--accent); color: var(--on-accent); }
-/* the visitor: the system pointer keeps its own arrow, the name hangs where the portfolio's tag does */
-.op-equipe__cur.is-you .op-equipe__tag { left: 18px; top: 20px; background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-/* phone: no pointer, the name sits on the corner of the selection (above it, or below when there is no room) */
-.op-equipe__flag { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; will-change: transform; }
-.op-equipe__flag .op-equipe__tag { position: static; padding: 6px 9px 7px; border-radius: 6px 6px 6px 0; font-size: 15px; }
-.op-equipe__flag.is-below .op-equipe__tag { border-radius: 0 6px 6px 6px; }
-.op-equipe__flag.is-martin .op-equipe__tag { background: var(--accent); color: var(--on-accent); }
-.op-equipe__flag.is-you { transition: opacity .2s linear; }
-.op-equipe__flag.is-you .op-equipe__tag { border-radius: 6px; background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* ---------- The layer ---------- */
+.op-layer { position: fixed; inset: 0; z-index: 85; overflow: hidden; cursor: default; --op-s: 1; }
+.op-layer:focus { outline: none; }
+.op-layer * { box-sizing: border-box; }
 
-/* the text caret, while an agent types */
-.op-equipe__caret { position: absolute; left: 0; top: 0; width: 2px; background: var(--ink); opacity: 0; pointer-events: none; }
+/* the marker: one point (a caret's foot, then an arrow's tip) at the element's origin, its name hanging from it */
+.op-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.op-caret { position: absolute; left: 0; bottom: 0; background: var(--ink); }
+.op-arrow {
+  --d: calc(26px * var(--op-s));
+  position: absolute; left: calc(var(--d) / -11); top: calc(var(--d) / -11); width: var(--d); height: var(--d);
+  overflow: visible; transform: scale(0); transform-origin: calc(var(--d) / 11) calc(var(--d) / 11);
+}
+/* a keyline in the page's colour: the arrow and the plate stay cut out on a dark cover */
+.op-arrow path { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; stroke-linejoin: round; paint-order: stroke; }
+.op-tag {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; height: calc(33px * var(--op-s)); overflow: hidden;
+  border-radius: 0 calc(6px * var(--op-s)) calc(6px * var(--op-s)) calc(6px * var(--op-s));
+  font: 500 calc(17px * var(--op-s))/calc(32px * var(--op-s)) var(--f-sans); letter-spacing: -0.005em; white-space: nowrap;
+}
+.op-tag i { position: absolute; inset: 0; border-radius: inherit; }
+.op-tag__ink { background: var(--ink); }
+.op-tag__paint { clip-path: circle(0 at 0 0); }
+.op-tag__paint.is-martin { background: var(--accent); }
+.op-tag__paint.is-you { background: var(--bg); box-shadow: inset 0 0 0 2px var(--ink); }
+.op-tag span { position: absolute; left: 0; top: 0; padding: 0 calc(10px * var(--op-s)); color: var(--bg); }
+.op-tag span.is-martin { color: var(--on-accent); }
+.op-tag span.is-you { color: var(--ink); }
 
-/* Colour's fill field and Review's note: one quiet block, the size of the button it speaks about */
-.op-equipe__box {
-  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px;
-  height: 46px; padding: 0 14px; border-radius: 8px;
-  background: var(--bg); box-shadow: inset 0 0 0 1px var(--line);
-  font: 400 15px/1 var(--f-sans); color: var(--ink); white-space: nowrap;
-  opacity: 0; pointer-events: none; will-change: transform, opacity;
-}
-.op-equipe__box span { color: var(--ink-2); }
-.op-equipe__box b { font-weight: 500; font-variant-numeric: tabular-nums; position: relative; }
-.op-equipe__box b.is-empty { color: var(--ink-2); font-weight: 400; }
-.op-equipe__box em {
-  font-style: normal; font-weight: 500; color: var(--ink); padding-bottom: 3px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / calc(var(--op-equipe-u, 0) * 100%) 1.5px no-repeat,
-              linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
-}
+/* the cover's frame while it is drawn */
+.op-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
+.op-frame polygon { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: miter; }
+.op-frame rect { fill: var(--bg); stroke: var(--ink); stroke-width: 1.25; }
 
-/* the presence line, where the reel's hint will be */
-.op-equipe__line {
-  position: absolute; left: 0; top: 0; margin: 0;
-  font: 400 18px/1.4 var(--f-sans); color: var(--ink); width: max-content; text-align: center; text-wrap: balance;
-  opacity: 0; pointer-events: none;
+/* the line under the reel: it says who is at work, then turns into the hint */
+.op-line {
+  position: absolute; left: 0; top: 0; margin: 0; overflow: hidden; width: max-content; max-width: calc(100vw - 32px);
+  font: 400 17px/1.5 var(--f-sans); color: var(--ink-2); text-align: center; text-wrap: balance; pointer-events: none;
 }
-@media (max-width: 767px) { .op-equipe__line { font-size: 16px; } }
+.op-line span { display: block; transform: translateY(110%); }
+
+/* the sheet over the later moments while the graphics card draws them once (opening.js, warming) */
+.op-sheet { position: absolute; inset: 0; background: var(--bg); opacity: .997; pointer-events: none; }
+
+.op-coral { position: absolute; margin: 0; pointer-events: none; transition: none; }
 
 /* ---------- Reduced motion: the finished page, and one line that credits the team for a moment ---------- */
-.op-equipe-credit {
+.op-credit {
   position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); margin: 0;
   font: 400 15px/1.4 var(--f-sans); color: var(--ink-2); white-space: nowrap; text-align: center;
   pointer-events: none; opacity: 0; transition: opacity .2s linear; text-wrap: balance;
 }
-.op-equipe-credit.is-on { opacity: 1; }
-html.op-equipe-rm .w-hint { transition: opacity .2s linear; }
-html.op-equipe-rm.op-equipe-rm-hide .w-hint { opacity: 0 !important; }
+.op-credit.is-on { opacity: 1; }
+html.op-rm .w-hint { transition: opacity .2s linear; }
+html.op-rm.op-rm-hide .w-hint { opacity: 0 !important; }

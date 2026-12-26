@@ -405,7 +405,7 @@
     if (a.classList.contains('brand') && current && current.name === 'work') return replayIntro();
     press(a);
   });
-  // a link pressed (or pressed through the curtain of squares, transitions.js); the project bar's arrows set the way
+  // a link pressed (or pressed through the sheet that covers the page, voile.js); the project bar's arrows set the way
   // the next project comes in
   function press(a) {
     const dir = a.classList.contains('pv-arrow') ? (a.classList.contains('pv-arrow--prev') ? -1 : 1) : 0;
@@ -1006,7 +1006,7 @@
       a.addEventListener('focus', () => { if (wrapP(W.rest) !== i) goTo(i); });
     });
 
-    /* Opening a project: a curtain of squares in its brand's colours, from the point pressed (transitions.js);
+    /* Opening a project: its cover comes off the reel as a sheet of satin, and is pulled away (voile.js);
        the reel holds still under it. */
     function open(j, from) {
       if (busy) return;
@@ -1641,8 +1641,8 @@
     return window.ContactPage.mount(main);
   }
 
-  /* ---------- Opening: « L’équipe » (opening.js, built from opening-pistes/p-equipe.js by outils/opening-build.py;
-     the intro before 2026-11-05 is in archive/intro-v1/). Martin and four agents finish the Work page live. Once per
+  /* ---------- Opening: « Le relais » (opening.js; « L’équipe », before it, is in the history). One hand that changes
+     names builds the Work page in one take, then becomes the visitor's. Once per
      visit, only when the visit starts on Work (a link to another page goes straight there); the brand replays it.
      It returns a promise: the reel's entrance starts when it resolves, with the parameters it resolves with. ---------- */
   function playIntro(r) {

@@ -139,24 +139,13 @@ window.FR = {
     ' It’s {0} where you are and{1} here.': ' Il est {0} chez vous,{1} ici.',
 
     /* opening */
-    'I finished this page with my agents: Type, Motion, Color and Review.': 'J’ai terminé cette page avec mes agents : Typo, Motion, Couleur et Relecture.',
-    'Introduction: Martin and four AI agents, Type, Motion, Color and Review, finish this page. Click or press Enter to speed it up, Escape to go straight to the work.': 'Introduction : Martin et quatre agents IA, Typo, Motion, Couleur et Relecture, terminent cette page. Cliquez ou appuyez sur Entrée pour accélérer, sur Échap pour aller directement aux projets.',
-    'Introduction. Press Escape to go straight to the work.': 'Introduction. Appuyez sur Échap pour aller directement aux projets.',
+    'I built this page with my agents: Type, Motion and Color.': 'J’ai construit cette page avec mes agents : Typo, Motion et Couleur.',
+    'Introduction: my agents Type, Motion and Color build this page, then hand it to you. Click or press Enter to speed it up, Escape to go straight to the work.': 'Introduction : mes agents Typo, Motion et Couleur construisent cette page, puis vous passent la main. Cliquez ou appuyez sur Entrée pour accélérer, sur Échap pour aller directement aux projets.',
+    'My agents and I are building this page.': 'Mes agents et moi construisons cette page.',
     'Type': 'Typo',
     'Motion': 'Motion',
     'Color': 'Couleur',
-    'Review': 'Relecture',
     'You': 'Vous',
-    'Fill': 'Fond',
-    'None': 'Aucun',
-    'Contrast {0}, {1}': 'Contraste {0}, {1}',
-    'passes AAA': 'conforme AAA',
-    'passes AA': 'conforme AA',
-    'large text only': 'grands textes seulement',
-    'fails AA': 'non conforme AA',
-    'Approve': 'Valider',
-    'Approved': 'Validé',
-    'My agents and I are finishing this page.': 'Mes agents et moi terminons cette page.',
   },
 
   /* About's sentences: the preposition of each place, the article of each skill */

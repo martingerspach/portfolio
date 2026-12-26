@@ -2,8 +2,8 @@
    Each one is a pure function of its own clock: begin() sets up layers before the page changes, mounted()
    measures the new page, frame(t) draws the instant t (ms), end() hands the page back. Everything moves with
    transforms, opacity and clip-paths, written once per frame; nothing reads layout inside frame().
-   Work: the reel rolls in on its spring. A project: a curtain of squares in its brand's colours, from Work and
-   from one project to the next. Playground: the wall rises. About: a sheet. Contact: the shutters open on the light of the moment.
+   Work: the reel rolls in on its spring. A project: its cover as a sheet of satin (voile.js), from Work and
+   from one project to the next; without WebGL2, the curtain of squares below. Playground: the wall rises. About: a sheet. Contact: the shutters open on the light of the moment.
    Chosen on the transition bench (banc/, 2026-11-02). Under reduced motion, app.js cross-fades instead. */
 (function () {
   'use strict';
@@ -548,7 +548,7 @@
   });
 
   /* ======================================================================================
-     PIXEL CURTAIN: opening a project from Work, and going from one project to the next
+     PIXEL CURTAIN: opening a project from Work, and going from one project to the next (without WebGL2; voile.js has the rest)
      A grid of squares in the project's own colours grows over the screen, the project's name rises in,
      the project page mounts behind, then the squares shrink away onto it and take the name with them.
      After the reference portfolio's own transition, rebuilt for smoothness:
@@ -882,4 +882,7 @@
   // from one project to the next: from the side of the arrow pressed
   define('next', pixelCurtain({}));
 
+
+  // the pieces the changes are made of, for voile.js and the review bench
+  TR.kit = { $, $$, clamp, lerp, seg, smooth, bezier, E, spr, rectOf, visible, define, ghost, reelOn, reelMotion, sprKeys, pxRise, PALETTES, PX, OUT };
 })();

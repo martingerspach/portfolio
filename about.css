@@ -1,68 +1,75 @@
 /* Martin Gerspach, portfolio: the About page, « the wiring » (about.js).
-   Desktop and tablet: three rows on one centre line, the row names in a left gutter, the wires underneath in one
-   SVG at the loom's own pixel size. Phone (.is-v): jobs on top as a 2 x 2 index, skills and tools face each other
-   in two columns, the wires run between them from side sockets. Colours: the portfolio's tokens only. */
-.about.cb { --gut: 150px; padding-bottom: clamp(64px, 12vh, 140px); }
+   Desktop: one grid for the whole page, a gutter and six equal columns. The intro, the jobs, the skills and the foot
+   hang on its lines; the row names stand in the gutter; the wires run under it all in one SVG at the loom's own pixel
+   size. Phone and tablet (.is-v): jobs on top as an index, skills and tools face each other in two columns, the
+   wires run between them. Colours: the portfolio's tokens only. */
+:root[data-theme="dark"] .about.cb { --wire: #484945; }   /* a hairline set on one pixel asks for a little more light by night */
+.about.cb {
+  --gut: 150px; --cols: 6;
+  --band: 140px;      /* between two rows: the wires' own room; about.js gives it what the window has left */
+  padding-bottom: clamp(64px, 12vh, 140px);
+}
 .cb .nw { white-space: nowrap; }
 
-.cb__head { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px 72px; align-items: last baseline; margin-top: clamp(24px, 6vh, 72px); }
-.cb__intro { display: grid; gap: 32px; justify-items: start; }
-.cb__say { margin: 0; max-width: 17.9em; font-size: clamp(28px, 2.5vw + 3px, 72px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
-.cb__act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
-.cb__act p { margin: 0; color: var(--ink-2); }
+.cb__head { display: grid; grid-template-columns: var(--gut) repeat(6, minmax(0, 1fr)); align-items: last baseline; margin-top: clamp(4px, 14vh - 96px, 72px); }
+.cb__say { grid-column: 1 / 6; margin: 0; max-width: 17.9em; font-size: clamp(28px, 2.5vw + 3px, 72px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; text-wrap: balance; }
 /* 17.9em is the 27ch of Onest: in ch, the block narrowed under the fallback font and the graph jumped when Onest came */
-
-/* the path, said in words, flush with the right margin; about.js reserves the height of the longest sentence so
-   nothing below moves */
-.cb__read { margin: 0; justify-self: end; width: min(100%, 38ch); min-height: calc(2 * 1.42em); display: grid; align-items: end; text-align: right; font-size: 19px; line-height: 1.42; letter-spacing: -0.01em; }
-.cb__read span { grid-area: 1 / 1; text-wrap: pretty; transition: opacity .28s var(--ease-soft), transform .42s var(--ease); }
-.cb__read .is-hint { color: var(--ink-2); }
-.cb__read span.is-out { opacity: 0; transform: translateY(-8px); }
-.cb__read span.is-in { opacity: 0; transform: translateY(8px); }
+.cb__say:lang(fr) { max-width: 23.5em; }   /* the longer sentence holds in three lines too */
+.cb__act { grid-column: 6 / -1; display: grid; gap: 16px; justify-items: start; }
+.cb__act p { margin: 0; color: var(--ink-2); text-wrap: balance; }
 
 /* ---------- the loom ---------- */
-/* sized so the whole graph, group names included, holds in the first screen at 1440 x 900 */
-.cb__loom { position: relative; display: grid; row-gap: clamp(80px, 11vh, 140px); margin-top: clamp(40px, 6vh, 96px); padding-left: var(--gut); }
+.cb__graph { margin-top: clamp(36px, 14vh - 72px, 104px); container-type: inline-size; }
+.cb__loom { position: relative; display: grid; row-gap: var(--band); }
 .cb__wires { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
 .cb__loom.is-pre .cb__wires { opacity: 0; }
-.cb__wires path {
-  fill: none; stroke: var(--wire); stroke-width: 1; stroke-linecap: round;
-  transition: opacity .45s var(--ease-soft), stroke .45s var(--ease-soft), stroke-width .45s var(--ease-soft);
-}
-.cb__wires line { stroke: var(--wire); stroke-width: 2; stroke-linecap: round; transition: opacity .45s var(--ease-soft), stroke .45s var(--ease-soft); }
-.cb__loom.is-focus .cb__wires path { opacity: .16; }
-.cb__loom.is-focus .cb__wires path.is-on { opacity: 1; stroke: var(--ink); stroke-width: 1.25; }
-.cb__loom.is-focus .cb__wires path.is-near { stroke: var(--accent); stroke-width: 1.8; }
-.cb__loom.is-focus .cb__wires line { opacity: .3; }
-.cb__loom.is-focus .cb__wires line.is-on { opacity: 1; stroke: var(--ink); }
-.cb__loom.is-focus .cb__wires line.is-near { stroke: var(--accent); }
+.cb__wires path { fill: none; stroke-width: 1; }
+.cb__w { transition: opacity .3s var(--ease-soft); }
+.cb__w path { stroke: var(--wire); }
+.cb__loom.is-focus .cb__w { opacity: .42; }
+/* the light: grey ink on the wires further on, coral on the wires of the node itself; two pixels wide, set on two whole pixels */
+.cb__lit path { stroke: var(--ink-2); opacity: 0; transition: opacity .24s linear, stroke .24s var(--ease-soft); }
+.cb__lit path.is-on { opacity: 1; transition-duration: .06s, .24s; }
+.cb__lit path.is-near { stroke: var(--accent); stroke-width: 2; }
+@media (max-resolution: 1.4dppx) { .cb__lit path.is-near { transform: translate(.5px, .5px); } }
 
-.cb__row { position: relative; z-index: 1; }
-.cb__row h2 { position: absolute; left: calc(-1 * var(--gut)); top: calc(6px + var(--nb) * 1.3 / 2); transform: translateY(-50%); width: calc(var(--gut) - 24px); margin: 0; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
-.cb__row--tools h2 { top: calc(var(--ts) / 2); }
+.cb__row { position: relative; z-index: 1; display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); align-items: first baseline; }
+.cb__row h2 { margin: 0; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
 .cb__row ul { list-style: none; margin: 0; padding: 0; }
 .cb__row--jobs { --nb: 19px; }
 .cb__row--skills { --nb: 18px; }
-.cb__row--jobs ul, .cb__row--skills ul { display: grid; align-items: start; }
-.cb__row--jobs ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.cb__row--skills ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.cb__row--jobs li, .cb__row--skills li { display: grid; justify-items: center; text-align: center; }
-.cb__node { display: grid; gap: 4px; justify-items: center; padding: 6px 8px; border-radius: 6px; text-align: center; line-height: 1.3; }
-.cb__node b { font-weight: 500; font-size: var(--nb); letter-spacing: -0.012em; transition: color .4s var(--ease-soft); }
-.cb__node > span { max-width: 22ch; font-size: 16px; color: var(--ink-2); text-wrap: balance; transition: color .4s var(--ease-soft); }
+.cb__row--jobs ul, .cb__row--skills ul { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.cb__row li { min-width: 0; }
+.cb__row--jobs li { grid-column: span var(--span, 1); }
+/* a node fills its whole column, so that the pointer goes from one to the next without a gap */
+.cb__node { position: relative; display: grid; align-content: start; gap: 3px; width: 100%; height: 100%; padding: 0 16px 0 0; text-align: left; line-height: 1.32; }
+.cb__node::before { content: ""; position: absolute; inset: -14px 0 -10px -10px; }
+.cb__node b { font-weight: 500; font-size: var(--nb); letter-spacing: -0.014em; transition: color .3s var(--ease-soft); }
+.cb__node > span { max-width: 24ch; font-size: 16px; color: var(--ink-2); text-wrap: balance; transition: color .3s var(--ease-soft); }
 .cb__loom.is-focus .cb__node.is-off b { color: var(--ink-2); }
 .cb__loom.is-focus .cb__node.is-lit > span { color: var(--ink); }
 .cb__node[aria-pressed="true"] b { text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
+.cb__node:focus-visible { outline-offset: 8px; }
 
 /* tools: four groups spread on the full width, names under the groups (22 marks: the tile and its gaps shrink a
    little on narrow screens so the row holds from 1001 px) */
-.cb__row--tools { --ts: clamp(32px, 2.6vw, 50px); }
+.cb__row--tools { --ts: clamp(32px, 2.7vw, 52px); --tg: clamp(5px, .62vw, 12px); align-items: start; }
+.cb__row--tools h2 { line-height: var(--ts); }
 .cb__tools { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.cb__grp { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.cb__glist { display: flex; gap: clamp(5px, .6vw, 12px); }
+.cb__grp { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cb__glist { display: flex; gap: var(--tg); }
 .cb__tool { display: flex; align-items: center; }
 .cb__tname { display: none; }
-.cb__glabel { font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; }
+.cb__glabel { font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); white-space: nowrap; transition: opacity .24s var(--ease-soft); }
+.is-focus .cb__grp.is-off .cb__glabel { opacity: .45; }
+.cb__grp.is-named .cb__glabel { opacity: 0; }
+
+/* from 1340 px, the groups too stand on the lines of the skills: the first two take two columns, the others one */
+@media (min-width: 1340px) {
+  .cb__row--tools { --col: calc((100cqw - var(--gut)) / 6); --ts: calc(var(--col) * .17); --tg: calc(var(--col) * .038); }
+  .cb__tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .cb__grp:nth-child(-n + 2) { grid-column: span 2; }
+}
 
 /* the mark on its enamel tile */
 .cb .tool {
@@ -70,34 +77,42 @@
   position: relative; display: inline-grid; place-items: center; flex: none;
   width: var(--s); height: var(--s); border-radius: calc(var(--s) * .26);
   background: var(--tool-bg); box-shadow: inset 0 0 0 1px var(--tool-line);
-  color: var(--ink); cursor: default; -webkit-tap-highlight-color: transparent;
-  transition: opacity .45s var(--ease-soft), filter .45s var(--ease-soft), background-color .45s var(--ease-soft);
+  color: var(--ink); -webkit-tap-highlight-color: transparent;
+  transition: opacity .3s var(--ease-soft), background-color .3s var(--ease-soft), box-shadow .3s var(--ease-soft);
 }
-.cb .tool__g { grid-area: 1 / 1; display: grid; place-items: center; width: 54%; height: 54%; transition: transform .55s var(--ease); }
+.cb .tool::after { content: ""; position: absolute; inset: calc(var(--tg) * -.5 - .5px); }   /* no gap between two marks either */
+.cb .tool__g { grid-area: 1 / 1; display: grid; place-items: center; width: 56%; height: 56%; }
 .cb .tool__g svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cb .tool[data-tool="WebGL"] .tool__g { width: 84%; height: 84%; }   /* no icon, only its wordmark */
 .cb .tool:focus-visible { outline-offset: 4px; border-radius: calc(var(--s) * .26); }
 .cb .tool.is-on { background: color-mix(in oklab, var(--brand) 12%, var(--tool-bg)); }
-.cb .tool.is-on .tool__g { transform: scale(1.08); }
-.cb .tool.is-dim { opacity: .26; filter: grayscale(1); }
+.cb .tool.is-on, .cb .tool[aria-pressed="true"] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, var(--tool-line)); }
+.cb__loom.is-focus .tool.is-off { opacity: .32; }
 
-/* the name tag: one label that glides from mark to mark (in the body, over the page) */
-.tool-tag {
-  position: absolute; left: 0; top: 0; z-index: 45;
-  height: 36px; border-radius: 8px; overflow: hidden;
-  background: var(--ink); color: var(--bg);
-  font: 500 15px/36px var(--f-sans); letter-spacing: -0.005em; white-space: nowrap;
-  opacity: 0; pointer-events: none; will-change: transform, width;
-  transition: opacity .2s var(--ease-soft);
+/* the name of the mark under the pointer: in the line of the group names, it glides from mark to mark */
+.cb__tag { position: absolute; left: 0; top: calc(var(--ts) + 14px); width: 0; height: 1.5em; font: 500 var(--t-small)/1.5 var(--f-sans); color: var(--ink); pointer-events: none; opacity: 0; transition: opacity .2s var(--ease-soft); }
+.cb__tag.is-shown { opacity: 1; }
+.cb__tag span { position: absolute; left: 0; top: 0; white-space: nowrap; transform: translateX(-50%); transition: opacity .18s var(--ease-soft); }
+.cb__tag span.is-in, .cb__tag span.is-out { opacity: 0; }
+
+/* ---------- the path, said in words ----------
+   Under the tools, where the wires end. While something is lit and the graph goes on below the window, it holds to
+   the window's edge: the words are always in sight. about.js reserves the height of the longest sentence: nothing
+   below moves. */
+.cb__read {
+  position: relative; z-index: 2; margin: 0; padding: 18px 0 14px var(--gut); min-height: calc(var(--room, 27px) + 32px); box-sizing: border-box;
+  display: grid; align-items: start; font-size: 19px; line-height: 1.42; letter-spacing: -0.01em;
 }
-.tool-tag.is-shown { opacity: 1; pointer-events: auto; }
-.tool-tag span { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); transition: opacity .22s var(--ease-soft), transform .32s var(--ease); }
-.tool-tag span.is-out { opacity: 0; transform: translate(-50%, -10px); }
-.tool-tag span.is-in { opacity: 0; transform: translate(-50%, 10px); }
-.tool-tag__m { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: nowrap; font: 500 15px/1 var(--f-sans); }
+.is-said .cb__read { position: sticky; bottom: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 10px, var(--bg) 18px); }
+.cb__read span { grid-area: 1 / 1; text-wrap: pretty; transition: opacity .2s var(--ease-soft); }
+.cb__read .is-hint { color: var(--ink-2); }
+.cb__read span.is-out, .cb__read span.is-in { opacity: 0; }
 
-/* ---------- foot ---------- */
-.cb__foot { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .9fr); gap: 40px 56px; margin-top: clamp(72px, 11vh, 128px); padding-top: 32px; border-top: 1px solid var(--line); }
+/* ---------- foot: on the lines of the graph ---------- */
+.cb__foot { display: grid; grid-template-columns: var(--gut) repeat(6, minmax(0, 1fr)); margin-top: clamp(56px, 10vh, 120px); padding-top: 32px; border-top: 1px solid var(--line); }
+.cb__foot > :nth-child(1) { grid-column: 1 / 4; padding-right: 56px; }
+.cb__foot > :nth-child(2) { grid-column: 4 / 6; padding-right: 48px; }
+.cb__foot > :nth-child(3) { grid-column: 6 / -1; }
 .cb__foot h2 { margin: 0 0 14px; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
 .cb__foot * + h2 { margin-top: 36px; }
 .cb__foot p { margin: 0 0 14px; max-width: 56ch; line-height: 1.55; }
@@ -113,53 +128,66 @@
   .cb__row--jobs { --nb: 24px; }
   .cb__row--skills { --nb: 23px; }
   .cb__node > span { font-size: 19px; }
-  .cb__row--tools { --ts: 62px; }
   .cb__read { font-size: 23px; }
 }
 
-/* tablet: a narrower gutter; skill descriptions give way (the sentence above says what each one holds) */
+/* a narrow window: a narrower gutter; skill descriptions give way (the reading says what each one holds) */
 @media (max-width: 1100px) {
-  .cb__head { grid-template-columns: minmax(0, 1fr); }
-  .cb__read { justify-self: start; text-align: left; align-items: start; }   /* the reserved room falls under it, before the graph */
   .about.cb { --gut: 104px; }
-  .cb__loom { row-gap: 100px; }
   .cb__row--skills .cb__node > span { display: none; }
   .cb__row--jobs, .cb__row--skills { --nb: 17px; }
   .cb__row--jobs .cb__node > span { font-size: 15px; }
   .cb__glabel { white-space: normal; }
-  .cb__foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .cb__foot > :first-child { grid-column: 1 / -1; }
 }
 
-/* phone: the graph turns a quarter; the names of the tools are written, there is no hover to ask for them */
-.cb__loom.is-v { padding-left: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); column-gap: clamp(44px, 15vw, 72px); row-gap: 40px; }
-.is-v .cb__row h2 { position: static; transform: none; width: auto; margin: 0 0 14px; }
-.is-v .cb__row--jobs { grid-column: 1 / -1; }
-.is-v .cb__row--jobs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
-.is-v .cb__row--jobs li { justify-items: start; text-align: left; }
-.is-v .cb__row--jobs .cb__node { justify-items: start; text-align: left; padding: 8px 0; }
-.is-v .cb__row--skills { grid-column: 1; display: flex; flex-direction: column; }
-.is-v .cb__row--skills ul { flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: stretch; }
-.is-v .cb__row--skills li { justify-items: end; text-align: right; }
-.is-v .cb__row--skills .cb__node { justify-items: end; text-align: right; padding: 8px 0; }
-.is-v .cb__node:focus-visible { outline-offset: 6px; }   /* no side padding here: the ring keeps off the words */
-.is-v .cb__row--skills { --nb: 17px; }
-.is-v .cb__row--tools { grid-column: 2; --ts: 34px; }
-.is-v .cb__tools { flex-direction: column; justify-content: flex-start; gap: 22px; }
-.is-v .cb__grp { gap: 8px; }
-.is-v .cb__glabel { order: -1; white-space: normal; }
-.is-v .cb__glist { flex-direction: column; gap: 8px; }
+/* phone and tablet: the graph turns a quarter; the names of the tools are written, there is no hover to ask for them */
+@media (max-width: 1000px) {
+  .cb__head { grid-template-columns: minmax(0, 1fr); row-gap: 28px; margin-top: clamp(16px, 4.5vh, 72px); }
+  .cb__graph { margin-top: clamp(40px, 7vh, 104px); }
+  .cb__say, .cb__act { grid-column: 1; }
+  .cb__read { padding-left: 0; font-size: 17px; }
+  .cb__foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 48px; }
+  .cb__foot > :nth-child(n) { grid-column: auto; padding: 0; }
+  .cb__foot > :first-child { grid-column: 1 / -1; }
+}
+.cb__loom.is-v { grid-template-columns: max-content max-content; justify-content: space-between; row-gap: 44px; }
+.is-v .cb__row { display: block; }
+.is-v .cb__row h2 { margin: 0 0 14px; line-height: 1.5; }
+.is-v .cb__row--jobs { grid-column: 1 / -1; width: 0; min-width: 100%; }   /* it takes the width of the two columns, it does not set it */
+.is-v .cb__row--jobs ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 24px; }
+.is-v .cb__row--jobs li { grid-column: auto; }
+.is-v .cb__node { padding: 0; }
+.is-v .cb__node::before { inset: -8px -8px; }
+.is-v .cb__node > span { display: block; }
+.is-v .cb__row--skills { --nb: 17px; display: flex; flex-direction: column; max-width: 9.5em; }
+.is-v .cb__row--skills ul { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.is-v .cb__row--skills .cb__node { text-align: right; justify-items: end; }
+.is-v .cb__row--skills .cb__node > span { display: none; }
+.is-v .cb__row--tools { --ts: 34px; --tg: 9px; }
+.is-v .cb__tools { flex-direction: column; justify-content: flex-start; gap: 24px; }
+.is-v .cb__grp { gap: 10px; }
+.is-v .cb__glabel { order: -1; white-space: normal; width: 0; min-width: 100%; }   /* the names of the tools set the width of the column, not this one */
+.is-v .cb__glist { flex-direction: column; }
 .is-v .cb__tool { gap: 10px; }
-.is-v .cb__tname { display: block; min-width: 0; font-size: 16px; line-height: 1.25; transition: color .4s var(--ease-soft); }
-.is-v.is-focus .cb__tool.is-off .cb__tname { color: var(--ink-2); }
+.is-v .cb__tname { display: block; min-width: 0; font-size: 16px; line-height: 1.25; transition: color .3s var(--ease-soft); }
+.is-v.is-focus .tool.is-off + .cb__tname { color: var(--ink-2); }
+
+/* the wires keep their room on a narrow phone: the names of the skills take two lines */
+@media (max-width: 375px) {
+  .is-v .cb__row--skills { max-width: min-content; }
+  .is-v .cb__row--tools { --ts: 32px; }
+  .is-v .cb__tool { gap: 8px; }
+}
+@media (max-width: 340px) { .is-v .cb__row--skills { --nb: 16px; } }
+@media (max-width: 480px) { :lang(fr) .is-v .cb__row--skills { max-width: min-content; } }
 
 @media (max-width: 640px) { .cb__foot { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
-  .cb .tool__g, .tool-tag, .tool-tag span, .cb__read span { transition: none; }
+  .cb__w, .cb__lit path, .cb__tag, .cb__tag span, .cb__read span { transition: none; }
 }
 
 /* A finger aims at 44 px: the nodes and the tools keep their size, their hit area grows. */
 @media (pointer: coarse) {
-  .cb__node { min-height: 44px; align-content: center; }
-  .cb .tool::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  .cb__node::before { inset: -11px -8px; }
+  .is-v .cb .tool::after, .cb .is-v .tool::after { inset: -4.5px -120px -4.5px -5px; }   /* the name beside the mark answers too */
 }

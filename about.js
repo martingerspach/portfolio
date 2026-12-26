@@ -1,8 +1,11 @@
 /* Martin Gerspach, portfolio: the About page, « the wiring ».
-   Chosen on 2026-11-03 from the About pistes (design/portfolio/about-pistes, piste C, v2).
-   Jobs, skills and tools on three rows, joined like the nodes of an agent workflow. Pointing at anything draws
-   its path (coral for its own wires, ink further on) and says it in words; a click pins it, Escape lets go.
-   Phone: skills and tools face each other in two columns, the tools' names written.
+   Chosen on 2026-11-03 from the About pistes (design/portfolio/about-pistes, piste C, v2); drawing, light and layout
+   taken up again on 2026-12-26.
+   Jobs, skills and tools on three rows of one six-column grid, joined like a dressed cable harness: every wire runs
+   straight, turns on a clean radius and keeps its distance from its neighbours (route). Pointing at a job, a skill, a
+   tool or a wire sends the light along its path (coral for its own wires, ink further on) and says it in words under
+   the tools; a click pins it, Escape or a click beside lets go.
+   Phone and tablet: skills and tools face each other in two columns, the tools' names written.
    Data: SITE.experience, SITE.skills, SITE.jobSkills, SITE.skillTools (data.js); TOOLS, the brand marks (logos.js).
    app.js calls AboutPage.mount(main, { ico, copyEmail }) and gets the teardown back. */
 (function () {
@@ -40,7 +43,158 @@
     const brand = THEMED[name] || (t.dark ? 'var(--ink)' : t.brand);
     const svg = THEMED[name] ? t.mono : (t.color || t.mono);
     const st = THEMED[name] ? ` style="color:${THEMED[name]}"` : '';
-    return `<span class="tool cb__t" data-tool="${esc(t.name)}" role="img" aria-label="${esc(t.name)}" tabindex="-1" style="--brand:${brand}"><span class="tool__g"${st}>${svg}</span></span>`;
+    return `<button class="tool cb__t" data-tool="${esc(t.name)}" type="button" aria-pressed="false" aria-label="${esc(t.name)}" tabindex="-1" style="--brand:${brand}"><span class="tool__g"${st}>${svg}</span></button>`;
+  }
+
+  /* ---------- the drawing ----------
+     Channel routing, as on a wiring plan. u runs along the rows, v from one row to the next. A wire leaves its source
+     straight, turns into a lane, turns again above its target and lands on it. The wires of one source stay combed:
+     side by side, on concentric bends, the farthest target on the lane nearest to the source, so they never cross
+     each other. What is left to choose (which bundle runs above which, where each bundle starts under its node, the
+     order of arrival on each target) is settled by a short seeded search: no two wires on top of each other, then as
+     many straight ones and as few crossings as possible. Same data and same width, same drawing.
+       S: sources { u, lo, hi }   first pin, and how far the bundle may slide
+       T: targets { u, mid }      first pin, or the middle of the pins
+       E: wires [source, target]; p: pitch between two wires; r: the smallest bend
+     from: a drawing worked out beforehand for the same wires (DRAWN below): it is only trued to the width at hand, a
+     few milliseconds instead of fifty. base = first lane of each bundle; slide = the wire it sets straight, or its
+     pitches past 1000; into = order of arrival on each target. */
+  function route(S, T, E, p, r, from, tries = 3600, seed = 7) {
+    const n = E.length;
+    const out = S.map(() => []), into = T.map(() => []);
+    E.forEach(([s, t], i) => { out[s].push(i); into[t].push(i); });
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const base = S.map((_, i) => i * 2), slide = S.map(() => 0);
+    into.forEach((l) => l.sort((a, b) => S[E[a][0]].u - S[E[b][0]].u));
+    const su = new Float64Array(n), tu = new Float64Array(n), ln = new Int32Array(n), rank = new Int32Array(n);
+    function decode() {
+      T.forEach((t, j) => { const l = into[j], u0 = t.mid ? t.u - ((l.length - 1) * p) / 2 : t.u; l.forEach((e, k) => { tu[e] = u0 + k * p; }); });
+      S.forEach((s, i) => {
+        const l = out[i].sort((a, b) => tu[a] - tu[b]);
+        const u0 = s.mid ? s.u - ((l.length - 1) * p) / 2 : s.u;
+        l.forEach((e, k) => { su[e] = u0 + slide[i] + k * p; });
+        const L = l.filter((e) => tu[e] < su[e] - .5), G = l.filter((e) => tu[e] > su[e] + .5);
+        l.forEach((e) => { ln[e] = base[i]; rank[e] = 0; });
+        L.forEach((e, k) => { ln[e] = base[i] + k; rank[e] = L.length - 1 - k; });
+        G.forEach((e, k) => { ln[e] = base[i] + G.length - 1 - k; rank[e] = k; });
+      });
+    }
+    function cost() {
+      decode();
+      let c = 0, top = 0;
+      for (let a = 0; a < n; a++) {
+        const la = ln[a], sa = su[a], ta = tu[a], straight = Math.abs(sa - ta) < .5;
+        if (la > top) top = la;
+        if (straight) c -= 14; else if (Math.abs(sa - ta) < r) c += 24; else if (Math.abs(sa - ta) < 2 * r) c += 6;   // no small kinks
+        const a1 = Math.min(sa, ta), a2 = Math.max(sa, ta);
+        for (let b = 0; b < n; b++) {
+          if (a === b) continue;
+          const lb = ln[b], sb = su[b], tb = tu[b], bs = Math.abs(sb - tb) < .5;
+          // a leaves where b arrives: a must have turned before b comes down
+          const d = Math.abs(sa - tb);
+          if (d < p - .5 && E[a][0] !== E[b][0]) {
+            if (straight || bs || la >= lb) c += d < p * .6 ? 400 : 60;
+            else if (lb - la < 4) c += 30;      // nor look like one wire that goes on
+          }
+          if (bs || E[a][0] === E[b][0]) continue;
+          const b1 = Math.min(sb, tb), b2 = Math.max(sb, tb);
+          if (!straight && a < b && la === lb && a1 < b2 + r && b1 < a2 + r) c += 400;
+          if (sa > b1 && sa < b2 && (straight || lb < la)) c += 2;
+          if (!straight && ta > b1 && ta < b2 && lb > la) c += 2;
+        }
+      }
+      S.forEach((_, i) => { c += Math.abs(slide[i]) * .12; });
+      return c + top * (p < 4 ? 16 : 5);
+    }
+    const warm = !!from && from.wires === n && from.base.length === S.length;
+    if (warm) {
+      from.base.forEach((b, i) => { base[i] = b; });
+      from.into.forEach(([t, ...l]) => { into[t] = l.slice(); });
+      decode();
+      from.slide.forEach((e, i) => { const to = e >= 1000 ? (e - 1000) * p : tu[e] - su[e]; slide[i] = to >= S[i].lo && to <= S[i].hi ? to : 0; });
+    }
+    let cur = cost(), best = cur, keep = null;
+    const save = () => { keep = [base.slice(), slide.slice(), into.map((l) => l.slice())]; };
+    save();
+    // most drawings settle in the first pass; one that still holds a conflict is taken up again
+    const N = warm ? 260 : tries, hot = warm ? .5 : 26;
+    for (let k = 0; k < N * 4 && (k % N || !k || best > 300); k++) {
+      const h = 1 - (k % N) / N, heat = hot * h * h + .01, m = rnd();
+      let undo;
+      if (m < .5) {
+        const i = Math.floor(rnd() * S.length), o = base[i];
+        base[i] = Math.max(0, m < .3 ? o + (rnd() < .5 ? -1 : 1) * (1 + Math.floor(rnd() * 3)) : Math.floor(rnd() * 16));
+        undo = () => { base[i] = o; };
+      } else if (m < .8) {
+        const i = Math.floor(rnd() * S.length), o = slide[i], e = out[i][Math.floor(rnd() * out[i].length)];
+        const to = rnd() < .75 && e !== undefined ? o + tu[e] - su[e] : (Math.floor(rnd() * 7) - 3) * p;   // onto its target, or a few pitches
+        if (to < S[i].lo || to > S[i].hi) continue;
+        slide[i] = to;
+        undo = () => { slide[i] = o; };
+      } else {
+        const l = into[Math.floor(rnd() * T.length)];
+        if (l.length < 2) continue;
+        const i = Math.floor(rnd() * l.length), j = Math.floor(rnd() * l.length);
+        [l[i], l[j]] = [l[j], l[i]];
+        undo = () => { [l[i], l[j]] = [l[j], l[i]]; };
+      }
+      const c = cost();
+      if (c <= cur || rnd() < Math.exp((cur - c) / heat)) { cur = c; if (c < best) { best = c; save(); } } else undo();
+    }
+    base.splice(0, base.length, ...keep[0]); slide.splice(0, slide.length, ...keep[1]); keep[2].forEach((l, j) => { into[j] = l; });
+    decode();
+    const used = [...new Set(E.map((_, e) => (Math.abs(su[e] - tu[e]) < .5 ? -1 : ln[e])).filter((x) => x >= 0))].sort((a, b) => a - b);
+    // the same drawing, as numbers that do not depend on the width
+    const note = () => ({
+      wires: n, base: base.slice(), into: into.map((l, t) => [t, ...l]).filter((l) => l.length > 2),
+      slide: slide.map((s, i) => { const e = out[i].find((x) => Math.abs(su[x] - tu[x]) < .5); return e !== undefined ? e : 1000 + Math.round(s / p); }),
+    });
+    return { note, lanes: used.length, cost: best, wires: E.map((_, e) => ({ s: su[e], t: tu[e], lane: Math.max(0, used.indexOf(ln[e])), rank: rank[e] })) };
+  }
+
+  /* The drawings worked out beforehand (design/portfolio/outils/cable/), for the data of 2026-12-26: jobs to skills; skills to
+     tools when the groups stand on the grid, when they are spread, on a phone and on a narrow phone. With other data they no longer fit
+     (the number of wires differs) and route searches for itself. */
+  const DRAWN = {
+    jobs: {wires:13,base:[3,1,0,7,7],into:[[0,0,6,8,11],[1,1,7,12],[2,9,2],[3,3,10]],slide:[2,7,10,11,1001]},
+    grid: {wires:35,base:[6,4,0,8,4,0],into:[[0,0,16],[2,2,17],[3,3,18],[4,4,10],[5,5,11],[6,6,12],[9,9,19],[10,13,23],[11,14,21],[12,15,22],[14,30,31,24],[15,25,32]],slide:[1,12,1003,1000,26,31]},
+    free: {wires:35,base:[4,2,10,4,7,0],into:[[0,0,16],[2,2,17],[3,3,18],[4,4,10],[5,5,11],[6,6,12],[9,9,19],[10,23,13],[11,14,21],[12,15,22],[14,30,24,31],[15,25,32]],slide:[1,11,1003,23,1001,1000]},
+    slim: {wires:35,base:[4,0,1,6,0,1],into:[[0,0,16],[2,2,17],[3,3,18],[4,4,10],[5,5,11],[6,6,12],[9,9,19],[10,13,23],[11,14,21],[12,15,22],[14,24,30,31],[15,25,32]],slide:[7,1000,1001,1000,29,32]},
+    v: {wires:35,base:[3,0,8,4,6,0],into:[[0,0,16],[2,2,17],[3,3,18],[4,4,10],[5,5,11],[6,6,12],[9,9,19],[10,13,23],[11,14,21],[12,15,22],[14,30,24,31],[15,25,32]],slide:[1000,1002,998,20,1000,32]},
+  };
+
+  /* One wire as a path: straight runs and quarter bends; v = the graph turned a quarter (phone, tablet).
+     Gives back the path, its length and the points the pointer is compared with. */
+  const K = .5523;
+  function wire(w, v0, y, v1, p, r, v) {
+    const P = (u, z) => (v ? `${+z.toFixed(2)} ${+u.toFixed(2)}` : `${+u.toFixed(2)} ${+z.toFixed(2)}`);
+    const pts = [], add = (u, z) => pts.push(v ? [z, u] : [u, z]);
+    const d = w.t - w.s, g = Math.sign(d), D = Math.abs(d);
+    add(w.s, v0);
+    if (D < .5) { add(w.t, v1); return { d: `M${P(w.s, v0)}L${P(w.t, v1)}`, len: v1 - v0, pts }; }
+    const r2 = Math.min(r, D / 2, v1 - y), r1 = Math.min(r + w.rank * p, D - r2, y - v0);
+    const s = w.s, t = w.t;
+    const path = `M${P(s, v0)}L${P(s, y - r1)}C${P(s, y - r1 + r1 * K)} ${P(s + g * r1 * (1 - K), y)} ${P(s + g * r1, y)}`
+      + `L${P(t - g * r2, y)}C${P(t - g * r2 * (1 - K), y)} ${P(t, y + r2 * (1 - K))} ${P(t, y + r2)}L${P(t, v1)}`;
+    const q = (cu, cz, R, a0, a1) => { for (let i = 0; i <= 4; i++) { const a = a0 + ((a1 - a0) * i) / 4; add(cu + R * Math.cos(a), cz + R * Math.sin(a)); } };
+    const H = Math.PI / 2;
+    if (g > 0) { q(s + r1, y - r1, r1, 2 * H, H); q(t - r2, y + r2, r2, -H, 0); }
+    else { q(s - r1, y - r1, r1, 0, H); q(t + r2, y + r2, r2, -H, -2 * H); }
+    add(t, v1);
+    return { d: path, len: (y - r1 - v0) + H * r1 + (D - r1 - r2) + H * r2 + (v1 - y - r2), pts };
+  }
+  // the point of the wire nearest to (x, y): how far it is, and where along the wire
+  function nearest(pts, x, y) {
+    let best = 1e9, at = 0, run = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], bx = pts[i][0] - ax, by = pts[i][1] - ay, l = Math.hypot(bx, by);
+      if (!l) continue;
+      const k = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / (l * l)));
+      const d = Math.hypot(x - ax - k * bx, y - ay - k * by);
+      if (d < best) { best = d; at = run + k * l; }
+      run += l;
+    }
+    return { d: best, at };
   }
 
   /* critically damped spring, exact step */
@@ -49,147 +203,51 @@
     return [T + (d + c * dt) * e, (v - c * w * dt) * e];
   }
 
-  /* The name tag: one label that glides from mark to mark and takes the new name's width.
-     It sits under the mark (the wires arrive from above), over it when there is no room below. */
-  function Tag() {
+  /* The name of the mark under the pointer, in the line of the group names: it glides from mark to mark. */
+  function Tag(row) {
     const el = document.createElement('div');
-    el.className = 'tool-tag';
+    el.className = 'cb__tag';
     el.setAttribute('aria-hidden', 'true');
-    const meas = document.createElement('span');
-    meas.className = 'tool-tag__m';
-    meas.setAttribute('aria-hidden', 'true');
-    document.body.append(el, meas);
-    const H = 36, GAP = 10, W = 24;
-    const s = { x: 0, y: 0, w: 0, vx: 0, vy: 0, vw: 0, tx: 0, ty: 0, tw: 0 };
-    let cur = null, txt = '', span = null, shown = false, raf = 0, last = 0;
-    function target() {
-      if (!cur || !cur.isConnected) return;
-      const r = cur.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth;
-      const x = Math.max(8, Math.min(vw - s.tw - 8, r.left + r.width / 2 - s.tw / 2));
-      let y = r.bottom + GAP;
-      if (y + H > innerHeight - 8) y = r.top - H - GAP;
-      s.tx = x + scrollX; s.ty = y + scrollY;
-    }
-    function paint() {
-      el.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0)`;
-      el.style.width = s.w.toFixed(2) + 'px';
-    }
+    row.append(el);
+    let x = 0, vx = 0, tx = 0, txt = '', span = null, shown = false, raf = 0, last = 0;
+    const paint = () => { el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`; };
     function frame(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
       last = now;
-      target();
-      if (RM.matches) { s.x = s.tx; s.y = s.ty; s.w = s.tw; s.vx = s.vy = s.vw = 0; }
-      else {
-        [s.x, s.vx] = crit(s.x, s.vx, s.tx, W, dt);
-        [s.y, s.vy] = crit(s.y, s.vy, s.ty, W, dt);
-        [s.w, s.vw] = crit(s.w, s.vw, s.tw, W, dt);
-      }
+      [x, vx] = crit(x, vx, tx, 26, dt);
+      const moving = Math.abs(x - tx) + Math.abs(vx) * .02 > .05;
+      if (!moving) { x = tx; vx = 0; }
       paint();
-      const moving = Math.abs(s.x - s.tx) + Math.abs(s.y - s.ty) + Math.abs(s.w - s.tw) > 0.05;
-      raf = shown || moving ? requestAnimationFrame(frame) : 0;
-    }
-    function setText(t, animate) {
-      if (t === txt) return;
-      txt = t;
-      meas.textContent = t;
-      s.tw = Math.ceil(meas.getBoundingClientRect().width) + 26;
-      const n = document.createElement('span');
-      n.textContent = t;
-      if (animate && span && !RM.matches) {
-        const old = span;
-        old.classList.add('is-out');
-        setTimeout(() => old.remove(), 360);
-        n.classList.add('is-in');
-        el.append(n);
-        n.getBoundingClientRect();
-        n.classList.remove('is-in');
-      } else { el.textContent = ''; el.append(n); }
-      span = n;
+      raf = moving ? requestAnimationFrame(frame) : 0;
     }
     return {
-      el,
       show(node) {
-        const was = shown;
-        cur = node;
-        setText(node.dataset.tool || '', was);
-        if (!was) { target(); s.x = s.tx; s.y = s.ty - 6; s.w = s.tw; s.vx = s.vy = s.vw = 0; paint(); }
+        const t = node.dataset.tool || '', glide = shown && !RM.matches;
+        const r = node.getBoundingClientRect(), R = row.getBoundingClientRect();
+        if (t !== txt) {
+          txt = t;
+          const n = document.createElement('span');
+          n.textContent = t;
+          if (glide && span) {
+            const old = span;
+            old.classList.add('is-out');
+            setTimeout(() => old.remove(), 260);
+            n.classList.add('is-in');
+            el.append(n);
+            n.getBoundingClientRect();
+            n.classList.remove('is-in');
+          } else { el.textContent = ''; el.append(n); }
+          span = n;
+        }
+        // centred under its mark, kept inside the page's margins
+        const half = span.offsetWidth / 2, c = r.left + r.width / 2 - R.left, right = R.width;
+        tx = Math.max(half - parseFloat(getComputedStyle(row).getPropertyValue('--gut') || 0), Math.min(right - half, c));
+        if (!glide) { x = tx; vx = 0; paint(); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
         shown = true;
         el.classList.add('is-shown');
-        if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
       },
-      hide() { shown = false; cur = null; txt = ''; el.classList.remove('is-shown'); },
-      destroy() { cancelAnimationFrame(raf); el.remove(); meas.remove(); },
-    };
-  }
-
-  /* Names on hover, keyboard focus and tap for the marks of root. One Tab stop for the marks, arrows move
-     between them (Home, End), Escape hides the name. quiet(): true when the names are already written. */
-  function bindTools(root, o) {
-    const tag = Tag();
-    let active = null, timer = 0;
-    $$('.tool', root).forEach((t, i) => { t.tabIndex = i ? -1 : 0; });
-    const enter = (t) => {
-      clearTimeout(timer);
-      if (active !== t) {
-        if (active) active.classList.remove('is-on');
-        active = t;
-        t.classList.add('is-on');
-        o.enter(t.dataset.tool);
-      }
-      if (o.quiet()) tag.hide(); else tag.show(t);
-    };
-    const leave = (d = 150) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        tag.hide();
-        if (active) active.classList.remove('is-on');
-        active = null;
-        o.leave();
-      }, d);
-    };
-    const inside = (n) => { const t = n && n.closest ? n.closest('.tool') : null; return t && root.contains(t) ? t : null; };
-    const onOver = (e) => { if (e.pointerType === 'touch') return; const t = inside(e.target); if (t) enter(t); };
-    const onOut = (e) => {
-      if (e.pointerType === 'touch' || !inside(e.target)) return;
-      const to = e.relatedTarget;
-      if (inside(to) || (to && tag.el.contains(to))) return;
-      leave();
-    };
-    const onTagOver = () => clearTimeout(timer);
-    const onTagOut = (e) => { if (!inside(e.relatedTarget)) leave(); };
-    const onDown = (e) => {
-      const t = inside(e.target);
-      if (t && e.pointerType !== 'mouse') enter(t);
-      else if (!t && active && e.pointerType !== 'mouse') leave(0);
-    };
-    const onDocDown = (e) => { if (active && !root.contains(e.target)) leave(0); };
-    const onFocusIn = (e) => { const t = inside(e.target); if (t) enter(t); };
-    const onFocusOut = (e) => { if (!inside(e.relatedTarget)) leave(0); };
-    const onKey = (e) => {
-      if (e.key === 'Escape' && active) { leave(0); return; }
-      const t = inside(e.target);
-      const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -1e3, End: 1e3 };
-      if (!t || !(e.key in keys)) return;
-      e.preventDefault();
-      const list = $$('.tool', root);
-      const j = Math.max(0, Math.min(list.length - 1, list.indexOf(t) + keys[e.key]));
-      list.forEach((x, k) => { x.tabIndex = k === j ? 0 : -1; });
-      list[j].focus();
-    };
-    root.addEventListener('pointerover', onOver);
-    root.addEventListener('pointerout', onOut);
-    root.addEventListener('pointerdown', onDown);
-    root.addEventListener('focusin', onFocusIn);
-    root.addEventListener('focusout', onFocusOut);
-    root.addEventListener('keydown', onKey);
-    tag.el.addEventListener('pointerover', onTagOver);
-    tag.el.addEventListener('pointerout', onTagOut);
-    document.addEventListener('pointerdown', onDocDown);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('pointerdown', onDocDown);
-      tag.destroy();
+      hide() { shown = false; txt = ''; el.classList.remove('is-shown'); },
+      destroy() { cancelAnimationFrame(raf); el.remove(); },
     };
   }
 
@@ -250,33 +308,35 @@
     const desc = Object.fromEntries(SITE.skills);
     const ar = arranged();
     const hint = () => tr(HOVER.matches ? 'Point at a job, a skill or a tool to follow its wires.' : 'Tap a job, a skill or a tool to see what goes with it.');
+    // jobs hang on the columns of the skills; the last one takes the columns left over
+    const cols = ar.skills.length, lastSpan = Math.max(1, cols - jobs.length + 1);
 
     main.innerHTML = `
-      <section class="page about cb" aria-labelledby="aboutTitle">
+      <section class="page about cb" aria-labelledby="aboutTitle" style="--cols:${cols}">
         <h1 class="sr" id="aboutTitle">${tr('About Martin Gerspach')}</h1>
         <div class="cb__head">
-          <div class="cb__intro">
-            <p class="cb__say rise" style="--k:1">${nw(SITE.intro)}</p>
-            <div class="cb__act rise" style="--k:2"><a class="btn btn--accent" href="#contact">${tr('Get in touch')} ${h.ico('arrow')}</a><p>${esc(SITE.availability)}</p></div>
-          </div>
-          <p class="cb__read rise" style="--k:3" aria-live="polite"><span class="is-hint">${hint()}</span></p>
+          <p class="cb__say rise" style="--k:1">${nw(SITE.intro)}</p>
+          <div class="cb__act rise" style="--k:2"><p>${esc(SITE.availability)}</p><a class="btn btn--accent" href="#contact">${tr('Get in touch')} ${h.ico('arrow')}</a></div>
         </div>
-        <div class="cb__loom">
-          <svg class="cb__wires" aria-hidden="true"><g class="cb__w"></g><g class="cb__bus"></g></svg>
-          <div class="cb__row cb__row--jobs">
-            <h2>${tr('Experience')}</h2>
-            <ul>${jobs.map((j) => `<li><button class="cb__node" type="button" aria-pressed="false" data-k="job:${esc(j.at)}"><b>${nw(j.at)}</b><span>${nw(j.role)}, ${esc(j.when)}</span></button></li>`).join('')}</ul>
-          </div>
-          <div class="cb__row cb__row--skills">
-            <h2>${tr('What I do')}</h2>
-            <ul>${ar.skills.map((s) => `<li><button class="cb__node" type="button" aria-pressed="false" data-k="skill:${esc(s)}"><b>${esc(tr(s))}</b><span>${nw(tr(desc[s]))}</span></button></li>`).join('')}</ul>
-          </div>
-          <div class="cb__row cb__row--tools">
-            <h2>${tr('Tools')}</h2>
-            <div class="cb__tools">
-              ${GROUPS.map((g, i) => `<div class="cb__grp" role="group" aria-label="${tr(g.label)}"><ul class="cb__glist">${ar.groups[i].map((n) => `<li class="cb__tool">${tile(n)}<span class="cb__tname" aria-hidden="true">${esc(n)}</span></li>`).join('')}</ul><span class="cb__glabel" aria-hidden="true">${tr(g.label)}</span></div>`).join('')}
+        <div class="cb__graph">
+          <div class="cb__loom">
+            <svg class="cb__wires" aria-hidden="true"><g class="cb__w"></g><g class="cb__lit"></g></svg>
+            <div class="cb__row cb__row--jobs">
+              <h2>${tr('Experience')}</h2>
+              <ul>${jobs.map((j, i) => `<li${i === jobs.length - 1 && lastSpan > 1 ? ` style="--span:${lastSpan}"` : ''}><button class="cb__node" type="button" aria-pressed="false" data-k="job:${esc(j.at)}"><b>${nw(j.at)}</b><span>${nw(j.role)}, ${esc(j.when).replace(/ /g, '\u00a0')}</span></button></li>`).join('')}</ul>
+            </div>
+            <div class="cb__row cb__row--skills">
+              <h2>${tr('What I do')}</h2>
+              <ul>${ar.skills.map((s) => `<li><button class="cb__node" type="button" aria-pressed="false" data-k="skill:${esc(s)}"><b>${esc(tr(s))}</b><span>${nw(tr(desc[s]))}</span></button></li>`).join('')}</ul>
+            </div>
+            <div class="cb__row cb__row--tools">
+              <h2>${tr('Tools')}</h2>
+              <div class="cb__tools">
+                ${GROUPS.map((g, i) => `<div class="cb__grp" role="group" aria-label="${tr(g.label)}"><ul class="cb__glist">${ar.groups[i].map((n) => `<li class="cb__tool">${tile(n)}<span class="cb__tname" aria-hidden="true">${esc(n)}</span></li>`).join('')}</ul><span class="cb__glabel" aria-hidden="true">${tr(g.label)}</span></div>`).join('')}
+              </div>
             </div>
           </div>
+          <p class="cb__read" aria-live="polite"><span class="is-hint">${hint()}</span></p>
         </div>
         <div class="cb__foot">
           <div><h2>${tr('About')}</h2>${SITE.bio.map((b, i) => `<p${i ? ' class="muted"' : ''}>${nw(b)}</p>`).join('')}</div>
@@ -293,93 +353,105 @@
       </section>`;
     $$('[data-copy]', main).forEach((b) => b.addEventListener('click', h.copyEmail));
 
-    const loom = $('.cb__loom', main), svg = $('.cb__wires', main), gw = $('.cb__w', main), gb = $('.cb__bus', main);
-    const node = {};
-    $$('[data-k]', main).forEach((n) => { node[n.dataset.k] = n; });
-    $$('.cb__t', main).forEach((t) => { t.dataset.k = 'tool:' + t.dataset.tool; node[t.dataset.k] = t; });
+    const loom = $('.cb__loom', main), graph = $('.cb__graph', main), svg = $('.cb__wires', main), gw = $('.cb__w', main), gl = $('.cb__lit', main);
+    const toolsRow = $('.cb__row--tools', main), read = $('.cb__read', main);
+    $$('.cb__t', main).forEach((t) => { t.dataset.k = 'tool:' + t.dataset.tool; });
+    const buttons = $$('[data-k]', main), node = {};
+    buttons.forEach((n) => { node[n.dataset.k] = n; });
 
-    /* edges, upper end first; level 1 = job -> skill, level 2 = skill -> tool */
+    /* edges, upper end first; level 1 = job -> skill, level 2 = skill -> tool. Each wire is drawn twice: the wire
+       itself, and the light that runs along it */
     const edges = [];
     jobs.forEach((j) => (JS[j.at] || []).forEach((s) => edges.push({ a: 'job:' + j.at, b: 'skill:' + s, lv: 1 })));
     ar.skills.forEach((s) => (ST[s] || []).forEach((t) => edges.push({ a: 'skill:' + s, b: 'tool:' + t, lv: 2 })));
-    edges.forEach((e) => { e.p = document.createElementNS(NS, 'path'); e.p.setAttribute('pathLength', '1'); gw.appendChild(e.p); });
-    let buses = [];
-    let W = 1;
+    edges.forEach((e) => {
+      e.p = gw.appendChild(document.createElementNS(NS, 'path'));
+      e.q = gl.appendChild(document.createElementNS(NS, 'path'));
+      e.len = 0; e.pts = [];
+    });
 
-    /* ---------- geometry: wires spread along each node's edge in the order of where they go ---------- */
+    /* ---------- geometry ---------- */
+    /* the wires take the height the window has left once the words are set, so that the graph ends with the first
+       screen, reading included; under the floor the page scrolls */
+    let band = 0;
+    function fit() {
+      if (PHONE.matches) { if (band) { band = 0; graph.style.removeProperty('--band'); } return; }
+      const has = parseFloat(getComputedStyle(loom).rowGap) || 0, end = graph.getBoundingClientRect().bottom + window.scrollY;
+      const b = Math.round(Math.max(108, Math.min(230, has + (window.innerHeight - 4 - end) / 2)));
+      if (b !== band) { band = b; graph.style.setProperty('--band', b + 'px'); }
+    }
     let lastW = -1, lastH = -1, lastV = null;
     function layout(force) {
       const v = PHONE.matches;
       loom.classList.toggle('is-v', v);
+      reserve();
+      fit();
       const L = loom.getBoundingClientRect();
       if (!L.width) return;
       // the observer's first call repeats the mount's own layout: same box, same picture, nothing to do
-      if (!force && v === lastV && Math.abs(L.width - lastW) < 0.5 && Math.abs(L.height - lastH) < 0.5) return;
+      if (!force && v === lastV && Math.abs(L.width - lastW) < .5 && Math.abs(L.height - lastH) < .5) return;
       lastV = v; lastW = L.width; lastH = L.height;
-      W = L.width;
       svg.setAttribute('viewBox', `0 0 ${L.width} ${L.height}`);
       svg.setAttribute('width', L.width);
       svg.setAttribute('height', L.height);
+      // a hairline is only sharp in the middle of a device pixel: every run is laid on that grid
+      const dpr = window.devicePixelRatio || 1, half = dpr % 2 >= 1 ? .5 / dpr : 0;
+      const snapX = (x) => Math.round((x + L.left) * dpr) / dpr + half - L.left;
+      const top = L.top + window.scrollY, snapY = (y) => Math.round((y + top) * dpr) / dpr + half - top;
       const box = {};
       Object.entries(node).forEach(([k, n]) => {
         const r = n.getBoundingClientRect();
-        const b = { l: r.left - L.left, r: r.right - L.left, t: r.top - L.top, b: r.bottom - L.top, w: r.width, h: r.height, tool: k.startsWith('tool:') };
+        // the words of a node are shorter than its button, which fills the whole cell for the pointer
+        const w = k.startsWith('tool:') ? null : [...n.children].filter((c) => c.offsetParent).map((c) => { const g = document.createRange(); g.selectNodeContents(c); return g.getBoundingClientRect(); });
+        const f = (a, m) => (w ? Math[m](...w.map((x) => x[a])) : r[a]);
+        const b = { l: f('left', 'min') - L.left, r: f('right', 'max') - L.left, t: r.top - L.top, b: f('bottom', 'max') - L.top };
+        if (w) b.t = w[0].top - L.top;
         b.cx = (b.l + b.r) / 2; b.cy = (b.t + b.b) / 2;
         box[k] = b;
       });
-      // the lower sockets of a row share one rail, under its deepest node (descriptions wrap to different depths)
-      const rail = {};
-      Object.entries(box).forEach(([k, b]) => { const t = k.slice(0, k.indexOf(':')); rail[t] = Math.max(rail[t] || 0, b.b); });
-      const sides = {};
-      const push = (key, it) => { (sides[key] = sides[key] || []).push(it); };
-      edges.forEach((e) => {
-        e.off = v && e.lv === 1;
-        if (e.off) { e.p.setAttribute('d', ''); return; }
-        push(e.a + '|' + (v ? 'r' : 'b'), { e, end: 'pa', o: v ? box[e.b].cy : box[e.b].cx });
-        push(e.b + '|' + (v ? 'l' : 't'), { e, end: 'pb', o: v ? box[e.a].cy : box[e.a].cx });
-      });
-      // sockets are kept from one layout to the next (a late font load must not restart their entrance)
-      const keep = new Map(buses.map((b) => [b.dataset.side, b]));
-      buses = [];
-      Object.entries(sides).forEach(([ks, its]) => {
-        const [k, side] = ks.split('|');
-        const b = box[k], n = its.length, flat = side === 't' || side === 'b';
-        its.sort((p, q) => p.o - q.o);
-        const span = Math.min((flat ? b.w : b.h) * (b.tool ? .5 : .56), (n - 1) * (b.tool ? 6 : 9));
-        const c = flat ? b.cx : b.cy;
-        const off = b.tool ? 9 : 10;
-        const fix = side === 'b' ? rail[k.slice(0, k.indexOf(':'))] + off : side === 't' ? b.t - off : side === 'r' ? b.r + off : b.l - off;
-        its.forEach((it, i) => {
-          const pos = c + (n > 1 ? -span / 2 + (span * i) / (n - 1) : 0);
-          it.e[it.end] = flat ? [pos, fix] : [fix, pos];
+      const room = v ? Math.min(...ar.groups.flat().map((n) => box['tool:' + n].l)) - Math.max(...ar.skills.map((s) => box['skill:' + s].r)) : 0;
+      const big = L.width >= 1700, onGrid = getComputedStyle($('.cb__tools', loom)).display === 'grid';
+      const bands = v ? [2] : [1, 2];
+      // the same pitch between two wires in both bands and in both directions: what the busier band can hold
+      const deep = v ? 0 : box['tool:' + ar.groups[0][0]].t - Math.max(...ar.skills.map((s) => box['skill:' + s].b)) - 9;
+      const pitch = Math.max(5, Math.min(big ? 8 : 6, Math.floor((deep - (big ? 32 : 26)) / 13)));
+      edges.forEach((e) => { e.off = v && e.lv === 1; if (e.off) { e.p.setAttribute('d', ''); e.q.setAttribute('d', ''); } });
+      bands.forEach((lv) => {
+        const own = edges.filter((e) => e.lv === lv);
+        const sk = [...new Set(own.map((e) => e.a))], tk = [...new Set(own.map((e) => e.b))];
+        const E = own.map((e) => [sk.indexOf(e.a), tk.indexOf(e.b)]);
+        let p, r, S, T, v0, v1;
+        if (v) {
+          p = room >= 150 ? 6 : room >= 76 ? 4 : 3; r = room >= 150 ? 14 : 7;
+          S = sk.map((k) => ({ u: snapY(box[k].cy), mid: true, lo: -14, hi: 14 }));
+          T = tk.map((k) => ({ u: snapY(box[k].cy), mid: true }));
+          v0 = sk.map((k) => snapX(box[k].r + 9)); v1 = tk.map((k) => box[k].l);
+        } else {
+          p = pitch; r = big ? 16 : 13;
+          S = sk.map((k) => ({ u: snapX(box[k].l + 1), lo: 0, hi: 4 * p }));
+          T = tk.map((k) => (lv === 1 ? { u: snapX(box[k].l + 1) } : { u: snapX(box[k].cx - .5), mid: true }));
+          v0 = sk.map((k) => box[k].b + 9); v1 = tk.map((k) => (lv === 1 ? box[k].t - 9 : box[k].t));
+        }
+        const plan = route(S, T, E, p, r, DRAWN[v ? (p < 4 ? 'slim' : 'v') : lv === 1 ? 'jobs' : onGrid ? 'grid' : 'free']);
+        const from = Math.max(...v0), to = Math.min(...v1);
+        // the lanes sit in the middle of the band; when it is short they close up before the bends do
+        const lp = plan.lanes > 1 ? Math.min(p, Math.max(2, Math.floor(((to - from - 2 * r) / (plan.lanes - 1)) * dpr) / dpr)) : p;
+        const y0 = from + (to - from - (plan.lanes - 1) * lp) / 2, snap = v ? snapX : snapY;
+        own.forEach((e, i) => {
+          const w = plan.wires[i], g = wire(w, v0[E[i][0]], snap(y0 + w.lane * lp), v1[E[i][1]], lp, r, v);
+          e.len = g.len; e.pts = g.pts;
+          e.p.setAttribute('d', g.d);
+          e.q.setAttribute('d', g.d);
+          e.q.style.strokeDasharray = e.on && !e.grow ? 'none' : '';
         });
-        // the socket: a short bar the wires leave from
-        const half = Math.max(span / 2, 4);
-        const ln = keep.get(ks) || document.createElementNS(NS, 'line');
-        keep.delete(ks);
-        ln.dataset.side = ks;
-        ln.dataset.k = k;
-        if (flat) { ln.setAttribute('x1', c - half); ln.setAttribute('x2', c + half); ln.setAttribute('y1', fix); ln.setAttribute('y2', fix); }
-        else { ln.setAttribute('y1', c - half); ln.setAttribute('y2', c + half); ln.setAttribute('x1', fix); ln.setAttribute('x2', fix); }
-        if (!ln.parentNode) gb.appendChild(ln);
-        buses.push(ln);
       });
-      keep.forEach((ln) => ln.remove());
-      edges.forEach((e) => {
-        if (e.off) return;
-        const [x1, y1] = e.pa, [x2, y2] = e.pb;
-        e.p.setAttribute('d', v
-          ? `M${x1.toFixed(1)} ${y1.toFixed(1)}C${(x1 + (x2 - x1) * .5).toFixed(1)} ${y1.toFixed(1)} ${(x2 - (x2 - x1) * .5).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`
-          : `M${x1.toFixed(1)} ${y1.toFixed(1)}C${x1.toFixed(1)} ${(y1 + (y2 - y1) * .55).toFixed(1)} ${x2.toFixed(1)} ${(y2 - (y2 - y1) * .55).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
-      });
-      paint();
-      reserve();
     }
 
     /* ---------- what goes with a key, and how it is said ---------- */
     const skillsOf = (job) => JS[job] || [];
     function reach(k) {
       const i = k.indexOf(':'), type = k.slice(0, i), name = k.slice(i + 1);
+      if (type === 'wire') { const e = edges[+name]; return { type, e, keys: new Set([e.a, e.b]), on: new Set([e]) }; }
       const all = ar.groups.flat();
       let J = [], S = [], T = [];
       if (type === 'job') { J = [name]; S = ar.skills.filter((s) => skillsOf(name).includes(s)); T = all.filter((t) => S.some((s) => (ST[s] || []).includes(t))); }
@@ -396,45 +468,46 @@
     }
     // in running text, a name that takes an article takes it, as in the bio: "at the World Trade Center Metz-Strasbourg"
     const named = (n) => (jobs.some((j) => j.at === n && j.the) ? 'the ' + n : n);
+    const bare = (k) => k.slice(k.indexOf(':') + 1);
     function sentence(r) {
       if (isFr()) {
-        const chez = r.J.map((n) => FR.chez[n] || 'chez ' + n), pour = r.S.map((s) => FR.pour[s] || low(tr(s)));
+        const at = (n) => FR.chez[n] || 'chez ' + n, to = (s) => FR.pour[s] || low(tr(s));
+        if (r.type === 'wire') return r.e.lv === 1 ? `${tr(bare(r.e.b))}, ${at(bare(r.e.a))}.` : `${bare(r.e.b)}, pour ${to(bare(r.e.a))}.`;
+        const chez = r.J.map(at), pour = r.S.map(to);
         if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `${chez[0].charAt(0).toUpperCase() + chez[0].slice(1)}, ${/^\d/.test(j.when) ? 'en ' : ''}${j.when}\u00a0: ${et(r.S.map((s) => low(tr(s))))}.`; }
         if (r.type === 'skill') return `${tr(r.name)} avec ${et(r.T)}${chez.length ? `, ${et(chez)}` : ''}.`;
         return `${r.name}, pour ${et(pour)}.`;
       }
+      if (r.type === 'wire') return r.e.lv === 1 ? `${bare(r.e.b)}, at ${named(bare(r.e.a))}.` : `${bare(r.e.b)}, for ${low(bare(r.e.a))}.`;
       if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `At ${named(j.at)}${/^\d/.test(j.when) ? ' in ' : ', '}${j.when}: ${list(r.S.map(low))}.`; }
       if (r.type === 'skill') return `${r.name} with ${list(r.T)}${r.J.length ? `, at ${list(r.J.map(named), 'at')}` : ''}.`;
       // a tool is tied to skills only: which job it served is not in the CV, so it is not said
       return `${r.name}, for ${list(r.S.map(low), 'for')}.`;
     }
 
-    const read = $('.cb__read', main);
     let said = hint();
-    // the reading keeps the height of its longest sentence at this width, so hovering never moves the graph
-    // (measured once per width, in a probe laid out on its own: out of the flow, at the reading's width, so that
-    // each of its thirty-odd sentences lays out a few words and not the whole page)
+    // the reading keeps the height of its longest sentence at this width, so hovering never moves the page
+    // (measured once per width, in a probe out of the flow, at the reading's width: its thirty-odd sentences lie on
+    // top of one another, so that a single layout gives the tallest)
     let reservedW = 0;
     function reserve() {
-      const w = Math.round(read.clientWidth);
-      if (!w) return;
+      const cs = getComputedStyle(read), w = Math.round(read.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+      if (w <= 0) return;
       const key = I18N.lang + '|' + w + '|' + HOVER.matches + '|' + (document.fonts ? document.fonts.status : '');
       if (!RESERVED.has(key)) {
-        const keys = Object.keys(node).filter((k, i, a) => a.indexOf(k) === i);
         const probe = document.createElement('span');
         probe.setAttribute('aria-hidden', 'true');
-        probe.style.cssText = `position:absolute;left:0;top:0;width:${w}px;visibility:hidden;pointer-events:none;contain:layout style`;
+        probe.style.cssText = `position:absolute;left:0;top:0;width:${w}px;visibility:hidden;pointer-events:none;contain:layout style;display:grid`;
+        [hint(), ...Object.keys(node).map((k) => sentence(reach(k)))].forEach((t) => { const n = probe.appendChild(document.createElement('span')); n.style.gridArea = '1 / 1'; n.textContent = t; });
         read.append(probe);
-        let h = 0;
-        [hint(), ...keys.map((k) => sentence(reach(k)))].forEach((t) => { probe.textContent = t; h = Math.max(h, probe.getBoundingClientRect().height); });
+        RESERVED.set(key, Math.ceil(probe.getBoundingClientRect().height));
         probe.remove();
-        RESERVED.set(key, Math.ceil(h));
       }
-      // at the same width the reserve only grows: Onest arriving (narrower than the fallback) would pull the graph up
+      // at the same width the reserve only grows: Onest arriving (narrower than the fallback) would pull the page up
       // under the reader's eyes; a new width starts afresh
-      const prev = w === reservedW ? parseFloat(read.style.minHeight) || 0 : 0;
+      const prev = w === reservedW ? parseFloat(read.style.getPropertyValue('--room')) || 0 : 0;
       reservedW = w;
-      read.style.minHeight = Math.max(prev, RESERVED.get(key)) + 'px';
+      read.style.setProperty('--room', Math.max(prev, RESERVED.get(key)) + 'px');
     }
     function say(t, isHint) {
       if (t === said) return;
@@ -448,66 +521,167 @@
       read.append(n);
       n.getBoundingClientRect();
       n.classList.remove('is-in');
-      setTimeout(() => { [...read.children].forEach((c) => { if (c !== read.lastElementChild) c.remove(); }); }, 320);
+      setTimeout(() => { [...read.children].forEach((c) => { if (c !== read.lastElementChild) c.remove(); }); }, 260);
+    }
+
+    // while something is lit and the graph goes on under the window, the reading holds to the window's edge
+    let holdEnd = null;
+    function hold(on) {
+      if (holdEnd) { holdEnd.cancel(); holdEnd = null; }
+      if (on) { graph.classList.add('is-said'); return; }
+      if (!graph.classList.contains('is-said')) return;
+      const off = () => { holdEnd = null; graph.classList.remove('is-said'); };
+      if (RM.matches || graph.getBoundingClientRect().bottom <= window.innerHeight + 2) { off(); return; }
+      holdEnd = read.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'linear' });
+      holdEnd.finished.then(off, () => {});
+    }
+
+    /* ---------- the light ----------
+       It leaves the node in focus as one front: every wire of the bundle is lit at the same distance, the near targets
+       are reached first. A node passes it on when it receives it. A change of focus never waits for it: what is
+       still lit stays, what is not fades, and the new front starts at once. */
+    const POW = 2.4, front = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), POW), when = (y) => 1 - Math.pow(1 - Math.min(1, y), 1 / POW);
+    const running = new Set();
+    let raf = 0;
+    // the lit part of a wire, from a to b along it (the dash starts with an empty one)
+    const dash = (p, a, b, len) => { p.style.strokeDasharray = `0 ${a.toFixed(1)} ${Math.max(0, b - a).toFixed(1)} ${(len + 9).toFixed(1)}`; };
+    function tick(now) {
+      running.forEach((g) => {
+        const s = g.D * front((now - g.t0) / g.T), e = g.e;
+        if (now >= g.t0 + g.T || s >= (g.from ? e.len : g.D)) { g.p.style.strokeDasharray = 'none'; if (e.grow === g) e.grow = null; running.delete(g); return; }
+        dash(g.p, g.from < 0 ? 0 : g.from > 0 ? Math.max(0, e.len - s) : Math.max(0, g.c - s), g.from < 0 ? s : g.from > 0 ? e.len : Math.min(e.len, g.c + s), e.len);
+      });
+      raf = running.size ? requestAnimationFrame(tick) : 0;
+    }
+    function run(g, again) {
+      running.add(g);
+      if (!again) dash(g.p, g.from < 0 ? 0 : g.from > 0 ? g.e.len : g.c, g.from < 0 ? 0 : g.from > 0 ? g.e.len : g.c, g.e.len);
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    /* sends a front along wires that leave the same node: from -1 = from their upper end, 1 = from their lower end */
+    function send(list, from, t0, T, on) {
+      const D = Math.max(1, ...list.map((e) => e.len));
+      const time = T(D);
+      list.forEach((e) => on(e, { e, from, t0, T: time, D }));
+      return (e) => t0 + time * when(e.len / D);     // when the front reaches the far end of a wire
     }
 
     /* ---------- state ---------- */
     let shown = null, pinned = null, R = null;
     function paint() {
       loom.classList.toggle('is-focus', !!shown);
-      Object.entries(node).forEach(([key, n]) => {
-        if (key.startsWith('tool:')) return;
-        n.classList.toggle('is-lit', !!R && R.keys.has(key));
-        n.classList.toggle('is-off', !!R && !R.keys.has(key));
+      buttons.forEach((n) => {
+        n.classList.toggle('is-lit', !!R && R.keys.has(n.dataset.k));
+        n.classList.toggle('is-off', !!R && !R.keys.has(n.dataset.k));
       });
-      $$('.cb__tool', loom).forEach((li) => {
-        const off = !!R && !R.keys.has('tool:' + $('.tool', li).dataset.tool);
-        li.classList.toggle('is-off', off);
-        $('.tool', li).classList.toggle('is-dim', off);
-      });
-      edges.forEach((e) => {
-        const on = !!R && R.on.has(e);
-        e.p.classList.toggle('is-on', on);
-        e.p.classList.toggle('is-near', on && (e.a === shown || e.b === shown));
-      });
-      buses.forEach((b) => {
-        b.classList.toggle('is-on', !!R && R.keys.has(b.dataset.k));
-        b.classList.toggle('is-near', b.dataset.k === shown);
+      $$('.cb__grp', loom).forEach((g) => {
+        const has = R && $$('.cb__t', g).some((t) => R.keys.has(t.dataset.k));
+        g.classList.toggle('is-off', !!R && !has);
       });
     }
-    const rank = { job: 0, skill: 1, tool: 2 };
-    function show(k) {
+    function show(k, at) {
       if (k === shown) return;
-      const before = new Set(R ? R.on : []);
       shown = k;
       R = k ? reach(k) : null;
       paint();
       say(R ? sentence(R) : hint(), !R);
-      if (!R || RM.matches) return;
-      // newly lit wires are drawn away from the node in focus
-      R.on.forEach((e) => {
-        if (before.has(e) || e.off) return;
-        const below = rank[R.type] > rank[e.a.slice(0, e.a.indexOf(':'))];
-        e.p.animate([{ strokeDasharray: '1 1', strokeDashoffset: below ? -1 : 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }],
-          { duration: 560, delay: e.a === k || e.b === k ? 0 : 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      hold(!!R);
+      const now = performance.now(), fresh = [];
+      edges.forEach((e) => {
+        const on = !!R && R.on.has(e);
+        e.q.classList.toggle('is-near', on && (R.type === 'wire' || e.a === k || e.b === k));
+        if (on && !e.on) {
+          // a wire whose light was still fading out is simply lit again, from where it had stopped
+          if (e.offAt && now - e.offAt < 140) { if (e.grow) { e.grow.t0 += now - e.offAt; run(e.grow, true); } }
+          else fresh.push(e);
+        }
+        if (!on && e.on) { e.offAt = now; if (e.grow) running.delete(e.grow); }
+        e.on = on;
+        e.q.classList.toggle('is-on', on);
       });
+      if (!R || !fresh.length) return;
+      if (RM.matches) { fresh.forEach((e) => { e.q.style.strokeDasharray = 'none'; e.grow = null; }); return; }
+      const start = (e, g) => { if (!fresh.includes(e) || e.off) return; g.p = e.q; e.grow = g; run(g); };
+      const near = (D) => Math.min(560, 260 + D * .26), far = (D) => Math.min(460, 240 + D * .24);
+      const on = [...R.on];
+      if (R.type === 'wire') { const e = R.e, c = Math.min(e.len, Math.max(0, at || 0)); start(e, { e, from: 0, c, t0: now, T: 320, D: Math.max(c, e.len - c) }); return; }
+      const down = on.filter((e) => e.a === k), up = on.filter((e) => e.b === k);
+      if (down.length) {
+        const reached = send(down, -1, now, near, start);
+        if (R.type === 'job') down.forEach((n) => { const l = on.filter((e) => e.a === n.b); if (l.length) send(l, -1, reached(n), far, start); });
+      }
+      if (up.length) {
+        const reached = send(up, 1, now, near, start);
+        if (R.type === 'tool') up.forEach((n) => { const l = on.filter((e) => e.b === n.a); if (l.length) send(l, 1, reached(n), far, start); });
+      }
     }
 
-    /* jobs and skills: hover previews, click pins, Escape lets go */
-    const buttons = $$('.cb__node', main);
+    /* ---------- pointing, touching, typing ----------
+       The rows are paved with their nodes, so that going from one to the next never falls into a gap; leaving the
+       graph waits a moment before the light goes out. */
+    const tag = Tag(toolsRow);
+    let gone = 0;
+    const stay = () => clearTimeout(gone);
+    const go = (k, at) => {
+      stay();
+      show(k, at);
+      const t = k && k.startsWith('tool:') ? node[k] : null;
+      buttons.forEach((b) => b.classList.toggle('is-on', b === t));
+      $$('.cb__grp', loom).forEach((g) => g.classList.toggle('is-named', !!t && !PHONE.matches && g.contains(t)));
+      if (t && !PHONE.matches) tag.show(t); else tag.hide();
+    };
+    const leave = (d = 170) => { stay(); gone = setTimeout(() => go(pinned), d); };
     const pin = (k) => { pinned = k; buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.k === pinned))); };
+    const keyAt = (n) => { const b = n && n.closest ? n.closest('[data-k]') : null; return b && loom.contains(b) ? b.dataset.k : null; };
+
+    loom.addEventListener('pointerover', (e) => {
+      const k = e.pointerType === 'mouse' ? keyAt(e.target) : null;
+      if (!k) return;
+      drop();
+      // the first node answers at once; from one to another, the ones only crossed on the way stay quiet
+      if (!shown || k === shown) go(k); else { stay(); gone = setTimeout(() => go(k), 55); }
+    });
+    loom.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse' && keyAt(e.target) && !keyAt(e.relatedTarget)) leave(); });
+    loom.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { drop(); leave(); } });
+
+    /* following one wire: the pointer rests on it for a moment (crossing the band on the way to a node lights nothing) */
+    let cand = -1, dwell = 0;
+    const drop = () => { clearTimeout(dwell); cand = -1; };
+    loom.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || PHONE.matches || keyAt(e.target)) return;
+      const L = loom.getBoundingClientRect(), x = e.clientX - L.left, y = e.clientY - L.top;
+      let best = 7, at = 0, hit = -1;
+      edges.forEach((w, i) => { if (w.off || !w.len) return; const n = nearest(w.pts, x, y); if (n.d < best) { best = n.d; at = n.at; hit = i; } });
+      if (hit < 0) { if (cand >= 0 || (shown && shown !== pinned && !gone)) leave(); drop(); return; }
+      if (hit === cand) return;
+      drop();
+      cand = hit;
+      dwell = setTimeout(() => { if (cand === hit) go('wire:' + hit, at); }, 90);
+    });
+
     buttons.forEach((b) => {
       const k = b.dataset.k;
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(k); });
-      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned); });
-      b.addEventListener('focus', () => show(k));
-      // the focus going to a tool keeps the tool's sentence (it is already shown): back to the pinned one only otherwise
-      b.addEventListener('blur', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.tool'))) show(pinned); });
-      b.addEventListener('click', () => { pin(pinned === k ? null : k); shown = undefined; show(pinned || k); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(k); });
+      // the focus going to another node hands the light over: back to the pinned one only otherwise
+      b.addEventListener('blur', (e) => { if (!keyAt(e.relatedTarget) && shown === k && shown !== pinned) leave(0); });
+      b.addEventListener('click', () => { const off = pinned === k; pin(off ? null : k); if (off && !HOVER.matches) go(null); else go(k); });
     });
-    const onKey = (e) => { if (e.key === 'Escape' && pinned) { pin(null); show(null); } };
+    // one Tab stop for the marks, arrows move between them (Home, End)
+    const marks = $$('.cb__t', main);
+    marks.forEach((t, i) => { t.tabIndex = i ? -1 : 0; });
+    toolsRow.addEventListener('keydown', (e) => {
+      const i = marks.indexOf(e.target), keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -1e3, End: 1e3 };
+      if (i < 0 || !(e.key in keys)) return;
+      e.preventDefault();
+      const j = Math.max(0, Math.min(marks.length - 1, i + keys[e.key]));
+      marks.forEach((x, n) => { x.tabIndex = n === j ? 0 : -1; });
+      marks[j].focus();
+    });
+    const onKey = (e) => { if (e.key === 'Escape' && (pinned || shown)) { pin(null); go(null); } };
     document.addEventListener('keydown', onKey);
-    const unbind = bindTools($('.cb__tools', main), { quiet: () => PHONE.matches, enter: (n) => show('tool:' + n), leave: () => show(pinned) });
+    // a click or a tap beside the graph's nodes lets the pinned one go
+    const onDown = (e) => { if (pinned && !keyAt(e.target) && !e.target.closest('a, button')) { pin(null); leave(0); } };
+    document.addEventListener('click', onDown);
 
     /* ---------- entrance ----------
        Arriving by a page change, the sheet brings the texts and the marks: the wires wait under it and draw
@@ -517,21 +691,20 @@
     function entrance(full) {
       loom.classList.remove('is-pre');
       if (RM.matches || loom.getBoundingClientRect().top > innerHeight * .8) return;
+      const row = (sel) => $$(sel, main);
       if (full) {
-        const fade = (n, delay, y = 10) => n.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 700, delay, easing: ease, fill: 'backwards' });
-        $$('.cb__row--jobs .cb__node', main).forEach((n, i) => fade(n, 60 + i * 70));
-        $$('.cb__row--skills .cb__node', main).forEach((n, i) => fade(n, 380 + i * 55));
-        $$('.cb__glabel', main).forEach((n, i) => fade(n, 1150 + i * 120, 6));
-        $$('.cb__t', main).forEach((n, i) => n.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 900 + i * 28, easing: ease, fill: 'backwards' }));
+        const fade = (n, delay, y = 8) => n.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 640, delay, easing: ease, fill: 'backwards' });
+        row('.cb__row--jobs .cb__node').forEach((n, i) => fade(n, 60 + i * 45));
+        row('.cb__row--skills .cb__node').forEach((n, i) => fade(n, 340 + i * 45));
+        row('.cb__t').forEach((n, i) => fade(n, 760 + i * 16, 6));
+        row('.cb__glabel').forEach((n, i) => fade(n, 900 + i * 60, 4));
+        fade(read, 1100, 4);
       }
-      const t0 = full ? 0 : -120;
-      edges.forEach((e) => {
-        if (e.off) return;
-        const x = e.pa[0] / Math.max(1, W);
-        e.p.animate([{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }],
-          { duration: 900, delay: t0 + (e.lv === 1 ? 180 : 620) + x * (e.lv === 1 ? 260 : 420), easing: ease, fill: 'backwards' });
-      });
-      buses.forEach((b) => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: t0 + (b.dataset.k.startsWith('job:') ? 160 : b.dataset.k.startsWith('skill:') ? 520 : 1000), fill: 'backwards' }));
+      const now = performance.now(), t1 = full ? 200 : 0, T = (D) => Math.min(1150, 620 + D * .5);
+      const go1 = (e, g) => { if (e.off) return; g.p = e.p; run(g); };
+      const by = (lv) => { const m = new Map(); edges.filter((e) => e.lv === lv && !e.off).forEach((e) => { if (!m.has(e.a)) m.set(e.a, []); m.get(e.a).push(e); }); return [...m.values()]; };
+      by(1).forEach((l, i) => send(l, -1, now + t1 + i * 60, T, go1));
+      by(2).forEach((l, i) => send(l, -1, now + (PHONE.matches ? t1 : t1 + 420) + i * 50, T, go1));
     }
     let onReveal = null, waitObs = null, revealTimer = 0;
     layout(true);
@@ -550,13 +723,22 @@
 
     const ro = new ResizeObserver(() => layout(false));
     ro.observe(loom);
-    if (document.fonts) document.fonts.ready.then(() => { if (loom.isConnected) layout(true); });
-    const onPhone = () => layout(true);
+    // a height that changes alone does not resize the graph: the band is worked out again (never on a phone, whose
+    // address bar comes and goes)
+    const onResize = () => { if (!PHONE.matches) fit(); };
+    addEventListener('resize', onResize);
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (loom.isConnected) layout(true); });
+    const onPhone = () => { go(pinned); layout(true); };
     PHONE.addEventListener('change', onPhone);
     return () => {
       ro.disconnect();
-      unbind();
+      removeEventListener('resize', onResize);
+      cancelAnimationFrame(raf);
+      running.clear();
+      stay(); drop();
+      tag.destroy();
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onDown);
       PHONE.removeEventListener('change', onPhone);
       if (onReveal) document.removeEventListener('mg:reveal', onReveal);
       clearTimeout(revealTimer);

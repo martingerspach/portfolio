@@ -2058,7 +2058,7 @@
   drawBill();
   if (intro) cue.then(playHero);
   // Les notes à la plume se placent sur la largeur réelle de leur police : redessinées quand elle arrive.
-  if (document.fonts) Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(() => { buildHero(); if (Night.ctx) buildNight(q('#plan-nuit')); });
+  if (document.fonts) Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(() => { buildHero(); if (Night.ctx) buildNight(q('#plan-nuit')); const ex = q('#plan-eclate'); if (ex.firstElementChild) drawExploded(ex); });
   // Le reste se monte une fois la première image partie, une planche par image : rien ne la retarde.
   const reste = [initNight,
     () => { const ex = q('#plan-eclate'); new ResizeObserver(() => drawExploded(ex)).observe(ex); },

@@ -396,9 +396,9 @@ html.no-reel .w-hint { display: none; }
   .w-say { left: auto; right: max(var(--pad), env(safe-area-inset-right, 0px)); top: calc(var(--top) + 12px); font-size: 18px; }
   .w-list, .w-cta { --col: 300px; }
   .w-title { font-size: calc(26px + var(--f) * 30px); }
-  /* the hint stays centred under the reel, never over the counter */
+  /* the hint stays centred under the reel, never over the counter nor the button */
   .w-count__num { font-size: 84px; }
-  .w-hint { left: max(calc((100% - 324px) / 2), 330px); }
+  .w-hint { left: max(calc((100% - 324px) / 2), 320px); }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (max-height: 899px) { .w-say { display: none; } }   /* the list takes that place */
 /* Phone: the reel in the upper part, the project in focus below it. A small phone on its side (from 540 px wide, under

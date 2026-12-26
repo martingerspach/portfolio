@@ -3,7 +3,7 @@ window.CONTENT = {
  "projects": {
   "topiary": {
    "frames": [
-    "media/coil/topiary-coupe-couverture.webp"
+    "media/coil/topiary-couverture.webp"
    ]
   },
   "aleau": {
@@ -58,16 +58,16 @@ window.CONTENT = {
   }
  },
  "coil": {
-  "media/coil/topiary-coupe-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/aleau-couverture.webp": [640, 800],
+  "media/coil/topiary-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/aleau-couverture.webp": [640, 800, 1024, 1280],
   "media/coil/auvent-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/quart-couverture.webp": [640, 800, 1280],
-  "media/coil/tiroir-couverture.webp": [1024, 1280],
+  "media/coil/quart-couverture.webp": [640, 800, 1024, 1280],
+  "media/coil/tiroir-couverture.webp": [640, 800, 1024, 1280],
   "media/coil/banc-couverture.webp": [640, 800, 1024, 1280],
   "media/coil/understudy-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/redline-couverture.webp": [640, 800],
+  "media/coil/redline-couverture.webp": [640, 800, 1024, 1280],
   "media/coil/iris-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/glossa-couverture.webp": [640, 800],
+  "media/coil/glossa-couverture.webp": [640, 800, 1024, 1280],
   "media/coil/weft-couverture.webp": [640, 800, 1024, 1280]
  },
  "live": {"topiary": "media/coil/topiary-vivante.mp4", "aleau": "media/coil/aleau-vivante.mp4", "auvent": "media/coil/auvent-vivante.mp4", "quart": "media/coil/quart-vivante.mp4", "tiroir": "media/coil/tiroir-vivante.mp4", "banc": "media/coil/banc-vivante.mp4", "understudy": "media/coil/understudy-vivante.mp4", "redline": "media/coil/redline-vivante.mp4", "iris": "media/coil/iris-vivante.mp4", "glossa": "media/coil/glossa-vivante.mp4", "weft": "media/coil/weft-vivante.mp4"},

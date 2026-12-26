@@ -453,6 +453,9 @@
       const fromWork = ctx.from && ctx.from.name === 'work';
       ctx.back = ctx.layer(Object.assign(document.createElement('div'), { className: 'tr-backdrop tr-backdrop--full tr-backdrop--sheet' }));
       ctx.g = ghost(ctx, { opaque: !fromWork, z: 2 });
+      // it keeps its first drawing: otherwise, its step back over, it is drawn again at its smaller size (Playground's
+      // videos too: a seventh of a second) while the sheet already hides it
+      ctx.g.style.willChange = 'transform';
       // the shade that falls on the page we leave: on the page itself, or, over Work (whose page is only its texts,
       // the ground showing through), on the whole screen, so no lighter band shows round the page as it steps back
       ctx.veil = Object.assign(document.createElement('div'), { className: 'tr-veil' });
@@ -510,14 +513,17 @@
     dur: 1350,
     begin(ctx) {
       leave(ctx, { z: 4 });
-      ctx.shade = ctx.layer(Object.assign(document.createElement('div'), { className: 'tr-shade' }));
+      // a small picture stretched over the window: a CSS gradient would be compiled here, under the motion
+      ctx.shade = ctx.layer(Object.assign(document.createElement('canvas'), { className: 'tr-shade', width: 1, height: 64 }));
     },
     mounted(ctx) {
       const CP = window.ContactPage;
       const mode = CP && CP.mood ? CP.mood() : 'day';
       const dark = ctx.html.dataset.theme === 'dark';
       const c = SHADE[mode === 'evening' ? 'evening' : 'day'][dark ? 1 : 0];
-      ctx.shade.style.background = `linear-gradient(to bottom, ${c[0]}, ${c[1]})`;
+      const x = ctx.shade.getContext('2d', { willReadFrequently: true }), g = x.createLinearGradient(0, 0, 0, 64);
+      g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+      x.fillStyle = g; x.fillRect(0, 0, 1, 64);
       ctx.openK = CP && CP.openK ? CP.openK : null;
       ctx.rest = $$('.pe-home .pe-ink, .pe-home .pe-acts, .pe-home .pe-lead, .pe-home .pe-more, .pe-home .pe-day', ctx.main);
       // the page we leave melts on the compositor, on the curves it had (the shade's tone is the new page's own, known

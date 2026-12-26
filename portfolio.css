@@ -98,23 +98,28 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font: 500 16px/1 var(--f-sans); letter-spacing: -0.005em; white-space: nowrap;
   transition: background-color .5s var(--ease-soft), color .5s var(--ease-soft), border-color .5s var(--ease-soft);
 }
-.btn--accent { background: var(--accent); color: var(--on-accent); }
-@media (hover: hover) { .btn--accent:hover { background: color-mix(in oklab, var(--accent) 84%, #fff); } }
+/* the fill passes through a property of its own: animated as a background colour, it became a picture the browser compiled
+   under the first pointer (a tenth of a second) */
+@property --btn-fill { syntax: "<color>"; inherits: false; initial-value: transparent; }
+.btn--accent { --btn-fill: var(--accent); background: var(--btn-fill); color: var(--on-accent); transition: --btn-fill .5s var(--ease-soft); }
+@media (hover: hover) { .btn--accent:hover { --btn-fill: color-mix(in oklab, var(--accent) 84%, #fff); } }
 .btn--line { border-color: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); }
 @media (hover: hover) { .btn--line:hover { border-color: var(--ink); } }
 .btn svg, .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .btn .go { transition: transform .5s var(--ease); }
 @media (hover: hover) { .btn:hover .go, .lnk:hover .go { transform: translate(2px, -2px); } }
 
-/* The link: a hairline at rest, a full stroke that enters from the left on hover. */
+/* The link: a hairline at rest, a full stroke that enters from the left on hover. Two plain boxes: a CSS gradient would
+   be compiled by the browser the first time it is painted, and hold the page that brings it. */
 .lnk {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat,
-              linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
-  padding-bottom: 3px;
-  transition: background-size .6s var(--ease);
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding-bottom: 2px; border-bottom: 1px solid var(--line);
 }
-@media (hover: hover) { .lnk:hover { background-size: 100% 1.5px, 100% 1px; } }
+.lnk::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: currentColor; pointer-events: none;
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease);
+}
+@media (hover: hover) { .lnk:hover::before { transform: none; } }
 .lnk .ico { width: 16px; height: 16px; }
 
 /* ---------- Chrome ---------- */
@@ -133,8 +138,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .chrome::before {
   content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--top) + 48px);
   background-color: var(--bg); pointer-events: none;
-  --veil: linear-gradient(to bottom, #000 0, #000 56%, rgb(0 0 0 / .93) 62%, rgb(0 0 0 / .78) 68%, rgb(0 0 0 / .58) 75%, rgb(0 0 0 / .36) 82%, rgb(0 0 0 / .17) 89%, rgb(0 0 0 / .05) 95%, transparent 100%);
-  -webkit-mask-image: var(--veil); mask-image: var(--veil);
+  /* the fade as a picture, one pixel wide: alpha 1 down to 56 %, then .93 at 62, .78 at 68, .58 at 75, .36 at 82, .17 at 89,
+     .05 at 95 and 0 at 100. As a CSS gradient it was compiled under the first scroll, and held it. */
+  --veil: url("data:image/webp;base64,UklGRkIAAABXRUJQVlA4TDUAAAAvAMA/ELmI6H/AaNs2/v/tdhsbjjCQts39a366cO+YySKLJIQQQggREbF62gMCBAIEAp22AgA=") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--veil); mask: var(--veil);
   opacity: 0; transition: opacity .35s var(--ease-soft), background-color .5s var(--ease-soft);
 }
 html.is-scrolled:not(.on-work):not(.on-project) .chrome::before { opacity: 1; }
@@ -276,15 +283,16 @@ html.work-touch.on-work #reel, html.work-touch.on-work .stage { touch-action: no
   display: block; font-size: 16px; line-height: 1.45; color: var(--ink-2); max-width: 36ch; text-wrap: pretty;
   opacity: var(--g);
 }
-/* the way in, said in words: the link's own line, full under the pointer (the whole block is one link) */
+/* the way in, said in words: the link's own line, full under the pointer (the whole block is one link). Plain boxes, not
+   gradients: the browser compiled those at the first page change, and held it for a fifth of a second. */
 .w-go {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding-bottom: 4px; font-size: 16px; font-weight: 500; color: var(--ink);
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
-  opacity: var(--g); transition: background-size .6s var(--ease);
+  position: relative; display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding-bottom: 3px; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 500; color: var(--ink);
+  opacity: var(--g);
 }
+.w-go::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
 .w-go .ico { width: 17px; height: 17px; transition: transform .5s var(--ease); }
 @media (hover: hover) {
-  .w-item a:hover .w-go { background-size: 100% 1.5px, 100% 1px; }
+  .w-item a:hover .w-go::after { transform: none; }
   .w-item a:hover .w-go .ico { transform: translateX(3px); }
   .w-item a:hover .w-go .ico.go { transform: translate(2px, -2px); }
   .w-item:not(.is-gate) a:hover .w-title { color: var(--ink); }
@@ -655,7 +663,7 @@ html.is-zoomed .chrome { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .rise { animation: none; opacity: 1; transform: none; }
   .w-hint i::after { animation: none; top: 30%; }
-  .w-item, .w-meta, .btn, .lnk, .nav__line, .call::before, .call span, .pv-tabs button::after { transition: none; }
+  .w-item, .w-meta, .btn, .lnk::before, .nav__line, .call::before, .call span, .pv-tabs button::after { transition: none; }
   .menu nav a, .menu__foot, .menu.is-open nav a, .menu.is-open .menu__foot { transition: none; transform: none; }
   .chrome::before, html.on-play { transition: none; }
   .play-grid img, .play-grid video, .play-grid button:hover img, .play-grid button:hover video { transform: none; transition: none; }

@@ -76,17 +76,19 @@
   --s: var(--ts);
   position: relative; display: inline-grid; place-items: center; flex: none;
   width: var(--s); height: var(--s); border-radius: calc(var(--s) * .26);
-  background: var(--tool-bg); box-shadow: inset 0 0 0 1px var(--tool-line);
+  background: var(--tool-bg);
   color: var(--ink); -webkit-tap-highlight-color: transparent;
-  transition: opacity .3s var(--ease-soft), background-color .3s var(--ease-soft), box-shadow .3s var(--ease-soft);
+  transition: opacity .3s var(--ease-soft), background-color .3s var(--ease-soft);
 }
+/* its ring: a border, not an inset shadow, which the browser compiled as the page came in */
+.cb .tool::before { content: ""; position: absolute; inset: 0; border: 1px solid var(--tool-line); border-radius: inherit; pointer-events: none; transition: border-color .3s var(--ease-soft); }
 .cb .tool::after { content: ""; position: absolute; inset: calc(var(--tg) * -.5 - .5px); }   /* no gap between two marks either */
 .cb .tool__g { grid-area: 1 / 1; display: grid; place-items: center; width: 56%; height: 56%; }
 .cb .tool__g svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cb .tool[data-tool="WebGL"] .tool__g { width: 84%; height: 84%; }   /* no icon, only its wordmark */
 .cb .tool:focus-visible { outline-offset: 4px; border-radius: calc(var(--s) * .26); }
 .cb .tool.is-on { background: color-mix(in oklab, var(--brand) 12%, var(--tool-bg)); }
-.cb .tool.is-on, .cb .tool[aria-pressed="true"] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, var(--tool-line)); }
+.cb .tool.is-on::before, .cb .tool[aria-pressed="true"]::before { border-color: color-mix(in oklab, var(--brand) 45%, var(--tool-line)); }
 .cb__loom.is-focus .tool.is-off { opacity: .32; }
 
 /* the name of the mark under the pointer: in the line of the group names, it glides from mark to mark */
@@ -103,7 +105,15 @@
   position: relative; z-index: 2; margin: 0; padding: 18px 0 14px var(--gut); min-height: calc(var(--room, 27px) + 32px); box-sizing: border-box;
   display: grid; align-items: start; font-size: 19px; line-height: 1.42; letter-spacing: -0.01em;
 }
-.is-said .cb__read { position: sticky; bottom: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 80%, transparent) 10px, var(--bg) 18px); }
+/* its ground: the page's colour, faded in over 18 px (alpha .8 at 10 px). The fade is a picture used as a mask, not a CSS
+   gradient, which the browser compiled under the first pointer. */
+.is-said .cb__read { position: sticky; bottom: 0; }
+.is-said .cb__read::before, .is-said .cb__read::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; background: var(--bg); pointer-events: none; }
+.is-said .cb__read::before {
+  top: 0; height: 18px;
+  --fade: url("data:image/webp;base64,UklGRjoAAABXRUJQVlA4TC0AAAAvAMARELmI6H/AQNo28e972+8gQkHaBizqrtq0DRjPTrlDLfHnAyVm4q6MIwQA") 0 0 / 100% 100% no-repeat; -webkit-mask: var(--fade); mask: var(--fade);
+}
+.is-said .cb__read::after { top: 18px; bottom: 0; }
 .cb__read span { grid-area: 1 / 1; text-wrap: pretty; transition: opacity .2s var(--ease-soft); }
 .cb__read .is-hint { color: var(--ink-2); }
 .cb__read span.is-out, .cb__read span.is-in { opacity: 0; }

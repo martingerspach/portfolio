@@ -216,7 +216,6 @@ const mat2 R1 = mat2(0.8, -0.6, 0.6, 0.8), R2 = mat2(0.28, -0.96, 0.96, 0.28);
 precision highp float;
 precision highp int;
 uniform float uDpr, uOct, uFelt, uFib;
-uniform vec2 uRes;
 out vec4 o;
 ${NOISE}
 // the felt: its 1 mm tooth, a finer weave, the grain of the pulp (css px); value and slope
@@ -259,7 +258,7 @@ vec3 fibres(vec2 q, out float lift) {
   return acc;
 }
 void main() {
-  vec2 base = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 base = gl_FragCoord.xy;   // the texture's first row is the top of the sheet: a taller one serves a shorter page
   vec2 sl = vec2(0.0);
   float alb = 0.0, fh = 0.0;
   // supersampled once and for all: no aliasing of the fibres at density 1
@@ -414,7 +413,7 @@ void main() {
   if (sheet <= 0.0) { o = vec4(enc(uDesk), 1.0); return; }
 
   // ---- matter
-  vec4 F = texelFetch(uFT, ivec2(gl_FragCoord.xy), 0);
+  vec4 F = texelFetch(uFT, ivec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), 0);
   vec2 gf = (F.xy - 0.5) * ${(2 * SLOPE).toFixed(2)};
   float albF = 1.0 + (F.z - 0.5) * 0.2;
   float feltH = F.w;
@@ -554,7 +553,7 @@ void main() {
         float bl = mix(3.6, 2.7, flatK);
         vec3 cov = 0.5 * textureLod(uET, cuv, bl).rgb + 0.25 * textureLod(uET, cuv + vec2(0.018, 0.004), bl + 0.5).rgb + 0.25 * textureLod(uET, cuv - vec2(0.018, 0.004), bl + 0.5).rgb;
         float cl = dot(cov, vec3(0.2126, 0.7152, 0.0722));
-        e = mix(e, e * 0.26 + lit * (0.24 + 3.5 * mix(vec3(cl), cov, 0.7)), uCovK);
+        e = mix(e, e * 0.26 + lit * (0.33 + 3.5 * mix(vec3(cl), cov, 0.7)), uCovK);
       }
       env += 0.25 * max(e, 0.0);
       spec += 0.25 * (sunLit * lobe(nf, uSunL, 0.34, 0.5) + lampLit * lobe(nf, Ll, 0.36, 0.5));
@@ -570,7 +569,9 @@ void main() {
     env *= pow(max(eL, 1e-4) / max(pv, 1e-4), 0.22);
     // the die squeezes the foil's very edge: a satin, darker rim
     float rim = 1.0 - 0.16 * smoothstep(1.8, 0.0, s);
-    vec3 fcol = uCoral * (env + spec) * rim * (1.0 + 0.5 * edge);   // its lifted edge catches the light
+    // in its darks a metal mirrors itself: the light it gives back has met it more than once, and is more its colour
+    vec3 tint = pow(uCoral, vec3(1.0 + 0.55 * exp(-0.9 * dot(env + spec, vec3(0.2126, 0.7152, 0.0722)) / max(lit, 1e-4))));
+    vec3 fcol = tint * (env + spec) * rim * (1.0 + 0.5 * edge);   // its lifted edge catches the light
     col = mix(col, fcol, foil);
   }
 
@@ -586,41 +587,62 @@ void main() {
   function computePlate(job) {
     const INF = 1e20;
     const clampN = (x, a, b) => Math.min(b, Math.max(a, x));
-    function edt1(f, n, d, v, z) {
-      let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
-      for (let q = 1; q < n; q++) {
-        const fq = f[q] + q * q;
-        let r = v[k], s = (fq - f[r] - r * r) / (2 * (q - r));
-        while (s <= z[k]) { k--; r = v[k]; s = (fq - f[r] - r * r) / (2 * (q - r)); }
-        k++; v[k] = q; z[k] = s; z[k + 1] = INF;
-      }
-      k = 0;
-      for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const r = v[k], e = q - r; d[q] = e * e + f[r]; }
-    }
     // every pass reads along the rows (a pass down the columns waits for memory, not for the processor)
     function turn(a, w, h) { const t = new Float32Array(a.length); for (let y = 0; y < h; y++) { const o = y * w; for (let x = 0; x < w; x++) t[x * h + y] = a[o + x]; } return t; }
-    // distance from each texel to the other side of the outline (Felzenszwalb); the edge's texels start from their
-    // coverage, so the outline is placed inside the texel and shallow curves keep no stair
-    function dist(a, w, h, inside) {
-      let g = new Float32Array(w * h);
-      for (let i = 0; i < g.length; i++) { const c = inside ? 1 - a[i] : a[i], e = 0.5 - c; g[i] = c >= 1 ? 0 : c <= 0 ? INF : e > 0 ? e * e : 0; }
-      const n = Math.max(w, h), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
-      const rows = (w, h) => {
-        for (let y = 0, o = 0; y < h; y++, o += w) {
-          // a row with nothing to measure from keeps its infinity
-          let any = false;
-          for (let x = 0; x < w; x++) { const e = g[o + x]; f[x] = e; if (e < INF) any = true; }
-          if (!any) continue;
-          edt1(f, w, d, v, z);
-          for (let x = 0; x < w; x++) g[o + x] = d[x];
+    /* The signed distance to the outline (texels, > 0 inside). Each texel the outline crosses gives a point of it and its
+       direction there, read from its coverage and its gradient (after Gustavson and Strand); every other texel finds the
+       nearest of them (Felzenszwalb) and measures its distance to the outline's tangent. A distance to whole texels
+       rounds a nearly vertical wall to its column: a long, faint wave along it, which raking light showed as grey marks. */
+    function signed(a, w, h, lim) {
+      const n = w * h, nx = new Float32Array(n), ny = new Float32Array(n), df = new Float32Array(n), near = new Int32Array(n).fill(-1);
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x, c = a[i];
+        if (c <= 0 || (c >= 1 && a[i - 1] > 0 && a[i + 1] > 0 && a[i - w] > 0 && a[i + w] > 0)) continue;
+        const nw = a[i - w - 1], ne = a[i - w + 1], sw = a[i + w - 1], se = a[i + w + 1];
+        let gx = ne + se - nw - sw + Math.SQRT2 * (a[i + 1] - a[i - 1]), gy = sw + se - nw - ne + Math.SQRT2 * (a[i + w] - a[i - w]);
+        const l = Math.hypot(gx, gy);
+        if (l < 1e-6) continue;
+        gx /= l; gy /= l;
+        // how far the outline is from the texel's centre, along the gradient, for this coverage
+        const p = Math.max(Math.abs(gx), Math.abs(gy)), q = Math.min(Math.abs(gx), Math.abs(gy)), a1 = 0.5 * q / p;
+        df[i] = c < a1 ? 0.5 * (p + q) - Math.sqrt(2 * p * q * c) : c < 1 - a1 ? (0.5 - c) * p : -0.5 * (p + q) + Math.sqrt(2 * p * q * (1 - c));
+        nx[i] = gx; ny[i] = gy; near[i] = i;
+      }
+      // along the rows: the nearest crossed texel, from the left, then from the right
+      for (let y = 0; y < h; y++) {
+        const o = y * w;
+        for (let x = 1; x < w; x++) if (near[o + x] < 0) near[o + x] = near[o + x - 1];
+        for (let x = w - 2; x >= 0; x--) {
+          const r = near[o + x + 1];
+          if (r >= 0 && (near[o + x] < 0 || r - (o + x) < o + x - near[o + x])) if (near[o + x] !== o + x) near[o + x] = r;
         }
-      };
-      rows(w, h);
-      g = turn(g, w, h);
-      rows(h, w);
-      g = turn(g, h, w);
-      for (let i = 0; i < g.length; i++) g[i] = Math.sqrt(g[i]);
-      return g;
+      }
+      // down the columns: the lower envelope of the parabolas
+      const out = new Float32Array(n), v = new Int32Array(h), z = new Float64Array(h + 1), f = new Float64Array(h), reach = (lim + 2) * (lim + 2);
+      for (let x = 0; x < w; x++) {
+        let k = -1;
+        for (let q = 0; q < h; q++) {
+          const m = near[q * w + x];
+          if (m < 0) continue;
+          const dx = m - q * w - x;
+          f[q] = dx * dx;
+          if (f[q] > reach) continue;
+          let e = -INF;
+          while (k >= 0) { const r = v[k]; e = (f[q] + q * q - f[r] - r * r) / (2 * (q - r)); if (e > z[k]) break; k--; e = -INF; }
+          k++; v[k] = q; z[k] = e; z[k + 1] = INF;
+        }
+        const last = k;
+        for (let y = 0, j = 0; y < h; y++) {
+          const i = y * w + x, side = a[i] > 0.5 ? 1 : -1;
+          if (last < 0) { out[i] = side * lim; continue; }
+          while (z[j + 1] < y) j++;
+          const r = v[j], m = near[r * w + x], ux = x - (m - r * w), uy = y - r;
+          const al = ux * nx[m] + uy * ny[m] - df[m], ta = Math.max(0, Math.abs(uy * nx[m] - ux * ny[m]) - 1);
+          // past a corner the outline's nearest point is the corner itself
+          out[i] = clampN(ta > 0 ? (al < 0 ? -1 : 1) * Math.hypot(al, ta) : al, -lim, lim);
+        }
+      }
+      return out;
     }
     // a gaussian along the rows: three running means (the same to the eye, at any radius, for the price of one)
     function smooth(a, w, h, sig) {
@@ -650,12 +672,12 @@ void main() {
     // a curve easing into a soft fillet (a constant ramp shades as a flat grey band, like a drawn outline); the paper pushed
     // aside rises in a low lip just outside the break
     const prof = (u) => { u = clampN(u, 0, 1); const v = 1 - u; return 0.5 * u * u * u * (u * (6 * u - 15) + 10) + 0.5 * (1 - v * v * v); };
-    const { a, tw, th, S, lim } = job;
-    const din = dist(a, tw, th, true), dout = dist(a, tw, th, false);
-    const sd = new Float32Array(tw * th), hh = new Float32Array(tw * th);
-    for (let i = 0; i < a.length; i++) sd[i] = clampN((din[i] - dout[i]) / S, -lim, lim);
-    // the distance field from a thresholded raster keeps one-texel stairs on shallow curves: the foil's edge and the
-    // ink's followed them (a jagged @); smoothed once, every iso-line is a clean curve
+    const { px, tw, th, S, lim } = job;
+    const a = new Float32Array(tw * th), hh = new Float32Array(tw * th);
+    for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3] / 255;
+    const sd = signed(a, tw, th, lim * S);
+    for (let i = 0; i < sd.length; i++) sd[i] /= S;
+    // smoothed once: every iso-line, the foil's edge first, is a clean curve
     blur(sd, tw, th, 1.35);
     const D = job.depth, bv = job.bev;
     for (let i = 0; i < a.length; i++) {
@@ -666,28 +688,41 @@ void main() {
     }
     // a light blur: the distance field keeps sub-texel steps that would streak a raking light
     blur(hh, tw, th, Math.max(1.3, 0.15 * job.bev * S));   // at the bevel's scale: inner corners rounded, no crease
-    const out = new Float32Array(tw * th * 4);
+    // half floats: what the GPU keeps, and half as much to send it
+    const out = new Uint16Array(tw * th * 4), fl = new Float32Array(1), bits = new Int32Array(fl.buffer);
+    const half = (v) => { fl[0] = v; const b = bits[0], e = b & 0x7fffffff; return ((b >> 16) & 0x8000) | (e < 0x38800000 ? 0 : (e - 0x38000000 + 0x1000) >> 13); };
     for (let py = 0; py < th; py++) {
+      const up = Math.max(0, py - 1) * tw, dn = Math.min(th - 1, py + 1) * tw;
       for (let px = 0; px < tw; px++) {
         const i = py * tw + px;
-        const xl = hh[py * tw + Math.max(0, px - 1)], xr = hh[py * tw + Math.min(tw - 1, px + 1)];
-        const yu = hh[Math.max(0, py - 1) * tw + px], yd = hh[Math.min(th - 1, py + 1) * tw + px];
-        out[i * 4] = hh[i];
-        out[i * 4 + 1] = (xr - xl) * S / 2;
-        out[i * 4 + 2] = (yd - yu) * S / 2;
-        out[i * 4 + 3] = sd[i];
+        out[i * 4] = half(hh[i]);
+        out[i * 4 + 1] = half((hh[py * tw + Math.min(tw - 1, px + 1)] - hh[py * tw + Math.max(0, px - 1)]) * S / 2);
+        out[i * 4 + 2] = half((hh[dn + px] - hh[up + px]) * S / 2);
+        out[i * 4 + 3] = half(sd[i]);
       }
     }
-    return { data: out, tw, th, rect: job.rect, key: job.key, id: job.id };
+    return { data: out, tw, th, id: job.id };
   }
+  // computed in a worker, the page never blocks on it (or here, when there is no worker)
   let WORKER = null, jobs0 = 0;
+  const JOBS = new Map();
   function plateWorker() {
-    if (!WORKER) {
+    if (WORKER !== null) return WORKER;
+    try {
       const url = URL.createObjectURL(new Blob([`const computePlate = ${computePlate.toString()};\nself.onmessage = (e) => { const r = computePlate(e.data); self.postMessage(r, [r.data.buffer]); };`], { type: 'text/javascript' }));
       WORKER = new Worker(url);
+      WORKER.onmessage = (e) => { const cb = JOBS.get(e.data.id); JOBS.delete(e.data.id); if (cb) cb(e.data); };
+      WORKER.onerror = () => { WORKER = false; const all = [...JOBS.values()]; JOBS.clear(); all.forEach((cb) => cb(null)); };
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }
+    } catch (e) { WORKER = false; }
     return WORKER;
+  }
+  function compute(job, cb) {
+    const w = plateWorker();
+    if (!w) { cb(computePlate(job)); return; }
+    job.id = ++jobs0;
+    JOBS.set(job.id, cb);
+    w.postMessage(job, [job.px.buffer]);
   }
   const hasLS = (() => { try { return 'letterSpacing' in document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
   const FONT = (px, wt = 600) => `${wt} ${px}px Onest, "Segoe UI", system-ui, sans-serif`;
@@ -704,8 +739,8 @@ void main() {
      (Safari's are the font's, not the glyph's). Read once, when the font is there. */
   let INK = null;
   function inkBox(loaded) {
-    if (INK && INK.loaded === loaded) return INK;
-    const P = 400, M = 120, N = P + 2 * M;
+    if (INK && (INK.loaded || !loaded)) return INK;
+    const P = 240, M = 72, N = P + 2 * M;
     const cv = document.createElement('canvas');
     cv.width = cv.height = N;
     const x = cv.getContext('2d', { willReadFrequently: true });
@@ -721,13 +756,28 @@ void main() {
     return INK;
   }
 
-  /* The characters drawn large: the coverage the distance field is built from. */
+  const mctx = document.createElement('canvas').getContext('2d');
+  // an @ fitted in a rectangle (css px): the plate's description
+  function atLayout(r, left, loaded) {
+    const P = 1, m = inkBox(loaded) || measure(mctx, '@', P);
+    const w = m.l + m.r, h = m.a + m.d;
+    let size = Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h) * P;
+    size = Math.floor(size * 4) / 4;
+    const k = size / P;
+    const x = left ? r.x0 : (r.x0 + r.x1 - w * k) / 2, y = (r.y0 + r.y1 - h * k) / 2;
+    const ln = { text: '@', x: x + m.l * k, base: y + m.a * k, top: y, bottom: y + h * k };
+    return {
+      size, lines: [ln], box: { x0: x, y0: y, x1: x + w * k, y1: y + h * k },
+      depth: clamp(0.022 * size, 1.2, 13), bev: clamp(0.046 * size, 2.4, 26),
+    };
+  }
+
+  /* The characters drawn large: the coverage the distance field is built from. The plate knows its size, not its
+     place on the sheet. */
   function rasterPlate(L) {
     const S = L.size > 260 ? 1.5 : 2;   // a monumental character needs no finer field: the bevel is as much wider
-    const pad = Math.ceil(L.bev * 1.6 + 6);
-    const B = { x0: L.box.x0, y0: L.box.y0, x1: L.box.x1, y1: L.box.y1 };
-    const x0 = Math.floor(B.x0 - pad), y0 = Math.floor(B.y0 - pad);
-    const w = 2 * Math.ceil((B.x1 + pad - x0) / 2), h = 2 * Math.ceil((B.y1 + pad - y0) / 2);   // whole texels at 1.5x
+    const pad = Math.ceil(L.bev * 1.6 + 6), B = L.box;
+    const w = 2 * Math.ceil((B.x1 - B.x0 + 2 * pad) / 2), h = 2 * Math.ceil((B.y1 - B.y0 + 2 * pad) / 2);   // whole texels at 1.5x
     const tw = w * S, th = h * S;
     const cv = document.createElement('canvas');
     cv.width = tw; cv.height = th;
@@ -735,11 +785,8 @@ void main() {
     x.fillStyle = '#fff';
     x.font = FONT(L.size * S);
     if (hasLS) x.letterSpacing = (TRACK * L.size * S) + 'px';
-    for (const ln of L.lines) x.fillText(ln.text, (ln.x - x0) * S, (ln.base - y0) * S);
-    const all = x.getImageData(0, 0, tw, th).data;
-    const a = new Float32Array(tw * th);
-    for (let i = 0; i < a.length; i++) a[i] = all[i * 4 + 3] / 255;
-    return { a, tw, th, S, lim: L.bev * 1.6 + 5, depth: L.depth, bev: L.bev, rect: [x0, y0, w, h] };
+    for (const ln of L.lines) x.fillText(ln.text, (ln.x - B.x0 + pad) * S, (ln.base - B.y0 + pad) * S);
+    return { px: x.getImageData(0, 0, tw, th).data, tw, th, w, h, pad, S, lim: L.bev * 1.6 + 5, depth: L.depth, bev: L.bev };
   }
 
   /* ---------- Materials, per theme ---------- */
@@ -769,7 +816,7 @@ void main() {
 
   /* ---------- The scene's light for the layout G (css px) ---------- */
   function scene(Lt, G, M) {
-    const W = G.W, Hs = G.Hs;
+    const W = G.W, Hs = G.Hl;                                     // the light is hung for the whole sheet, also when it scrolls
     const el = Lt.el;
     // the sun, seen from the desk: the window faces south, beyond the top of the screen (east on the left)
     const off = Lt.az - 180;
@@ -806,14 +853,15 @@ void main() {
     const f = clamp(el / 62, 0, 1);
     const tanE = 0.28 + 0.5 * (1 - (1 - f) ** 1.6);
     const gp = [wallY, unit, shear, tanE / Math.cos(dA)];
-    const gw = [-0.52, 0.52, 0.13, 0.7];
+    // on a sheet narrower than the patch only its top edge would show, a line across the page: the sill goes down, out of sight
+    const gw = [-0.52, 0.52, mix(0.13, 0.07 * gp[3], sstep(0.95, 0.76, W / Hs)), 0.7];
     const gb = [0.0, 0.019, 0.53, 0.016];   // the mullion; the transom high, under a short upper light
     const pen = Math.tan(1.5 * RAD) / (Math.cos(dA) * Math.cos(Math.atan(tanE)));
 
     // the lamp: a desk lamp beyond the top edge, its reflector throwing the light forward over the sheet, its shade's
     // rim cutting the pool in a soft arc across the lower page
     const lampP = [W * 0.42, -1.25 * Hs, 1.0 * Hs];
-    const cutY = Math.max(G.H + 0.2 * Hs, 1.34 * Hs);
+    const cutY = 1.34 * Hs;
     const lampK = [1.7, cutY, 0.3 / Hs, 0.1 * Hs];
     const lampFlat = (x, y) => {
       const lv = [lampP[0] - x, lampP[1] - y, lampP[2]];
@@ -861,13 +909,14 @@ void main() {
 
   /* ---------- The engine, kept ----------
      The canvas, its context and the compiled programs outlive a visit: made at idle before the first one (prewarm), given
-     to the page when it mounts, taken back when it leaves. No compilation, and no first draw, under the page change. */
+     to the page when it mounts, taken back when it leaves. No compilation, and no first draw, under the page change.
+     What it has worked out stays with it: the paper's relief, the @'s plate, the covers. */
   let POOL = null, FINE = false;   // the engine at rest; whether this GPU draws the sheet at twice a plain screen's pixels
   const CTX = { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: true };
-  function engine() {
+  function engine(w = 4, h = 4) {
     const canvas = document.createElement('canvas');
     canvas.className = 'pe-gl';
-    canvas.width = canvas.height = 4;
+    canvas.width = w; canvas.height = h;   // at its size from the start when it is known: changing it stalls the page
     canvas.setAttribute('aria-hidden', 'true');
     let gl = null;
     try { gl = canvas.getContext('webgl2', CTX); } catch (e) { gl = null; }
@@ -875,7 +924,7 @@ void main() {
     const par = gl.getExtension('KHR_parallel_shader_compile');
     const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
     const start = (fs) => { const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); return { p, v, f }; };
-    const E = { canvas, gl, par, sheet: start(FS), bake: start(FS_BAKE), U: null, UB: null, failed: false };
+    const E = { canvas, gl, par, sheet: start(FS), bake: start(FS_BAKE), U: null, UB: null, failed: false, plates: {}, wait: {}, papers: [], covers: false, onCovers: null, sleep: 0 };
     // compiled in the background when the browser can: asked without blocking; the uniforms are read once
     E.done = () => {
       if (E.U) return true;
@@ -887,6 +936,93 @@ void main() {
       gl.useProgram(E.sheet.p);
       gl.uniform1i(E.U.uPT, 0); gl.uniform1i(E.U.uFT, 1); gl.uniform1i(E.U.uET, 2);
       return true;
+    };
+
+    const texture = (unit, min = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    };
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    E.tex = {};
+    for (const k of ['at', 'seal', 'none']) {
+      E.tex[k] = texture(0);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array([0, 0, 0, -64]));
+    }
+    // the covers the foil mirrors, hung over the sheet
+    E.tex.covers = texture(2, gl.LINEAR_MIPMAP_LINEAR, gl.MIRRORED_REPEAT);
+    const hang = (...data) => { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, E.tex.covers); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, ...data); gl.generateMipmap(gl.TEXTURE_2D); };
+    hang(1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([150, 150, 150, 255]));
+    const im = new Image();
+    im.onload = () => {
+      if (gl.isContextLost()) return;
+      hang(gl.RGBA, gl.UNSIGNED_BYTE, im);
+      E.covers = true;
+      if (E.onCovers) E.onCovers();
+    };
+    im.src = 'media/contact/reflets.webp';
+
+    /* A character's plate at its size: true when it is there; else it is computed, and cb called. */
+    E.plate = (kind, L, cb) => {
+      const have = E.plates[kind], w = E.wait[kind];
+      if (have && have.size === L.size) return true;
+      if (w && w.size === L.size) { w.cb = cb; return false; }
+      const me = E.wait[kind] = { size: L.size, cb }, job = rasterPlate(L), { w: pw, h: ph, pad } = job;
+      compute(job, (r) => {
+        if (E.wait[kind] !== me) return;   // a newer size is on its way
+        E.wait[kind] = null;
+        if (r && !gl.isContextLost()) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, E.tex[kind]);
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, r.tw, r.th, 0, gl.RGBA, gl.HALF_FLOAT, r.data);
+          E.plates[kind] = { size: L.size, w: pw, h: ph, pad, depth: L.depth, bev: L.bev };
+        }
+        if (me.cb) me.cb(!!r);
+      });
+      return false;
+    };
+
+    /* The paper's fine relief, baked at the canvas's pixels from the sheet's top left corner: one texture serves every
+       canvas of its density that fits in it. Two densities are kept (a slow device goes from one to the other). */
+    const fbo = gl.createFramebuffer();
+    function sheetFor(d, cw, ch) {
+      const same = (x) => Math.abs(x.d - d) < 2e-3;
+      let p = E.papers.find((x) => same(x) && x.w >= cw && x.h >= ch);
+      if (p) return p;
+      const up = (n) => 256 * Math.ceil(n / 256);
+      p = { d, w: up(cw), h: up(ch), y: 0, tex: texture(1) };
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, p.w, p.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const kept = E.papers.find((x) => !same(x));
+      E.papers.forEach((x) => { if (x !== kept) { x.gone = true; gl.deleteTexture(x.tex); } });
+      E.papers = kept ? [p, kept] : [p];
+      return p;
+    }
+    function band(p, rows) {
+      if (p.y >= p.h) return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, p.tex, 0);
+      gl.viewport(0, 0, p.w, p.h);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, p.y, p.w, rows);
+      gl.useProgram(E.bake.p);
+      gl.uniform1f(E.UB.uDpr, p.d);
+      gl.uniform1f(E.UB.uOct, sstep(1.25, 2.0, p.d));
+      gl.uniform1f(E.UB.uFelt, 0.28);
+      gl.uniform1f(E.UB.uFib, 0.085);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      p.y += rows;
+    }
+    E.paper = (d, cw, ch) => { const p = sheetFor(d, cw, ch); band(p, p.h - p.y); return p.tex; };
+    // ahead of time: a band per frame, then cb
+    E.paperSoon = (d, cw, ch, cb) => {
+      const p = sheetFor(d, cw, ch);
+      const step = () => { if (p.gone || gl.isContextLost()) return; if (p.y >= p.h) { cb(); return; } band(p, 128); requestAnimationFrame(step); };
+      step();
     };
     return E;
   }
@@ -901,16 +1037,12 @@ void main() {
   ];
   let DRAFT = { text: '', subject: '' };   // kept while the visitor moves around the site
 
-  // a sentence, and a control's accessible name, that change in place with the language (I18N.set repaints data-t)
+  // a sentence that changes in place with the language (I18N.set repaints data-t)
   const word = (s) => `<span data-t="${s}">${say(s)}</span>`;
-  const named = (s) => `data-t-label="${s}" aria-label="${say(s)}"`;
 
-  function mount(stage) {
-    const SITE = window.SITE;
-    const CL = window.ContactLetter || null;
-    const { esc, ico } = CK;
-    const email = SITE.email;
-    stage.innerHTML = `
+  function markup() {
+    const SITE = window.SITE, { esc, ico } = CK, email = SITE.email;
+    return `
       <section class="pe" data-state="home" aria-labelledby="peTitle">
         <canvas class="pe-gl" aria-hidden="true"></canvas>
         <h1 class="sr" id="peTitle">Contact</h1>
@@ -936,7 +1068,7 @@ void main() {
         </div>
         <form class="pe-letter wrap" novalidate hidden>
           <div class="pe-bar">
-            <div class="pe-open" role="group" ${named('Start the letter with')}>${OPENERS.map((o, i) => `<button type="button" data-open="${i}">${word(o.label)}</button>`).join('')}</div>
+            <div class="pe-open" role="group" aria-labelledby="peOpen"><span class="pe-hint" id="peOpen">${word('What’s it about?')}</span>${OPENERS.map((o, i) => `<button type="button" data-open="${i}">${word(o.label)}</button>`).join('')}</div>
             <button class="pe-back" type="button">${word('Back')}</button>
           </div>
           <div class="pe-page">
@@ -962,6 +1094,12 @@ void main() {
         </div>
         <p class="sr" role="status" data-live></p>
       </section>`;
+  }
+
+  function mount(stage) {
+    const CL = window.ContactLetter || null;
+    const email = window.SITE.email;
+    stage.innerHTML = markup();
 
     const $ = (s) => stage.querySelector(s);
     const sec = $('.pe');
@@ -970,7 +1108,7 @@ void main() {
     if (QS.get('gl') !== '0') {
       E = POOL && !POOL.gl.isContextLost() && !POOL.failed ? POOL : engine();
       POOL = null;
-      if (E) $('.pe-gl').replaceWith(E.canvas);
+      if (E) { clearTimeout(E.sleep); E.canvas.style.cssText = ''; $('.pe-gl').replaceWith(E.canvas); }
     }
     const canvas = $('.pe-gl');
     const home = $('.pe-home'), atBox = $('.pe-at'), side = $('.pe-home .pe-side'), css = $('.pe-css'), addr = $('.pe-addr');
@@ -982,7 +1120,7 @@ void main() {
     const reduce = () => CK.REDUCE;
     const MESURE = QS.get('mesure') === '1';
 
-    let disposed = false, raf = 0, G = null, bakeT = 0, labelT = 0;
+    let disposed = false, raf = 0, G = null, bakeT = 0, labelT = 0, letterT = 0;
     let state = 'home', view = 'at';      // the page's state; what the canvas shows: 'at', 'letter', 'fold'
     let press = 0, wipe = 0, light = null, full = true, override = QS.get('heure') || null;
     // the shutters: closed at first, opened once the sheet can be drawn (a page change opens them on its cue)
@@ -995,8 +1133,7 @@ void main() {
     const now = () => (override && instantOf(override)) || Date.now();
 
     /* ----- WebGL ----- */
-    let gl = null, prog = null, progB = null, U = {}, UB = {}, ftex = null, etex = null, fbo = null, paperKey = '', paper2 = null, tq = null, glReady = false;
-    const plates = { at: null, seal: null }, ptex = {}, plateKey = {}, pendingKey = {};
+    let gl = null, U = {}, ftex = null, tq = null, glReady = false;
     let pressGL = null, fold = null, plain = false;
     let quality = 0;   // 0: density 2; 1: 1.5; 2: 1
     const gpuTimes = [];
@@ -1006,52 +1143,22 @@ void main() {
       gl = E.gl;
       // the drawing buffer at its final size from the start: resizing it at the first frame stalls 20 ms, in the motion
       const sb = sec.getBoundingClientRect(), d0 = Math.min(2, Math.max(window.devicePixelRatio || 1, FINE ? 2 : 0));
-      if (sb.width && sb.height) { canvas.width = Math.round(sb.width * d0); canvas.height = Math.round(sb.height * d0); }
-      prog = E.sheet.p; progB = E.bake.p;
+      const w0 = Math.round(sb.width * d0), h0 = Math.round(sb.height * d0);
+      if (w0 && h0 && (canvas.width !== w0 || canvas.height !== h0)) { canvas.width = w0; canvas.height = h0; }
       // the sheet is drawn once the programs are ready
       const finish = () => {
         if (disposed || !gl) return;
         if (!E.done()) { later(finish, 16); return; }
         if (E.failed) { noGL(); return; }
-        U = E.U; UB = E.UB;
+        U = E.U;
         glReady = true;
         if (MESURE) canvas._readyMs = performance.now() - tInit;
         kick(true);
         ready();
       };
-      if (E.U) { U = E.U; UB = E.UB; glReady = true; } else later(finish, E.par ? 16 : 0);
-      const params = (min = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.activeTexture(gl.TEXTURE0);
-      for (const k of ['at', 'seal', 'none']) {
-        ptex[k] = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, ptex[k]);
-        params();
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array([0, 0, 0, -64]));
-      }
-      ftex = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, ftex);
-      params();
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 128]));
-      // the covers the foil mirrors, hung over the sheet
-      etex = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, etex);
-      params(gl.LINEAR_MIPMAP_LINEAR, gl.MIRRORED_REPEAT);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([150, 150, 150, 255]));
-      gl.generateMipmap(gl.TEXTURE_2D);
-      const im = new Image();
-      im.onload = () => {
-        if (disposed || !gl) return;
-        gl.activeTexture(gl.TEXTURE2);
-        gl.bindTexture(gl.TEXTURE_2D, etex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        if (opened && !reduce()) animate(900, (k) => { coverK = easeSoft(k); }); else { coverK = 1; kick(); }
-      };
-      im.src = 'media/contact/reflets.webp';
-      fbo = gl.createFramebuffer();
+      if (E.U) { U = E.U; glReady = true; } else later(finish, E.par ? 16 : 0);
+      if (E.covers) coverK = 1;
+      else E.onCovers = () => { if (opened && !reduce()) animate(900, (k) => { coverK = easeSoft(k); }); else { coverK = 1; kick(); } };
       const tqe = gl.getExtension('EXT_disjoint_timer_query_webgl2');
       if (tqe) tq = { ext: tqe, pending: [] };
       on(canvas, 'webglcontextlost', onLost);
@@ -1060,79 +1167,42 @@ void main() {
     function noGL() { gl = null; glReady = false; later(() => refit(true), 0); pressGL = null; fold = null; plain = true; openK = 1; canvas.style.opacity = ''; stage.classList.add('is-nogl'); form.classList.add('is-plain'); }
     function onLost(e) { if (disposed) return; e.preventDefault(); noGL(); if (view === 'fold') showSealed(); }
 
-    /* The paper's fine relief, baked at the canvas's pixels (once per size). */
-    function bakePaper(cw, ch, d) {
-      const key = `${cw}x${ch}@${d}`;
-      if (key === paperKey) return;
-      // the sheet of the other density is kept beside this one (a slow device goes from one to the other)
-      const was = { key: paperKey, tex: ftex };
-      if (paper2 && paper2.key === key) { ftex = paper2.tex; paper2 = was; paperKey = key; full = true; return; }
-      if (quality) { if (paper2) gl.deleteTexture(paper2.tex); paper2 = was; ftex = gl.createTexture(); }
-      else if (paper2) { gl.deleteTexture(paper2.tex); paper2 = null; }
-      paperKey = key;
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, ftex);
-      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0);
-      gl.disable(gl.SCISSOR_TEST);
-      gl.viewport(0, 0, cw, ch);
-      gl.useProgram(progB);
-      gl.uniform1f(UB.uDpr, d);
-      gl.uniform2f(UB.uRes, cw, ch);
-      gl.uniform1f(UB.uOct, sstep(1.25, 2.0, d));
-      gl.uniform1f(UB.uFelt, 0.28);
-      gl.uniform1f(UB.uFib, 0.085);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      full = true;
-    }
-
     /* ----- Layout: the @ fitted to its box ----- */
-    let fontsReady = false;
-    const mctx = document.createElement('canvas').getContext('2d');
-    // an @ fitted in a rectangle (css px): the plate's description
-    function atLayout(r, left = false) {
-      const P = 1, m = inkBox(fontsReady) || measure(mctx, '@', P);
-      const w = m.l + m.r, h = m.a + m.d;
-      let size = Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h) * P;
-      size = Math.floor(size * 4) / 4;
-      const k = size / P;
-      const x = left ? r.x0 : (r.x0 + r.x1 - w * k) / 2, y = (r.y0 + r.y1 - h * k) / 2;
-      const ln = { text: '@', x: x + m.l * k, base: y + m.a * k, top: y, bottom: y + h * k };
-      return {
-        size, lines: [ln], box: { x0: x, y0: y, x1: x + w * k, y1: y + h * k },
-        depth: clamp(0.022 * size, 1.2, 13), bev: clamp(0.046 * size, 2.4, 26),
-      };
-    }
-    const keyOf = (L) => [L.size, ...L.lines.map((l) => `${l.x.toFixed(2)},${l.base.toFixed(2)}`)].join('|');
+    let fontsReady = false, tall = 1;   // the home's sheet, in screens: the letter keeps the same light
     function layout() {
       const b = sec.getBoundingClientRect();
       if (b.width < 10) return null;
       const vh = window.innerHeight || b.height;
       const Hs = clamp(vh - Math.max(0, b.top + (window.scrollY || 0)), 320, Math.max(320, b.height));
       const top = parseFloat(getComputedStyle(sec).paddingTop) || 0;
-      const g = { W: b.width, H: b.height, Hs, fadeTop: clamp(top * 0.5, 24, 56), at: G ? G.at : null };
+      if (state === 'home' && !home.hidden) tall = Math.max(1, b.height / Hs);
+      const g = { W: b.width, H: b.height, Hs, Hl: Hs * tall, fadeTop: clamp(top * 0.5, 24, 56), at: G ? G.at : null };
       if (state === 'home' || !g.at) {
         const a = atBox.getBoundingClientRect();
         // beside the words, the @ starts on the page's margin; above them, it stands in the middle
-        if (a.width > 10) g.at = atLayout({ x0: a.left - b.left, y0: a.top - b.top, x1: a.right - b.left, y1: a.bottom - b.top }, a.width < 0.7 * b.width && a.right < side.getBoundingClientRect().left);
+        if (a.width > 10) g.at = atLayout({ x0: a.left - b.left, y0: a.top - b.top, x1: a.right - b.left, y1: a.bottom - b.top }, a.width < 0.7 * b.width && a.right < side.getBoundingClientRect().left, fontsReady);
       }
       g.box = (g.at && g.at.box) || { x0: 0, y0: 0, x1: b.width, y1: Hs };
       // the seal is printed at the middle of the folded letter
       const sides = b.width / b.height > 1.15;
       const ph = b.height / 3, pw = sides ? b.width / 3 : b.width, sz = Math.min(ph, pw) * 0.42;
       g.sides = sides;
-      g.seal = atLayout({ x0: b.width / 2 - sz / 2, y0: b.height / 2 - sz / 2, x1: b.width / 2 + sz / 2, y1: b.height / 2 + sz / 2 });
+      g.seal = atLayout({ x0: b.width / 2 - sz / 2, y0: b.height / 2 - sz / 2, x1: b.width / 2 + sz / 2, y1: b.height / 2 + sz / 2 }, false, fontsReady);
       return g;
+    }
+    // a plate in its place on the sheet; until its new size is computed, the one there is stretched to it
+    function plate(kind) {
+      const p = E && E.plates[kind], L = G && G[kind];
+      if (!p || !L) return null;
+      const k = L.size / p.size;
+      return { tex: E.tex[kind], rect: [L.box.x0 - p.pad * k, L.box.y0 - p.pad * k, p.w * k, p.h * k], depth: p.depth, bev: p.bev };
     }
 
     /* ----- Uniforms ----- */
     let M = null, Mfrom = null, Mk = 1;
     let Lfrom = null, Lk = 1, LU = null;
     let coverK = 0;                                   // the covers' part in the foil's reflections
-    const refl = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, run: false };
+    const refl = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, run: false, way: 0 };   // way: what is left of the covers' way as the foil is laid
     const mat = () => (Mk < 1 && Mfrom ? lerpObj(Mfrom, M, Mk) : M);
     function lights(m) {
       const target = sceneAt(light, G, m);
@@ -1143,10 +1213,10 @@ void main() {
     function renderSheet(l, m, cw, ch, d, o) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, o.fb || null);
       gl.viewport(0, 0, cw, ch);
-      gl.useProgram(prog);
+      gl.useProgram(E.sheet.p);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ftex);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, etex);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, E.tex.covers);
       const f1 = (n, v) => U[n] && gl.uniform1f(U[n], v);
       const f2 = (n, a, b) => U[n] && gl.uniform2f(U[n], a, b);
       const f3 = (n, v) => U[n] && gl.uniform3f(U[n], v[0], v[1], v[2]);
@@ -1169,11 +1239,11 @@ void main() {
       if (U.uWetN) gl.uniform1i(U.uWetN, wet.length / 4);
       if (wet.length && U['uWet[0]']) { gl.uniform4fv(U['uWet[0]'], wet); f1('uWetS', LT.size); }
       f1('uWipe', o.wipe || 0); f3('uCovZ', o.near || [0, 0, 1]);
-      f1('uCovK', coverK); f2('uCovO', refl.x, refl.y); f2('uCovS', clamp(1.05 * G.W, 900, 2200), clamp(1.05 * G.W, 900, 2200) * 0.515);
+      f1('uCovK', coverK); f2('uCovO', refl.x + refl.way, refl.y); f2('uCovS', clamp(1.05 * G.W, 900, 2200), clamp(1.05 * G.W, 900, 2200) * 0.515);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    const none = () => ({ tex: ptex.none, rect: [-10, -10, 1, 1], depth: 2, bev: 4, press: 0 });
-    const atOpt = () => (plates.at ? { tex: ptex.at, rect: plates.at.rect, depth: plates.at.depth, bev: plates.at.bev, press, foil: true, wipe } : none());
+    const none = () => ({ tex: E.tex.none, rect: [-10, -10, 1, 1], depth: 2, bev: 4, press: 0 });
+    const atOpt = () => { const p = plate('at'); return p ? { ...p, press, foil: true, wipe } : none(); };
     function letterOpt() {
       if (!pressGL || !LT.rect) return none();
       return { tex: pressGL.texture, rect: LT.rect, depth: LT.depth, bev: LT.bev, press: 1, ink: 1, wet: LT.wet };
@@ -1193,7 +1263,8 @@ void main() {
       const t = gpuTimes.filter((x) => x.full).slice(-24).map((x) => x.ms).sort((a, b) => a - b);
       if (t.length < 8) return;
       if (anims.size || refl.run || LT.busy || view === 'fold') { later(refine, 600); return; }
-      if (t[t.length >> 1] * (4 / (dpr * dpr)) < 6) { fine = FINE = true; kick(true); }
+      // the paper of that density is baked first, a band per frame: only the sheet is left to draw when it changes
+      if (t[t.length >> 1] * (4 / (dpr * dpr)) < 6) E.paperSoon(2, Math.round(G.W * 2), Math.round(G.H * 2), () => { if (!disposed && gl && !quality) { fine = FINE = true; kick(true); } });
     }
     function draw() {
       if (!gl || !G || disposed || !glReady) return;
@@ -1201,7 +1272,7 @@ void main() {
       const cw = Math.max(1, Math.round(G.W * dpr)), ch = Math.max(1, Math.round(G.H * dpr));
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; full = true; }
       const d = cw / G.W;
-      bakePaper(cw, ch, d);
+      ftex = E.paper(d, cw, ch);
       const m = mat(), l = lights(m);
       LU = l;
       const wasFull = full;
@@ -1297,7 +1368,8 @@ void main() {
     function ready() {
       if (opened || disposed || (gl && !glReady) || !fontsReady) return;
       opened = true;
-      later(() => { if (!disposed && gl && CL && CL.warm && !pressGL) CL.warm(gl, 500, idle); }, 1700);
+      // the type is set ahead of the first letter: making it at the click held the page
+      later(() => { if (!disposed && gl && CL && !pressGL) CL.warm(gl, 500, idle, () => { if (!disposed && gl && !pressGL) pressGL = CL.Press(gl, 500); }); }, 1700);
       later(refine, 2600);
       press = 1;
       if (!gl || reduce() || QS.has('arrivee')) { openK = QS.has('arrivee') ? clamp(parseFloat(QS.get('arrivee')) || 0, 0, 1) : 1; canvas.style.opacity = ''; kick(true); return; }
@@ -1318,12 +1390,14 @@ void main() {
     }
 
     let toPrint = false;
-    function print(wait) { if (plates.at) gild(wait); else toPrint = true; }
+    function print(wait) { if (plate('at')) gild(wait); else toPrint = true; }
 
     /* ----- The @ is printed: the die bites the cotton blind, then the foil is laid along the light. It leaves the other
        way round: the foil lifts off, and the cotton comes back. ----- */
-    function gild(wait, done) {
-      moving = cancel(moving);
+    let laying = null;
+    function gild(wait) {
+      moving = cancel(moving); laying = cancel(laying);
+      laying = animate(wait + 1500, (k) => { refl.way = -170 * (1 - easeSoft(clamp((k * (wait + 1500) - wait - 70) / 1430, 0, 1))); }, () => { laying = null; refl.way = 0; });
       press = 0; wipe = -1e-3;
       const T = wait + 1000;
       moving = animate(T, (k) => {
@@ -1332,22 +1406,22 @@ void main() {
         const w = clamp((t - 70) / 760, 0, 1);
         wipe = w >= 1 ? 0 : -Math.max(1e-3, w * w * (3 - 2 * w));
         if (t <= 0) press = 0;
-      }, () => { moving = null; press = 1; wipe = 0; if (done) done(); });
+      }, () => { moving = null; press = 1; wipe = 0; });
     }
     function lift(done) {
       moving = cancel(moving);
-      const p0 = press, T = 600;
+      const p0 = press, T = 520;
       moving = animate(T, (k) => {
         const t = k * T;
-        wipe = Math.max(1e-3, sstep(0, 430, t));
-        press = p0 * (1 - sstep(120, 600, t));
+        wipe = Math.max(1e-3, sstep(0, 400, t));
+        press = p0 * (1 - sstep(100, 520, t));
       }, () => { moving = null; press = 0; wipe = 0; done(); });
     }
 
     /* ----- The @: struck by a click, and a mirror for the covers of the reel, which glide with the pointer ----- */
     let striking = null;
     function strike() {
-      if (reduce() || !gl || !glReady || !plates.at || view !== 'at' || moving) return;
+      if (reduce() || !gl || !glReady || !plate('at') || view !== 'at' || moving) return;
       striking = cancel(striking);
       const from = press, x0 = refl.tx;
       // the type bites once more, at once, and the cotton settles back; the foil's reflections jump with it
@@ -1373,10 +1447,24 @@ void main() {
     on(sec, 'pointermove', onPointer, { passive: true });
     on(window, 'scroll', () => { if (view === 'at' && gl && opened && !reduce()) { refl.ty = -0.6 * window.scrollY; if (!refl.run) { refl.run = true; kick(); } } }, { passive: true });
 
+    // a control's words and icon go, and the next ones come, in place
+    const turn = new WeakMap();
+    function swap(els, change) {
+      const n = (turn.get(els[0]) || 0) + 1;
+      turn.set(els[0], n);
+      if (reduce() || !els[0].animate) { change(); return; }
+      const out = els.map((el) => el.animate({ opacity: [1, 0] }, { duration: 110, easing: 'ease-out', fill: 'forwards' }));
+      out[0].onfinish = () => {
+        out.forEach((a) => a.cancel());
+        if (disposed || turn.get(els[0]) !== n) return;
+        change();
+        els.forEach((el) => el.animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' }));
+      };
+    }
     function setLabel(text, icon) {
-      label.textContent = text;
       const svg = btn.querySelector('svg');
-      if (svg) svg.innerHTML = CK.ICONS[icon];
+      if (label.textContent === text) return;
+      swap([label, svg], () => { label.textContent = text; svg.innerHTML = CK.ICONS[icon]; btn.classList.toggle('is-done', icon === 'check'); });
     }
     async function onCopy() {
       strike();
@@ -1556,7 +1644,7 @@ void main() {
       marks();
       const enter = () => {
         if (disposed) return;
-        form.classList.remove('is-coming');
+        form.classList.remove('is-coming', 'is-near');
         sec.classList.remove('is-leaving', 'is-back');
         view = plain ? 'at' : 'letter';
         press = 0; wipe = 0;
@@ -1573,8 +1661,10 @@ void main() {
       toPrint = false;
       form.classList.add('is-coming');
       form.hidden = false;
+      fitText();
       ta.focus({ preventScroll: true });
       sec.classList.add('is-leaving');
+      later(() => form.classList.add('is-near'), 280);   // its words come up while the relief sinks back
       lift(enter);
     }
     let wantHome = false;
@@ -1645,7 +1735,7 @@ void main() {
     }
     function foldOpts(l, m, cw, ch) {
       // the light that casts: the sun (never lower than 27 degrees here, or a flap's shadow would cross the room), or the lamp
-      const s = l.sunL, night = light.night, z = Math.max(s[2], 0.5), n1 = Math.hypot(s[0], s[1], z), pl = plates.seal;
+      const s = l.sunL, night = light.night, z = Math.max(s[2], 0.5), n1 = Math.hypot(s[0], s[1], z), pl = plate('seal');
       const lv = [l.lampP[0] - G.W / 2, l.lampP[1] - G.H / 2, l.lampP[2]], ln = Math.hypot(...lv);
       const L = [0, 1, 2].map((i) => mix([s[0], s[1], z][i] / n1, lv[i] / ln, night)), lz = Math.max(L[2], 0.5), far = Math.hypot(L[0], L[1]) / lz, kl = Math.min(1, 1.3 / Math.max(far, 1e-3)) / lz;
       return {
@@ -1669,13 +1759,13 @@ void main() {
         }
         sheetsStale = false; sealDone = -1;
       }
-      const pl = plates.seal, mark = sealK + 10 * sealW;
+      const pl = plate('seal'), mark = sealK + 10 * sealW;
       if (sealDone !== mark && pl && sealK > 0) {
         // the seal only: the rest of these two sheets is never read
         const [x0, y0, w, h] = pl.rect;
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(Math.max(0, Math.floor(x0 * d) - 2), Math.max(0, Math.floor(fh - (y0 + h) * d) - 2), Math.ceil(w * d) + 4, Math.ceil(h * d) + 4);
-        for (const k of [0, 1]) renderSheet(l, m, fw, fh, d, { tex: ptex.seal, rect: pl.rect, depth: pl.depth, bev: pl.bev, press: sealK, foil: true, wipe: sealW, near: [G.W / 2, G.H / 2, 3.4], fb: fold.target('back' + k), fade: 1, gobo: k });
+        for (const k of [0, 1]) renderSheet(l, m, fw, fh, d, { ...pl, press: sealK, foil: true, wipe: sealW, near: [G.W / 2, G.H / 2, 3.4], fb: fold.target('back' + k), fade: 1, gobo: k });
         gl.disable(gl.SCISSOR_TEST);
         sealDone = mark;
       }
@@ -1754,6 +1844,7 @@ void main() {
         view = plain ? 'at' : 'letter';
         press = 0;
         sec.classList.remove('is-folding');
+        form.classList.remove('is-coming', 'is-near'); form.inert = false;
         sealK = sealW = 0;
         setState('letter');
         kick(true);
@@ -1766,6 +1857,8 @@ void main() {
       sec.classList.add('is-folding');
       const s0 = sealK, T = G.sides ? 2100 : 1800;
       die = thud = 0;
+      // the controls come back while the sheet lies down
+      later(() => { form.classList.add('is-coming', 'is-near'); form.inert = true; form.hidden = false; sec.classList.remove('is-folding'); }, T - 320);
       moving = animate(T, (k) => {
         const t = k * T;
         sealW = t < 300 ? Math.max(1e-3, sstep(0, 300, t)) : 1;
@@ -1781,10 +1874,12 @@ void main() {
       const sp = copyLetter.querySelector('[data-label]');
       const ok = await CK.copy(`${(DRAFT.text || ta.value).trim()}\n\n${email}`, { quiet: true });
       if (disposed) return;
-      sp.textContent = say(ok ? 'Copied' : 'Copy failed');
+      copyLetter.style.minWidth = copyLetter.offsetWidth + 'px';   // the button keeps its size under a shorter word
+      swap([sp], () => { sp.textContent = say(ok ? 'Copied' : 'Copy failed'); });
       live.textContent = say(ok ? 'Letter copied, with my address under it.' : 'Your browser blocked the copy. Unfold the letter, then select the text and copy it yourself.');
       if (!ok) sealedLead.innerHTML = lead('Your browser blocked the copy.', 'Unfold the letter, then select the text and copy it yourself.');
-      later(() => { sp.textContent = say('Copy the letter'); }, 2600);
+      clearTimeout(letterT);
+      letterT = later(() => swap([sp], () => { sp.textContent = say('Copy the letter'); copyLetter.style.minWidth = ''; }), 2600);
     });
 
     /* ----- Review: force an hour of the day (kept in memory: the artifact keeps only the #hash) ----- */
@@ -1821,6 +1916,8 @@ void main() {
        at the head of the letter changes too; what the visitor wrote never does. ----- */
     on(document, 'mg:lang', () => {
       setLabel(say('Copy the address'), 'copy');
+      clearTimeout(letterT);
+      copyLetter.style.minWidth = '';
       copyLetter.querySelector('[data-label]').textContent = say('Copy the letter');
       ta.placeholder = say('Write here');
       if (state !== 'sealed' && view !== 'fold') {
@@ -1847,41 +1944,18 @@ void main() {
       animate(500, (k) => { Mk = easeSoft(k); full = true; stale(); }, () => { Mfrom = null; Mk = 1; stale(); kick(true); });
     }));
 
-    /* ----- The plates' distance fields are computed in a worker: the page never blocks on them ----- */
-    let worker = null;
-    const jobs = new Map();
-    try {
-      worker = plateWorker();
-      worker.onmessage = (e) => { if (!disposed) applyPlate(e.data); };
-      worker.onerror = () => { worker = WORKER = null; for (const k in pendingKey) pendingKey[k] = ''; if (!disposed) refit(true); };
-    } catch (e) { worker = null; }
-    function applyPlate(r) {
-      const j = jobs.get(r.id);
-      jobs.delete(r.id);
-      if (!j || pendingKey[j.kind] !== r.key) return;   // a newer layout is on its way
-      pendingKey[j.kind] = ''; plateKey[j.kind] = r.key;
-      plates[j.kind] = { rect: r.rect, depth: j.depth, bev: j.bev };
-      if (MESURE) canvas._bakeMs = performance.now() - j.t0;
-      if (gl) {
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, ptex[j.kind]);
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, r.tw, r.th, 0, gl.RGBA, gl.FLOAT, r.data);
-      }
-      if (j.kind === 'seal') sealDone = -1;
-      kick(true);
-      if (j.kind === 'at' && toPrint) { toPrint = false; if (view === 'at' && state === 'home' && !moving) gild(0); }
-    }
+    /* ----- The plates, computed when their size changes ----- */
     function bake(kind) {
-      const L = G && G[kind];
-      if (disposed || !L) return;
-      const key = keyOf(L);
-      if (key === plateKey[kind] || key === pendingKey[kind]) return;
-      const job = rasterPlate(L);
-      job.key = key; job.id = ++jobs0;
-      pendingKey[kind] = key;
-      jobs.set(job.id, { kind, depth: L.depth, bev: L.bev, t0: performance.now() });
-      if (worker) worker.postMessage(job, [job.a.buffer]); else applyPlate(computePlate(job));
+      const L = G && G[kind], t0 = performance.now();
+      if (disposed || !gl || !L) return;
+      E.plate(kind, L, (ok) => {
+        if (disposed || !gl) return;
+        if (!ok) { bake(kind); return; }   // no worker any more: computed here
+        if (MESURE) canvas._bakeMs = performance.now() - t0;
+        if (kind === 'seal') sealDone = -1;
+        kick(true);
+        if (kind === 'at' && toPrint) { toPrint = false; if (view === 'at' && state === 'home' && !moving) gild(0); }
+      });
     }
 
     /* ----- Resize: refit at once, rebake the plates when the size settles ----- */
@@ -1901,7 +1975,7 @@ void main() {
       if (fontsReady && gl) {
         clearTimeout(bakeT);
         const go = () => { bake('at'); if (state !== 'home') bake('seal'); };
-        if (immediate || !plates.at) go(); else bakeT = later(go, 160);
+        if (immediate || !plate('at')) go(); else bakeT = later(go, 160);
       }
       kick(true);
     }
@@ -1937,18 +2011,16 @@ void main() {
       timers.clear();
       ro.disconnect();
       offs.forEach((f) => f());
-      if (worker) worker.onmessage = worker.onerror = null;
       if (window.EMPREINTE && window.EMPREINTE.setHeure === setHeure) delete window.EMPREINTE;
       if (gl) {
         try {
           if (pressGL) pressGL.dispose();
           if (fold) fold.dispose();
-          Object.values(ptex).forEach((t) => gl.deleteTexture(t));
-          gl.deleteTexture(ftex); if (paper2) gl.deleteTexture(paper2.tex); gl.deleteTexture(etex); gl.deleteFramebuffer(fbo);
           if (tq) tq.pending.forEach((x) => gl.deleteQuery(x.q));
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-          // the engine goes back to its place, at its smallest (the page we leave may still show its last image)
-          if (!gl.isContextLost()) { const keep = E; setTimeout(() => { keep.canvas.remove(); keep.canvas.style.cssText = ''; keep.canvas.width = keep.canvas.height = 4; if (!POOL) POOL = keep; else { const x = keep.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }, 2500); }
+          // the engine goes back to its place, ready for a quick return; its canvas gives its memory back a little later
+          E.onCovers = null;
+          if (!gl.isContextLost()) { const keep = POOL = E; keep.sleep = setTimeout(() => { if (POOL === keep) { keep.canvas.remove(); keep.canvas.width = keep.canvas.height = 4; } }, 120000); }
         } catch (e) { /* the context may be gone */ }
       }
       gl = null;
@@ -1965,44 +2037,61 @@ void main() {
     mood() { const el = document.querySelector('.page-contact'); const l = (el && el.dataset.light) || 'day'; return l === 'night' ? 'evening' : l; },
     openK() { return window.EMPREINTE && window.EMPREINTE.open ? window.EMPREINTE.open() : 1; },
   };
-  /* The first visit to Contact would compile its shaders while the page changes, and the GPU's driver would finish them
-     at the first draw (a still of a quarter of a second, in the motion). The engine is made at idle, and draws once. */
+  /* The first visit to Contact would compile its shaders while the page changes, the GPU's driver would finish them at
+     the first draw, and the @ would be measured, drawn and computed under the motion. All of it is made ready before,
+     one piece per idle moment; the page takes the engine at whatever point it is. */
   function prewarm() {
-    if (document.querySelector('.page-contact') || POOL) return;
-    const E = engine();
-    if (!E) return;
-    const { gl } = E;
-    try { plateWorker(); } catch (e) { /* the page computes by itself */ }
-    const go = () => {
-      if (document.querySelector('.page-contact')) { if (!POOL && !E.canvas.isConnected) POOL = E; return; }
-      if (!E.done()) { setTimeout(go, 60); return; }
-      if (E.failed) return;
-      try {
-        // the textures as the page has them, the sheet on screen, the paper into an RGBA8 texture
-        const tex = (u, f, t, type, data) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, f, 4, 4, 0, t, type, data); return x; };
-        const one = tex(0, gl.RGBA16F, gl.RGBA, gl.FLOAT, new Float32Array(64)), two = tex(1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null), three = tex(2, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(64)), out = tex(3, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.viewport(0, 0, 4, 4);
-        gl.useProgram(E.sheet.p);
-        const U = E.U, f = (n, ...v) => U[n] && gl['uniform' + v.length + 'f'](U[n], ...v);
-        f('uRes', 4, 4); f('uDpr', 1); f('uFade', 0.5); f('uPlate', 0, 0, 4, 4); f('uAt', -9, -9, 99, 99); f('uPress', 1); f('uFoil', 1); f('uInk', 1); f('uDepth', 4); f('uBev', 4);
-        f('uSunL', 0, -0.7, 0.7); f('uSunC', 1, 1, 1); f('uSunA', 0.01); f('uGoboK', 1); f('uSkyP', 2, -9, 9); f('uSkyC', 1, 1, 1); f('uSkyF', 9, 9); f('uLampP', 2, -9, 9); f('uLampC', 1, 1, 1); f('uLampK', 1, 9, 0, 1);
-        f('uAmb', 1, 1, 1); f('uRoom', 1, 1, 1); f('uExpo', 1, 1, 1); f('uPaper', 1, 1, 1); f('uCoral', 1, 0.2, 0.1); f('uInkC', 0, 0, 0); f('uKnee', 0.7); f('uGP', -1, 4, 0, 0.5); f('uCovK', 1); f('uCovS', 9, 9); f('uCovZ', 0, 0, 1); f('uOpen', 1);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        const fb = gl.createFramebuffer();
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.useProgram(E.bake.p);
-        gl.uniform1f(E.UB.uDpr, 1); gl.uniform2f(E.UB.uRes, 4, 4);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.deleteFramebuffer(fb); [one, two, three, out].forEach((t) => gl.deleteTexture(t));
-        gl.flush();
-      } catch (e) { /* the context may be gone */ }
-      if (!POOL) POOL = E;
-    };
-    go();
+    let E = null, gl = null, at = null, d = 1;
+    const next = (fn) => idle(() => { if (POOL !== E || E.failed || gl.isContextLost()) return; try { fn(); } catch (e) { /* the page will do it itself */ } });
+    // the page laid out once, unseen: the size of its sheet and of its @
+    function make() {
+      if (POOL || document.querySelector('.page-contact')) return;
+      const box = document.createElement('div');
+      box.className = 'page-contact p-empreinte';
+      box.inert = true;
+      box.style.cssText = 'position:fixed;inset:0;overflow:hidden;visibility:hidden;pointer-events:none';
+      box.innerHTML = markup();
+      document.body.appendChild(box);
+      const b = box.firstElementChild.getBoundingClientRect();
+      at = box.querySelector('.pe-at').getBoundingClientRect();
+      box.remove();
+      d = Math.min(2, window.devicePixelRatio || 1);
+      E = POOL = engine(Math.round(b.width * d), Math.round(b.height * d));
+      if (!E) return;
+      gl = E.gl;
+      next(compiled);
+    }
+    const compiled = () => { if (!E.done()) { setTimeout(() => next(compiled), 60); return; } if (!E.failed) next(firstDraw); };
+    function firstDraw() {
+      const target = () => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); return x; };
+      gl.viewport(0, 0, 4, 4);
+      gl.useProgram(E.sheet.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.tex.none);
+      const U = E.U, f = (n, ...v) => U[n] && gl['uniform' + v.length + 'f'](U[n], ...v);
+      f('uRes', 4, 4); f('uDpr', 1); f('uFade', 0.5); f('uPlate', 0, 0, 4, 4); f('uAt', -9, -9, 99, 99); f('uPress', 1); f('uFoil', 1); f('uInk', 1); f('uDepth', 4); f('uBev', 4);
+      f('uSunL', 0, -0.7, 0.7); f('uSunC', 1, 1, 1); f('uSunA', 0.01); f('uGoboK', 1); f('uSkyP', 2, -9, 9); f('uSkyC', 1, 1, 1); f('uSkyF', 9, 9); f('uLampP', 2, -9, 9); f('uLampC', 1, 1, 1); f('uLampK', 1, 9, 0, 1);
+      f('uAmb', 1, 1, 1); f('uRoom', 1, 1, 1); f('uExpo', 1, 1, 1); f('uPaper', 1, 1, 1); f('uCoral', 1, 0.2, 0.1); f('uInkC', 0, 0, 0); f('uKnee', 0.7); f('uGP', -1, 4, 0, 0.5); f('uCovK', 1); f('uCovS', 9, 9); f('uCovZ', 0, 0, 1); f('uOpen', 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const fb = gl.createFramebuffer(), out = target();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(fb); gl.deleteTexture(out);
+      gl.flush();
+      next(() => { inkBox(true); next(shapes); });
+    }
+    // the paper at the sheet's size, then the @'s plate
+    function shapes() {
+      const L = atLayout({ x0: 0, y0: 0, x1: at.width, y1: at.height }, false, true);
+      E.paperSoon(d, E.canvas.width, E.canvas.height, () => next(() => E.plate('at', L, null)));
+    }
+    document.fonts.load(FONT(100)).then(() => idle(make), () => {});
   }
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 3000 }) : (fn) => setTimeout(fn, 600);
-  addEventListener('load', () => setTimeout(() => idle(prewarm), 1500), { once: true });
+  // a phone's memory is short: there, it waits for a finger on the menu or on a way to Contact
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    const soon = (e) => { if (!e.target.closest || !e.target.closest('#menuBtn, [data-nav="contact"], a[href="#contact"]')) return; removeEventListener('pointerdown', soon, true); prewarm(); };
+    addEventListener('pointerdown', soon, true);
+  } else addEventListener('load', () => setTimeout(() => idle(prewarm), 1500), { once: true });
 })();

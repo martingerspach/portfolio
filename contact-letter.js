@@ -152,7 +152,7 @@ void main() {
     const P = program(gl, VS_TYPE, FS_TYPE);
     if (!P) return null;
     const atlas = gl.createTexture(), plate = gl.createTexture(), fb = gl.createFramebuffer(), vao = gl.createVertexArray(), vbo = gl.createBuffer();
-    let glyphs = new Map(), cx = 0, cy = 0, row = 0, pw = 0, ph = 0;
+    let glyphs = new Map(), cx = 0, cy = 0, row = 0, pw = 0, ph = 0, ok = false;
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, atlas); texParams(gl, gl.LINEAR, gl.LINEAR);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16F, ATLAS, ATLAS);
@@ -169,7 +169,7 @@ void main() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, plate, 0);
-      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      ok = ok || gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;   // asked once: the page waits for the answer
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       return ok;
     }
@@ -666,15 +666,15 @@ void main() {
     };
   }
 
-  /* Ahead of the first letter: the programs compile in the background, the usual characters are drawn at idle. */
+  /* Ahead of the first letter: the programs compile in the background, the usual characters are drawn at idle, then `done`. */
   const USUAL = 'etaoinshrdlucmfwypvbgkjqxzHMIATSWCBDRNPELOGFYVUJKQXZ0123456789.,\'\u2019!?-:;()@&/';
-  function warm(gl, weight, idle) {
+  function warm(gl, weight, idle, done) {
     for (const [vs, fs] of [[VS_TYPE, FS_TYPE], [VS_FULL, FS_COPY], [VS_FULL, FS_DESK], [VS_MESH, FS_MESH], [VS_SHADOW, FS_SHADOW]]) start(gl, vs, fs);
     let i = 0;
     const more = (dl) => {
       const t = performance.now();
       while (i < USUAL.length && performance.now() - t < 5 && (!dl || !dl.timeRemaining || dl.timeRemaining() > 3)) charField(USUAL[i++], weight);
-      if (i < USUAL.length) idle(more);
+      idle(i < USUAL.length ? more : done);
     };
     idle(more);
   }

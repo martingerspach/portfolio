@@ -18,7 +18,8 @@
 .tr-veil { position: absolute; inset: 0; background: #0B0C0A; opacity: 0; pointer-events: none; }
 .tr-sheet-edge {
   position: fixed; left: 0; right: 0; top: 0; height: 72px; z-index: 3; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(12, 13, 11, 0), rgba(12, 13, 11, .13));
+  /* rgb(12 13 11), alpha 0 to .13, as a picture one pixel wide: a CSS gradient was compiled here, under the rising sheet */
+  background: url("data:image/webp;base64,UklGRjIAAABXRUJQVlA4TCYAAAAvAMAREA8hEEgS2J95g2GYhQnIhj8XEf0PTEBEhEpVqSpVqSpVJQ==") 0 0 / 100% 100% no-repeat;
   border-bottom: 1px solid rgba(12, 13, 11, .1);
 }
 

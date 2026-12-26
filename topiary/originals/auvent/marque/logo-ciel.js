@@ -30,15 +30,16 @@
     LETTRES.largeur = x; return LETTRES;
   }
   // Déformation d'un contour ; chaque courbe est subdivisée en 4 (écart sous le dixième d'unité à ces flexions).
+  // Un fût ploie comme les courbes qui le prolongent : laissé droit, il faisait un angle à l'épaule du n et au pied du t.
   function plier(cmds, k) {
     const h = H(), r = (v) => v.toFixed(1);
     if (Math.abs(k) < 1e-6) return cmds.map(([c, v]) => c + v.map((n) => +n.toFixed(1)).join(' ')).join('');
     const f = (x, y) => [x + k * h * Math.sign(y) * Math.pow(Math.abs(y) / h, P), y];
     let d = '', cx = 0, cy = 0;
     for (const [c, v] of cmds) {
-      if (c === 'M' || c === 'L') { const [a, b] = f(v[0], v[1]); d += c + r(a) + ' ' + r(b); cx = v[0]; cy = v[1]; }
-      else if (c === 'Q') {
-        const [qx, qy, x, y] = v, N = 4, B = (t) => [(1 - t) ** 2 * cx + 2 * (1 - t) * t * qx + t * t * x, (1 - t) ** 2 * cy + 2 * (1 - t) * t * qy + t * t * y];
+      if (c === 'M' || (c === 'L' && v[1] === cy)) { const [a, b] = f(v[0], v[1]); d += c + r(a) + ' ' + r(b); cx = v[0]; cy = v[1]; }
+      else if (c !== 'Z') {
+        const [qx, qy, x, y] = c === 'L' ? [(cx + v[0]) / 2, (cy + v[1]) / 2, ...v] : v, N = 4, B = (t) => [(1 - t) ** 2 * cx + 2 * (1 - t) * t * qx + t * t * x, (1 - t) ** 2 * cy + 2 * (1 - t) * t * qy + t * t * y];
         for (let j = 1; j <= N; j++) {
           const t0 = (j - 1) / N, t1 = j / N, F0 = f(...B(t0)), F1 = f(...B(t1)), Fm = f(...B((t0 + t1) / 2));
           d += `Q${r(2 * Fm[0] - (F0[0] + F1[0]) / 2)} ${r(2 * Fm[1] - (F0[1] + F1[1]) / 2)} ${r(F1[0])} ${r(F1[1])}`;

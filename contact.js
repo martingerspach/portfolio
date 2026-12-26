@@ -1,8 +1,7 @@
 /* The portfolio's Contact page, « L'empreinte », v3 (December 2026). Edited here directly; contact-letter.js holds the
    letter's press and the fold.
    The page is a sheet of thick mould-made cotton on a desk by a south window, in the light of Metz: the sun (NOAA
-   position) throws the window's patch across it, hour by hour; after dusk a desk lamp takes over. The visitor can take
-   that light and move it through the day.
+   position) throws the window's patch across it, hour by hour; after dusk a desk lamp takes over.
    home: a monumental @ hot-foil stamped in Corail metal, which mirrors the covers of the reel (media/contact/reflets.webp,
    built by outils/reflets.mjs). A click strikes it and copies the address.
    letter: the cotton lets go of the @, the visitor writes on the sheet, each character is struck in ink.
@@ -33,7 +32,7 @@
       toast.t = setTimeout(() => t.classList.remove('is-on'), 2200);
     }
     async function copy(text, opts = {}) {
-      const { select = null, quiet = false, done = 'Email address copied', fallback = 'Address selected: press Ctrl+C to copy' } = opts;
+      const { select = null, quiet = false, done = window.I18N.t('Email address copied'), fallback = window.I18N.t('Address selected, now copy it') } = opts;
       try { await navigator.clipboard.writeText(text); if (!quiet) toast(done); return true; }
       catch (e) {
         if (select) { const r = document.createRange(); r.selectNodeContents(select); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
@@ -132,7 +131,8 @@
   }
   const offsetMin = (ms) => { const w = wall(ms); return Math.round((Date.UTC(w.y, w.m - 1, w.d, w.h, w.mi, w.s) - ms) / 60000); };
   // a time in a sentence, kept on the line of the word before it
-  const hm = (ms) => { const w = wall(ms); return ` ${w.h}:${String(w.mi).padStart(2, '0')}`; };
+  const I18N = window.I18N, say = I18N.t;      // the page's two languages (i18n.js)
+  const hm = (ms) => { const w = wall(ms); return '\u00a0' + I18N.time(w.h, w.mi); };
   /* 'HH:MM' -> today's instant in Metz at that time. */
   function instantOf(hhmm) {
     const q = /^(\d{1,2})[:h](\d{2})$/.exec(hhmm || '');
@@ -141,8 +141,6 @@
     const guess = Date.UTC(w.y, w.m - 1, w.d, +q[1], +q[2]);
     return guess - offsetMin(guess) * 60000;
   }
-  // midnight in Metz, that day
-  const instantOf0 = (w) => { const g = Date.UTC(w.y, w.m - 1, w.d); return g - offsetMin(g) * 60000; };
 
   /* ---------- The light at an instant: the sun's course over Metz, then the desk lamp ----------
      The patch follows the sun's real azimuth and elevation. Two liberties: around the solstice the sun rises and sets
@@ -154,27 +152,24 @@
     const half = ev.rise != null ? Math.max(Math.abs(sunAt(ev.rise).az - 180), Math.abs(sunAt(ev.set).az - 180)) : 90;
     const az = 180 + clamp((s.az - 180) * Math.min(1, ARC / half), -ARC, ARC);
     const night = sstep(-1.2, -6.2, s.el);
-    const day0 = instantOf0(w);
-    const frac = (x) => (x == null ? 0 : clamp((x - day0) / 86400000, 0, 1));
-    return { t, mode: s.el > -0.833 ? 'day' : night < 0.5 ? 'evening' : 'night', az, el: Math.max(s.el, LAST), night, ev, rise: frac(ev.rise), set: ev.set == null ? 1 : frac(ev.set) };
+    return { t, mode: s.el > -0.833 ? 'day' : night < 0.5 ? 'evening' : 'night', az, el: Math.max(s.el, LAST), night, ev };
   }
   function nextRise(t, ev) {
     if (ev.rise == null || t <= ev.rise) return ev.rise;
     const n = wall(t + 86400000);
     return eventsOn(n.y, n.m, n.d).rise;
   }
-  function captionOf(t, L, isNow) {
+  function captionOf(t, L) {
     const rise = nextRise(t, L.ev);
-    const up = rise == null ? '' : ` The sun rises at${hm(rise)}.`;
+    const up = rise == null ? '' : say(' Sunrise at{0}.', hm(rise));
     let s;
-    if (L.mode === 'day') s = `${isNow ? 'Lit by the sun over Metz as it stands now.' : `Metz today at${hm(t)}.`} Sunset at${hm(L.ev.set)}.`;
-    else if (!isNow) s = `Metz today at${hm(t)}${L.mode === 'night' ? ', by the desk lamp' : ''}.${up}`;
-    else if (L.mode === 'night') s = `It is dark in Metz, so the desk lamp is on.${up}`;
-    else s = t < L.ev.rise ? `The sun is about to rise over Metz, at${hm(L.ev.rise)}.` : `The sun has just set over Metz.${up}`;
+    if (L.mode === 'day') s = say('This sheet is lit by the sun over Metz right now.') + say(' Sunset at{0}.', hm(L.ev.set));
+    else if (L.mode === 'night') s = say('It’s dark in Metz, so the desk lamp is on.') + up;
+    else s = t < L.ev.rise ? say('The sun is about to rise over Metz, at{0}.', hm(L.ev.rise)) : say('The sun has just set over Metz.') + up;
     // a visitor on another clock: theirs and mine, side by side
-    if (isNow && offsetMin(t) !== -new Date(t).getTimezoneOffset()) {
+    if (offsetMin(t) !== -new Date(t).getTimezoneOffset()) {
       const d = new Date(t);
-      s += ` It is ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} for you,${hm(t)} here.`;
+      s += say(' It’s {0} where you are and{1} here.', I18N.time(d.getHours(), d.getMinutes()), hm(t));
     }
     return s;
   }
@@ -900,11 +895,15 @@ void main() {
      Three states on one sheet: home (the @ in hot foil, the address, the light of the day), letter (the visitor
      writes, each character is struck into the cotton) and sealed (the sheet folds, the @ seals it). */
   const OPENERS = [
-    { label: 'A job', subject: 'A role', text: 'Hello Martin,\nI am writing about a role.' },
+    { label: 'A role', subject: 'A role', text: 'Hello Martin,\nI’m writing about a role.' },
     { label: 'A project', subject: 'A project', text: 'Hello Martin,\nI have a project in mind.' },
     { label: 'A question', subject: 'A question', text: 'Hello Martin,\nI have a question.' },
   ];
   let DRAFT = { text: '', subject: '' };   // kept while the visitor moves around the site
+
+  // a sentence, and a control's accessible name, that change in place with the language (I18N.set repaints data-t)
+  const word = (s) => `<span data-t="${s}">${say(s)}</span>`;
+  const named = (s) => `data-t-label="${s}" aria-label="${say(s)}"`;
 
   function mount(stage) {
     const SITE = window.SITE;
@@ -919,50 +918,46 @@ void main() {
           <div class="pe-at" aria-hidden="true"><span class="pe-css">@</span></div>
           <div class="pe-side">
             <p class="pe-ink"><a class="pe-addr" id="peAddr" href="${esc(CK.mailto())}">${esc(email)}</a></p>
-            <p class="pe-acts"><button class="pe-copy" type="button" aria-describedby="peAddr">${ico('copy')}<span data-label>Copy the address</span></button></p>
-            <p class="pe-lead">Tell me what you need, by when, and what you already have. I&nbsp;reply with questions, then a plan.</p>
-            <p class="pe-acts"><button class="btn btn--accent pe-write" type="button">Write on this sheet</button></p>
+            <p class="pe-acts"><button class="pe-copy" type="button" aria-describedby="peAddr">${ico('copy')}<span data-label>${say('Copy the address')}</span></button></p>
+            <p class="pe-lead">${word('Tell me what you need, by when, and what you already have. I’ll reply with questions, then a plan.')}</p>
+            <p class="pe-acts"><button class="btn btn--accent pe-write" type="button">${word('Write me a letter')}</button></p>
             <div class="pe-more">
               <div class="pe-facts">
-                <p>${esc(SITE.availability)}</p>
-                <p>${esc(SITE.where)}</p>
-                <p>I work in French and English.</p>
+                <p data-site="availability">${esc(SITE.availability)}</p>
+                <p data-site="where">${esc(SITE.where)}</p>
+                <p>${word('I work in French and English.')}</p>
               </div>
-              <ul class="pe-links">${SITE.links.map((l) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${ico('arrow')}<span class="sr"> (opens in a new tab)</span></a></li>`).join('')}</ul>
+              <ul class="pe-links">${SITE.links.map((l, i) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener"><span data-site="links.${i}.label">${esc(l.label)}</span> ${ico('arrow')}<span class="sr">${word(' (opens in a new tab)')}</span></a></li>`).join('')}</ul>
             </div>
           </div>
           <div class="pe-day">
             <p class="pe-cap" data-caption></p>
-            <div class="pe-dial">
-              <span class="pe-slot"><label class="pe-lab" for="peHour">Move the light</label><button class="pe-now is-off" type="button" inert>Back to now</button></span>
-              <span class="pe-track"><i></i><i></i><input class="pe-hour" id="peHour" type="range" min="0" max="1435" step="5" aria-label="Move the light, time of day in Metz"></span>
-            </div>
           </div>
         </div>
         <form class="pe-letter wrap" novalidate hidden>
           <div class="pe-bar">
-            <div class="pe-open" role="group" aria-label="Start the letter with">${OPENERS.map((o, i) => `<button type="button" data-open="${i}">${esc(o.label)}</button>`).join('')}</div>
-            <button class="pe-back" type="button">Back</button>
+            <div class="pe-open" role="group" ${named('Start the letter with')}>${OPENERS.map((o, i) => `<button type="button" data-open="${i}">${word(o.label)}</button>`).join('')}</div>
+            <button class="pe-back" type="button">${word('Back')}</button>
           </div>
           <div class="pe-page">
-            <label class="sr" for="peText">Your letter to Martin</label>
-            <textarea class="pe-ta" id="peText" aria-describedby="peNote" maxlength="600" spellcheck="false" autocapitalize="sentences" placeholder="Write here"></textarea>
+            <label class="sr" for="peText">${word('Your letter to Martin')}</label>
+            <textarea class="pe-ta" id="peText" aria-describedby="peNote" maxlength="600" spellcheck="false" autocapitalize="sentences" placeholder="${say('Write here')}"></textarea>
             <div class="pe-mirror" aria-hidden="true"></div>
           </div>
           <div class="pe-bar pe-bar--end">
             <p class="pe-note" id="peNote" data-note></p>
-            <button class="btn btn--accent pe-fold" type="submit">Fold and seal</button>
+            <button class="btn btn--accent pe-fold" type="submit">${word('Fold and seal')}</button>
           </div>
         </form>
         <div class="pe-sealed wrap" hidden>
           <div class="pe-packet" aria-hidden="true"></div>
           <div class="pe-side">
-            <p class="pe-lead" tabindex="-1" data-sealed><span>Sealed, but not sent yet.</span> <span>Open it in your mail app, or copy&nbsp;it and send it your own way.</span></p>
+            <p class="pe-lead" tabindex="-1" data-sealed>${word('Sealed, but not sent yet.')} ${word('Open it in your mail app, or copy it and send it however you like.')}</p>
             <p class="pe-acts pe-acts--row">
-              <a class="btn btn--accent pe-send" href="${esc(CK.mailto())}">Open in your mail app</a>
-              <button class="btn btn--line pe-copyletter" type="button"><span data-label>Copy the letter</span></button>
+              <a class="btn btn--accent pe-send" href="${esc(CK.mailto())}">${word('Open in your mail app')}</a>
+              <button class="btn btn--line pe-copyletter" type="button"><span data-label>${say('Copy the letter')}</span></button>
             </p>
-            <p class="pe-acts"><button class="pe-unfold" type="button">Unfold and edit</button></p>
+            <p class="pe-acts"><button class="pe-unfold" type="button">${word('Unfold and edit')}</button></p>
           </div>
         </div>
         <p class="sr" role="status" data-live></p>
@@ -980,7 +975,7 @@ void main() {
     const canvas = $('.pe-gl');
     const home = $('.pe-home'), atBox = $('.pe-at'), side = $('.pe-home .pe-side'), css = $('.pe-css'), addr = $('.pe-addr');
     const btn = $('.pe-copy'), label = $('.pe-copy [data-label]'), live = $('[data-live]'), cap = $('[data-caption]');
-    const hour = $('.pe-hour'), nowBtn = $('.pe-now'), lab = $('.pe-lab'), write = $('.pe-write');
+    const write = $('.pe-write');
     const form = $('.pe-letter'), page = $('.pe-page'), ta = $('.pe-ta'), mirror = $('.pe-mirror'), note = $('[data-note]');
     let clipped = false;   // the last paste was cut at 600 characters (said in the note until the next key)
     const sealed = $('.pe-sealed'), packet = $('.pe-packet'), send = $('.pe-send'), copyLetter = $('.pe-copyletter');
@@ -989,7 +984,7 @@ void main() {
 
     let disposed = false, raf = 0, G = null, bakeT = 0, labelT = 0;
     let state = 'home', view = 'at';      // the page's state; what the canvas shows: 'at', 'letter', 'fold'
-    let press = 0, wipe = 0, light = null, full = true, override = QS.get('heure') || null, viewT = null;
+    let press = 0, wipe = 0, light = null, full = true, override = QS.get('heure') || null;
     // the shutters: closed at first, opened once the sheet can be drawn (a page change opens them on its cue)
     let openK = 0, opened = false;
     const mountT = performance.now();
@@ -997,7 +992,7 @@ void main() {
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
     const offs = [];
     const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
-    const now = () => viewT !== null ? viewT : (override && instantOf(override)) || Date.now();
+    const now = () => (override && instantOf(override)) || Date.now();
 
     /* ----- WebGL ----- */
     let gl = null, prog = null, progB = null, U = {}, UB = {}, ftex = null, etex = null, fbo = null, paperKey = '', paper2 = null, tq = null, glReady = false;
@@ -1387,30 +1382,22 @@ void main() {
       strike();
       const ok = await CK.copy(email, { select: addr, quiet: true });
       if (disposed) return;
-      setLabel(ok ? 'Copied' : 'Selected, press Ctrl+C', ok ? 'check' : 'copy');
-      live.textContent = ok ? 'Email address copied.' : 'Address selected: press Ctrl+C to copy.';
+      setLabel(say(ok ? 'Copied' : 'Selected, now copy it'), ok ? 'check' : 'copy');
+      live.textContent = say(ok ? 'Email address copied.' : 'Your browser blocked the copy. The address is selected, so you can copy it yourself.');
       clearTimeout(labelT);
-      labelT = later(() => { setLabel('Copy the address', 'copy'); live.textContent = ''; }, 2600);
+      labelT = later(() => { setLabel(say('Copy the address'), 'copy'); live.textContent = ''; }, 2600);
     }
     on(btn, 'click', onCopy);
-    let dragged = 0;
-    on(atBox, 'click', () => { if (performance.now() - dragged > 250) onCopy(); });
+    on(atBox, 'click', onCopy);
 
     /* ----- The light of the day ----- */
     let lightAnim = null;
     const near = (a, b) => { for (const k in a) { const x = a[k], y = b[k]; if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > 1e-4 * (1 + Math.abs(x[i]))) return false; } else if (Math.abs(x - y) > 1e-4 * (1 + Math.abs(x))) return false; } return true; };
     function updateLight(animated, dur = 1600) {
       const t = now(), next = lightAt(t);
-      const text = captionOf(t, next, viewT === null);
+      const text = captionOf(t, next);
       if (cap.textContent !== text) cap.textContent = text;
       stage.dataset.light = next.mode;
-      const w = wall(t);
-      hour.value = String(w.h * 60 + w.mi);
-      hour.setAttribute('aria-valuetext', `${w.h}:${String(w.mi).padStart(2, '0')} in Metz`);
-      hour.parentNode.style.setProperty('--rise', next.rise.toFixed(4)); hour.parentNode.style.setProperty('--set', next.set.toFixed(4));
-      nowBtn.classList.toggle('is-off', viewT === null);
-      nowBtn.inert = viewT === null;
-      lab.classList.toggle('is-off', viewT !== null);
       if (!light || !G || !M) { light = next; kick(true); return; }
       // nothing to draw when the light has not moved
       if (LU && near(sceneAt(next, G, M), LU) && Lk >= 1) { light = next; return; }
@@ -1422,52 +1409,9 @@ void main() {
       } else { light = next; Lfrom = null; Lk = 1; kick(true); }
     }
     function scheduleMinute() {
-      later(() => { if (viewT === null) updateLight(true); scheduleMinute(); }, 60000 - (Date.now() % 60000) + 80);
+      later(() => { updateLight(true); scheduleMinute(); }, 60000 - (Date.now() % 60000) + 80);
     }
-    on(document, 'visibilitychange', () => { if (document.visibilityState === 'visible' && viewT === null) updateLight(true); });
-
-    /* The visitor takes the light and moves it: the slider, or the sheet itself, dragged. Left alone, it goes home. */
-    let homeT = 0, glideBack = null;
-    const base = () => (override && instantOf(override)) || Date.now();
-    function setView(ms) {
-      const w = wall(base()), day0 = instantOf('00:00');
-      glideBack = cancel(glideBack);
-      viewT = clamp(ms, day0, day0 + (24 * 60 - 1) * 60000);
-      if (wall(viewT).d !== w.d) viewT = day0;
-      updateLight(false);
-      clearTimeout(homeT);
-      homeT = later(backToNow, 14000);
-    }
-    function backToNow() {
-      clearTimeout(homeT);
-      if (viewT === null) return;
-      const from = viewT, to = base();
-      const end = () => { glideBack = null; viewT = null; updateLight(false); };
-      if (reduce()) { end(); return; }
-      glideBack = cancel(glideBack);
-      glideBack = animate(1100, (k) => { if (k < 1) { viewT = mix(from, to, easeOpen(k)); updateLight(false); } }, end);
-    }
-    on(hour, 'input', () => setView(instantOf('00:00') + (+hour.value) * 60000));
-    on(nowBtn, 'click', () => { hour.focus({ preventScroll: true }); backToNow(); });
-    let drag = null;
-    on(home, 'pointerdown', (e) => {
-      if (state !== 'home' || e.button !== 0 || e.target.closest('a, button, input, label, p, ul')) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), on: false };
-    });
-    on(home, 'pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.on) {
-        if (Math.abs(dx) < 6) return;
-        drag.on = true;
-        try { home.setPointerCapture(drag.id); } catch (x) { /* the pointer may be gone */ }
-        sec.classList.add('is-drag');
-      }
-      // the patch follows the hand: it crosses the sheet from right to left as the day goes
-      setView(drag.t - (dx / Math.max(320, G ? G.W : 1000)) * 8.5 * 3600000);
-    });
-    const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; if (drag.on) dragged = performance.now(); drag = null; sec.classList.remove('is-drag'); };
-    on(home, 'pointerup', endDrag); on(home, 'pointercancel', endDrag); on(home, 'lostpointercapture', endDrag);
+    on(document, 'visibilitychange', () => { if (document.visibilityState === 'visible') updateLight(true); });
 
     /* ----- The letter: the characters are laid out by the browser (the mirror has the field's own text box), then
        struck one by one into the plate ----- */
@@ -1534,8 +1478,8 @@ void main() {
       LT.depth = clamp(0.034 * fitted, 0.9, 2.6); LT.bev = clamp(0.055 * fitted, 1.5, 4.4);
       LT.S = Math.min(2, 4000 / Math.max(LT.rect[2], LT.rect[3]));
       LT.dirty = LT.busy = true;
-      note.textContent = clipped ? 'The letter is full at 600 characters: the end of what you pasted was left out.'
-        : ta.value.length > 520 ? `${600 - ta.value.length} characters left` : '';
+      note.textContent = clipped ? say('Letters stop at 600 characters, so the end of what you pasted was cut off.')
+        : ta.value.length > 520 ? (ta.value.length === 599 ? say('1 character left') : ta.value.length > 599 ? say('0 characters left') : say('{0} characters left', 600 - ta.value.length)) : '';
       kick();
     }
     // a character's press: it bites, then the cotton gives a little of it back
@@ -1566,9 +1510,9 @@ void main() {
     on(form, 'keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); goHome(); } });
     form.querySelectorAll('[data-open]').forEach((b) => on(b, 'click', () => {
       const o = OPENERS[+b.dataset.open], cur = ta.value;
-      const used = OPENERS.find((x) => cur.startsWith(x.text));
+      const text = say(o.text), used = OPENERS.map((x) => say(x.text)).find((x) => cur.startsWith(x));
       // the opener replaces another opener; whatever was written after it stays
-      ta.value = (o.text + (used ? cur.slice(used.text.length) : cur.trim() ? '\n' + cur : '')).slice(0, 600);
+      ta.value = (text + (used ? cur.slice(used.length) : cur.trim() ? '\n' + cur : '')).slice(0, 600);
       DRAFT = { text: ta.value, subject: o.subject };
       marks();
       ta.focus({ preventScroll: true });
@@ -1623,7 +1567,6 @@ void main() {
         keyboard();
         if (wantHome) { wantHome = false; goHome(); }
       };
-      backToNow();
       striking = cancel(striking);
       if (!gl || reduce()) { enter(); ta.focus({ preventScroll: true }); return; }
       // the field takes the focus within the click (a phone opens its keyboard only then), unseen under the sheet
@@ -1673,14 +1616,14 @@ void main() {
     on(ta, 'paste', (e) => {
       const add = (e.clipboardData && e.clipboardData.getData('text')) || '';
       clipped = add.length > 600 - ta.value.length + Math.abs(ta.selectionEnd - ta.selectionStart);
-      if (clipped) later(() => { live.textContent = 'The letter is full at 600 characters: the end of what you pasted was left out.'; }, 120);
+      if (clipped) later(() => { live.textContent = say('Letters stop at 600 characters, so the end of what you pasted was cut off.'); }, 120);
     });
     on(ta, 'keydown', () => { clipped = false; });
     on($('.pe-back'), 'click', goHome);
 
     /* ----- The fold ----- */
     let foldK = 0, sealK = 0, sheetsStale = true, sealDone = -1;
-    const mailHref = () => `mailto:${email}?subject=${encodeURIComponent(DRAFT.subject || 'A letter from your portfolio')}&body=${encodeURIComponent((DRAFT.text || ta.value).trim().replace(/\n/g, '\r\n'))}`;
+    const mailHref = () => `mailto:${email}?subject=${encodeURIComponent(say(DRAFT.subject || 'A letter from your portfolio'))}&body=${encodeURIComponent((DRAFT.text || ta.value).trim().replace(/\n/g, '\r\n'))}`;
     function foldTo() {
       // the packet's box, measured where the sealed state will show it
       const was = [home.hidden, form.hidden, sealed.hidden];
@@ -1739,25 +1682,25 @@ void main() {
       fold.draw(foldK, foldOpts(l, m, cw, ch));
     }
     /* The hand-over: the mail app takes the letter, and the page says so (it cannot know whether one opened). */
-    const sealedLead = $('[data-sealed]'), SEALED = sealedLead.innerHTML;
+    const sealedLead = $('[data-sealed]'), lead = (a, b) => word(a) + ' ' + word(b);
     on(send, 'click', () => later(() => {
       if (disposed || state !== 'sealed') return;
-      sealedLead.innerHTML = '<span>Handed to your mail app.</span> <span>If nothing opened, copy the letter: my address goes with it.</span>';
-      live.textContent = 'Handed to your mail app. If nothing opened, copy the letter.';
+      sealedLead.innerHTML = lead('Your mail app should be open now.', 'If nothing opened, copy the letter: my email address is copied with it.');
+      live.textContent = say('Your mail app should be open now. If nothing opened, copy the letter.');
     }, 700));
     function showSealed() {
       sec.classList.remove('is-folding');
       form.inert = false;
-      sealedLead.innerHTML = SEALED;
+      sealedLead.innerHTML = lead('Sealed, but not sent yet.', 'Open it in your mail app, or copy it and send it however you like.');
       send.href = mailHref();
       setState('sealed');
       const p = $('[data-sealed]');
       p.focus({ preventScroll: true });
-      live.textContent = 'Letter sealed, not sent yet.';
+      live.textContent = say('Letter sealed, not sent yet.');
     }
     function seal() {
       if (state !== 'letter' || moving) return;
-      if (!ta.value.trim()) { ta.focus(); note.textContent = 'Write a line first.'; live.textContent = 'Write a line first.'; return; }
+      if (!ta.value.trim()) { ta.focus(); note.textContent = live.textContent = say('Write a line first.'); return; }
       DRAFT.text = ta.value;
       ta.blur();
       if (!plain && gl && !fold && CL) fold = CL.Fold(gl);
@@ -1838,10 +1781,10 @@ void main() {
       const sp = copyLetter.querySelector('[data-label]');
       const ok = await CK.copy(`${(DRAFT.text || ta.value).trim()}\n\n${email}`, { quiet: true });
       if (disposed) return;
-      sp.textContent = ok ? 'Copied' : 'Copy failed';
-      live.textContent = ok ? 'Letter copied, with my address under it.' : 'The browser refused the copy. Unfold the letter to select it and copy it by hand.';
-      if (!ok) sealedLead.innerHTML = '<span>The browser refused the copy.</span> <span>Unfold the letter to select it and copy it by hand.</span>';
-      later(() => { sp.textContent = 'Copy the letter'; }, 2600);
+      sp.textContent = say(ok ? 'Copied' : 'Copy failed');
+      live.textContent = say(ok ? 'Letter copied, with my address under it.' : 'Your browser blocked the copy. Unfold the letter, then select the text and copy it yourself.');
+      if (!ok) sealedLead.innerHTML = lead('Your browser blocked the copy.', 'Unfold the letter, then select the text and copy it yourself.');
+      later(() => { sp.textContent = say('Copy the letter'); }, 2600);
     });
 
     /* ----- Review: force an hour of the day (kept in memory: the artifact keeps only the #hash) ----- */
@@ -1873,6 +1816,26 @@ void main() {
       window.EMPREINTE.poincon = (d, s, w) => { die = d; sealK = s; sealW = w; thud = 0; full = true; draw(); };
       window.EMPREINTE.pli = (k, s = 0) => { sealW = die = thud = 0; if (!fold) fold = CL.Fold(gl); moving = cancel(moving); if (view !== 'fold') { foldTarget = foldTo(); view = 'fold'; sheetsStale = true; for (const it of LT.items) it.t0 = 0; sec.classList.add('is-folding'); } foldK = k; sealK = s; full = true; draw(); };
     }
+
+    /* ----- The other language: the words marked data-t have changed (I18N.set), here are the others. An opener still
+       at the head of the letter changes too; what the visitor wrote never does. ----- */
+    on(document, 'mg:lang', () => {
+      setLabel(say('Copy the address'), 'copy');
+      copyLetter.querySelector('[data-label]').textContent = say('Copy the letter');
+      ta.placeholder = say('Write here');
+      if (state !== 'sealed' && view !== 'fold') {
+        for (const o of OPENERS) for (const was of I18N.both(o.text)) {
+          if (!ta.value.startsWith(was)) continue;
+          ta.value = DRAFT.text = (say(o.text) + ta.value.slice(was.length)).slice(0, 600);
+          break;
+        }
+      }
+      send.href = mailHref();
+      note.textContent = '';
+      updateLight(false);
+      refit(true);
+      if (state === 'letter') placeLetter(true);
+    });
 
     /* ----- Theme: the paper changes with the page, at the page's pace ----- */
     offs.push(CK.onTheme(() => {

@@ -82,8 +82,8 @@ window.CONTENT = {
    "w": 1080,
    "h": 1350,
    "kind": "motion",
-   "title": "Aleau, the Christmas film",
-   "note": "Forty-seven seconds of Christmas wishes from Aleau, in French. Father Christmas types the message on a laptop, up on the depot’s forklift, in a shot generated with AI. The camera dives into his screen, and the rest is drawn in code: an Advent calendar that opens on 2027, a day of sun, the level of a river.",
+   "title": "Aleau, Christmas film",
+   "note": "Forty-seven seconds of Christmas greetings from Aleau, in French. Santa types the message on a laptop, up on the warehouse forklift, in a shot generated with AI. The camera dives into his screen, and the rest is drawn in code: a day of sunshine, the level of a river and an Advent calendar that opens to reveal 2027.",
    "project": "aleau"
   },
   {
@@ -96,8 +96,8 @@ window.CONTENT = {
    "w": 1920,
    "h": 1080,
    "kind": "motion",
-   "title": "Topiary, the launch film",
-   "note": "Thirty seconds to launch Topiary: Brand, Media and Tools are cut from the same hedge, the maze of the studio film printed in halftone dots, then a blade trims the name out of it. Every frame computed in code and cut to the music.",
+   "title": "Topiary, launch film",
+   "note": "A thirty-second film that introduces Topiary. The words “Brand,” “Media” and “Tools” are all cut from one hedge: the maze from the studio film, printed in halftone dots. Then a blade carves out the studio’s name. Every frame is computed in code and timed to the music.",
    "project": "topiary"
   },
   {
@@ -110,7 +110,7 @@ window.CONTENT = {
    "h": 800,
    "kind": "site",
    "title": "Redline, landing page",
-   "note": "Picks up where the hero ends, with the billboard ready to print, and goes down the page in one take: the brand book read into four rules, three agents at work on a poster, the export checked, and a footer that measures its own logo. Filmed from the page itself, frame by frame.",
+   "note": "The film picks up where the hero ends, with the billboard ready to print, and travels down the page in one take. The brand book is turned into four rules, three agents work on a poster, the export is checked and the footer measures its own logo. It was filmed from the page itself, frame by frame.",
    "project": "redline",
    "hd": "media/redline/landing-hd.mp4"
   },
@@ -124,8 +124,8 @@ window.CONTENT = {
    "w": 1920,
    "h": 1080,
    "kind": "motion",
-   "title": "Aleau Connect, the launch film",
-   "note": "Thirty seconds to launch Aleau Connect, the app I design and build for Aleau’s team, in the field and at the office. Visits, photos, quotes and invoices are drawn as currents that meet in one interface. Every frame computed in code and cut to the music.",
+   "title": "Aleau Connect, launch film",
+   "note": "A thirty-second film that introduces Aleau Connect, the app I design and build for Aleau’s team, in the field and in the office. Site visits, photos, quotes and invoices are drawn as streams that flow into one interface. Every frame is computed in code and timed to the music.",
    "project": "aleau"
   },
   {
@@ -137,7 +137,7 @@ window.CONTENT = {
    "h": 2000,
    "kind": "site",
    "title": "Aleau, hero",
-   "note": "The home page of groupealeau.fr: the three trades in photos, over a mist warmed by the real sun of the day, and a card comparing the price of a kWh of electricity and of wood pellets, with its sources. Captured from the live site on 26 November 2026.",
+   "note": "The groupealeau.fr home page: the company’s three lines of business in photos, over a mist warmed by the day’s actual sunlight, and a card comparing the price per kWh of electricity and wood pellets, with sources. Captured from the live site on November 26, 2026.",
    "project": "aleau",
    "sw": 720,
    "mw": 1280
@@ -149,8 +149,8 @@ window.CONTENT = {
    "w": 1344,
    "h": 896,
    "kind": "image",
-   "title": "Aleau, van livery",
-   "note": "A mockup from the Aleau brand guidelines: the logo in matt vinyl on the side of a night-blue van, in the colours of the palette.",
+   "title": "Aleau, van graphics",
+   "note": "A mockup from the Aleau brand guidelines: the logo in matte vinyl on the side of a midnight-blue van, in colors from the brand palette.",
    "project": "aleau",
    "sw": 720
   },
@@ -163,7 +163,7 @@ window.CONTENT = {
    "h": 1963,
    "kind": "site",
    "title": "Aleau, project form",
-   "note": "The call to action of groupealeau.fr: the visitor picks a trade before writing, over a current of the brand’s name set in characters. Captured from the live site on 26 November 2026.",
+   "note": "The project form on groupealeau.fr: visitors pick a service, then describe their project. Behind it flows a stream made of the letters in the brand’s name. Captured from the live site on November 26, 2026.",
    "project": "aleau",
    "sw": 720,
    "mw": 1280
@@ -176,7 +176,7 @@ window.CONTENT = {
    "h": 896,
    "kind": "image",
    "title": "Aleau, stationery",
-   "note": "A mockup from the Aleau brand guidelines: letterhead, business card front and back, and envelope, on uncoated natural white paper.",
+   "note": "A mockup from the Aleau brand guidelines: letterhead, envelope and both sides of the business card, on natural white uncoated stock.",
    "project": "aleau",
    "sw": 720
   },
@@ -190,7 +190,7 @@ window.CONTENT = {
    "h": 750,
    "kind": "site",
    "title": "Banc, hero",
-   "note": "The school of fish drawn in characters swirls around the question, in WebGL2.",
+   "note": "A school of fish made of text characters swirls around the question, in WebGL2.",
    "project": "banc",
    "hd": "media/banc/hero-loop-hd.mp4"
   },
@@ -202,8 +202,8 @@ window.CONTENT = {
    "w": 2560,
    "h": 1440,
    "kind": "image",
-   "title": "Knights in ASCII",
-   "note": "A charging knight from a fourteenth-century chronicle, set entirely in typed characters on vellum, with a gold-leaf initial. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "title": "Knight in ASCII",
+   "note": "A charging knight from a fourteenth-century chronicle, set entirely in typed characters on vellum, with gold leaf where the initial would be. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -233,7 +233,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "site",
    "title": "Paraphe, landing page",
-   "note": "Drop a contract: it is checked against your rules before you sign. A concept landing page for a fictional AI product, one of twelve designed in parallel at Topiary.",
+   "note": "Drop in a contract and it’s checked against your rules before you sign. A concept landing page for a fictional AI product, one of twelve designed in parallel at Topiary.",
    "project": null
   },
   {
@@ -247,7 +247,7 @@ window.CONTENT = {
    "w": 1440,
    "h": 900,
    "kind": "site",
-   "title": "JCD Groupe, home",
+   "title": "JCD Groupe, home page",
    "note": "Web design for JCD Groupe, an IT services group in Metz and Nancy: seven areas of expertise under one headline.",
    "project": null
   },
@@ -261,7 +261,7 @@ window.CONTENT = {
    "kind": "brand",
    "title": "Aleau, finishes",
    "alt": "Nine tiles of the Aleau logo: embossed on cream paper, gold foil on navy, engraved in steel, stamped on kraft, painted on concrete, over water, embroidered, letterpress on orange, and on the emblem pattern.",
-   "note": "Blind embossing, hot foil, filled engraving on steel, a stamp on kraft, paint on concrete, the logo over water, embroidery, letterpress and the emblem pattern: nine ways to apply the logo from the Aleau brand guidelines.",
+   "note": "Nine ways to apply the logo, from the Aleau brand guidelines: blind embossing, hot foil stamping, paint-filled engraving on steel, a rubber stamp on kraft, paint on concrete, the logo over water, embroidery, letterpress and the emblem pattern.",
    "project": "aleau",
    "sw": 828,
    "mw": 1242
@@ -275,7 +275,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Fauve valley, white dishes",
-   "note": "An alpine valley painted the Fauvist way, vermilion larches and cobalt shadows, around a field of white ceramic radio telescopes. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "An alpine valley painted in the Fauvist manner, with vermilion larches and cobalt shadows, around a field of white ceramic radio telescopes. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -290,7 +290,7 @@ window.CONTENT = {
    "h": 750,
    "kind": "site",
    "title": "Tiroir, hero",
-   "note": "The answer card leaves the open drawer and types its reply, on a printed cobalt sky.",
+   "note": "A card slides out of the open drawer and the answer types itself out, against a cobalt blue sky.",
    "project": "tiroir",
    "hd": "media/tiroir/hero-loop-hd.mp4"
   },
@@ -302,7 +302,7 @@ window.CONTENT = {
    "h": 897,
    "kind": "image",
    "title": "Banc, project photo",
-   "note": "The laptop and the coral chair by an indoor pool. Midjourney, then retouched: the laptop shows the real landing page.",
+   "note": "A laptop and a coral chair by an indoor pool. Made in Midjourney, then retouched so the laptop shows the real landing page.",
    "project": "banc",
    "sw": 640
   },
@@ -315,7 +315,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Glass flowers, thermal",
-   "note": "Nineteenth-century glass botanical models seen through a thermal camera’s false colours. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "Nineteenth-century glass botanical models seen through a thermal camera’s false colors. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -329,8 +329,8 @@ window.CONTENT = {
    "w": 1920,
    "h": 1080,
    "kind": "motion",
-   "title": "Glossa, the launch film",
-   "note": "Thirty seconds without a cut: a button overflows in German, Glossa measures it and shortens it, and a person approves. Every frame computed in code and cut to the music.",
+   "title": "Glossa, launch film",
+   "note": "Thirty seconds in one take: a button label runs too long in German, Glossa measures it and shortens it, and a person approves. Every frame is computed in code and timed to the music.",
    "project": "glossa"
   },
   {
@@ -342,8 +342,8 @@ window.CONTENT = {
    "h": 2688,
    "kind": "brand",
    "title": "Aleau, logo construction",
-   "alt": "The Aleau emblem drawn on a grid: ring, rays, A, crescent, two waves and the shoot, with their radii, angles and widths marked in g.",
-   "note": "The company’s original logo, redrawn: an A standing in the ring of the sun, above two blades of water, the first ending in a shoot. Everything is built on one module, g, a fifteenth of the circle’s radius, and the shapes keep one g between them.",
+   "alt": "The Aleau emblem drawn on a grid: ring, rays, A, crescent, two waves and the sprout, with their radii, angles and widths marked in g.",
+   "note": "The company’s original logo, redrawn: an A stands inside the ring of the sun, above two waves, the first ending in a sprout. Everything is built on one module, g, equal to one-fifteenth of the circle’s radius, and the shapes sit one g apart.",
    "project": "aleau",
    "sw": 768,
    "mw": 1536
@@ -358,7 +358,7 @@ window.CONTENT = {
    "h": 750,
    "kind": "site",
    "title": "Iris, hero",
-   "note": "Caustic light gathers in the dark around the headline. Iris splits every agent run into its steps; the light is drawn live in WebGL2.",
+   "note": "Caustics, the ripples of light that water casts, gather in the dark around the headline, drawn live in WebGL2. Iris splits every agent run into its steps.",
    "project": "iris",
    "hd": "media/iris/hero-loop-hd.mp4"
   },
@@ -374,7 +374,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "site",
    "title": "Topiary, hero",
-   "note": "The hedge-cut wordmark, rendered in WebGL2.",
+   "note": "The Topiary wordmark in solid black letters, extruded in 3D and rendered in WebGL2.",
    "project": "topiary"
   },
   {
@@ -386,7 +386,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Swiss grid, rainforest",
-   "note": "A Müller-Brockmann grid cuts a rainforest photograph into circles and strips, overprinted in signal red and black. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "A Müller-Brockmann grid cuts a rainforest photograph into circles and strips, overprinted in signal red and black. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -403,7 +403,7 @@ window.CONTENT = {
    "h": 430,
    "kind": "site",
    "title": "Relais, footer",
-   "note": "The wordmark in halftone dots, with one lime accent. Relais answers the phone while you are on a building site. A concept landing page for a fictional AI product, one of twelve designed in parallel at Topiary.",
+   "note": "The wordmark in halftone dots, with one lime accent. Relais answers the phone while you’re on a job site. A concept landing page for a fictional AI product, one of twelve designed in parallel at Topiary.",
    "project": null
   },
   {
@@ -415,8 +415,8 @@ window.CONTENT = {
    "w": 1600,
    "h": 900,
    "kind": "motion",
-   "title": "Méthode, the launch film",
-   "note": "Thirty seconds from a brief typed at night to a site online. Every frame computed in code.",
+   "title": "Méthode, launch film",
+   "note": "Topiary’s way of working in thirty seconds, in French: from a brief typed at night to a live site. Every frame is computed in code.",
    "project": "topiary"
   },
   {
@@ -427,7 +427,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "image",
    "title": "Clay court",
-   "note": "The Topiary character, chrome helmet and laptop, on a clay court. An AI still from a Higgsfield Soul series trained on my own photos.",
+   "note": "The Topiary character, with a white helmet and a laptop, on a clay court. An AI still from a Higgsfield Soul series, made with a model trained on my own photos.",
    "project": null,
    "sw": 640
   },
@@ -439,7 +439,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "brand",
    "title": "Brayer, brand identity",
-   "note": "Prepress software. The mark is three halftone dots, two of them bridged the way dots join on press; the scene prints that mark in two spot inks, screened in a shader. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
+   "note": "A fictional prepress tool. The mark is three halftone dots, two of them bridged the way dots join on press, and the scene prints it in two spot colors, screened in a shader. The mark, the wordmark and the scene are all rendered in code.",
    "project": null,
    "sw": 640
   },
@@ -451,9 +451,9 @@ window.CONTENT = {
    "w": 2728,
    "h": 2728,
    "kind": "brand",
-   "title": "Aleau, colours",
-   "alt": "Eight colour swatches with their names and values in French, above the Aleau logo on eight grounds, from white and cream to teal, night blue and black.",
-   "note": "Eight named colours with their values and, greens aside, their contrast ratios, then the version of the logo for each ground. Green is kept for the shoot of the emblem.",
+   "title": "Aleau, colors",
+   "alt": "Eight color swatches with their names and values in French, above the Aleau logo on eight backgrounds, from white and cream to teal, midnight blue and black.",
+   "note": "Eight named colors with their values and, except for the greens, their contrast ratios, then the version of the logo for each background. Green is reserved for the sprout in the emblem.",
    "project": "aleau",
    "sw": 744,
    "mw": 1240
@@ -468,7 +468,7 @@ window.CONTENT = {
    "h": 750,
    "kind": "site",
    "title": "Auvent, hero",
-   "note": "The rain gauge fills with the city’s rainfall.",
+   "note": "The rain gauge fills with the rain forecast for the city you pick.",
    "project": "auvent",
    "hd": "media/auvent/hero-loop-hd.mp4"
   },
@@ -481,7 +481,7 @@ window.CONTENT = {
    "h": 1200,
    "kind": "site",
    "title": "Hero study, tapestry",
-   "note": "A hero background for Topiary, drawn live in code like an Aubusson tapestry: foliage in the foreground, a formal garden alley behind.",
+   "note": "A hero background for Topiary, drawn live in code like an Aubusson tapestry: foliage in the foreground, a path through a formal French garden behind it.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -495,7 +495,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Rave in stained glass",
-   "note": "A Gothic window in the Chartres manner showing a 1990s warehouse rave: raised arms, a DJ at the altar, lasers in ruby glass. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "A Gothic window in the style of Chartres, showing a 1990s warehouse rave: raised arms, a DJ at the altar, lasers in ruby glass. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -509,7 +509,7 @@ window.CONTENT = {
    "h": 1800,
    "kind": "site",
    "title": "Glossa, hero",
-   "note": "A pixel font redrawn from Geist, over an engraving screened live in WebGL that develops like a print when the page opens.",
+   "note": "A pixel font redrawn from Geist, over an engraving halftoned live in WebGL. The engraving develops like a photographic print when the page opens.",
    "project": "glossa",
    "sw": 640,
    "mw": 1280
@@ -524,7 +524,7 @@ window.CONTENT = {
    "h": 750,
    "kind": "site",
    "title": "Redline, hero",
-   "note": "A billboard in a station passage. Redline’s agents check the poster against the brand book and fix its tone, colour and layout, one by one, until it is ready to print.",
+   "note": "A billboard in a train station corridor. Redline’s agents check the poster against the brand book and fix its tone, color and layout, one by one, until it’s ready to print.",
    "project": "redline",
    "hd": "media/redline/hero-loop-hd.mp4"
   },
@@ -552,7 +552,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Meissen in techwear",
-   "note": "An eighteenth-century Meissen porcelain courtier wearing a black ripstop shell with orange taped seams. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "An eighteenth-century Meissen porcelain courtier wearing a black ripstop shell with orange taped seams. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -567,7 +567,7 @@ window.CONTENT = {
    "h": 886,
    "kind": "motion",
    "title": "Topiary, studio film",
-   "note": "Ten-second loop made with Higgsfield Soul, Nano Banana and Seedance, remastered in Python, then printed live in WebGL2 as on the Topiary site: muted greens, a coral chair, film grain.",
+   "note": "A figure in a chrome helmet lies in a hedge maze with a laptop, next to a coral chair. A ten-second loop made with Higgsfield Soul, Nano Banana and Seedance, remastered in Python, then graded live in WebGL2, as on the Topiary site.",
    "project": "topiary"
   },
   {
@@ -580,7 +580,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "JCD Groupe, end card",
-   "note": "Five seconds that close JCD Groupe’s company films: a line of light runs through liquid glass, the glass settles into the logo and the light breaks into the group’s seven colours. Every frame computed in WebGL2.",
+   "note": "Five seconds that close JCD Groupe’s company films: a line of light runs through liquid glass, the glass settles into the logo and the light breaks into the group’s seven colors. Every frame is computed in WebGL2.",
    "project": null,
    "end": "media/play/jcd-signature-end.webp",
    "once": true
@@ -594,7 +594,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Friedrich in LiDAR",
-   "note": "The wanderer above the sea of fog, with the landscape scanned as a point cloud and only the figure painted in oil. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "Friedrich’s Wanderer above the Sea of Fog, with the landscape scanned as a point cloud and only the figure painted in oil. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -607,7 +607,7 @@ window.CONTENT = {
    "h": 897,
    "kind": "image",
    "title": "Tiroir, project photo",
-   "note": "The laptop and the coral chair next to a filing cabinet on a lawn. Midjourney, then retouched: the laptop shows the real landing page.",
+   "note": "A laptop sits in the open drawer of a long filing cabinet on a lawn, next to a coral chair. Made in Midjourney, then retouched so the laptop shows the real landing page.",
    "project": "tiroir",
    "sw": 640
   },
@@ -618,8 +618,8 @@ window.CONTENT = {
    "w": 960,
    "h": 1200,
    "kind": "brand",
-   "title": "Heed, the mark",
-   "note": "The H set on a crossing of dicing streets, on the wafer of the Heed identity. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
+   "title": "Heed, mark",
+   "note": "The H, set where two cutting lines cross on the silicon wafer of the Heed identity. A fictional brand: the mark, the wordmark and the scene are all rendered in code.",
    "project": null,
    "sw": 512
   },
@@ -633,7 +633,7 @@ window.CONTENT = {
    "h": 540,
    "kind": "motion",
    "title": "JCD Groupe in 2054",
-   "note": "A two-minute film for JCD Groupe: the group’s trades imagined on an orbital station in 2054, made with AI video and closed by the liquid-glass end card.",
+   "note": "A two-minute film for JCD Groupe: the group’s lines of business, imagined aboard a space station in 2054. Made with AI video, it ends on the liquid-glass end card.",
    "project": null
   },
   {
@@ -645,7 +645,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Cabbage propaganda",
-   "note": "A constructivist poster for a vegetable garden: a grandmother raises a giant cabbage while carrots fan out like searchlights. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "A Constructivist poster for a vegetable garden: a grandmother raises a giant cabbage while carrots fan out like searchlights. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -658,7 +658,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "brand",
    "title": "Heed, brand identity",
-   "note": "A maker of AI inference chips. The H is a chip plan: two compute dies joined by a routed bus. Behind it, a wafer under raking light, its thin-film colours computed in a shader. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
+   "note": "A fictional maker of AI inference chips. The H is a chip floorplan: two compute blocks joined by a routed bus. Behind it lies a wafer in raking light, its thin-film colors computed in a shader. The mark, the wordmark and the scene are all rendered in code.",
    "project": null,
    "sw": 640
   },
@@ -685,7 +685,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "La Tour by screenlight",
-   "note": "A Georges de La Tour night scene where the only light comes from a phone. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "A Georges de La Tour night scene where the only light comes from a phone. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -713,7 +713,7 @@ window.CONTENT = {
    "h": 1800,
    "kind": "site",
    "title": "Understudy, hero",
-   "note": "An office before anyone is in. On the old screen, the routine types itself in the photograph’s own ink.",
+   "note": "An old computer glows in an office, with a translucent figure beside it. Understudy learns a routine in software with no API, then plays it back before anyone gets in.",
    "project": "understudy",
    "sw": 640,
    "mw": 1280
@@ -727,7 +727,7 @@ window.CONTENT = {
    "h": 1800,
    "kind": "site",
    "title": "Weft, product",
-   "note": "One panel cut by hairlines. Pick a team and its four cells replay one weekly job, from the plan to the approval, the saved skill and the report.",
+   "note": "One panel, divided by hairlines. On the page, you pick a team and four cells replay one of its weekly jobs. This picture shows the first two: the plan and the approval.",
    "project": "weft",
    "sw": 640,
    "mw": 1280
@@ -740,8 +740,8 @@ window.CONTENT = {
    "w": 1920,
    "h": 1200,
    "kind": "site",
-   "title": "Topiary, the film capsule",
-   "note": "Under the hero, the studio film plays in its own capsule: the maze from above, with one coral chair.",
+   "title": "Topiary, film panel",
+   "note": "Below the hero, the studio film plays in its own rounded panel: the maze from above, with one coral chair.",
    "project": "topiary",
    "sw": 720,
    "mw": 1280
@@ -758,7 +758,7 @@ window.CONTENT = {
    "h": 420,
    "kind": "site",
    "title": "JCD Groupe, footer",
-   "note": "The group’s seven areas, its companies and both agencies, in one footer. Web design for JCD Groupe.",
+   "note": "The group’s seven areas of expertise, its companies and both offices, in one footer. Web design for JCD Groupe.",
    "project": null
   },
   {
@@ -770,7 +770,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Knitted moon",
-   "note": "An Apollo lunar module and its astronaut hand-knitted in chunky wool, on a felt moon. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "An Apollo lunar module and its astronaut, hand-knit in chunky wool yarn, on a felt moon. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -782,8 +782,8 @@ window.CONTENT = {
    "w": 960,
    "h": 1200,
    "kind": "brand",
-   "title": "Brayer, the mark",
-   "note": "The mark beside its own bridge, seen up close in the two-ink halftone of the Brayer identity. An invented brand: symbol, wordmark and a scene rendered entirely in code.",
+   "title": "Brayer, mark",
+   "note": "The mark next to a close-up of the bridge between its dots, in the two-color halftone of the Brayer identity. A fictional brand: the mark, the wordmark and the scene are all rendered in code.",
    "project": null,
    "sw": 512
   },
@@ -796,7 +796,7 @@ window.CONTENT = {
    "h": 1800,
    "kind": "site",
    "title": "Glossa, pricing",
-   "note": "One price per word shipped, with October’s bill laid over Hermes, god of messengers and interpreters, in halftone.",
+   "note": "One price per word shipped, with October’s invoice laid over a halftone of Hermes, god of messengers and interpreters.",
    "project": "glossa",
    "sw": 640,
    "mw": 1280
@@ -810,7 +810,7 @@ window.CONTENT = {
    "h": 1616,
    "kind": "site",
    "title": "Understudy, footer",
-   "note": "The box office later that morning: the sun through the office blinds crosses the ticket, and the credits read like a cast list.",
+   "note": "The box office, later that morning: sunlight through the office blinds falls across the ticket, and the credits read like a cast list.",
    "project": "understudy",
    "sw": 640,
    "mw": 1280
@@ -824,7 +824,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "Radar water lilies",
-   "note": "Water lilies painted in the colour scale of a weather radar map. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "Water lilies painted in the color scale of a weather radar map. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -841,7 +841,7 @@ window.CONTENT = {
    "h": 586,
    "kind": "site",
    "title": "Banc, footer",
-   "note": "The word banc in the school’s characters.",
+   "note": "The name “banc,” spelled out in the same text characters as the fish.",
    "project": "banc"
   },
   {
@@ -856,7 +856,7 @@ window.CONTENT = {
    "h": 826,
    "kind": "site",
    "title": "Topiary, first site footer",
-   "note": "An engraving drawn live in code: a pink landscape where a walker passes the studio’s seven blocks.",
+   "note": "An engraving drawn live in code: a figure strolls through a pink landscape, with the studio’s seven cubes trailing behind.",
    "project": null
   },
   {
@@ -883,7 +883,7 @@ window.CONTENT = {
    "h": 1440,
    "kind": "image",
    "title": "X-ray goldwork",
-   "note": "Goldwork embroidery on black velvet of an X-ray: the bones of a hand holding a phone, its circuit in gold wire. A style crossing explored for future landing pages: Midjourney V8.1, then upscaled to 4K.",
+   "note": "An X-ray in goldwork embroidery on black velvet: the bones of a hand holding a phone, with the phone’s circuitry in coiled gold wire. A style experiment for future landing pages, made in Midjourney V8.1 and upscaled to 4K.",
    "project": null,
    "sw": 720,
    "mw": 1280
@@ -900,7 +900,7 @@ window.CONTENT = {
    "h": 752,
    "kind": "site",
    "title": "Topiary, footer",
-   "note": "Three flat inks in overprint, and the social links in an orbit.",
+   "note": "Three flat inks overprinting each other, with the social links in orbit.",
    "project": "topiary"
   }
  ]

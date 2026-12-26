@@ -16,51 +16,145 @@ const lerp = (a, b, t) => a + (b - a) * t;
 if (params.has('solo')) document.documentElement.classList.add('solo');
 
 /* =====================================================================
+   0. Les textes de l'interface, dans la langue de la page (index.html en français, en.html en anglais)
+   Les questions (Q) et les passages cités (SOURCES) ont leurs deux langues sur place.
+   ===================================================================== */
+const LANG = document.documentElement.lang === 'fr' ? 'fr' : 'en';
+const TEXTS = {
+  fr: {
+    ask: 'Posez votre question', askShort: 'Votre question',
+    sendLabel: 'Envoyer la question', busyLabel: 'Recherche en cours',
+    reading: (url) => `Lecture${NB}: ${url}`,
+    tally: (read, kept) => `${read}${NB}pages lues, ${kept}${NB}retenues.`,
+    source: (n) => `Source ${n}`,
+    pause: ['Mettre l’animation en pause', 'Pause'], resume: ['Relancer l’animation', 'Relancer'],
+    emptyQuestion: 'Écrivez une question, ou choisissez l’un des exemples juste au-dessus.',
+    unknownQuestion: 'Cette démonstration répond à trois questions. Choisissez l’une d’elles juste au-dessus.',
+    // les mots qui font reconnaître chacune des trois questions
+    keys: [['espagne', 'espagnol'], ['allemagne', 'allemand'], ['facture']],
+    mail: 'Votre adresse e-mail professionnelle', mailShort: 'Votre adresse e-mail',
+    mailEmpty: 'Indiquez votre adresse e-mail pour recevoir l’accès.',
+    mailBad: `Cette adresse semble incomplète. Exemple${NB}: nom@entreprise.fr.`,
+    signup: 'Recevoir mon accès', signupDone: 'Merci',
+    signupNote: `Merci. Banc est une marque fictive, conçue par Topiary${NB}: aucune donnée n’a été envoyée.`,
+    noPage: (name) => `«${NB}${name}${NB}»${NB}: cette page n’existe pas.`,
+  },
+  en: {
+    ask: 'Ask a question', askShort: 'Ask a question',
+    sendLabel: 'Send the question', busyLabel: 'Searching',
+    reading: (url) => `Reading: ${url}`,
+    tally: (read, kept) => `${read}${NB}pages read, ${kept}${NB}kept.`,
+    source: (n) => `Source ${n}`,
+    pause: ['Pause the animation', 'Pause'], resume: ['Resume the animation', 'Resume'],
+    emptyQuestion: 'Type a question, or pick one of the examples above.',
+    unknownQuestion: 'This demo answers three questions. Pick one of them above.',
+    keys: [['spain', 'spanish'], ['german'], ['invoice']],
+    mail: 'Your work email', mailShort: 'Your work email',
+    mailEmpty: 'Enter your email to get access.',
+    mailBad: 'That address looks incomplete. Example: name@company.com.',
+    signup: 'Get access', signupDone: 'Thanks',
+    signupNote: 'Thanks. Banc is a fictional brand designed by Topiary, so no data was sent.',
+    noPage: (name) => `The “${name}” page doesn’t exist.`,
+  },
+};
+const T = TEXTS[LANG];
+
+/* =====================================================================
    1. Les questions préparées
    Les faits et les adresses ont été vérifiés le 2026-10-22 ; les adresses
    dont l'identifiant exact n'est pas sûr sont écrites en fil d'Ariane.
+   Espagne, relu sur boe.es le 2026-12-26 : 30 jours après la livraison, loi 3/2004
+   consolidée, art. 4.1 (adresse en /con : le texte de 2004 partait de la facture) ;
+   60 jours au plus par contrat, art. 4.3, écrit par la loi 11/2013, art. 33 (la loi
+   15/2010 interdisait d'allonger) ; administrations, loi 9/2017, art. 198.4 : 30 jours
+   après l'approbation de la livraison.
+   Factures : l'article 36 de la loi 2026-534 du 25 juin 2026 porte de six à dix ans la
+   conservation fiscale, pour les pièces dont le délai expire après le 1er janvier 2027
+   (service-public, 26 juin 2026).
    ===================================================================== */
 const tie = (t) => t.replace(/(\d) (?=\p{L})/gu, `$1${NB}`);
-const Q = [
-  {
-    q: `Quels sont les délais de paiement légaux en Espagne${NB}?`,
-    reads: [
-      { url: 'boe.es/eli/es/l/2004/12/29/3', line: `Lu${NB}: BOE, loi 3/2004 sur les retards de paiement` },
-      { url: 'boe.es/eli/es/l/2010/07/05/15', line: `Lu${NB}: BOE, loi 15/2010, le plafond de 60 jours` },
-      { url: 'un blog juridique, article de 2009', line: `Écarté${NB}: article de 2009, antérieur à la loi 15/2010`, off: true },
-      { url: 'boe.es/eli/es/l/2017/11/08/9', line: `Lu${NB}: BOE, loi 9/2017 sur les contrats publics` },
-    ],
-    answer: [
-      ['Entre entreprises, une facture se paie dans les 30 jours qui suivent la livraison.', [1]],
-      ['Un contrat peut allonger ce délai, sans dépasser 60 jours.', [2]],
-      ['Une administration publique paie sous 30 jours.', [3]],
-    ],
-  },
-  {
-    q: `Combien de jours de congés payés en Allemagne${NB}?`,
-    reads: [
-      { url: 'gesetze-im-internet.de/burlg/__3.html', line: `Lu${NB}: loi fédérale sur les congés, article 3` },
-      { url: 'un forum RH, sans date ni auteur', line: `Écarté${NB}: forum sans date ni auteur`, off: true },
-      { url: 'boeckler.de › WSI › archives des conventions', line: `Lu${NB}: fondation Hans Böckler, conventions collectives` },
-    ],
-    answer: [
-      [`La loi garantit 24 jours ouvrables par an, comptés sur six jours par semaine${NB}: 20 jours si vous travaillez du lundi au vendredi.`, [1]],
-      ['La plupart des conventions collectives en accordent 30.', [2]],
-    ],
-  },
-  {
-    q: `Combien de temps faut-il garder ses factures en France${NB}?`,
-    reads: [
-      { url: 'legifrance.gouv.fr › Code de commerce › L123‑22', line: `Lu${NB}: Code de commerce, article L123‑22` },
-      { url: 'un site de conseils, page de 2014', line: `Écarté${NB}: page de 2014 qui confond les deux délais`, off: true },
-      { url: 'legifrance.gouv.fr › Livre des procédures fiscales › L102 B', line: `Lu${NB}: Livre des procédures fiscales, article L102${NB}B` },
-    ],
-    answer: [
-      [`Gardez vos factures dix ans${NB}: le Code de commerce l’impose pour les pièces comptables.`, [1]],
-      ['Pour l’administration fiscale, six ans suffisent.', [2]],
-    ],
-  },
-];
+const Q = {
+  fr: [
+    {
+      q: `Quels sont les délais de paiement légaux en Espagne${NB}?`,
+      reads: [
+        { url: 'boe.es/eli/es/l/2004/12/29/3/con', line: `Lu${NB}: BOE, loi${NB}3/2004 sur les retards de paiement` },
+        { url: 'boe.es/eli/es/l/2013/07/26/11', line: `Lu${NB}: BOE, loi${NB}11/2013, le plafond de 60 jours` },
+        { url: 'un blog juridique, article de 2009', line: `Écarté${NB}: article de 2009, antérieur au plafond de 60 jours`, off: true },
+        { url: 'boe.es/eli/es/l/2017/11/08/9', line: `Lu${NB}: BOE, loi${NB}9/2017 sur les contrats publics` },
+      ],
+      answer: [
+        ['Entre entreprises, une facture se paie dans les 30 jours qui suivent la livraison.', [1]],
+        ['Un contrat peut allonger ce délai, sans dépasser 60 jours.', [2]],
+        ['Une administration paie sous 30 jours, une fois la livraison validée.', [3]],
+      ],
+    },
+    {
+      q: `Combien de jours de congés payés en Allemagne${NB}?`,
+      reads: [
+        { url: 'gesetze-im-internet.de/burlg/__3.html', line: `Lu${NB}: loi fédérale sur les congés, article${NB}3` },
+        { url: 'un forum RH, sans date ni auteur', line: `Écarté${NB}: forum sans date ni auteur`, off: true },
+        { url: 'boeckler.de › WSI › archives des conventions', line: `Lu${NB}: fondation Hans Böckler, conventions collectives` },
+      ],
+      answer: [
+        [`La loi garantit 24 jours ouvrables par an, comptés sur six jours par semaine${NB}: 20 jours si vous travaillez du lundi au vendredi.`, [1]],
+        ['La plupart des conventions collectives en accordent 30.', [2]],
+      ],
+    },
+    {
+      q: `Combien de temps faut-il garder ses factures en France${NB}?`,
+      reads: [
+        { url: 'legifrance.gouv.fr › Code de commerce › L123‑22', line: `Lu${NB}: Code de commerce, article${NB}L123‑22` },
+        { url: 'un site de conseils, page de 2014', line: `Écarté${NB}: page de 2014 qui donne encore l’ancien délai fiscal de six${NB}ans`, off: true },
+        { url: 'legifrance.gouv.fr › Livre des procédures fiscales › L102 B', line: `Lu${NB}: Livre des procédures fiscales, article${NB}L102${NB}B, version${NB}2027` },
+      ],
+      answer: [
+        [`Gardez vos factures dix ans${NB}: le Code de commerce l’impose pour les pièces comptables.`, [1]],
+        [`L’administration fiscale demande aussi dix${NB}ans.`, [2]],
+      ],
+    },
+  ],
+  en: [
+    {
+      q: 'What payment terms does Spanish law allow?',
+      reads: [
+        { url: 'boe.es/eli/es/l/2004/12/29/3/con', line: `Read: boe.es, Law${NB}3/2004 on late payment` },
+        { url: 'boe.es/eli/es/l/2013/07/26/11', line: `Read: boe.es, Law${NB}11/2013 and its 60‑day cap` },
+        { url: 'a 2009 article on a legal blog', line: 'Discarded: 2009 article that predates the 60‑day cap', off: true },
+        { url: 'boe.es/eli/es/l/2017/11/08/9', line: `Read: boe.es, Law${NB}9/2017 on public contracts` },
+      ],
+      answer: [
+        ['Between businesses, an invoice is due within 30 days of delivery.', [1]],
+        [`A${NB}contract can extend that to 60 days at most.`, [2]],
+        ['Public agencies must pay within 30 days of approving the delivery.', [3]],
+      ],
+    },
+    {
+      q: 'How many paid vacation days do you get in Germany?',
+      reads: [
+        { url: 'gesetze-im-internet.de/burlg/__3.html', line: `Read: Germany’s Federal Vacation Act, section${NB}3` },
+        { url: 'an HR forum, no date or author', line: 'Discarded: HR forum with no date or author', off: true },
+        { url: 'boeckler.de › WSI › collective bargaining archive', line: 'Read: Hans Böckler Foundation, collective bargaining agreements' },
+      ],
+      answer: [
+        ['The law guarantees 24 days a year for a six-day workweek, which means 20 days if you work Monday through Friday.', [1]],
+        ['Most collective bargaining agreements grant 30.', [2]],
+      ],
+    },
+    {
+      q: 'How long do you have to keep invoices in France?',
+      reads: [
+        { url: 'legifrance.gouv.fr › Commercial Code › L123‑22', line: `Read: French Commercial Code, article${NB}L123‑22` },
+        { url: 'a 2014 page on an advice site', line: 'Discarded: 2014 page that still gives the old six-year tax rule', off: true },
+        { url: 'legifrance.gouv.fr › Tax Procedure Code › L102 B', line: `Read: French Tax Procedure Code, article${NB}L102${NB}B, 2027${NB}version` },
+      ],
+      answer: [
+        ['Keep your invoices for ten years, as the French Commercial Code requires for supporting documents.', [1]],
+        ['French tax law requires ten years too.', [2]],
+      ],
+    },
+  ],
+}[LANG];
 
 /* =====================================================================
    2. La navigation : une barre de verre (en haut au bureau, en onglets sous le pouce
@@ -252,6 +346,8 @@ function heroRects() {
   rects.push(zone(pad(rel($('.bar').getBoundingClientRect()), 10), 0, 14));
   const logoPage = $('.logo--page');
   if (logoPage.offsetWidth) rects.push(zone(pad(rel(logoPage.getBoundingClientRect()), 8), 0.08, 24));
+  const langPage = $('.lang--page');                       // au téléphone, le sélecteur de langue est en tête de page
+  if (langPage.offsetWidth) rects.push(zone(pad(rel(langPage.getBoundingClientRect()), 6), 0.08, 24));
   // la console : les grands poissons la contournent toujours (5e valeur : grands seulement)
   return { hb, rects, avoid: [title, lede, [...rel(consoleEl.getBoundingClientRect()), 1]] };
 }
@@ -381,8 +477,8 @@ const pauseFns = [];
 function setPaused(v) {
   paused = v;
   pauseBtn.setAttribute('aria-pressed', String(paused));
-  $('.pause-long', pauseBtn).textContent = paused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
-  $('.pause-short', pauseBtn).textContent = paused ? 'Relancer' : 'Pause';
+  $('.pause-long', pauseBtn).textContent = (paused ? T.resume : T.pause)[0];
+  $('.pause-short', pauseBtn).textContent = (paused ? T.resume : T.pause)[1];
   wake();
   pauseFns.forEach((fn) => fn(paused));
 }
@@ -393,7 +489,7 @@ RMQ.addEventListener('change', () => { running = !isReduced(); pauseBtn.hidden =
 // ----- le bouton d'envoi : vide, prêt, au travail
 function setBusy(on) {
   send.classList.toggle('is-busy', on);
-  send.setAttribute('aria-label', on ? 'Recherche en cours' : 'Envoyer la question');
+  send.setAttribute('aria-label', on ? T.busyLabel : T.sendLabel);
   workEl.toggleAttribute('aria-busy', on);
 }
 function syncSend() { send.dataset.empty = String(!input.value.trim()); }
@@ -443,14 +539,14 @@ function charSpans(parent, text) {
 function refLink(n) {
   const a = document.createElement('a');
   a.className = 'ref ref--link w'; a.href = `#src-${n}`; a.textContent = String(n);
-  a.setAttribute('aria-label', `Source ${n}`);
+  a.setAttribute('aria-label', T.source(n));
   const li = () => document.getElementById(`src-${n}`);
   for (const [ev, on] of [['mouseenter', 1], ['mouseleave', 0], ['focus', 1], ['blur', 0]]) a.addEventListener(ev, () => li()?.classList.toggle('lit', !!on));
   a.addEventListener('click', (e) => { e.preventDefault(); li()?.scrollIntoView({ block: 'nearest', behavior: isReduced() ? 'auto' : 'smooth' }); });
   return a;
 }
 // le bilan de la lecture, en chiffres comme une ligne de journal : « 4 pages lues, 3 retenues. »
-const tally = (item) => `${item.reads.length}${NB}pages lues, ${item.reads.filter((r) => !r.off).length}${NB}retenues.`;
+const tally = (item) => T.tally(item.reads.length, item.reads.filter((r) => !r.off).length);
 // pose toute la réponse, invisible : la hauteur finale est réservée dès le clic
 function build(item) {
   clearWork();
@@ -553,7 +649,7 @@ async function ask(idx, fromExample) {
     await wait(700, tok);
     const per = Math.ceil(school.fish.length / reads.filter((x) => !x.r.off).length / 2);
     for (const x of reads) {
-      await typeNow(`Lecture${NB}: ${x.r.url}`, 11, tok);
+      await typeNow(T.reading(x.r.url), 11, tok);
       await wait(x.r.off ? 420 : 300, tok);
       x.num.classList.add('on');
       if (!x.r.off) school.back(per);
@@ -584,24 +680,23 @@ form.addEventListener('submit', (e) => {
   const v = input.value.trim().toLowerCase();
   if (!v) {
     run++; clearWork(); calmAgain();
-    note('Écrivez une question, ou choisissez l’un des exemples juste au-dessus.');
+    note(T.emptyQuestion);
     input.focus();
     return;
   }
-  const keys = [['espagne', 'espagnol'], ['allemagne', 'allemand', 'congé'], ['facture']];
-  const idx = keys.findIndex((ks) => ks.some((k) => v.includes(k)));
+  const idx = T.keys.findIndex((ks) => ks.some((k) => v.includes(k)));
   if (idx >= 0) { ask(idx, false); return; }
   run++;
   clearWork(); calmAgain();
   exampleBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-  note('Cette démonstration répond à trois questions. Choisissez l’une d’elles juste au-dessus.');
+  note(T.unknownQuestion);
 });
 input.addEventListener('input', () => { if (nowEl.classList.contains('is-note')) { nowEl.textContent = ''; nowEl.classList.remove('is-note'); workEl.classList.remove('is-on'); } fit(); syncSend(); });
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
 });
 new ResizeObserver(() => {
-  input.placeholder = form.clientWidth < 330 ? 'Votre question' : 'Posez votre question';
+  input.placeholder = form.clientWidth < 330 ? T.askShort : T.ask;
   if (!form.classList.contains('is-typing')) fit();   // pendant la saisie, le champ garde sa hauteur finale
 }).observe(form);
 syncSend();
@@ -620,18 +715,30 @@ if (params.get('etat') === 'reponse') {
 
 /* =====================================================================
    4. La planche des sources : la réponse s'écrit, chaque renvoi ouvre son passage
-   Les deux passages sont recopiés de Légifrance (vérifiés le 2026-10-22).
+   L123‑22 est recopié de Légifrance (vérifié le 2026-10-22). L102 B est cité dans sa version
+   du 1er janvier 2027, reconstituée d'après l'article 36 de la loi 2026-534 (texte définitif,
+   senat.fr/leg/tas25-107.html : « sont conservés pendant un délai de dix ») : à relire sur
+   Légifrance à partir du 1er janvier 2027.
    ===================================================================== */
 const plateRefs = $$('.plate-answer .ref');
 const srcItems = $$('.src-list li[data-src]');
 const srcBtns = $$('.src-btn');
 const extract = $('.extract');
-const SOURCES = [
-  { from: `Code de commerce, article${NB}L123‑22, deuxième alinéa. Texte lu sur Légifrance.`,
-    before: `«${NB}Les documents comptables et `, mark: `les pièces justificatives sont conservés pendant dix${NB}ans`, after: `.${NB}»` },
-  { from: `Livre des procédures fiscales, article${NB}L102${NB}B, extrait. Texte lu sur Légifrance.`,
-    before: `«${NB}Les livres, registres, documents ou pièces […] `, mark: 'doivent être conservés pendant un délai de six ans', after: ` à compter de la date de la dernière opération […].${NB}»` },
-];
+const SOURCES = {
+  fr: [
+    { from: `Code de commerce, article${NB}L123‑22, deuxième alinéa. Texte lu sur Légifrance.`,
+      before: `«${NB}Les documents comptables et `, mark: `les pièces justificatives sont conservés pendant dix${NB}ans`, after: `.${NB}»` },
+    { from: `Livre des procédures fiscales, article${NB}L102${NB}B, version en vigueur au 1er${NB}janvier${NB}2027, extrait.`,
+      before: `«${NB}Les livres, registres, documents ou pièces […] `, mark: `sont conservés pendant un délai de dix${NB}ans`, after: ` à compter […] de la date à laquelle les documents ou pièces ont été établis.${NB}»` },
+  ],
+  // passages traduits du français : la légende le dit
+  en: [
+    { from: `French Commercial Code, article${NB}L123‑22, second paragraph. Légifrance, translated from${NB}French.`,
+      before: '“Accounting records and ', mark: `supporting documents shall be kept for ten${NB}years`, after: '.”' },
+    { from: `French Tax Procedure Code, article${NB}L102${NB}B, version effective January${NB}1, 2027. Excerpt, translated from${NB}French.`,
+      before: '“Books, registers, documents, or records […] ', mark: `shall be kept for ten${NB}years`, after: ` from […] the date the documents or records were${NB}issued.”` },
+  ],
+}[LANG];
 let readTimers = [];
 
 function openSource(i, animate) {
@@ -705,8 +812,8 @@ signup.addEventListener('submit', (e) => {
   signup.classList.remove('is-error', 'is-done');
   msg.classList.remove('is-error');
   const v = mail.value.trim();
-  const bad = !v ? `Indiquez votre adresse e-mail pour recevoir l’accès.`
-    : !mail.checkValidity() || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) ? `Cette adresse semble incomplète. Exemple${NB}: nom@entreprise.fr.` : '';
+  const bad = !v ? T.mailEmpty
+    : !mail.checkValidity() || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) ? T.mailBad : '';
   if (bad) {
     msg.textContent = bad; msg.classList.add('is-error');
     signup.classList.add('is-error');
@@ -719,18 +826,18 @@ signup.addEventListener('submit', (e) => {
   msg.textContent = '';
   signupTimer = setTimeout(() => {
     signupBtn.classList.remove('is-busy');
-    signupBtn.classList.add('is-done'); $('.btn-txt', signupBtn).textContent = 'Merci';
+    signupBtn.classList.add('is-done'); $('.btn-txt', signupBtn).textContent = T.signupDone;
     signup.classList.add('is-done');
-    msg.textContent = `Merci. Banc est une marque de démonstration du studio Topiary${NB}: aucune donnée n’a été envoyée.`;
+    msg.textContent = T.signupNote;
   }, isReduced() ? 0 : 900);
 });
 new ResizeObserver(() => {
-  mail.placeholder = signup.clientWidth < 360 ? 'Votre adresse e-mail' : 'Votre adresse e-mail professionnelle';
+  mail.placeholder = signup.clientWidth < 360 ? T.mailShort : T.mail;
 }).observe(signup);
 mail.addEventListener('input', () => {
   if (signupBtn.classList.contains('is-done')) {
     signupBtn.classList.remove('is-done'); signupBtn.removeAttribute('aria-disabled');
-    $('.btn-txt', signupBtn).textContent = 'Recevoir mon accès'; signup.classList.remove('is-done'); msg.textContent = '';
+    $('.btn-txt', signupBtn).textContent = T.signup; signup.classList.remove('is-done'); msg.textContent = '';
   }
   if (signup.classList.contains('is-error')) { signup.classList.remove('is-error'); msg.textContent = ''; msg.classList.remove('is-error'); mail.removeAttribute('aria-invalid'); }
 });
@@ -741,7 +848,7 @@ mail.addEventListener('input', () => {
 const footNote = $('#foot-note');
 $$('[data-nowhere]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
-  footNote.textContent = `«${NB}${a.lastChild.textContent.trim()}${NB}»${NB}: cette page n’existe pas.`;
+  footNote.textContent = T.noPage(a.lastChild.textContent.trim());
 }));
 
 /* =====================================================================
@@ -887,7 +994,7 @@ document.fonts.ready.then(() => {
 /* =====================================================================
    8. Le recoupement : quand les sources se contredisent (banc-split.js)
    ===================================================================== */
-mountSplit({ isReduced, cssOn, phone, isPaused: () => paused, setPaused, onPause: (fn) => pauseFns.push(fn) });
+mountSplit({ texts: T, isReduced, cssOn, phone, isPaused: () => paused, setPaused, onPause: (fn) => pauseFns.push(fn) });
 
 // le verre : monté une fois la page posée (les polices changent la taille des pièces)
 monterVerre();

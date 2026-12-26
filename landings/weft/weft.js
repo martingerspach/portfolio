@@ -7,6 +7,153 @@
   const reduced = () => RM.matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const EASE = 'cubic-bezier(.22,.8,.24,1)';
+  // arrived from the page in the other language: the entrances have been seen already
+  const TWIN = document.documentElement.classList.contains('is-twin');
+
+  /* ---------- Texts: the page's language picks its table, and every line this file writes comes from it ---------- */
+  const two = (n) => String(n).padStart(2, '0');
+  const hourFr = (m) => `${Math.floor(m / 60) % 24}\u00a0h${m % 60 ? `\u00a0${two(m % 60)}` : ''}`;
+  const hourEn = (m) => `${(Math.floor(m / 60) + 11) % 12 + 1}:${two(m % 60)}`;
+  const TEXTS = {
+    en: {
+      orders: 'quickbooks',                // the logo of the tool that holds the purchase orders
+      rowTime: hourEn,
+      step: (i, n) => `Step ${i} of ${n}`,
+      asked: (who, m) => `Asked ${who} at ${hourEn(m)}`,
+      waiting: 'Waiting', working: 'Working', done: 'Done',
+      approve: 'Approve', approved: 'Approved',
+      planning: 'Planning the job…',
+      pause: 'Pause the animation', play: 'Play the animation',
+      jobs: [
+        { title: 'Weekly churn review', steps: ['Listing cancellations in Stripe', 'Reading the last chats in Intercom', 'Drafting 4 win-back offers', 'Waiting for your approval'],
+          ask: { q: 'Send 4 win-\u2060back offers?', who: 'Jo' }, result: '4 offers sent, review in #revenue', skill: 'Weekly churn review, version 4' },
+        { title: 'Contract renewals', steps: ['Reading 6 contracts in Drive', 'Checking usage in Stripe', 'Drafting renewal emails in Gmail'],
+          result: '6 renewal drafts ready in Gmail' },
+        { title: 'Refund requests', steps: ['Reading 9 tickets in Zendesk', 'Checking each order in Shopify', 'Preparing refunds in Stripe', 'Waiting for your approval'],
+          ask: { q: 'Refund $64 on order #4463?', who: 'Sam' }, result: '9 tickets closed in Zendesk', skill: 'Refund requests, version 5' },
+        { title: 'Lead routing', steps: ['Reading 7 new sign-ups', 'Looking each one up in HubSpot', 'Assigning owners'],
+          result: '7 sign-ups assigned in HubSpot' },
+        { title: 'Invoice matching', steps: ['Reading 12 invoices in Gmail', 'Finding purchase orders in QuickBooks', 'Comparing the totals', 'Waiting for your approval'],
+          ask: { q: 'Release $6,240 to 3\u00a0vendors?', who: 'Dana' }, result: '11 matched, 1 flagged', skill: 'Invoice matching, version 8' },
+      ],
+      teams: {
+        finance: {
+          who: 'Dana', ask: 'Match this week’s invoices to their purchase orders. Flag anything off by more than 2%.',
+          plan: 'Plan ready: 3 agents, 1 approval',
+          a1: 'Reads 41 invoices', a2: 'Finds each purchase order', a3: 'Compares the totals',
+          out: 'Report posted in #finance',
+          atime: '9:12', act: 'Release a payment batch of $18,420', to: '6 vendors, 38 invoices', why: 'Above your $5,000 limit', done: 'Approved by Dana at 9:14. Added to the ACH file.',
+          skill: 'invoice-matching', ver: '8', s1: 'Read new invoices sent to finance@', s2: 'Find each purchase order in QuickBooks', s3: 'Skip card payments under $50',
+          s4: 'Compare totals with a 2% tolerance', s5: 'Post exceptions in #finance', note: 'Added after Dana’s correction on Tuesday.',
+          when: 'every weekday at 7:00 and 10:00 AM', rtime: '7:04', chan: '#finance', r1: 'Matched 38 of 41 invoices. Three need a look.',
+          l1a: 'Northwind Supply', l1b: '4.1% over', l2a: 'Halden & Co', l2b: 'No purchase order', l3a: 'Brightline', l3b: '2.6% over',
+        },
+        support: {
+          who: 'Sam', ask: 'Handle refund requests under $200 the way our policy says, and send me anything unusual.',
+          plan: 'Plan ready: 3 agents, 1 approval',
+          a1: 'Reads 23 refund tickets', a2: 'Checks each order', a3: 'Prepares the refunds',
+          out: 'Summary posted in #support',
+          atime: '10:01', act: 'Refund $86 on order #4471', to: 'Maya Lin, item arrived damaged', why: 'Above your $50 limit for refunds', done: 'Approved by Sam at 10:02. Refund issued, customer notified.',
+          skill: 'refund-requests', ver: '5', s1: 'Read new refund tickets in Zendesk', s2: 'Check the order and delivery in Shopify', s3: 'Ask for a photo when the package shows as delivered',
+          s4: 'Refund in Stripe up to your limit', s5: 'Reply in the customer’s language', note: 'Added after Sam’s correction on Friday.',
+          when: 'every hour from 8:00 AM to 8:00 PM', rtime: '11:00', chan: '#support', r1: 'Closed 20 of 23 refund requests. Three are still open.',
+          l1a: 'Order #4502', l1b: '$240, over the limit', l2a: 'Order #4517', l2b: 'Waiting for a photo', l3a: 'Order #4498', l3b: 'Second refund this month',
+        },
+        revenue: {
+          who: 'Jo', ask: 'List last week’s cancellations, find out why they left, and draft win-\u2060back offers for the best accounts.',
+          plan: 'Plan ready: 3 agents, 1 approval',
+          a1: 'Lists 12 cancellations', a2: 'Reads their last chats', a3: 'Drafts win-back offers',
+          out: 'Review posted in #revenue',
+          atime: '8:40', act: 'Send win-back offers to 4 accounts', to: '$2,940 in annual revenue', why: 'Emails go out under your name', done: 'Approved by Jo at 8:41. Sent from Jo’s inbox.',
+          skill: 'churn-review', ver: '4', s1: 'List last week’s cancellations in Stripe', s2: 'Read the last conversations in Intercom', s3: 'Leave out accounts with an open ticket',
+          s4: 'Group the reasons and draft offers', s5: 'Post the review in #revenue', note: 'Added after Jo’s correction last Monday.',
+          when: 'every Monday at 8:00 AM', rtime: '8:06', chan: '#revenue', r1: '12 cancellations last week. Price came up most.',
+          l1a: 'Price', l1b: '5 accounts', l2a: 'Missing integration', l2b: '4 accounts', l3a: 'Team changes', l3b: '3 accounts',
+        },
+      },
+      // the dialog says what the button that opened it promised
+      modes: {
+        demo: { title: 'Book a 30-minute demo', intro: 'Bring one job you repeat every week. We set it up with you during the call.',
+          when: 'Pick a time, in your time zone', go: 'Book the demo', done: (n, m, s) => `Thanks, ${n}. If Weft were real, ${m} would now get an email confirming your demo on ${s}.` },
+        trial: { title: 'Start your 14-day trial', intro: 'The trial runs on your own tools. A 30-minute setup call connects them and your first job.',
+          when: 'Pick a time for the setup call', go: 'Start the trial', done: (n, m, s) => `Thanks, ${n}. If Weft were real, ${m} would now get an email confirming the setup call on ${s}.` },
+        sales: { title: 'Talk to sales', intro: 'Tell us about your setup. An engineer joins the first call to plan a deployment in your own cloud.',
+          when: 'Pick a time for the first call', go: 'Book the call', done: (n, m, s) => `Thanks, ${n}. If Weft were real, ${m} would now get an email confirming the call on ${s}.` },
+      },
+      next: 'Next step', close: 'Close', slot: 'Tuesday at 10:00 AM',
+      errName: 'Enter your name.', errMail: 'Enter a work email, like dana@northwind.com.', errCompany: 'Enter your company name.', errTools: 'Pick at least one tool.',
+      newsErr: 'Enter a valid email address, like you@company.com.', newsDone: 'Thanks. This is a fictional product, so nothing was sent.',
+    },
+    fr: {
+      orders: 'airtable',                  // QuickBooks is no longer sold in France
+      rowTime: hourFr,
+      step: (i, n) => `Étape ${i} sur\u00a0${n}`,
+      asked: (who, m) => `Demandé à ${who} à ${hourFr(m)}`,
+      waiting: 'En attente', working: 'En cours', done: 'Fait',
+      approve: 'Valider', approved: 'Validé',
+      planning: 'Préparation du plan…',
+      pause: 'Mettre l’animation en pause', play: 'Relancer l’animation',
+      jobs: [
+        { title: 'Bilan des résiliations', steps: ['Relevé des résiliations dans Stripe', 'Lecture des échanges Intercom', 'Rédaction de 4\u00a0offres', 'Attend votre accord'],
+          ask: { q: 'Envoyer 4\u00a0offres de reconquête\u00a0?', who: 'Jo' }, result: '4\u00a0offres envoyées, bilan publié', skill: 'Bilan des résiliations, version\u00a04' },
+        { title: 'Contrats à renouveler', steps: ['Lecture de 6\u00a0contrats dans Drive', 'Contrôle de l’usage dans Stripe', 'Rédaction des e-mails dans Gmail'],
+          result: '6\u00a0brouillons prêts dans Gmail' },
+        { title: 'Remboursements', steps: ['Lecture de 9\u00a0tickets dans Zendesk', 'Contrôle des commandes Shopify', 'Préparation dans Stripe', 'Attend votre accord'],
+          ask: { q: 'Rembourser 64\u00a0€ à\u00a0Léa\u00a0Morin\u00a0?', who: 'Sam' }, result: '9\u00a0tickets clos dans Zendesk', skill: 'Remboursements, version\u00a05' },
+        { title: 'Nouveaux prospects', steps: ['Lecture de 7\u00a0inscriptions', 'Recherche dans HubSpot', 'Attribution aux commerciaux'],
+          result: '7\u00a0contacts attribués dans HubSpot' },
+        { title: 'Rapprochement des factures', steps: ['Lecture de 12\u00a0factures', 'Lecture des commandes', 'Comparaison des totaux', 'Attend votre accord'],
+          ask: { q: 'Payer 6\u00a0240\u00a0€ à 3\u00a0fournisseurs\u00a0?', who: 'Dana' }, result: '12\u00a0factures, 1\u00a0à\u00a0vérifier', skill: 'Rapprochement des factures, version\u00a08' },
+      ],
+      teams: {
+        finance: {
+          who: 'Dana', ask: 'Peux-\u2060tu rapprocher les factures de la semaine et leurs bons de commande\u00a0? Signale-\u2060moi les écarts de plus de\u00a02\u00a0%.',
+          plan: 'Plan prêt\u00a0: 3\u00a0agents, 1\u00a0validation',
+          a1: 'Lit 41\u00a0factures', a2: 'Retrouve chaque bon de commande', a3: 'Compare les totaux',
+          out: 'Compte rendu publié dans #finance',
+          atime: '9\u00a0h\u00a012', act: 'Lancer un virement groupé de\u00a018\u00a0420\u00a0€', to: '6\u00a0fournisseurs, 38\u00a0factures', why: 'Limite de 5\u00a0000\u00a0€ dépassée', done: 'Validé par Dana à 9\u00a0h\u00a014, puis ajouté au fichier de virements.',
+          skill: 'rapprochement', ver: '8', s1: 'Lire les nouvelles factures reçues sur compta@', s2: 'Retrouver les commandes dans Airtable', s3: 'Ignorer les achats par carte de moins de 50\u00a0€',
+          s4: 'Comparer les totaux, à\u00a02\u00a0%\u00a0près', s5: 'Signaler les écarts dans #finance', note: 'Étape ajoutée mardi, après une correction de\u00a0Dana.',
+          when: 'du lundi au vendredi, à\u00a07\u00a0h et à\u00a010\u00a0h', rtime: '7\u00a0h\u00a004', chan: '#finance', r1: '38\u00a0factures rapprochées sur\u00a041. Trois sont à vérifier.',
+          l1a: 'Northwind Fournitures', l1b: '4,1\u00a0% de trop', l2a: 'Halden et Cie', l2b: 'Sans bon de commande', l3a: 'Brightline', l3b: '2,6\u00a0% de trop',
+        },
+        support: {
+          who: 'Sam', ask: 'Traite les demandes de remboursement de moins de 200\u00a0€ selon nos règles, et envoie-\u2060moi ce qui sort de l’ordinaire.',
+          plan: 'Plan prêt\u00a0: 3\u00a0agents, 1\u00a0validation',
+          a1: 'Lit 23\u00a0demandes de remboursement', a2: 'Contrôle chaque commande', a3: 'Prépare les remboursements',
+          out: 'Compte rendu publié dans #support',
+          atime: '10\u00a0h\u00a001', act: 'Rembourser 86\u00a0€ sur la commande\u00a04471', to: 'Maya Lin, colis arrivé abîmé', why: 'Limite de 50\u00a0€ par remboursement dépassée', done: 'Validé par Sam à 10\u00a0h\u00a002. Remboursement envoyé, client prévenu.',
+          skill: 'remboursements', ver: '5', s1: 'Lire les nouvelles demandes dans Zendesk', s2: 'Contrôler commande et livraison dans Shopify', s3: 'Demander une photo si le colis a été livré',
+          s4: 'Rembourser dans Stripe jusqu’à votre limite', s5: 'Répondre dans la langue du client', note: 'Étape ajoutée vendredi, après une correction de\u00a0Sam.',
+          when: 'toutes les heures, de\u00a08\u00a0h à\u00a020\u00a0h', rtime: '11\u00a0h', chan: '#support', r1: '20\u00a0demandes closes sur\u00a023. Trois restent ouvertes.',
+          l1a: 'Commande\u00a04502', l1b: '240\u00a0€, hors limite', l2a: 'Commande\u00a04517', l2b: 'Attend une photo', l3a: 'Commande\u00a04498', l3b: 'Deuxième demande du\u00a0mois',
+        },
+        revenue: {
+          who: 'Jo', ask: 'Liste-\u2060moi les résiliations de la semaine passée, cherche pourquoi ces clients sont partis et rédige une offre de reconquête pour les meilleurs.',
+          plan: 'Plan prêt\u00a0: 3\u00a0agents, 1\u00a0validation',
+          a1: 'Liste 12\u00a0résiliations', a2: 'Lit les derniers échanges', a3: 'Rédige les offres de reconquête',
+          out: 'Bilan publié dans #commercial',
+          atime: '8\u00a0h\u00a040', act: 'Envoyer une offre de reconquête à\u00a04\u00a0clients', to: '2\u00a0940\u00a0€ de CA par an', why: 'E-mails envoyés à votre nom', done: 'Validé par Jo à 8\u00a0h\u00a041, puis envoyé depuis sa messagerie.',
+          skill: 'bilan-resiliations', ver: '4', s1: 'Lister les résiliations de la semaine dans Stripe', s2: 'Lire les derniers échanges dans Intercom', s3: 'Écarter les clients qui ont un ticket ouvert',
+          s4: 'Regrouper les motifs et rédiger les offres', s5: 'Publier le bilan dans #commercial', note: 'Étape ajoutée lundi dernier, après une correction de\u00a0Jo.',
+          when: 'chaque lundi, à\u00a08\u00a0h', rtime: '8\u00a0h\u00a006', chan: '#commercial', r1: '12\u00a0résiliations la semaine passée. Le prix revient le plus souvent.',
+          l1a: 'Prix', l1b: '5\u00a0clients', l2a: 'Intégration manquante', l2b: '4\u00a0clients', l3a: 'Changement d’équipe', l3b: '3\u00a0clients',
+        },
+      },
+      modes: {
+        demo: { title: 'Réserver une démo de 30\u00a0min', intro: 'Venez avec une tâche que vous refaites chaque semaine. Nous la mettons en place avec vous pendant la démo.',
+          when: 'Choisissez un créneau, à votre heure locale', go: 'Réserver la démo', done: (n, m, s) => `Merci, ${n}. Si Weft existait vraiment, vous recevriez un e-\u2060mail à ${m} pour confirmer la démo de ${s}.` },
+        trial: { title: 'Commencer l’essai de 14\u00a0jours', intro: 'L’essai se fait sur vos outils. Un appel de 30\u00a0minutes sert à les connecter et à mettre en place votre première tâche.',
+          when: 'Choisissez un créneau pour l’appel de mise en place', go: 'Commencer l’essai', done: (n, m, s) => `Merci, ${n}. Si Weft existait vraiment, vous recevriez un e-\u2060mail à ${m} pour confirmer l’appel de ${s}.` },
+        sales: { title: 'Parler à un commercial', intro: 'Dites-\u2060nous quels outils vous utilisez. Un ingénieur participe au premier appel pour préparer le déploiement dans votre propre cloud.',
+          when: 'Choisissez un créneau pour le premier appel', go: 'Réserver l’appel', done: (n, m, s) => `Merci, ${n}. Si Weft existait vraiment, vous recevriez un e-\u2060mail à ${m} pour confirmer l’appel de ${s}.` },
+      },
+      next: 'Étape suivante', close: 'Fermer', slot: 'mardi à 10\u00a0h',
+      errName: 'Indiquez votre prénom et votre nom.', errMail: 'Indiquez un e-mail professionnel, par exemple dana@northwind.fr.', errCompany: 'Indiquez le nom de votre entreprise.', errTools: 'Choisissez au moins un outil.',
+      newsErr: 'Indiquez une adresse e-mail valide, par exemple prenom@entreprise.fr.', newsDone: 'Merci. Weft est un produit fictif\u00a0: rien n’a été envoyé.',
+    },
+  };
+  const T = TEXTS[document.documentElement.lang === 'fr' ? 'fr' : 'en'];
 
   /* opened in the portfolio, the hero composes itself when the portfolio's curtain leaves: the page asks its parent;
      told to hold, it waits for the cue (4 s at most); with no answer within 150 ms (alone, or in any other frame) it
@@ -134,20 +281,7 @@
   }
 
   /* ---------- Hero: a live run board ---------- */
-  const JOBS = [
-    { title: 'Weekly churn review', steps: ['Listing cancellations in Stripe', 'Reading the last chats in Intercom', 'Drafting 4 win-back offers', 'Waiting for your approval'],
-      ask: { q: 'Send win-back offers to 4\u00a0accounts?', who: 'Jo' }, result: '4 offers sent, review in #revenue', skill: 'Churn review, version 4' },
-    { title: 'Contract renewals', steps: ['Reading 6 contracts in Drive', 'Checking usage in Stripe', 'Drafting renewal emails in Gmail'],
-      result: '6 renewal drafts ready in Gmail' },
-    { title: 'Refund requests', steps: ['Reading 9 tickets in Zendesk', 'Checking each order in Shopify', 'Preparing refunds in Stripe', 'Waiting for your approval'],
-      ask: { q: 'Refund $86 to order #4471?', who: 'Sam' }, result: '9 tickets closed in Zendesk', skill: 'Refund requests, version 6' },
-    { title: 'Lead routing', steps: ['Reading 7 new sign-ups', 'Looking each one up in HubSpot', 'Assigning owners'],
-      result: '7 sign-ups assigned in HubSpot' },
-    { title: 'Invoice matching', steps: ['Reading 12 invoices in Gmail', 'Finding purchase orders in QuickBooks', 'Comparing the totals', 'Waiting for your approval'],
-      ask: { q: 'Release $6,240 to 3\u00a0suppliers?', who: 'Dana' }, result: '12 matched, 1 flagged', skill: 'Invoice matching, version 9' },
-  ];
-  const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-  const hm = (m) => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`;
+  const JOBS = T.jobs;
 
   function hero() {
     const root = $('#run');
@@ -219,17 +353,18 @@
     function addRow(time, title, detail) {
       const li = document.createElement('li');
       li.className = 'run';
-      li.innerHTML = '<time></time><div><b></b><span></span></div><em>Done</em>';
+      li.innerHTML = '<time></time><div><b></b><span></span></div><em></em>';
       li.querySelector('time').textContent = time;
       li.querySelector('b').textContent = title;
       li.querySelector('span').textContent = detail;
+      li.querySelector('em').textContent = T.done;
       list.prepend(li);
       track(list.animate([{ transform: `translateY(-${li.offsetHeight}px)` }, { transform: 'none' }], { duration: 950, easing: EASE }));
       track(li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 180, easing: 'ease', fill: 'backwards' }));
       setTimeout(() => { while (list.children.length > 4) list.lastElementChild.remove(); }, 1200);
     }
 
-    let clock = 9 * 60 + 31, k = 0;
+    let clock = 8 * 60 + 40, k = 0;
     async function runJob(job, resume) {
       const N = job.steps.length;
       if (!resume) {
@@ -237,15 +372,15 @@
         swapText(jobEl, job.title);
       }
       for (let i = resume ? N - 1 : 0; i < N; i++) {
-        swapText(stepEl, `Step ${i + 1} of ${N}`);
+        swapText(stepEl, T.step(i + 1, N));
         swapText(doingEl, job.steps[i]);
         const isAsk = job.ask && i === N - 1;
         if (isAsk) {
           if (!resume) {
             await barTo((i + .5) / N, 900);
             askQ.textContent = job.ask.q;
-            askWho.textContent = `Asked ${job.ask.who} at ${hm(clock)}`;
-            askBtn.textContent = 'Approve';
+            askWho.textContent = T.asked(job.ask.who, clock);
+            askBtn.textContent = T.approve;
             askBtn.classList.remove('is-ok');
             ask.classList.remove('is-out');
           }
@@ -255,7 +390,7 @@
           // the button answers in place: it settles into a quiet sage « Approved »
           await settle(track(askBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' })));
           askBtn.classList.add('is-ok');
-          askBtn.textContent = 'Approved';
+          askBtn.textContent = T.approved;
           await settle(track(askBtn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: EASE, fill: 'forwards' })));
           askBtn.style.opacity = '';
           await wait(1100);
@@ -266,10 +401,10 @@
           await wait(260);
         }
       }
-      swapText(stepEl, 'Done');
+      swapText(stepEl, T.done);
       swapText(doingEl, job.result);
       await wait(520);
-      addRow(hhmm(clock), job.title, job.result);
+      addRow(T.rowTime(clock), job.title, job.result);
       const cv = $('canvas[data-loom="hero"]');
       if (window.Loom && cv) { const c = cv.getBoundingClientRect(), r = list.getBoundingClientRect(); Loom.pulse(cv, r.left - c.left + r.width / 2, r.top - c.top + 32); }
       if (job.skill) {
@@ -285,8 +420,16 @@
     }
 
     async function loop() {
+      const morning = list.innerHTML, start = clock;
       await runJob(JOBS[0], true);
-      for (k = 1; ; k++) await runJob(JOBS[k % JOBS.length], false);
+      for (k = 1; ; k++) {
+        if (k === JOBS.length) {   // the same morning plays again: no job is done twice in a day
+          await settle(track(list.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' })));
+          list.innerHTML = morning; clock = start; k = 0;
+          await settle(track(list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease', fill: 'forwards' })));
+        }
+        await runJob(JOBS[k], false);
+      }
     }
 
     const io = new IntersectionObserver(([e]) => {
@@ -300,7 +443,7 @@
     pauseBtn.addEventListener('click', () => {
       paused = !paused;
       pauseBtn.setAttribute('aria-pressed', paused);
-      pauseBtn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
+      pauseBtn.setAttribute('aria-label', paused ? T.play : T.pause);
       $('use', pauseBtn).setAttribute('href', paused ? '#play' : '#pause');
       if (window.Loom) Loom.pause(paused);
       sync();
@@ -308,40 +451,11 @@
   }
 
   /* ---------- Bento: one job per team ---------- */
-  const TEAMS = {
-    finance: {
-      who: 'Dana', ask: 'Match this week’s invoices to their purchase orders. Flag anything off by more than 2%.',
-      plan: 'Plan ready: 3 agents, 1 approval',
-      i1: 'gmail', a1: 'Reads 41 invoices', i2: 'quickbooks', a2: 'Finds each purchase order', i3: 'googlesheets', a3: 'Compares the totals',
-      out: 'Report posted in #finance',
-      atime: '9:12', act: 'Release a payment batch of $18,420', to: '6 suppliers, 41 invoices', why: 'Above your $5,000 limit', done: 'Approved by Dana at 9:14. Sent to the bank file.',
-      skill: 'invoice-matching', ver: '7', s1: 'Read new invoices sent to finance@', s2: 'Find each purchase order in QuickBooks', s3: 'Skip card payments under $50',
-      s4: 'Compare totals with a 2% tolerance', s5: 'Post exceptions in #finance', note: 'Added after Dana’s correction on Tuesday.',
-      when: 'every weekday at 7:00', rtime: '7:04 AM', chan: '#finance', r1: 'Matched 38 of 41 invoices. Three need a look.',
-      l1a: 'Northwind Supply', l1b: '4.1% over', l2a: 'Halden & Co', l2b: 'No purchase order', l3a: 'Brightline', l3b: '2.6% over',
-    },
-    support: {
-      who: 'Sam', ask: 'Handle refund requests under $200 the way our policy says, and send me anything unusual.',
-      plan: 'Plan ready: 3 agents, 1 approval',
-      i1: 'zendesk', a1: 'Reads 23 refund tickets', i2: 'shopify', a2: 'Checks each order', i3: 'stripe', a3: 'Prepares the refunds',
-      out: 'Summary posted in #support',
-      atime: '10:01', act: 'Refund $86 to order #4471', to: 'Maya Lin, arrived damaged', why: 'Above your $50 limit for refunds', done: 'Approved by Sam at 10:02. Refund sent, customer told.',
-      skill: 'refund-requests', ver: '4', s1: 'Read new refund tickets in Zendesk', s2: 'Check the order and delivery in Shopify', s3: 'Ask for a photo when the parcel shows delivered',
-      s4: 'Refund in Stripe under your limit', s5: 'Reply in the customer’s language', note: 'Added after Sam’s correction on Monday.',
-      when: 'every hour from 8:00 to 20:00', rtime: '11:00 AM', chan: '#support', r1: 'Closed 20 of 23 refund requests. Three need you.',
-      l1a: 'Order #4502', l1b: '$240, over the limit', l2a: 'Order #4517', l2b: 'Waiting for a photo', l3a: 'Order #4498', l3b: 'Second refund this month',
-    },
-    revenue: {
-      who: 'Jo', ask: 'List last week’s cancellations, find out why they left, and draft win-back offers for the best accounts.',
-      plan: 'Plan ready: 3 agents, 1 approval',
-      i1: 'stripe', a1: 'Lists 12 cancellations', i2: 'intercom', a2: 'Reads their last chats', i3: 'hubspot', a3: 'Drafts win-back offers',
-      out: 'Review posted in #revenue',
-      atime: '8:40', act: 'Send win-back offers to 4 accounts', to: '$2,940 in yearly revenue', why: 'Emails go out under your name', done: 'Approved by Jo at 8:41. Sent from Jo’s inbox.',
-      skill: 'churn-review', ver: '3', s1: 'List last week’s cancellations in Stripe', s2: 'Read the last conversations in Intercom', s3: 'Leave out accounts with an open ticket',
-      s4: 'Group the reasons and draft offers', s5: 'Post the review in #revenue', note: 'Added after Jo’s correction last Monday.',
-      when: 'every Monday at 8:00', rtime: '8:06 AM', chan: '#revenue', r1: '12 cancellations last week. Price came up most.',
-      l1a: 'Price', l1b: '5 accounts', l2a: 'Missing integration', l2b: '4 accounts', l3a: 'Team changes', l3b: '3 accounts',
-    },
+  const TEAMS = T.teams;
+  const ICONS = {
+    finance: { i1: 'gmail', i2: T.orders, i3: 'googlesheets' },
+    support: { i1: 'zendesk', i2: 'shopify', i3: 'stripe' },
+    revenue: { i1: 'stripe', i2: 'intercom', i3: 'hubspot' },
   };
 
   let selectTeam = () => {};
@@ -383,7 +497,7 @@
     function fill(name) {
       const t = TEAMS[name];
       $$('[data-k]', grid).forEach((el) => { const v = t[el.dataset.k]; if (v != null) el.textContent = v; });
-      $$('[data-ki]', grid).forEach((el) => el.setAttribute('href', `#i-${t[el.dataset.ki]}`));
+      $$('[data-ki]', grid).forEach((el) => el.setAttribute('href', `#i-${ICONS[name][el.dataset.ki]}`));
     }
 
     // each team's copy has its own length: every cell keeps the height of its longest version,
@@ -425,7 +539,7 @@
       const planText = TEAMS[team].plan;
       flow.classList.add('is-play');
       nodes.forEach((n) => n.classList.remove('is-on'));
-      states.forEach((s) => { s.textContent = 'Waiting'; s.classList.add('is-work'); });
+      states.forEach((s) => { s.textContent = T.waiting; s.classList.add('is-work'); });
       wires.forEach((p) => { p.style.strokeDasharray = p.__len; p.style.strokeDashoffset = p.__len; });
       approve.classList.remove('is-done');
       skillCard.classList.remove('is-typed');
@@ -470,17 +584,17 @@
       nodes[0].classList.add('is-on');
       await drawWire(wires[0], 480); if (!live()) return;
       nodes[1].classList.add('is-on');
-      planEl.textContent = 'Planning the job…';
+      planEl.textContent = T.planning;
       await sleep(750); if (!live()) return;
       swapText(planEl, planText);
       if (stacked) await drawWire(wires[1], 420);
       else await Promise.all([1, 2, 3].map((i) => drawWire(wires[i], 520)));
       if (!live()) return;
       nodes.slice(2, 5).forEach((n) => n.classList.add('is-on'));
-      states.forEach((s) => { s.textContent = 'Working'; });
+      states.forEach((s) => { s.textContent = T.working; });
       for (let i = 0; i < 3; i++) {
         await sleep(420 + i * 150); if (!live()) return;
-        swapText(states[i], 'Done');
+        swapText(states[i], T.done);
         states[i].classList.remove('is-work');
       }
       if (stacked) await drawWire(wires[2], 420);
@@ -544,7 +658,7 @@
 
   /* ---------- Reveals: each block rises once into place as it enters the screen ---------- */
   function reveals() {
-    if (reduced() || !('IntersectionObserver' in window)) return;
+    if (reduced() || TWIN || !('IntersectionObserver' in window)) return;
     const els = $$('[data-rv]');
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -664,15 +778,7 @@
 
   /* ---------- Demo dialog ---------- */
   const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  // the dialog says what the button that opened it promised
-  const MODES = {
-    demo: { title: 'Book a 30-minute demo', intro: 'Bring one job you repeat every week. We set it up with you during the call.',
-      when: 'Pick a time, in your time zone', go: 'Book the demo', done: (n, m, s) => `Thanks, ${n}. A live Weft would now email ${m} to confirm ${s}.` },
-    trial: { title: 'Start your 14-day trial', intro: 'The trial runs on your own tools. A 30-minute setup call connects them and your first job.',
-      when: 'Pick a time for the setup call', go: 'Start the trial', done: (n, m, s) => `Thanks, ${n}. A live Weft would now email ${m} to confirm the setup call on ${s}.` },
-    sales: { title: 'Talk to sales', intro: 'Tell us about your setup. An engineer joins the first call to plan a deployment in your own cloud.',
-      when: 'Pick a time for the first call', go: 'Book the call', done: (n, m, s) => `Thanks, ${n}. A live Weft would now email ${m} to confirm the call on ${s}.` },
-  };
+  const MODES = T.modes;
   function demo() {
     const dlg = $('#demo');
     const form = $('#demo-form');
@@ -699,7 +805,7 @@
         m.classList.toggle('is-done', j < i);
       });
       back.hidden = i === 0;
-      next.innerHTML = i < 2 ? `Next step${arrow}` : mode.go;
+      next.innerHTML = i < 2 ? `${T.next}${arrow}` : mode.go;
     }
     function reset() {
       form.reset(); finished = false; doneBox.hidden = true;
@@ -718,9 +824,9 @@
       if (i === 0) {
         const name = $('#d-name'), mail = $('#d-mail'), co = $('#d-co');
         const ok = [
-          err(name, name.value.trim() ? '' : 'Enter your name.'),
-          err(mail, MAIL.test(mail.value.trim()) ? '' : 'Enter a work email, like dana@northwind.com.'),
-          err(co, co.value.trim() ? '' : 'Enter your company name.'),
+          err(name, name.value.trim() ? '' : T.errName),
+          err(mail, MAIL.test(mail.value.trim()) ? '' : T.errMail),
+          err(co, co.value.trim() ? '' : T.errCompany),
         ];
         const first = [name, mail, co][ok.indexOf(false)];
         if (first) first.focus();
@@ -731,7 +837,7 @@
         let box = $('.picks-err', form);
         if (!any) {
           if (!box) { box = document.createElement('p'); box.className = 'field__err picks-err'; box.setAttribute('role', 'alert'); $('.picks', form).after(box); }
-          box.textContent = 'Pick at least one tool.';
+          box.textContent = T.errTools;
           $('input[name="tools"]', form).focus();
         } else box?.remove();
         return any;
@@ -743,11 +849,11 @@
       sets.forEach((f) => { f.hidden = true; });
       marks.forEach((m) => { m.removeAttribute('aria-current'); m.classList.add('is-done'); });
       const name = $('#d-name').value.trim().split(/\s+/)[0];
-      const slot = $('input[name="slot"]:checked', form)?.value || 'Tuesday at 10:00';
+      const slot = $('input[name="slot"]:checked', form)?.value || T.slot;
       doneText.textContent = mode.done(name, $('#d-mail').value.trim(), slot);
       doneBox.hidden = false;
       back.hidden = true;
-      next.textContent = 'Close';
+      next.textContent = T.close;
       doneBox.focus();
     }
     form.addEventListener('submit', (e) => {
@@ -782,13 +888,13 @@
       if (!MAIL.test(v)) {
         input.setAttribute('aria-invalid', 'true');
         msg.classList.add('is-err');
-        msg.textContent = 'Enter a valid email address, like you@company.com.';
+        msg.textContent = T.newsErr;
         input.focus();
         return;
       }
       input.removeAttribute('aria-invalid');
       msg.classList.remove('is-err');
-      msg.textContent = 'Thanks. This is a fictional product, so nothing was sent.';
+      msg.textContent = T.newsDone;
       form.reset();
     });
   }

@@ -1,5 +1,5 @@
 /* The portfolio's Contact page, « L'empreinte », v3: a sheet of cotton paper (WebGL, decorative) with a monumental @ in
-   hot foil; the address in ink; the light of the day, which the visitor can move; the letter, struck on the sheet; the
+   hot foil; the address in ink; the light of the day; the letter, struck on the sheet; the
    sheet folded and sealed. Texts are printed on the same sheet: on white cotton they multiply with the paper, so they
    take the room's light like ink. */
 .p-empreinte {
@@ -21,24 +21,20 @@
 .p-empreinte .pe { position: relative; isolation: isolate; box-sizing: border-box; min-height: 100svh; padding-top: var(--top); }
 .p-empreinte .pe-gl { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
 .p-empreinte.is-nogl .pe-gl { display: none; }
-/* without WebGL the light is not drawn: no control that moves nothing */
-.p-empreinte.is-nogl .pe-dial { display: none; }
 .page-contact .wrap { padding-left: max(var(--pad), env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), env(safe-area-inset-right, 0px)); }
 /* the letter and the sealed letter are one screen: the sheet that folds is the sheet one sees */
 .p-empreinte .pe:not([data-state="home"]) { height: 100svh; min-height: 480px; overflow: clip; }
 
 /* Printed on the sheet: the ink multiplies with the lit paper (white cotton only). */
-.p-empreinte:not(.is-nogl) :is(.pe-ink, .pe-lead, .pe-facts, .pe-links, .pe-cap, .pe-copy, .pe-note, .pe-back, .pe-unfold, .pe-slot) { mix-blend-mode: multiply; }
-:root[data-theme="dark"] .p-empreinte :is(.pe-ink, .pe-lead, .pe-facts, .pe-links, .pe-cap, .pe-copy, .pe-note, .pe-back, .pe-unfold, .pe-slot) { mix-blend-mode: normal; }
+.p-empreinte:not(.is-nogl) :is(.pe-ink, .pe-lead, .pe-facts, .pe-links, .pe-cap, .pe-copy, .pe-note, .pe-back, .pe-unfold) { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .p-empreinte :is(.pe-ink, .pe-lead, .pe-facts, .pe-links, .pe-cap, .pe-copy, .pe-note, .pe-back, .pe-unfold) { mix-blend-mode: normal; }
 
 /* ---------- Home ---------- */
 .p-empreinte .pe-home {
   box-sizing: border-box; min-height: calc(100svh - var(--top));
   display: grid; grid-template-columns: min(50%, calc(var(--pe-at) * .97)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
   column-gap: var(--pe-gap);
-  cursor: grab; touch-action: pan-y;
 }
-.p-empreinte .is-drag .pe-home, .p-empreinte .is-drag .pe-home * { cursor: grabbing; user-select: none; }
 .p-empreinte .pe-at {
   align-self: center; justify-self: center; display: grid; place-items: center;
   width: 100%; height: min(100%, var(--pe-at));
@@ -49,7 +45,7 @@
   display: block; position: absolute; font-weight: 600; line-height: 1; white-space: pre; pointer-events: none; color: var(--accent);
   text-shadow: 0 1px 0 var(--pe-hi), 0 -2px 1px var(--pe-lo);
 }
-.p-empreinte .pe-side { align-self: center; display: grid; justify-items: start; cursor: auto; min-width: 0; max-width: 100%; }
+.p-empreinte .pe-side { align-self: center; display: grid; justify-items: start; min-width: 0; max-width: 100%; }
 .p-empreinte .pe-ink { margin: 0; max-width: 100%; }
 .p-empreinte .pe-addr {
   font-size: clamp(22px, 3.05vw, 76px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; color: var(--ink); text-decoration: none;
@@ -57,17 +53,17 @@
 }
 .p-empreinte .pe-acts { margin: 0; }
 .p-empreinte .pe-acts--row { display: flex; flex-wrap: wrap; gap: 12px; }
-.p-empreinte :is(.pe-copy, .pe-back, .pe-unfold, .pe-now) {
+.p-empreinte :is(.pe-copy, .pe-back, .pe-unfold) {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0;
   font-size: 16px; color: var(--ink-2); transition: color .5s var(--ease-soft);
 }
 .p-empreinte .pe-copy { margin-top: 4px; }
 .p-empreinte .pe-copy .ico { width: 17px; height: 17px; }
-.p-empreinte :is(.pe-back, .pe-unfold, .pe-now) { text-decoration: underline 1px; text-underline-offset: 5px; }
+.p-empreinte :is(.pe-back, .pe-unfold) { text-decoration: underline 1px; text-underline-offset: 5px; }
 @media (hover: hover) {
-  .p-empreinte :is(.pe-copy, .pe-back, .pe-unfold, .pe-now):hover { color: var(--ink); }
+  .p-empreinte :is(.pe-copy, .pe-back, .pe-unfold):hover { color: var(--ink); }
 }
-.p-empreinte :is(.pe-addr, .pe-copy, .pe-back, .pe-unfold, .pe-now, .pe-hour, .pe-open button):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 3px; }
+.p-empreinte :is(.pe-addr, .pe-copy, .pe-back, .pe-unfold, .pe-open button):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 3px; }
 .p-empreinte .pe-lead { margin: clamp(24px, 4.2vh, 56px) 0 clamp(18px, 2.4vh, 30px); max-width: 30ch; text-wrap: balance; font-size: clamp(20px, 1.05vw + 8px, 34px); line-height: 1.34; letter-spacing: -0.014em; color: var(--ink); }
 .p-empreinte .pe-lead:focus { outline: none; }
 .p-empreinte .pe-lead span { display: block; text-wrap: balance; }
@@ -89,31 +85,8 @@
 .p-empreinte :is(.pe-addr, .pe-links .lnk)::after { content: ""; position: absolute; inset: 50% -4px auto; height: max(100%, 44px); transform: translateY(-50%); }
 
 /* the light of the day */
-.p-empreinte .pe-day { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px 40px; padding: 14px 0 max(22px, env(safe-area-inset-bottom, 0px)); min-height: 48px; cursor: auto; }
+.p-empreinte .pe-day { grid-column: 1 / -1; display: flex; align-items: center; padding: 14px 0 max(22px, env(safe-area-inset-bottom, 0px)); min-height: 48px; }
 .p-empreinte .pe-cap { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: tabular-nums; text-wrap: balance; }
-.p-empreinte .pe-dial { display: flex; align-items: center; gap: 20px; flex: none; }
-.p-empreinte .pe-slot { display: grid; justify-items: end; align-items: center; }
-.p-empreinte .pe-slot > * { grid-area: 1 / 1; transition: opacity .3s var(--ease-soft), visibility .3s, color .5s var(--ease-soft); }
-.p-empreinte .pe-lab { font-size: 16px; color: var(--ink-2); cursor: pointer; }
-.p-empreinte .pe-lab.is-off { opacity: 0; visibility: hidden; }
-.p-empreinte .pe-now.is-off { opacity: 0; visibility: hidden; }
-/* what a finger aims at is taller than what the eye reads (as for the address) */
-.p-empreinte .pe-now { position: relative; }
-.p-empreinte .pe-now::after { content: ""; position: absolute; inset: 50% -4px auto; height: max(100%, 44px); transform: translateY(-50%); }
-/* the track is the day: a hairline by night, a full line from sunrise to sunset (where the knob's middle passes) */
-.p-empreinte .pe-track { position: relative; display: block; width: clamp(200px, 24vw, 420px); height: 44px; }
-.p-empreinte .pe-track i { position: absolute; inset: 50% 0 auto; height: 1px; margin-top: -.5px; background: var(--ink-3); pointer-events: none; }
-.p-empreinte .pe-track i + i { left: calc(10px + var(--rise, .3) * (100% - 20px)); right: calc(10px + (1 - var(--set, .7)) * (100% - 20px)); height: 3px; margin-top: -1.5px; background: var(--ink-2); }
-.p-empreinte .pe-hour { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; }
-.p-empreinte .pe-hour:active { cursor: grabbing; }
-.p-empreinte .pe-hour::-webkit-slider-runnable-track { height: 20px; background: none; }
-.p-empreinte .pe-hour::-moz-range-track { height: 20px; background: none; }
-.p-empreinte .pe-hour::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 22%, transparent); transition: box-shadow .25s var(--ease-soft); }
-.p-empreinte .pe-hour:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent); }
-@media (hover: hover) { .p-empreinte .pe-hour:hover:not(:active)::-webkit-slider-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
-.p-empreinte .pe-hour::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 22%, transparent); transition: box-shadow .25s var(--ease-soft); }
-.p-empreinte .pe-hour:active::-moz-range-thumb { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent); }
-@media (hover: hover) { .p-empreinte .pe-hour:hover:not(:active)::-moz-range-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
 
 /* leaving home: the texts go first, the cotton lets go of the @ */
 .p-empreinte :is(.pe-home, .pe-letter, .pe-sealed) > * { transition: opacity .24s var(--ease-soft); }
@@ -182,16 +155,10 @@
   .p-empreinte .pe-addr { font-size: clamp(22px, 6.9vw, 48px); }
   .p-empreinte .pe-facts p { max-width: 42ch; }
   .p-empreinte .pe-cap { text-wrap: balance; }
-  .p-empreinte .pe-day { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 20px; padding: 28px 0 max(24px, env(safe-area-inset-bottom, 0px)); }
-  .p-empreinte .pe-dial { display: contents; }
-  .p-empreinte .pe-slot { line-height: 1.45; }
-  .p-empreinte .pe-now { min-height: 0; line-height: 1.45; }
-  .p-empreinte .pe-track { grid-column: 1 / -1; width: 100%; }
+  .p-empreinte .pe-day { min-height: 0; padding: 28px 0 max(24px, env(safe-area-inset-bottom, 0px)); }
   .p-empreinte .pe-sealed { grid-template-rows: minmax(0, 1fr) auto; row-gap: 20px; }
   .p-empreinte .pe-packet { width: min(100%, 600px); height: 100%; }
 }
-/* a tablet held upright (820 × 1180) fitted but for 2 px, and scrolled for nothing */
-@media (min-width: 600px) and (max-width: 860px) and (min-height: 561px) { .p-empreinte .pe-day { padding-top: 24px; } }
 @media (min-width: 2800px) {
   .p-empreinte .pe-home, .p-empreinte .pe-sealed { grid-template-columns: calc(var(--pe-at) * .97) minmax(0, 1180px); justify-content: center; }
 }

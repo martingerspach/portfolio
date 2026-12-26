@@ -7,6 +7,10 @@
 (function () {
   const A = (window.Auvent = window.Auvent || {});
   const C = A.carte;
+  // Noms des chantiers et des tâches, les seuls textes de ce fichier que la page montre : français, puis anglais (en.html).
+  // En France le RDC est au sol ; aux États-Unis c'est le « first floor », et R+1 le « second floor ». La dalle et les prédalles
+  // R+1 couvrent le R+1 : ce sont celles du « third floor », où montent ensuite les voiles R+2.
+  const bi = document.documentElement.lang !== 'en' ? (fr) => fr : (fr, en) => en;
 
   const JOURS = [
     { id: 'mar', court: 'mar. 13', long: 'mardi 13 octobre', nom: 'mardi' },
@@ -47,33 +51,33 @@
   const CHANTIERS = [
     { id: 'nazaire', nom: 'Quai Ouest', ville: 'Saint-Nazaire', lat: 47.275, lon: -2.21, objet: 'Halle logistique, structure métallique', chef: 'Chef de chantier : équipe A' },
     { id: 'bateliers', nom: 'Les Bateliers', ville: 'Nantes', lat: 47.205, lon: -1.555, objet: '42 logements, gros œuvre R+5', chef: 'Chef de chantier : équipe B' },
-    { id: 'cholet', nom: 'Halle B', ville: 'Cholet', lat: 47.06, lon: -0.88, objet: 'Réhabilitation d\'une halle', chef: 'Chef de chantier : équipe C' },
-    { id: 'angers', nom: 'Groupe scolaire', ville: 'Angers', lat: 47.47, lon: -0.55, objet: 'Réfection des toitures', chef: 'Chef de chantier : équipe D' },
+    { id: 'cholet', nom: bi('Halle B', 'Building B'), ville: 'Cholet', lat: 47.06, lon: -0.88, objet: 'Réhabilitation d\'une halle', chef: 'Chef de chantier : équipe C' },
+    { id: 'angers', nom: bi('Groupe scolaire', 'School campus'), ville: 'Angers', lat: 47.47, lon: -0.55, objet: 'Réfection des toitures', chef: 'Chef de chantier : équipe D' },
     { id: 'laval', nom: 'Résidence du Parc', ville: 'Laval', lat: 48.07, lon: -0.77, objet: '18 logements, fondations', chef: 'Chef de chantier : équipe E' },
   ].map((c) => ({ ...c, xy: C.project(c.lat, c.lon) }));
 
   // Tâches de la semaine : chantier, type, libellé, jour (0 = mardi), début et fin (heures)
   const TACHES = [
-    ['nazaire', 'levage', 'Montage de la charpente', 0, 7.5, 16],
-    ['nazaire', 'nacelle', 'Bardage façade nord', 1, 7.5, 16],
-    ['nazaire', 'ferraillage', 'Ferraillage des longrines', 2, 7.5, 16],
-    ['nazaire', 'nacelle', 'Bardage façade sud', 3, 7.5, 16],
-    ['bateliers', 'levage', 'Levage des prédalles R+1', 0, 7.5, 16],
-    ['bateliers', 'coulage', 'Coulage de la dalle R+1', 1, 7, 13],
-    ['bateliers', 'interieur', 'Cloisons du RDC', 2, 7.5, 16],
-    ['bateliers', 'ferraillage', 'Ferraillage des voiles R+2', 3, 7.5, 16],
-    ['cholet', 'terrassement', 'Terrassement VRD', 0, 7.5, 16],
-    ['cholet', 'enduit', 'Enduit façade ouest', 1, 8, 16],
-    ['cholet', 'interieur', 'Plomberie intérieure', 2, 7.5, 16],
-    ['cholet', 'interieur', 'Peinture intérieure', 3, 7.5, 16],
-    ['angers', 'couverture', 'Dépose du zinc, aile B', 0, 7.5, 16],
-    ['angers', 'couverture', 'Pose du zinc, aile B', 1, 7.5, 16],
-    ['angers', 'interieur', 'Menuiseries intérieures', 2, 7.5, 16],
-    ['angers', 'etancheite', 'Étanchéité toiture-terrasse', 3, 7.5, 16],
-    ['laval', 'terrassement', 'Fouilles des semelles', 0, 7.5, 16],
-    ['laval', 'coulage', 'Coulage des semelles', 1, 8, 13],
-    ['laval', 'ferraillage', 'Ferraillage des longrines', 2, 7.5, 16],
-    ['laval', 'coulage', 'Coulage des longrines', 3, 7, 12],
+    ['nazaire', 'levage', bi('Montage de la charpente', 'Steel erection'), 0, 7.5, 16],
+    ['nazaire', 'nacelle', bi('Bardage façade nord', 'North wall siding'), 1, 7.5, 16],
+    ['nazaire', 'ferraillage', bi('Ferraillage du dallage', 'Slab-on-grade rebar'), 2, 7.5, 16],
+    ['nazaire', 'nacelle', bi('Bardage façade sud', 'South wall siding'), 3, 7.5, 16],
+    ['bateliers', 'levage', bi('Levage des prédalles R+1', '3rd-floor precast planks'), 0, 7.5, 16],
+    ['bateliers', 'coulage', bi('Coulage de la dalle R+1', '3rd-floor slab pour'), 1, 7, 13],
+    ['bateliers', 'interieur', bi('Cloisons du RDC', '1st-floor partitions'), 2, 7.5, 16],
+    ['bateliers', 'ferraillage', bi('Ferraillage des voiles R+2', '3rd-floor wall rebar'), 3, 7.5, 16],
+    ['cholet', 'terrassement', bi('Terrassement VRD', 'Grading and utilities'), 0, 7.5, 16],
+    ['cholet', 'enduit', bi('Enduit façade ouest', 'West wall stucco'), 1, 8, 16],
+    ['cholet', 'interieur', bi('Plomberie intérieure', 'Interior plumbing'), 2, 7.5, 16],
+    ['cholet', 'interieur', bi('Électricité intérieure', 'Interior electrical'), 3, 7.5, 16],
+    ['angers', 'couverture', bi('Échafaudage, aile B', 'Scaffolding, wing B'), 0, 7.5, 16],
+    ['angers', 'couverture', bi('Pose du zinc, aile B', 'New zinc roof, wing B'), 1, 7.5, 16],
+    ['angers', 'interieur', bi('Menuiseries intérieures', 'Finish carpentry'), 2, 7.5, 16],
+    ['angers', 'etancheite', bi('Étanchéité toiture-terrasse', 'Flat roof membrane'), 3, 7.5, 16],
+    ['laval', 'terrassement', bi('Fouilles des semelles', 'Footing excavation'), 0, 7.5, 16],
+    ['laval', 'coulage', bi('Coulage des semelles', 'Footing pour'), 1, 8, 13],
+    ['laval', 'ferraillage', bi('Ferraillage des longrines', 'Grade beam rebar'), 2, 7.5, 16],
+    ['laval', 'coulage', bi('Coulage des longrines', 'Grade beam pour'), 3, 7, 12],
   ].map(([chantier, type, nom, jour, debut, fin], i) => ({ id: 't' + i, chantier, type, nom, jour, debut, fin }));
 
   const chantier = (id) => CHANTIERS.find((c) => c.id === id);

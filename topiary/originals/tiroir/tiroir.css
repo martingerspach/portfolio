@@ -293,6 +293,22 @@ img, svg, canvas { display: block; }
 .brand:hover .brand-mark { color: var(--c-on-sky-2); transition-duration: var(--d-survol-in); }
 .head[data-state="strip"] .brand:hover .brand-mark { --logo-frame: 1; }
 .head-cta { justify-self: end; }
+/* Le sélecteur de langue : deux étiquettes à côté de l'essai. Celle de la page est dans son porte-étiquette
+   (le cadre fin du logo et des tiroirs) ; l'autre attend, plus douce, et le cadre lui vient au survol.
+   Dans le portfolio (html.is-framed), sa barre porte le même : il s'efface, et l'en-tête est celui d'avant. */
+.head-end { justify-self: end; display: flex; align-items: center; gap: clamp(14px, 1.6vw, 26px); }
+.lang { display: flex; font: 500 16px/1 var(--sans); letter-spacing: .01em; }
+.lang > * { position: relative; display: grid; place-items: center; min-width: 40px; height: 44px; }
+.lang > *::before { content: ""; position: absolute; inset: 8px 3px; border: 1.5px solid currentColor; }
+.lang__on { font-weight: 600; }
+.lang__to { color: var(--c-on-sky-2); text-decoration: none; transition: color var(--d-survol-out) var(--e-doux); }
+.lang__to::before { opacity: 0; transition: opacity var(--d-survol-out) var(--e-doux); }
+.lang__to:focus-visible { color: var(--c-on-sky); outline-offset: -2px; }
+@media (hover: hover) {
+  .lang__to:hover { color: var(--c-on-sky); transition-duration: var(--d-survol-in); }
+  .lang__to:hover::before { opacity: .6; transition-duration: var(--d-survol-in); }
+}
+.is-framed .lang { display: none; }
 .menu-btn { display: none; }
 /* La bande se forme pendant les 120 premiers pixels de défilement, sans seuil : fond, filet, descente, logo qui se range.
    Menu ouvert : la bande est là tout de suite. Sans timelines de défilement : les transitions ci-dessus, sur data-state. */
@@ -603,6 +619,9 @@ h1 {
   letter-spacing: -.06em; color: var(--c-accent); font-variant-numeric: lining-nums;
 }
 .offer-cur { margin: .07em 0 0 .2em; font: 600 clamp(24px, 2.2vw, 36px)/1 var(--sans); letter-spacing: 0; }
+/* en anglais, le signe est devant le chiffre */
+html[lang="en"] .offer-num { margin-left: 0; }
+html[lang="en"] .offer-cur { margin: .07em -.06em 0 0; }
 .offer-unit {
   display: block; margin-top: clamp(24px, 2.4vw, 36px); padding-top: var(--s-5); border-top: 1.5px solid var(--c-accent);
   max-width: 19em; font: 500 var(--t-lead)/1.35 var(--sans); color: var(--c-ink); text-wrap: balance;
@@ -838,10 +857,21 @@ h1 {
   .fiche { padding: 14px 16px 18px; }
   .fiche-body { font-size: 16px; }
   .head-cta { padding: 0 16px; }
+  /* une seule langue tient : l'autre, soulignée comme « Menu » */
+  .lang__on { display: none; }
+  .lang__to { place-items: center start; min-width: 36px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; text-decoration-color: var(--c-rule-sky-2); }
+  .lang__to::before { content: none; }
 }
 /* Téléphone : deux marges de section de 96 px bout à bout faisaient jusqu'à 190 px de vide (passe mobile, 2026-10-27) */
 @media (max-width: 599px) {
   :root { --section: 64px; }
+  /* les langues passent à gauche, après « Menu » : à droite, l'essai prend toute la place */
+  .head-end { display: contents; }
+  .menu-btn, .brand, .lang, .head-cta { grid-row: 1; }
+  .menu-btn, .lang { grid-column: 1; }
+  .brand { grid-column: 2; }
+  .head-cta { grid-column: 3; }
+  .lang { justify-self: start; margin-left: 70px; font-size: var(--t-ui); }
 }
 @media (max-width: 359px) {
   .brand-mark { height: 38px; width: calc(38px * 76.2 / 42.1); }

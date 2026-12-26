@@ -45,17 +45,72 @@
   const PAS = D.court / 2;                      // décalage d'une ligne à la suivante
   const MINUTE = 70;                            // une minute de lecture des accusés = 70 ms à l'écran
   const COURBE = css.getPropertyValue('--av-ease-standard').trim() || 'cubic-bezier(.2, 0, 0, 1)';
-  const hh = (h) => { const m = Math.round((h % 1) * 60); return Math.floor(h) + NB + 'h' + (m ? NB + String(m).padStart(2, '0') : ''); };
+
+  // ---------- Textes : français dans index.html, anglais (États-Unis) dans en.html ----------
+  // Dans la grille, l'anglais écrit l'heure sans « a.m. » (tout s'y passe le matin) ; ailleurs, il le dit.
+  // Noms courts des barres étroites (1 100 à 1 399 px, et au téléphone) : ce qu'un chef de chantier écrirait sur son
+  // planning mural. La v20 affichait le type (« Nacelle », « Intérieur ») : un engin n'est pas une tâche, et trois
+  // « Intérieur » se lisaient comme des doublons.
+  const deux = (n) => String(n).padStart(2, '0');
+  const T = document.documentElement.lang !== 'en' ? {
+    chantier: 'Chantier',
+    jours: ['mar. 13', 'mer. 14', 'jeu. 15', 'ven. 16'],
+    front: ', pluie et vent',
+    heure: (h, m) => h + NB + 'h' + (m ? NB + deux(m) : ''),
+    lu: (m) => `Lu à 6${NB}h${NB}${deux(m)}`,
+    emis: ['Météo de samedi soir', `Météo de mardi, 6${NB}h`, 'Planning proposé', `Envoyé à 6${NB}h${NB}02`],
+    etats: { prevue: 'Prévue', surveiller: 'À suivre', abri: 'À l’abri', bloquee: 'Bloquée', menacee: 'Menacée', vent: '(vent)', pluie: '(pluie)', deplacee: 'Reportée à', avancee: 'Avancée', avanceeAbri: 'à l’abri' },
+    titre: (nom, etat) => nom + NB + ': ' + etat,
+    statuts: (i, n) => [
+      `${n.bloquees} tâches menacées, ${n.surveiller} à suivre`,
+      `${n.bloquees} tâches bloquées mercredi, ${n.surveiller} à suivre`,
+      `${n.deplacees} tâches reportées, ${n.avancees} avancées. En attente de votre accord.`,
+      'Envoyé aux 5 chefs de chantier. Tous l’ont lu.',
+    ][i],
+    court: {
+      'Montage de la charpente': 'Charpente', 'Bardage façade nord': 'Bardage nord', 'Ferraillage du dallage': 'Ferraillage', 'Ferraillage des longrines': 'Ferraillage',
+      'Bardage façade sud': 'Bardage sud', 'Levage des prédalles R+1': 'Prédalles', 'Coulage de la dalle R+1': 'Coulage',
+      'Cloisons du RDC': 'Cloisons', 'Ferraillage des voiles R+2': 'Ferraillage', 'Terrassement VRD': 'VRD',
+      'Enduit façade ouest': 'Enduit', 'Plomberie intérieure': 'Plomberie', 'Électricité intérieure': 'Électricité',
+      'Échafaudage, aile B': 'Échafaudage', 'Pose du zinc, aile B': 'Pose zinc', 'Menuiseries intérieures': 'Menuiseries',
+      'Étanchéité toiture-terrasse': 'Étanchéité', 'Fouilles des semelles': 'Fouilles', 'Coulage des semelles': 'Coulage',
+      'Coulage des longrines': 'Coulage',
+    },
+  } : {
+    chantier: 'Job site',
+    jours: ['Tue 13', 'Wed 14', 'Thu 15', 'Fri 16'],
+    front: ', rain and wind',
+    heure: (h, m) => h + ':' + deux(m),
+    lu: (m) => `Read 6:${deux(m)}`,
+    emis: ['Saturday evening forecast', `Tuesday 6${NB}a.m. forecast`, 'Proposed schedule', `Sent at 6:02${NB}a.m.`],
+    etats: { prevue: 'Planned', surveiller: 'Watch', abri: 'Indoors', bloquee: 'Blocked', menacee: 'At risk', vent: '(wind)', pluie: '(rain)', deplacee: 'Moved to', avancee: 'Moved up', avanceeAbri: '(indoors)' },
+    titre: (nom, etat) => nom + ': ' + etat,
+    statuts: (i, n) => [
+      `${n.bloquees} tasks at risk, ${n.surveiller} to watch`,
+      `${n.bloquees} tasks blocked Wednesday, ${n.surveiller} to watch`,
+      `${n.deplacees} tasks pushed back, ${n.avancees} moved up. Waiting for your approval.`,
+      'Sent to all 5 foremen. Everyone has read it.',
+    ][i],
+    court: {
+      'Steel erection': 'Steel', 'North wall siding': 'North siding', 'Slab-on-grade rebar': 'Rebar', 'Grade beam rebar': 'Rebar',
+      'South wall siding': 'South siding', '3rd-floor precast planks': 'Planks', '3rd-floor slab pour': 'Slab pour',
+      '1st-floor partitions': 'Partitions', '3rd-floor wall rebar': 'Rebar', 'Grading and utilities': 'Grading',
+      'West wall stucco': 'Stucco', 'Interior plumbing': 'Plumbing', 'Interior electrical': 'Electrical',
+      'Scaffolding, wing B': 'Scaffolding', 'New zinc roof, wing B': 'New roof', 'Finish carpentry': 'Carpentry',
+      'Flat roof membrane': 'Membrane', 'Footing excavation': 'Excavation', 'Footing pour': 'Pour',
+      'Grade beam pour': 'Beam pour',
+    },
+  };
+  const hh = (h) => T.heure(Math.floor(h), Math.round((h % 1) * 60));
 
   // Chantiers dans l'ordre où le front les atteint
   const SITES = S.CHANTIERS.map((c) => ({ ...c, passage: V.passage(c.xy) })).sort((a, b) => a.passage - b.passage);
   const LIGNE = new Map(SITES.map((s, i) => [s.id, i]));
-  const JOURS = [['mar.', '13'], ['mer.', '14'], ['jeu.', '15'], ['ven.', '16']];
   const ETAPES = [
-    { avance: 72, emis: 'Météo de samedi soir', faisceau: 3.2, tirets: true },
-    { avance: 0, emis: 'Météo de mardi, 6' + NB + 'h', faisceau: 0.8, tirets: false },
-    { avance: 0, emis: 'Planning proposé', faisceau: 0.8, tirets: false, repli: true },
-    { avance: 0, emis: 'Envoyé à 6' + NB + 'h' + NB + '02', faisceau: 0.8, tirets: false, repli: true, envoi: true },
+    { avance: 72, emis: T.emis[0], faisceau: 3.2, tirets: true },
+    { avance: 0, emis: T.emis[1], faisceau: 0.8, tirets: false },
+    { avance: 0, emis: T.emis[2], faisceau: 0.8, tirets: false, repli: true },
+    { avance: 0, emis: T.emis[3], faisceau: 0.8, tirets: false, repli: true, envoi: true },
   ];
   // accusés de lecture, dans l'ordre des lignes : l'heure affichée et les minutes après l'envoi de 6 h 02
   const VUS = [[3, 1], [4, 2], [4, 2], [7, 5], [11, 9]];
@@ -133,24 +188,12 @@
     };
   }
 
-  // Noms courts des barres étroites (1 100 à 1 399 px, et au téléphone) : ce qu'un chef de chantier écrirait sur son
-  // planning mural. La v20 affichait le type (« Nacelle », « Intérieur ») : un engin n'est pas une tâche, et trois
-  // « Intérieur » se lisaient comme des doublons.
-  const COURT = {
-    'Montage de la charpente': 'Charpente', 'Bardage façade nord': 'Bardage nord', 'Ferraillage des longrines': 'Ferraillage',
-    'Bardage façade sud': 'Bardage sud', 'Levage des prédalles R+1': 'Prédalles', 'Coulage de la dalle R+1': 'Coulage',
-    'Cloisons du RDC': 'Cloisons', 'Ferraillage des voiles R+2': 'Ferraillage', 'Terrassement VRD': 'VRD',
-    'Enduit façade ouest': 'Enduit', 'Plomberie intérieure': 'Plomberie', 'Peinture intérieure': 'Peinture',
-    'Dépose du zinc, aile B': 'Dépose zinc', 'Pose du zinc, aile B': 'Pose zinc', 'Menuiseries intérieures': 'Menuiseries',
-    'Étanchéité toiture-terrasse': 'Étanchéité', 'Fouilles des semelles': 'Fouilles', 'Coulage des semelles': 'Coulage',
-    'Coulage des longrines': 'Coulage',
-  };
   function monter(hote, etat) {
     const grille = document.createElement('div');
     grille.className = 'pg';
-    let html = `<div class="pg-coin">Chantier</div>` + JOURS.map(([j, d], i) => `<div class="pg-jour"><b>${j} ${d}</b>${i === 1 ? '<span class="pg-jour-suf">, pluie et vent</span>' : ''}</div>`).join('');
+    let html = `<div class="pg-coin">${T.chantier}</div>` + T.jours.map((j, i) => `<div class="pg-jour"><b>${j}</b>${i === 1 ? `<span class="pg-jour-suf">${T.front}</span>` : ''}</div>`).join('');
     SITES.forEach((s, i) => {
-      html += `<div class="pg-site" data-site="${s.id}"><b>${s.nom}</b><span>${s.ville}</span><span class="vu">Vu à 6${NB}h${NB}${String(VUS[i][0]).padStart(2, '0')}</span></div>`;
+      html += `<div class="pg-site" data-site="${s.id}"><b>${s.nom}</b><span>${s.ville}</span><span class="vu">${T.lu(VUS[i][0])}</span></div>`;
       for (let j = 0; j < 4; j++) html += `<div class="pg-case" data-site="${s.id}" data-jour="${j}"></div>`;
     });
     grille.innerHTML = html;
@@ -178,7 +221,7 @@
       b.dataset.tache = t.id;
       // le dernier mot court reste attaché au précédent (« aile B » ne se coupe plus)
       const nom = t.nom.replace(/ (\S{1,2})$/, NB + '$1');
-      b.innerHTML = `<span class="barre-nom"><span class="barre-nom-long">${nom}</span><span class="barre-nom-court" aria-hidden="true">${COURT[t.nom] || S.TYPES[t.type].nom}</span></span><span class="fondu"><span class="barre-etat"></span></span>`;
+      b.innerHTML = `<span class="barre-nom"><span class="barre-nom-long">${nom}</span><span class="barre-nom-court" aria-hidden="true">${T.court[t.nom] || S.TYPES[t.type].nom}</span></span><span class="fondu"><span class="barre-etat"></span></span>`;
       b.title = t.nom;
       barres.set(t.id, { el: b, etat: b.querySelector('.barre-etat'), t, jour: t.jour });
       b.style.width = `calc(${((t.fin - t.debut) / (H1 - H0)) * 100}% - 2px)`;
@@ -278,14 +321,14 @@
     // État d'une barre : un préfixe (masqué dans les barres étroites) et l'essentiel ; le texte entier va dans le titre.
     // Dans une barre étroite, on garde l'essentiel : « Bloquée » (la cause est masquée), l'heure d'un déplacement,
     // « À suivre » pour une tâche incertaine (sans pourcentage : la page ne montre pas de probabilités).
-    const pre = (p, c) => `<span class="etat-pre">${p} à </span>${c}`;
+    const pre = (p, c) => `<span class="etat-pre">${p} </span>${c}`;
     const suf = (c, x) => `${c}<span class="etat-suf"> ${x}</span>`;
-    function texteEtat(t, ev, deplacee) {
-      if (deplacee) return pre('Déplacée', deplacee);
-      if (ev.etat === 'abri') return 'À l’abri';
-      if (ev.etat === 'bloquee') return suf('Bloquée', ev.causes[0] && ev.causes[0].g === 'rafales' ? '(vent)' : '(pluie)');
-      if (ev.etat === 'surveiller') return 'À suivre';
-      return 'Prévue';
+    function texteEtat(t, ev, deplacee, avance) {   // avance : la prévision de samedi menace, elle ne bloque pas encore
+      if (deplacee) return pre(T.etats.deplacee, deplacee);
+      if (ev.etat === 'abri') return T.etats.abri;
+      if (ev.etat === 'bloquee') return suf(avance ? T.etats.menacee : T.etats.bloquee, ev.causes[0] && ev.causes[0].g === 'rafales' ? T.etats.vent : T.etats.pluie);
+      if (ev.etat === 'surveiller') return T.etats.surveiller;
+      return T.etats.prevue;
     }
     const repli = S.repli(0);
     // paires de l'échange (la tâche bloquée, le travail qui prend sa place), de la première ligne touchée à la dernière
@@ -305,7 +348,7 @@
       const deplacements = new Map();
       if (E.repli) for (const mv of repli.moves) {
         deplacements.set(mv.tache, { vers: mv.vers, texte: hh(S.TACHES.find((t) => t.id === mv.tache).debut) });   // la colonne dit déjà le jour (« jeu. 7 h 30 » était tronqué à 1 440 px)
-        if (mv.echange) deplacements.set(mv.echange.tache, { vers: mv.echange.vers, avance: true, texte: mv.echange.abri ? suf('Avancée', 'à l’abri') : 'Avancée' });
+        if (mv.echange) deplacements.set(mv.echange.tache, { vers: mv.echange.vers, avance: true, texte: mv.echange.abri ? suf(T.etats.avancee, T.etats.avanceeAbri) : T.etats.avancee });
       }
       let bloquees = 0, surveiller = 0;
       for (const [id, o] of barres) {
@@ -314,7 +357,7 @@
         const ev = S.evaluer(o.t, { ...o.t, jour }, E.avance);
         if (!dep) { if (ev.etat === 'bloquee') bloquees++; if (ev.etat === 'surveiller') surveiller++; }
         const role = dep ? (ev.etat === 'abri' ? 'abri' : 'deplacee') : ev.etat;
-        const texte = dep && dep.avance ? dep.texte : texteEtat(o.t, ev, dep && dep.texte);
+        const texte = dep && dep.avance ? dep.texte : texteEtat(o.t, ev, dep && dep.texte, E.avance);
         o.cible = { jour, role, texte };
       }
       return { bloquees, surveiller };
@@ -324,7 +367,7 @@
       b.style.setProperty('--d', delai.toFixed(0) + 'ms');
       if (b.className.trim() !== classe.trim()) b.className = classe;
       fondre(o.etat, o.cible.texte, delai, anime, lu);
-      b.title = o.t.nom + NB + ': ' + texteSeul(o.cible.texte);
+      b.title = T.titre(o.t.nom, texteSeul(o.cible.texte));
     }
     // FLIP : « avant » est la position affichée de chaque barre (transformation en cours comprise), lue avant qu'on la
     // place à son nouveau jour ; elle repart de là. Seules les barres dont le jour change sont touchées.
@@ -342,13 +385,7 @@
 
     // Les étiquettes : la source de la météo, et la ligne d'état de chaque étape (comptée une fois, au montage)
     const statuts = ETAPES.map((E, i) => {
-      const c = etatBarres(i);
-      return [
-        `${c.bloquees} tâches menacées, ${c.surveiller} à suivre`,
-        `${c.bloquees} tâches bloquées mercredi, ${c.surveiller} à suivre`,
-        `${repli.moves.length} tâches déplacées, ${repli.moves.filter((m) => m.echange).length} travaux avancés. En attente de votre accord.`,
-        `Envoyé aux 5 chefs de chantier. Tous l’ont lu.`,
-      ][i].replace(/(\d) h/g, '$1' + NB + 'h');
+      return T.statuts(i, { ...etatBarres(i), deplacees: repli.moves.length, avancees: repli.moves.filter((m) => m.echange).length });
     });
     const montrerEmis = etiquettes(etat.emis, ETAPES.map((E) => E.emis));
     const montrerEtat = etiquettes(etat.vu, statuts);

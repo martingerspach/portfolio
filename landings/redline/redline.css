@@ -632,3 +632,42 @@ ol, ul { padding: 0; list-style: none; }
 .nojs .app:has(input[value="poster"]:checked) [data-sheet="poster"], .nojs .app:has(input[value="post"]:checked) [data-sheet="post"], .nojs .app:has(input[value="slide"]:checked) [data-sheet="slide"] { opacity: 1; visibility: visible; }
 /* narrow screens: the left cote keeps its line, its label would not fit the clear space (the top one says it) */
 @media (max-width: 420px) { .mk-cote--l b { display: none; } }
+
+/* ---------- the two languages (index.html, fr.html, ../../lang.js): two words set like the links of the header, picked
+   with the same selection frame. The language being read is in full ink, the other one softer (9.4:1 on the night, 7.3:1
+   on paper). On a phone the button leaves the header and the choice stays. In the portfolio, the bar above carries it. */
+.lang { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 520; font-variation-settings: "wdth" 104; white-space: nowrap; }
+.lang > * { padding: 7px 5px; }
+.lang__to { color: color-mix(in srgb, currentColor 74%, transparent); text-decoration: none; }
+.lang__to.sel, .lang__to.sel:is(:hover, :focus-visible) { --o: 0px; }
+.lang__to:is(:hover, :focus-visible) { color: inherit; }
+.lang__to > i { width: 5px; height: 5px; }
+.lang__to > i:nth-of-type(1), .lang__to > i:nth-of-type(3) { left: -2.5px; } .lang__to > i:nth-of-type(2), .lang__to > i:nth-of-type(4) { right: -2.5px; }
+.lang__to > i:nth-of-type(1), .lang__to > i:nth-of-type(2) { top: -2.5px; } .lang__to > i:nth-of-type(3), .lang__to > i:nth-of-type(4) { bottom: -2.5px; }
+.is-framed .lang { display: none; }
+@media (max-width: 699px) {
+  html:not(.is-framed) .top { gap: 12px; }
+  html:not(.is-framed) .top-nav { margin-right: 0; }
+  .lang { gap: 2px; font-size: 15px; margin-right: calc(var(--pr) - 5px); }
+  .lang__to::after { content: ""; position: absolute; inset: -5px -2px; }
+}
+/* the narrow phones: only the other language is offered, then the words of the header set a little narrower */
+@media (max-width: 411px) { .lang__on { display: none; } }
+@media (max-width: 359px) { html:not(.is-framed) :is(.top-nav a, .lang) { font-variation-settings: "wdth" 84; } }
+/* arrived from the other language: the header, the title and the buttons are there at once, the box is already lit */
+.js.is-twin .top, .js.is-twin.fonts-in .top { opacity: 1; }
+.is-twin .hero.is-copy .display .ln > span, .js.is-twin .hero :is(.lede, .actions) { transition: none !important; }
+.js.is-twin .hero-dim, .js.is-twin .board-off { opacity: 0; }
+
+/* ---------- the French page (fr.html): the same layout, set for longer words ---------- */
+:lang(fr) .ctl span { min-width: 4em; }
+/* on a phone the pause goes under the button: its icon lines up with the button's edge */
+@media (max-width: 430px) { :lang(fr) .hero .ctl { margin-left: -12px; } }
+/* the first digit has less side bearing than a currency sign */
+:lang(fr) .price-n { margin-left: -.012em; }
+/* the closing line is a third longer: it keeps to one line, clear of the form */
+@media (min-width: 1000px) { :lang(fr) .title--end { font-size: clamp(40px, 5.6vw, 92px); } }
+/* the narrowest three-column demo: the file list is two columns of the grid wide, « Affiche » holds in it */
+@media (min-width: 1000px) and (max-width: 1240px) { :lang(fr) .files { padding: 18px 6px; } :lang(fr) .file { gap: 8px; padding: 10px 5px; } }
+/* « PDF pour l’impression » keeps one line: the preview gives it the few pixels it lacks */
+@media (min-width: 421px) { :lang(fr) .export-body { grid-template-columns: minmax(0, 1.15fr) minmax(212px, 1fr); } }

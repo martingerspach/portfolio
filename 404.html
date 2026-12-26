@@ -27,8 +27,20 @@
 <body>
 <main>
   <h1>Page not found</h1>
-  <p>This address leads nowhere. The portfolio may have changed since the link was shared.</p>
+  <p>There’s nothing at this address. The portfolio may have changed since the link was shared.</p>
   <a href="./">Back to the portfolio</a>
 </main>
+<script>
+  /* in French for who chose it (i18n.js, mg-lang) */
+  try {
+    if (localStorage.getItem('mg-lang') === 'fr') {
+      document.documentElement.lang = 'fr';
+      document.title = 'Page introuvable \u00b7 Martin Gerspach';
+      document.querySelector('h1').textContent = 'Page introuvable';
+      document.querySelector('main p').textContent = 'Cette adresse ne mène nulle part. Le portfolio a pu changer depuis que le lien a été partagé.';
+      document.querySelector('main a').textContent = 'Retour au portfolio';
+    }
+  } catch (e) {}
+</script>
 </body>
 </html>

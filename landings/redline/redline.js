@@ -13,6 +13,86 @@ const H = document.documentElement;
 H.classList.add('js');
 { const sp = new URLSearchParams(location.search); for (const k of ["look", "foot", "hov"]) if (sp.get(k)) H.dataset[k] = sp.get(k); }   /* grid bench */
 
+/* ---------- every text this script writes, in the page's language; NB is a no-break space ---------- */
+const NB = '\u00a0';
+const TX = {
+  en: {
+    who: { tone: 'Tone', color: 'Color', layout: 'Layout', type: 'Type', image: 'Image' },
+    /* the billboard: the banned word, its replacement (typed at the pace of the gaps, one per letter), what follows it */
+    board: { bad: 'Unleash', good: 'Start', rest: 'the weekend', gaps: [0, .12, .085, .15, .095], name: 'Duskrail billboard, 400 × 110 cm', ready: 'Ready to print' },
+    hero: {
+      tone: ['Your tone guide bans “Unleash.”', 'Changed it to “Start.”'],
+      color: ['Your guide wants Lamp orange flat, no gradients.', 'Set it to Lamp, F09A3A.'],
+      layout: [`The logo needs 7${NB}cm of clear space. It has 3${NB}cm.`, `Now 15${NB}cm from both edges.`],
+    },
+    /* the agents' small panels */
+    panel: { fill: 'Fill', gradient: 'Linear', solid: 'Solid', case: 'Type', font: 'Font', docColors: 'Document colors', selColors: 'Selection colors', night: 'Night', lamp: 'Lamp' },
+    poster: {
+      caps: ['WAKE UP', 'IN BERLIN.'], set: ['Wake up', 'in Berlin.'],
+      type: ['The headline is in capitals.', 'Set in sentence case, as your guide asks.'],
+      layout: [`The logo is 138${NB}mm. Posters need 300${NB}mm.`, `Now it is 331${NB}mm wide.`],
+      image: [`This photo is 44${NB}px wide, far too small to print.`, 'Flagged. Ask the photographer for the original.'],
+    },
+    post: {
+      book: 'Book tonight', bang: '!!', stop: '.',
+      layout: ['The logo is stretched to 118%.', 'Back to its true proportions.'],
+      color: ['Contrast is 1.4:1. Your minimum is 4.5:1.', 'Set in Night. Contrast is now 13.7:1.'],
+      tone: ['Your guide bans “!”.', 'Changed to a period.'],
+    },
+    slide: {
+      type: ['The title fell back to Arial.', 'Set in Fraunces, your display face.'],
+      color: ['The chart uses the app’s default colors.', 'Night and Lamp, from your palette.'],
+      layout: [`The caption runs past the right margin by 36${NB}px.`, 'Moved back inside the grid.'],
+    },
+    /* the inspector: names, then values */
+    ins: {
+      none: 'Nothing selected yet',
+      text: 'Text', headline: 'Headline', cta: 'Call to action', case: 'Case', upper: 'Upper', sentence: 'Sentence', logo: 'Logo', width: 'Width', min: 'Minimum',
+      image: 'Image', printed: 'Printed', res: 'Resolution', ppi: '1 ppi', scaleX: 'Scale X', pct: n => `${n}%`, fill: 'Fill', contrast: 'Contrast', low: '1.4:1', high: '13.7:1',
+      ends: 'Ends with', period: 'Period', font: 'Font', size: 'Size', series: 'Series', caption: ['Text', 'Caption'], past: 'Past margin',
+    },
+    ctl: { pause: 'Pause', play: 'Play', replay: 'Replay', hero: 'the agents on the billboard', demo: 'the agents on the file', aria: (what, where) => `${what} ${where}` },
+    colon: ': ',
+    form: { ok: 'Thanks. This is a fictional product, so nothing was sent.', bad: 'Please enter a work email.' },
+  },
+  fr: {
+    who: { tone: 'Rédaction', color: 'Couleur', layout: 'Mise en page', type: 'Typo', image: 'Image' },
+    board: { bad: 'Boostez', good: 'Passez', rest: 'votre', gaps: [0, .12, .085, .1, .15, .095], name: `Affiche Duskrail, 400 × 110${NB}cm`, ready: 'Prêt à imprimer' },
+    hero: {
+      tone: [`Votre charte interdit «${NB}Boostez${NB}».`, `Remplacé par «${NB}Passez${NB}».`],
+      color: ['Votre charte veut l’orange Lampe en aplat.', 'Dégradé remplacé par l’aplat Lampe, F09A3A.'],
+      layout: [`Zone de protection du logo${NB}: 7${NB}cm. Ici, 3${NB}cm.`, `Logo replacé à 15${NB}cm des deux bords.`],
+    },
+    panel: { fill: 'Remplissage', gradient: 'Dégradé', solid: 'Aplat', case: 'Casse', font: 'Police', docColors: 'Couleurs du document', selColors: 'Couleurs de la sélection', night: 'Nuit', lamp: 'Lampe' },
+    poster: {
+      caps: ['RÉVEIL', 'À BERLIN.'], set: ['Réveil', 'à Berlin.'],
+      type: ['L’accroche est en capitales.', 'Passée en bas de casse, selon votre charte.'],
+      layout: [`Le logo fait 138${NB}mm. Sur une affiche, il en faut${NB}300.`, `Agrandi à 331${NB}mm.`],
+      image: [`Cette photo fait 44${NB}px de large, bien trop peu pour l’impression.`, 'Signalée. Demandez l’original au photographe.'],
+    },
+    post: {
+      book: 'Réservez ce soir', bang: `${NB}!!`, stop: '.',
+      layout: [`Le logo est étiré à 118${NB}%.`, 'Proportions d’origine rétablies.'],
+      color: ['Contraste de 1,4:1. Votre minimum est de 4,5:1.', 'Texte passé en Nuit, contraste de 13,7:1.'],
+      tone: ['Points d’exclamation interdits.', 'Remplacés par un point.'],
+    },
+    slide: {
+      type: ['Le titre s’affiche en Arial, la police de substitution.', 'Remis en Fraunces, votre police de titrage.'],
+      color: ['Le graphique a gardé ses couleurs par défaut.', 'Passé en Nuit et Lampe, deux couleurs de votre charte.'],
+      layout: [`Ce texte dépasse la marge de droite de 36${NB}px.`, 'Replacé dans la grille.'],
+    },
+    ins: {
+      none: 'Aucune sélection',
+      text: 'Texte', headline: 'Accroche', cta: 'Appel à l’action', case: 'Casse', upper: 'Capitales', sentence: 'Capitale initiale', logo: 'Logo', width: 'Largeur', min: 'Minimum',
+      image: 'Image', printed: 'Imprimée', res: 'Résolution', ppi: `1${NB}ppp`, scaleX: 'Échelle X', pct: n => `${n}${NB}%`, fill: 'Remplissage', contrast: 'Contraste', low: '1,4:1', high: '13,7:1',
+      ends: 'Ponctuation', period: 'Point', font: 'Police', size: 'Corps', series: 'Série', caption: ['Élément', 'Texte'], past: 'Dépassement',
+    },
+    ctl: { pause: 'Pause', play: 'Lecture', replay: 'Rejouer', hero: 'les agents sur l’affiche', demo: 'les agents sur le fichier', aria: (what, where) => `${what}${NB}: ${where}` },
+    colon: `${NB}: `,
+    form: { ok: `Merci. Ce produit est fictif${NB}: rien n’a été envoyé.`, bad: 'Saisissez votre e-mail professionnel.' },
+  },
+}[H.lang === 'fr' ? 'fr' : 'en'];
+
 /* ---------- maths ---------- */
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -39,6 +119,8 @@ const mix = (a, b, t) => { const A = oklab(hex(a)), B = oklab(hex(b)); const c =
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 const q = (root, k) => root.querySelector(`[data-el="${k}"]`);
 const textLen = (group, str) => { const t = el('text', { x: 0, y: -1000 }, group); t.textContent = str; const L = t.getComputedTextLength(); t.remove(); return L; };
+/* the space between the billboard's first two words, kerning included */
+const spaceLen = g => { const { bad, rest } = TX.board, w = rest.split(' ')[0]; return textLen(g, `${bad} ${w}`) - textLen(g, bad) - textLen(g, w); };
 /* write only what changed: the scenes touch dozens of attributes per frame */
 const sa = (n, k, v) => { const c = n._c || (n._c = {}); if (c[k] !== v) { c[k] = v; n.setAttribute(k, v); } };
 const ss = (n, k, v) => { const c = n._s || (n._s = {}); if (c[k] !== v) { c[k] = v; n.style[k] = v; } };
@@ -235,7 +317,7 @@ const chatOf = (s, t) => {
   return { o: closing ? 1 - in2((t - shut) / .22) : out3(clamp((t - s.ev.say0) / .3)), fix: clamp((t - (s.ev.say1 ?? 1e9)) / .16), shut: closing };
 };
 /* reading: a phrase stays whole at least 1.2 s, and 0.22 s per word */
-const RD = str => Math.max(1.2, .22 * str.trim().split(/\s+/).length);
+const RD = str => Math.max(1.2, .22 * str.trim().split(/\s+/).filter(w => !/^[«»:%!?;]+$/.test(w)).length);   /* French marks that stand alone are not words */
 /* each step gets the time its phrases need, then the next agent speaks once the last bubble has closed */
 function pace(steps) {
   let prev = null;
@@ -422,29 +504,30 @@ function heroSteps(board, S) {
   const bad = q(board, 'w-bad'), good = q(board, 'w-good'), rest = q(board, 'w-rest'), l2 = q(board, 'w-2'), logo = q(board, 'logo');
   const sunBad = q(board, 'sun-bad'), sunGood = q(board, 'sun-good');
   const g = bad.parentNode, x0 = 44, base = 132;
-  const wBad = textLen(g, 'Unleash'), sp = textLen(g, 'Unleash the') - wBad - textLen(g, 'the'), wRest = textLen(g, 'the weekend');
-  const W = [0, ...'Start'.split('').map((_, i) => textLen(g, 'Start'.slice(0, i + 1)))];
+  const B = TX.board, wBad = textLen(g, B.bad), sp = spaceLen(g), wRest = textLen(g, B.rest);
+  const W = [0, ...B.good.split('').map((_, i) => textLen(g, B.good.slice(0, i + 1)))], N = B.good.length;
   good.removeAttribute('opacity');
-  const bb = bad.getBBox(), b2 = l2.getBBox();
+  const bb = bad.getBBox(), b2 = l2.getBBox(), dep = board.querySelector('.dr-text text').getBBox();
   const layer = n => { const w1 = (n < 0 ? wBad : W[n]) + sp + wRest; return [x0, bb.y, Math.max(w1, b2.x + b2.width - x0), b2.y + b2.height - bb.y]; };
   const narrow = S.lw < 700;
   const steps = [];
-  if (!board._lines) board._lines = [0, 1, 2, 3, 4, 5].map(n => {
+  if (!board._lines) board._lines = W.map((_, n) => {
     const ln = el('g', { 'aria-hidden': 'true' }, g); ln.style.opacity = 0;
-    const word = el('text', { x: x0, y: base }, ln); word.textContent = n ? 'Start'.slice(0, n) : 'Unleash';
-    const r2 = el('text', { x: (x0 + (n ? W[n] : wBad) + sp).toFixed(2), y: base }, ln); r2.textContent = 'the weekend';
+    const word = el('text', { x: x0, y: base }, ln); word.textContent = n ? B.good.slice(0, n) : B.bad;
+    const r2 = el('text', { x: (x0 + (n ? W[n] : wBad) + sp).toFixed(2), y: base }, ln); r2.textContent = B.rest;
     return ln; });
   const lines = board._lines;
 
-  /* Tone: selects the headline, double-clicks the banned word, moves the hand away and retypes it */
+  /* Tone: selects the headline, double-clicks the banned word, moves the hand away (its bubble clears the departure
+     time under the headline) and retypes it */
   {
     const tr = new Track([-70, 380], 0);
     tr.go([bb.x + bb.width * .62, bb.y + bb.height * .64], bb.height).click('sel', .1).wait(.12).dbl('edit').shape('ibeam', tr.ev.edit).wait(.1);
-    tr.shape('arrow', tr.t + .12).go([196, 232], 40, { T: .3 }).mark('say0').wait(.6)
-      .keys('k', [0, .12, .085, .15, .095]).wait(.3).mark('say1').wait(.85).mark('esc').wait(.2).mark('desel').mark('shut').wait(.05).leave([-60, 400]);
+    tr.shape('arrow', tr.t + .12).go([Math.max(196, dep.x + dep.width - 4), 232], 40, { T: .3 }).mark('say0').wait(.6)
+      .keys('k', B.gaps).wait(.3).mark('say1').wait(.85).mark('esc').wait(.2).mark('desel').mark('shut').wait(.05).leave([-60, 400]);
     const e = tr.ev, K = e.k;
     const typed = t => K.filter(x => t >= x).length;
-    steps.push({ agent: 'Tone', tr, ev: e, say: ['Your tone guide bans ‘Unleash’.', 'Changed it to ‘Start’.'], pin: [layer(5)[0] + layer(5)[2] + 18, 150],
+    steps.push({ agent: TX.who.tone, tr, ev: e, say: TX.hero.tone, pin: [layer(N)[0] + layer(N)[2] + 18, 150],
       /* each typing state is its own line, drawn once and never moved */
       edit(t) { const n = typed(t); if (this._n === n) return; this._n = n;
         bad.style.opacity = 0; good.style.opacity = 0; rest.style.opacity = 0;
@@ -471,7 +554,7 @@ function heroSteps(board, S) {
     const it = L.items.lamp, lamp = [ax + (it[0] + it[2] / 2) / S.k, ay + (it[1] + it[3] / 2) / S.ky];
     tr.wait(.14).go(lamp, 26, { T: .42 }).mark('say0').wait(.95).click('pick', 0).wait(.22).mark('say1').wait(.62).mark('pclose').wait(.16).mark('shut').wait(.14).mark('desel').wait(.05).leave([1250, 430]);
     const e = tr.ev;
-    steps.push({ agent: 'Colour', tr, ev: e, side: narrow && S.lw >= 360 ? 'r' : 'l', say: ['Your guide keeps Lamp flat.', 'Set it to Lamp, F09A3A.'], pin: [1062, 150], avoid: [[ax, ay, pw, ph]],
+    steps.push({ agent: TX.who.color, tr, ev: e, side: narrow && S.lw >= 360 ? 'r' : 'l', say: TX.hero.color, pin: [1062, 150], avoid: [[ax, ay, pw, ph], [b2.x, b2.y, b2.width, b2.height]],
       edit(t) { const a = clamp((t - e.pick) / .1); if (this._a === a) return; this._a = a; sunBad.style.opacity = a >= 1 ? 0 : 1; sunGood.style.opacity = a; },
       ui(t, p) {
         const open = clamp((t - e.sel - .06) / .16) * (1 - clamp((t - e.pclose) / .14));
@@ -480,7 +563,7 @@ function heroSteps(board, S) {
           const [px, py] = S.toPx([ax, ay]), rel = [(p[0] - ax) * S.k, (p[1] - ay) * S.ky];
           const hov = Object.keys(L.items).find(id => inBox(rel, L.items[id])) || null, done = t >= e.pick;
           pick = { spec: HERO_FILL(), a: out3(open), x: px, y: py, hover: hov, sel: done ? ['lamp'] : [],
-            vals: { fill: done ? { sw: '#F09A3A', a: 'F09A3A' } : { sw: 'linear-gradient(#FFE45C,#FFA126,#FF4F1A)', a: 'Linear' } } };
+            vals: { fill: done ? { sw: '#F09A3A', a: 'F09A3A' } : { sw: 'linear-gradient(#FFE45C,#FFA126,#FF4F1A)', a: TX.panel.gradient } } };
         }
         return {
           hover: t < e.sel && inBox(p, sun) ? sun : null,
@@ -513,7 +596,7 @@ function heroSteps(board, S) {
       const sx = Math.abs(x - dest[0]) < 4, sy = Math.abs(y - dest[1]) < 4;
       return { x: sx ? dest[0] : x, y: sy ? dest[1] : y, sx, sy };
     };
-    steps.push({ agent: 'Layout', tr, ev: e, side: 'l', say: ['One sun of clear space is 7 cm. Here it is 3 cm.', 'Now 15 cm from both edges.'], pin: [980, 96], avoid: [sun, [1030, -4, 70 / S.k + 10, 26 / S.k], [1197 - 62 / S.k, 25 + 8 / S.k, 62 / S.k, 22 / S.k], [1000, 10 + 4 / S.k, 70 / S.k + 10, 26 / S.k], [1197 - 62 / S.k, 60 + 8 / S.k, 62 / S.k, 22 / S.k]],
+    steps.push({ agent: TX.who.layout, tr, ev: e, side: 'l', say: TX.hero.layout, pin: [980, 96], avoid: [sun, [1030, -4, 70 / S.k + 10, 26 / S.k], [1197 - 62 / S.k, 25 + 8 / S.k, 62 / S.k, 22 / S.k], [1000, 10 + 4 / S.k, 70 / S.k + 10, 26 / S.k], [1197 - 62 / S.k, 60 + 8 / S.k, 62 / S.k, 22 / S.k]],
       edit(t) { const a = at(t), k = `${a.x.toFixed(2)},${a.y.toFixed(2)}`; if (this._k === k) return; this._k = k; logo.setAttribute('transform', `translate(${(a.x - L0[0]).toFixed(2)} ${(a.y - L0[1]).toFixed(2)})`); },
       ui(t, p) {
         const a = at(t), box = [a.x, a.y, L0[2], L0[3]];
@@ -541,12 +624,12 @@ function heroSteps(board, S) {
       ui(t) {
         const a = clamp((t - t0) / .12) * (1 - clamp((t - t0 - 1.75) / .35));
         if (a <= 0) return {};
-        return { sel: { box: frame, hp: pop(t - t0), handles: true, a }, name: narrow ? null : ['Duskrail billboard, 400 × 110 cm', 0, -9 / S.ky, a], size: { text: 'Ready to print', x: narrow ? 330 : 598.5, y: 330.4 + 18 / S.ky, a, cls: 'word' } };
+        return { sel: { box: frame, hp: pop(t - t0), handles: true, a }, name: narrow ? null : [TX.board.name, 0, -9 / S.ky, a], size: { text: TX.board.ready, x: narrow ? 330 : 598.5, y: 330.4 + 18 / S.ky, a, cls: 'word' } };
       } });
   }
   return steps;
 }
-const HERO_FILL = () => ({ key: 'fill', head: 'Fill', hv: 'fill', rows: [{ type: 'sw', items: [{ id: 'night', c: '#1C2045' }, { id: 'lamp', c: '#F09A3A' }, { id: 'dusk', c: '#8F90B6' }, { id: 'linen', c: '#F4EFE5' }] }] });
+const HERO_FILL = () => ({ key: 'fill', head: TX.panel.fill, hv: 'fill', rows: [{ type: 'sw', items: [{ id: 'night', c: '#1C2045' }, { id: 'lamp', c: '#F09A3A' }, { id: 'dusk', c: '#8F90B6' }, { id: 'linen', c: '#F4EFE5' }] }] });
 
 /* ---------- the demo files ---------- */
 const DOC = [{ id: 'night', c: '#1C2045' }, { id: 'lamp', c: '#F09A3A' }, { id: 'dusk', c: '#8F90B6' }, { id: 'linen', c: '#F4EFE5' }];
@@ -576,16 +659,16 @@ const DEMO = {
     const cb1 = c1.getBBox(), cb2 = c2.getBBox(), head = [cb1.x - 2, cb1.y, Math.max(cb1.width, cb2.width) + 4, cb2.y + cb2.height - cb1.y];
     const steps = [];
     {
-      const CASE = { key: 'case', head: 'Type', rows: [{ type: 'seg', items: [{ id: 'up', label: 'AG' }, { id: 'sent', label: 'Ag' }, { id: 'low', label: 'ag' }] }] };
+      const CASE = { key: 'case', head: TX.panel.case, rows: [{ type: 'seg', items: [{ id: 'up', label: 'AG' }, { id: 'sent', label: 'Ag' }, { id: 'low', label: 'ag' }] }] };
       const P = placePicker(S, head, CASE);
       const tr = new Track([470, 640], .35);
       /* it names the fault at the panel, picks, closes the panel, then reports beside the reset headline */
       const aside = [head[0] + head[2] + 14, head[1] + head[3] * .55];
       tr.go([head[0] + 150, head[1] + head[3] * .58], 44).click('sel', .09).wait(.12).go(P.c('sent'), 28, { T: .4 }).mark('say0').wait(.85).click('pick', 0).wait(.22).mark('hush0').wait(.3).mark('pclose').wait(.08).go(aside, 30, { T: .34 }).mark('say1').wait(.65).mark('desel').mark('shut').leave([470, 300]);
       const e = tr.ev;
-      steps.push({ agent: 'Type', tr, ev: e, say: ['The headline is in capitals.', 'Set in sentence case, as your guide asks.'], pin: [head[0] + head[2] + 12, head[1] + 10], avoid: [pkBox(S, P), [250, 495, 150, 95]],
-        inspect: t => [{ k: 'Text', v: 'Headline' }, { k: 'Case', v: t >= e.pick ? 'Sentence' : 'Upper', cls: t >= e.pick ? 'good' : 'bad' }],
-        edit(t) { const on = t >= e.pick; if (this._o === on) return; this._o = on; c1.textContent = on ? 'Wake up' : 'WAKE UP'; c2.textContent = on ? 'in Berlin.' : 'IN BERLIN.'; [c1, c2].forEach(n => n.setAttribute('letter-spacing', on ? 0 : 1)); },
+      steps.push({ agent: TX.who.type, tr, ev: e, say: TX.poster.type, pin: [head[0] + head[2] + 12, head[1] + 10], avoid: [pkBox(S, P), [250, 495, 150, 95]],
+        inspect: t => [{ k: TX.ins.text, v: TX.ins.headline }, { k: TX.ins.case, v: t >= e.pick ? TX.ins.sentence : TX.ins.upper, cls: t >= e.pick ? 'good' : 'bad' }],
+        edit(t) { const on = t >= e.pick; if (this._o === on) return; this._o = on; [c1.textContent, c2.textContent] = on ? TX.poster.set : TX.poster.caps; [c1, c2].forEach(n => n.setAttribute('letter-spacing', on ? 0 : 1)); },
         ui(t, p) { return { hover: t < e.sel && inBox(p, head) ? head : null, sel: selS(t, e.sel, e.desel, head), pick: pickState(S, P, CASE, t, p, e.sel + .06, e.pclose, { sel: [t >= e.pick ? 'sent' : 'up'] }) }; } });
     }
     {
@@ -599,8 +682,8 @@ const DEMO = {
       tr.drag([grab[0] - 46 * (s1 - 1) - 1.2, grab[1] - 10 * (s1 - 1) - .8], .82, 'rs').wait(.08).shape('arrow').go([aside[0] + 4, aside[1] - 1], 30, { T: .36 }).mark('say1').wait(.9).mark('desel').mark('shut').leave([480, 640]);
       const e = tr.ev;
       const sc = t => { if (t < e.rs0) return 1; const p = tr.pos(Math.min(t, e.rs1)), v = clamp(1 + (grab[0] - p[0]) / 46, 1, s1); return s1 - v < .03 ? s1 : v; };
-      steps.push({ agent: 'Layout', tr, ev: e, side: 'l', say: ['The logo is 138 mm. Posters need 300 mm.', 'Now it is 331 mm wide.'], pin: [250, 516], avoid: [[262, 532 - 46 / S.k, 118, 14 + 34 / S.k], [321 - 44 / S.k, 556 + 6 / S.k, 32 + 88 / S.k, 24 / S.k]],
-        inspect: t => { const mm = Math.round(138 * sc(t)); return [{ k: 'Logo', v: 'Duskrail' }, { k: 'Width', v: `${mm} mm`, cls: mm >= 300 ? 'good' : 'bad' }, { k: 'Minimum', v: '300 mm' }]; },
+      steps.push({ agent: TX.who.layout, tr, ev: e, side: 'l', say: TX.poster.layout, pin: [250, 516], avoid: [[262, 532 - 46 / S.k, 118, 14 + 34 / S.k], [321 - 44 / S.k, 556 + 6 / S.k, 32 + 88 / S.k, 24 / S.k]],
+        inspect: t => { const mm = Math.round(138 * sc(t)); return [{ k: TX.ins.logo, v: 'Duskrail' }, { k: TX.ins.width, v: `${mm} mm`, cls: mm >= 300 ? 'good' : 'bad' }, { k: TX.ins.min, v: '300 mm' }]; },
         edit(t) { const s = sc(t).toFixed(4); if (this._s === s) return; this._s = s; logo.style.transform = `scale(${s})`; },
         ui(t, p) {
           const s = sc(t), w = 46 * s, h = 10 * s, box = [376 - w, 556 - h, w, h], mm = Math.round(138 * s), y = box[1] - 16 / S.k;
@@ -615,8 +698,8 @@ const DEMO = {
       const tr = new Track([-50, 420], 6.05);
       tr.go([300, 250], 120).click('sel', .1).mark('say0').wait(1.5).mark('flag').mark('say1').wait(1.2).mark('desel').mark('shut').leave([-50, 470]);
       const e = tr.ev;
-      steps.push({ agent: 'Image', tr, ev: e, side: 'l', say: ['This photo is 44 px wide, far too small to print.', 'Flagged. Ask the photographer for the original.'], pin: [-14, 200],
-        inspect: () => [{ k: 'Image', v: '44 × 40 px' }, { k: 'Printed', v: '106 cm' }, { k: 'Resolution', v: '1 ppi', cls: 'bad' }],
+      steps.push({ agent: TX.who.image, tr, ev: e, side: 'l', say: TX.poster.image, pin: [-14, 200],
+        inspect: () => [{ k: TX.ins.image, v: '44 × 40 px' }, { k: TX.ins.printed, v: '106 cm' }, { k: TX.ins.res, v: TX.ins.ppi, cls: 'bad' }],
         ui(t, p) { return { hover: t < e.sel && inBox(p, ph) ? ph : null, sel: selS(t, e.sel, e.desel, ph), flag: t >= e.flag ? [ph[0] - 5, ph[1] - 5, ph[2] + 10, ph[3] + 10] : null, size: win(t, e.sel, e.desel) ? { text: '44 × 40', x: 200, y: ph[1] + ph[3] + 18 / S.k } : null }; },
         pinned: () => ({ flag: [ph[0] - 5, ph[1] - 5, ph[2] + 10, ph[3] + 10] }) });
     }
@@ -624,7 +707,7 @@ const DEMO = {
   },
   post(svg, S) {
     const book = q(svg, 'book'), bang = q(svg, 'bang'), info = q(svg, 'info'), logo = q(svg, 'logo');
-    const bx = 40 + textLen(book.parentNode, 'Book tonight'), wb = textLen(book.parentNode, '!!'), wd = textLen(book.parentNode, '.');
+    const C = TX.post, bx = 40 + textLen(book.parentNode, C.book), wb = textLen(book.parentNode, C.bang), wd = textLen(book.parentNode, C.stop);
     bang.setAttribute('x', bx.toFixed(1));
     logo.style.transformBox = 'view-box'; logo.style.transformOrigin = '500px 506px';
     const ib = info.getBBox(), bb = bang.getBBox(), steps = [];
@@ -636,34 +719,34 @@ const DEMO = {
       tr.drag([grab[0] + 148 * (s0 - 1) + .9, grab[1] + .6], .62, 'rs').wait(.06).shape('arrow').mark('say1').wait(.85).mark('desel').mark('shut').leave([620, 420]);
       const e = tr.ev;
       const sx = t => { if (t < e.rs0) return s0; const p = tr.pos(Math.min(t, e.rs1)), v = s0 - (p[0] - grab[0]) / 148; return Math.abs(v - 1) < .012 ? 1 : clamp(v, 1, s0); };
-      steps.push({ agent: 'Layout', tr, ev: e, side: 'l', say: ['The logo is stretched to 118%.', 'Back to its true proportions.'], pin: [330, 470],
-        inspect: t => [{ k: 'Logo', v: 'Duskrail' }, { k: 'Scale X', v: `${Math.round(sx(t) * 100)}%`, cls: sx(t) <= 1.001 ? 'good' : 'bad' }],
+      steps.push({ agent: TX.who.layout, tr, ev: e, side: 'l', say: C.layout, pin: [330, 470],
+        inspect: t => [{ k: TX.ins.logo, v: 'Duskrail' }, { k: TX.ins.scaleX, v: TX.ins.pct(Math.round(sx(t) * 100)), cls: sx(t) <= 1.001 ? 'good' : 'bad' }],
         edit(t) { const s = sx(t).toFixed(4); if (this._s === s) return; this._s = s; logo.style.transform = `scaleX(${s})`; },
         ui(t, p) { const w = 148 * sx(t), box = [500 - w, 490, w, 32];
           return { hover: t < e.sel && inBox(p, box) ? box : null, sel: selS(t, e.sel, e.desel, box), size: win(t, e.sel, e.desel) ? { text: `${Math.round(w)} × 32`, x: 500 - w / 2, y: 490 - 16 / S.k } : null }; } });
     }
     {
-      const FILL = { key: 'pfill', head: 'Fill', rows: [{ type: 'val', id: 'fill' }, { type: 'sw', cap: 'Document colours', items: DOC }] };
+      const FILL = { key: 'pfill', head: TX.panel.fill, rows: [{ type: 'val', id: 'fill' }, { type: 'sw', cap: TX.panel.docColors, items: DOC }] };
       const box = [ib.x - 1, ib.y, ib.width + 2, ib.height], P = placePicker(S, box, FILL, 'r');
       const tr = new Track([-60, 300], 2.75);
       tr.go([box[0] + box[2] * .5, box[1] + box[3] * .6], 20).click('sel', .1).wait(.14).go(P.c('night'), 26, { T: .42 }).mark('say0').wait(.9).click('pick', 0).wait(.2).mark('say1').wait(.6).mark('pclose').wait(.25).mark('desel').mark('shut').leave([-60, 260]);
       const e = tr.ev;
       const a = t => clamp((t - e.pick) / .1);
-      steps.push({ agent: 'Colour', tr, ev: e, say: ['This line reads at 1.4:1. Your floor is 4.5:1.', 'Set in Night. It reads at 13.7:1.'], pin: [box[0] + box[2] + 10, box[1] - 4], avoid: [pkBox(S, P)],
-        inspect: t => [{ k: 'Fill', v: t >= e.pick ? '1C2045' : 'EBC593' }, { k: 'Contrast', v: t >= e.pick ? '13.7:1' : '1.4:1', cls: t >= e.pick ? 'good' : 'bad' }],
+      steps.push({ agent: TX.who.color, tr, ev: e, say: C.color, pin: [box[0] + box[2] + 10, box[1] - 4], avoid: [pkBox(S, P)],
+        inspect: t => [{ k: TX.ins.fill, v: t >= e.pick ? '1C2045' : 'EBC593' }, { k: TX.ins.contrast, v: t >= e.pick ? TX.ins.high : TX.ins.low, cls: t >= e.pick ? 'good' : 'bad' }],
         edit(t) { const v = a(t); if (this._v === v) return; this._v = v; info.setAttribute('fill', mix('#EBC593', '#1C2045', v)); },
         ui(t, p) { const done = t >= e.pick;
           return { hover: t < e.sel && inBox(p, box, 3) ? box : null, sel: selS(t, e.sel, e.desel, box),
-            pick: pickState(S, P, FILL, t, p, e.sel + .06, e.pclose, { sel: done ? ['night'] : [], vals: { fill: done ? { sw: '#1C2045', a: 'Solid', b: '1C2045' } : { sw: '#EBC593', a: 'Solid', b: 'EBC593' } } }) }; } });
+            pick: pickState(S, P, FILL, t, p, e.sel + .06, e.pclose, { sel: done ? ['night'] : [], vals: { fill: done ? { sw: '#1C2045', a: TX.panel.solid, b: '1C2045' } : { sw: '#EBC593', a: TX.panel.solid, b: 'EBC593' } } }) }; } });
     }
     {
       const tr = new Track([620, 260], 5.25);
       const word = [bx - 1, bb.y + 2, wb + 2, bb.height - 4];
       tr.go([bx + wb * .55, bb.y + bb.height * .45], 14).dbl('edit').shape('ibeam').mark('say0').wait(.8).keys('k', [0]).wait(.25).mark('say1').wait(.8).mark('esc').mark('desel').mark('shut').shape('arrow').leave([620, 210]);
       const e = tr.ev;
-      steps.push({ agent: 'Tone', tr, ev: e, say: ['Your guide bans ‘!’.', 'It ends on a full stop now.'], pin: [bx + 22, bb.y - 6], chatW: 330, avoid: [[ib.x, ib.y, ib.width, ib.height]],
-        inspect: t => [{ k: 'Text', v: 'Call to action' }, { k: 'Ends with', v: t >= e.k[0] ? 'Full stop' : '!!', cls: t >= e.k[0] ? 'good' : 'bad' }],
-        edit(t) { const on = t >= e.k[0]; if (this._o === on) return; this._o = on; bang.textContent = on ? '.' : '!!'; },
+      steps.push({ agent: TX.who.tone, tr, ev: e, say: C.tone, pin: [bx + 22, bb.y - 6], chatW: 330, avoid: [[ib.x, ib.y, ib.width, ib.height]],
+        inspect: t => [{ k: TX.ins.text, v: TX.ins.cta }, { k: TX.ins.ends, v: t >= e.k[0] ? TX.ins.period : '!!', cls: t >= e.k[0] ? 'good' : 'bad' }],
+        edit(t) { const on = t >= e.k[0]; if (this._o === on) return; this._o = on; bang.textContent = on ? C.stop : C.bang; },
         ui(t, p) { const done = t >= e.k[0];
           return { hover: t < e.edit && inBox(p, word, 3) ? word : null, sel: selS(t, e.edit, e.esc, [40, bb.y, bx - 40 + (done ? wd : wb), bb.height], { handles: false }),
             hl: win(t, e.edit, e.k[0]) ? word : null, caret: win(t, e.k[0], e.esc) ? [bx + wd + 1.5, bb.y + 3, bb.y + bb.height - 1, caretBlink(t, e.k[0])] : null }; } });
@@ -677,35 +760,37 @@ const DEMO = {
     const cb = cap.getBBox(), shift = 752 + 36 - (cb.x + cb.width), t = tb.getBBox(), steps = [];
     tg.removeAttribute('opacity');
     {
-      const FONT = { key: 'font', head: 'Font', rows: [{ type: 'list', items: [{ id: 'arial', label: 'Arial Bold', font: 'Arial, sans-serif' }, { id: 'fr', label: 'Fraunces Soft', font: 'Fraunces, Georgia, serif' }] }] };
+      const FONT = { key: 'font', head: TX.panel.font, rows: [{ type: 'list', items: [{ id: 'arial', label: 'Arial Bold', font: 'Arial, sans-serif' }, { id: 'fr', label: 'Fraunces Soft', font: 'Fraunces, Georgia, serif' }] }] };
       const g = tg.getBBox(), box = [t.x - 2, t.y, t.width + 4, t.height], box2 = [g.x - 2, g.y, g.width + 4, g.height];
       const u = [Math.min(box[0], box2[0]), Math.min(box[1], box2[1])], all = [u[0], u[1], Math.max(box[0] + box[2], box2[0] + box2[2]) - u[0], Math.max(box[1] + box[3], box2[1] + box2[3]) - u[1]];
       const P = placePicker(S, all, FONT, 'r');
       const tr = new Track([860, 520], .35);
       /* it names the fault at the panel, picks, closes it, then reports beside the reset title */
-      tr.go([box[0] + box[2] * .62, box[1] + box[3] * .6], 30).click('sel', .1).wait(.12).go(P.c('fr'), 30, { T: .4 }).mark('say0').wait(.85).click('pick', 0).wait(.2).mark('hush0').wait(.3).mark('pclose').wait(.08).go([box2[0] + box2[2] + 14, box2[1] + box2[3] * .55], 30, { T: .34 }).mark('say1').wait(.6).mark('desel').mark('shut').leave([860, 560]);
+      /* a longer title leaves no room for the bubble at its right: the hand stands a little higher, the bubble opens clear above */
+      const tightT = S.k >= .8 && S.lw - S.ox - (box2[0] + box2[2] + 14) * S.k < 212;
+      tr.go([box[0] + box[2] * .62, box[1] + box[3] * .6], 30).click('sel', .1).wait(.12).go(P.c('fr'), 30, { T: .4 }).mark('say0').wait(.85).click('pick', 0).wait(.2).mark('hush0').wait(.3).mark('pclose').wait(.08).go([box2[0] + box2[2] + 14, box2[1] + box2[3] * (tightT ? .2 : .55)], 30, { T: .34 }).mark('say1').wait(.6).mark('desel').mark('shut').leave([860, 560]);
       const e = tr.ev;
-      steps.push({ agent: 'Type', tr, ev: e, say: ['The title fell back to Arial.', 'Set in Fraunces, your display face.'], pin: [all[0] + all[2] + 10, all[1]], avoid: [pkBox(S, P), all, [48, 120, 380, 266]], fx: box2[0] + box2[2] / 2,
-        inspect: t2 => [{ k: 'Font', v: t2 >= e.pick ? 'Fraunces Soft' : 'Arial Bold', cls: t2 >= e.pick ? 'good' : 'bad' }, { k: 'Size', v: t2 >= e.pick ? '38' : '31' }],
+      steps.push({ agent: TX.who.type, tr, ev: e, say: TX.slide.type, pin: [all[0] + all[2] + 10, all[1]], avoid: [pkBox(S, P), all, [48, 120, 380, 266]], fx: box2[0] + box2[2] / 2,
+        inspect: t2 => [{ k: TX.ins.font, v: t2 >= e.pick ? 'Fraunces Soft' : 'Arial Bold', cls: t2 >= e.pick ? 'good' : 'bad' }, { k: TX.ins.size, v: t2 >= e.pick ? '38' : '31' }],
         edit(t2) { const on = t2 >= e.pick; if (this._o === on) return; this._o = on; tb.style.opacity = on ? 0 : 1; tg.style.opacity = on ? 1 : 0; },
         ui(t2, p) { /* the frame follows the reset title, on the same quick ease as the panel */
           const f = out3(clamp((t2 - e.pick) / .2)), cur = box.map((v, i) => v + (box2[i] - v) * f);
           return { hover: t2 < e.sel && inBox(p, box) ? box : null, sel: selS(t2, e.sel, e.desel, cur), pick: pickState(S, P, FONT, t2, p, e.sel + .06, e.pclose, { sel: [t2 >= e.pick ? 'fr' : 'arial'] }) }; } });
     }
     {
-      const SEL = { key: 'selc', head: 'Selection colours', rows: [{ type: 'val', id: 's1' }, { type: 'val', id: 's2' }, { type: 'sw', cap: 'Document colours', items: DOC }] };
+      const SEL = { key: 'selc', head: TX.panel.selColors, rows: [{ type: 'val', id: 's1' }, { type: 'val', id: 's2' }, { type: 'sw', cap: TX.panel.docColors, items: DOC }] };
       const chart = [48, 120, 380, 266], P = placePicker(S, chart, SEL, 'r');
       const tr = new Track([-60, 480], 3.05);
       /* it names the fault at the chart's corner, works in the panel without a bubble, then reports beside the chart */
       tr.go([414, 150], 60).click('sel', .1).mark('say0').wait(.1).mark('hush0').wait(.04).go(P.c('night'), 26, { T: .42 }).wait(.3).click('p1', 0).wait(.12).go(P.c('s2'), 30, { T: .3 }).click('row2', .05).go(P.c('lamp'), 26, { T: .3 }).click('p2', .04).wait(.2).mark('pclose').wait(.1).go([452, 330], 30, { T: .34 }).mark('say1').wait(.65).mark('desel').mark('shut').leave([-60, 520]);
       const e = tr.ev;
-      steps.push({ agent: 'Colour', tr, ev: e, say: ['The chart uses the app’s default colours.', 'Night and Lamp, from your palette.'], pin: [-14, 300], fx: chart[0] + chart[2] / 2,
-        inspect: t2 => [{ k: 'Series 1', v: t2 >= e.p1 ? '1C2045' : '4285F4', cls: t2 >= e.p1 ? 'good' : 'bad' }, { k: 'Series 2', v: t2 >= e.p2 ? 'F09A3A' : '34A853', cls: t2 >= e.p2 ? 'good' : 'bad' }],
+      steps.push({ agent: TX.who.color, tr, ev: e, say: TX.slide.color, pin: [-14, 300], avoid: [[tg.getBBox().x, tg.getBBox().y, tg.getBBox().width, tg.getBBox().height]], fx: chart[0] + chart[2] / 2,
+        inspect: t2 => [{ k: `${TX.ins.series} 1`, v: t2 >= e.p1 ? '1C2045' : '4285F4', cls: t2 >= e.p1 ? 'good' : 'bad' }, { k: `${TX.ins.series} 2`, v: t2 >= e.p2 ? 'F09A3A' : '34A853', cls: t2 >= e.p2 ? 'good' : 'bad' }],
         edit(t2) { const k = (t2 >= e.p1) + 2 * (t2 >= e.p2); if (this._k === k) return; this._k = k; A.forEach(n => n.setAttribute('fill', t2 >= e.p1 ? '#1C2045' : '#4285F4')); B.forEach(n => n.setAttribute('fill', t2 >= e.p2 ? '#F09A3A' : '#34A853')); },
         ui(t2, p) { const r2 = t2 >= e.row2;
           return { hover: t2 < e.sel && inBox(p, chart) ? chart : null, sel: selS(t2, e.sel, e.desel, chart),
             pick: pickState(S, P, SEL, t2, p, e.hush0 + .06, e.pclose, { sel: [r2 ? 's2' : 's1', ...(t2 >= e.p1 && !r2 ? ['night'] : []), ...(t2 >= e.p2 ? ['lamp'] : [])],
-              vals: { s1: t2 >= e.p1 ? { sw: '#1C2045', a: 'Night', b: '1C2045' } : { sw: '#4285F4', a: '', b: '4285F4' }, s2: t2 >= e.p2 ? { sw: '#F09A3A', a: 'Lamp', b: 'F09A3A' } : { sw: '#34A853', a: '', b: '34A853' } } }) }; } });
+              vals: { s1: t2 >= e.p1 ? { sw: '#1C2045', a: TX.panel.night, b: '1C2045' } : { sw: '#4285F4', a: '', b: '4285F4' }, s2: t2 >= e.p2 ? { sw: '#F09A3A', a: TX.panel.lamp, b: 'F09A3A' } : { sw: '#34A853', a: '', b: '34A853' } } }) }; } });
     }
     {
       const tr = new Track([860, 120], 6.45);
@@ -715,8 +800,8 @@ const DEMO = {
       const grab = tr.p;
       tr.drag([grab[0] - (shift - vt) - 1.3, grab[1] + .9], .66, 'mv').wait(.1).mark('say1').wait(.85).mark('desel').mark('shut').leave([860, 80]);
       const e = tr.ev;
-      steps.push({ agent: 'Layout', tr, ev: e, side: 'l', say: ['The caption crosses the right margin by 36 px.', 'Moved back inside the grid.'], pin: [cb.x - 16, cb.y - 10], fx: cb.x + vt + cb.width / 2,
-        inspect: t2 => [{ k: 'Caption', v: 'Text' }, { k: 'Past margin', v: `${past(at(t2))} px`, cls: past(at(t2)) <= 0 ? 'good' : 'bad' }],
+      steps.push({ agent: TX.who.layout, tr, ev: e, side: 'l', say: TX.slide.layout, pin: [cb.x - 16, cb.y - 10], avoid: [[752 - 59 / S.k, cb.y - 18 - 28 / S.k, 59 / S.k, 24 / S.k]], fx: cb.x + vt + cb.width / 2,
+        inspect: t2 => [{ k: TX.ins.caption[0], v: TX.ins.caption[1] }, { k: TX.ins.past, v: `${past(at(t2))} px`, cls: past(at(t2)) <= 0 ? 'good' : 'bad' }],
         edit(t2) { const v = at(t2).toFixed(2); if (this._v === v) return; this._v = v; cap.style.transform = `translateX(${v}px)`; },
         ui(t2, p) { const v = at(t2), box = [cb.x + v, cb.y, cb.width, cb.height], on = win(t2, e.sel, e.desel), over = past(v), y = cb.y - 18;
           grid.style.opacity = on ? 1 : 0;
@@ -777,10 +862,10 @@ class Player {
     const c = this.ctl; if (!c) return;
     c.hidden = RM.matches;
     const st = this.done ? 'replay' : this.paused ? 'play' : 'pause';
-    const lab = { pause: 'Pause', play: 'Play', replay: 'Replay' }[st];
+    const lab = TX.ctl[st];
     c.querySelector('span').textContent = lab;
     c.querySelector('use').setAttribute('href', ICON[st]);
-    c.setAttribute('aria-label', `${lab} ${this.label}`);
+    c.setAttribute('aria-label', TX.ctl.aria(lab, this.label));
   }
 }
 
@@ -800,13 +885,18 @@ function typeable(n) {
 /* ---------- small scenes in pixels: the brand book read, the export written ---------- */
 class PxScene {
   constructor(layer, build) { this.layer = layer; this.build = build; this.agents = {}; this.layout(); }
-  layout() { this.steps = this.build(); this.steps.forEach(s => { if (!this.agents[s.agent]) this.agents[s.agent] = makeAgent(this.layer, s.agent); }); this.total = Math.max(...this.steps.map(s => s.tr.t)) + .3; }
+  layout() { this.steps = this.build(); this.steps.forEach(s => { if (!this.agents[s.agent]) this.agents[s.agent] = makeAgent(this.layer, s.agent); }); this.total = Math.max(...this.steps.map(s => s.tr.t)) + .3; this.lw = this.layer.offsetWidth; }
   render(t, pinned) {
     this.steps.forEach(s => s.draw(pinned ? 1e6 : t, pinned));
     for (const n in this.agents) {
       const A = this.agents[n], s = this.steps.find(z => z.agent === n), st = pinned ? { pos: [0, 0], press: 0, shape: 'arrow', vis: 0, born: 1 } : s.tr.at(t);
       if (A.step !== null) sizeChat(A, null, 0, 0, 1e4, 1e4, 200);
       drawAgent(A, st, st.pos[0], st.pos[1], { o: 0, fix: 0 });
+      /* the French names are longer: where the hand works too close to the edge of a phone, its name slides back under it */
+      if (H.lang === 'fr') {
+        s.tight ??= ['mq0', 'w0', 'w1'].some(k => s.tr.ev[k] != null && s.tr.pos(s.tr.ev[k])[0] + 13 + A.tw > this.lw - 4);
+        ss(A.lab, 'translate', s.tight ? `${f2(-clamp(st.pos[0] + 19 + A.tw - this.lw, 0, A.tw + 17))}px` : '');
+      }
     }
   }
 }
@@ -866,7 +956,7 @@ function boot() {
   heroScene.xAt = s => heroScene.xAtT(s, s.ev.say0 ?? 0);
   const placeCam = () => { stage.style.transform = cam.on ? `translate3d(${cam.x.toFixed(2)}px,0,0)` : ''; };
   const camMode = () => { cam.on = stage.clientWidth > view.clientWidth * 1.2 && !RM.matches; if (!cam.on) cam.x = 0; placeCam(); };
-  const heroPlayer = new Player(document.querySelector('[data-ctl="hero"]'), () => [board, ui, layer], 'the agents on the billboard');
+  const heroPlayer = new Player(document.querySelector('[data-ctl="hero"]'), () => [board, ui, layer], TX.ctl.hero);
   heroPlayer.onSettle = () => !cam.on || (Math.abs(cam.x - camTarget(heroPlayer.t)) < .5 && Math.abs(cam.v) < 5);
   heroPlayer.onTick = (t, dt) => {
     if (!cam.on) return;
@@ -887,8 +977,9 @@ function boot() {
   heroPlayer.load(heroScene);
   if (cam.on) { cam.x = camTarget(0); placeCam(); }
   seen(hero, v => heroPlayer.setVisible(v), .15);
-  /* entrance: the light box switches on, then the agents join the file */
-  let lit = false;
+  /* entrance: the light box switches on, then the agents join the file. From the other language (lang.js sets is-twin),
+     the box is already lit and the copy is there */
+  let lit = false; const TWIN = H.classList.contains('is-twin');
   /* the title in lines, each in its own mask; rebuilt when the width changes the breaks */
   const h1 = hero.querySelector('.display'), h1Text = h1.textContent;
   const splitLines = () => {
@@ -901,7 +992,7 @@ function boot() {
   };
   splitLines(); hero.classList.add('has-lines');
   let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw) { lw = innerWidth; splitLines(); } });
-  const startHero = () => { if (lit) return; lit = true; document.documentElement.classList.add('is-struck'); hero.classList.add('is-ready'); if (RM.matches) { hero.classList.add('is-copy'); return; } hero.classList.add('is-lit'); setTimeout(() => hero.classList.add('is-copy'), 380); setTimeout(() => heroPlayer.play(), 1000); };
+  const startHero = () => { if (lit) return; lit = true; document.documentElement.classList.add('is-struck'); hero.classList.add('is-ready'); if (TWIN && !RM.matches) { hero.classList.add('is-on', 'is-copy'); setTimeout(() => heroPlayer.play(), 400); return; } if (RM.matches) { hero.classList.add('is-copy'); return; } hero.classList.add('is-lit'); setTimeout(() => hero.classList.add('is-copy'), 380); setTimeout(() => heroPlayer.play(), 1000); };
   const img = hero.querySelector('img');
   /* the box strikes once the page's own set-up and first paint are behind it, so its first frames are not dropped */
   const strike = () => requestAnimationFrame(() => requestAnimationFrame(startHero));
@@ -920,7 +1011,7 @@ function boot() {
      asks its parent; told to hold, it waits for the cue (4 s at most); with no answer within 150 ms (alone, or in any
      other frame) it starts as before */
   const cue = new Promise(go => {
-    if (window.parent === window) return go();
+    if (window.parent === window || TWIN) return go();
     let held = false;
     const done = () => { removeEventListener('message', on); go(); };
     const on = e => { const k = e.source === parent && e.data && e.data.type;
@@ -937,7 +1028,7 @@ function boot() {
   const bookBand = document.querySelector('.rules'), book = document.querySelector('[data-book]');
   const rlayer = document.createElement('div'); rlayer.className = 'agents agents--px'; rlayer.setAttribute('aria-hidden', 'true'); bookBand.appendChild(rlayer);
   const reads = [...book.querySelectorAll('.read')], ruleEls = [...document.querySelectorAll('[data-rules] li .rt')], rules = ruleEls.map(typeable);
-  const who = ['Layout', 'Colour', 'Type', 'Tone'];
+  const who = ['layout', 'color', 'type', 'tone'].map(k => TX.who[k]);
   const bookScene = new PxScene(rlayer, () => {
     const L = bookBand.getBoundingClientRect();
     return reads.map((g, i) => {
@@ -1009,14 +1100,14 @@ function boot() {
       const T = pinned ? 1e6 : t;
       const cur = [...s.steps].reverse().find(z => T >= (z.ev.sel ?? z.ev.edit ?? 1e9)) || null;
       const rows = cur?.inspect ? cur.inspect(T) : null;
-      const html = rows ? rows.map(r => `<div class="irow"><b>${r.k}</b><span class="v ${r.cls || ''}${/\d/.test(r.v) ? '' : ' w'}">${r.v}</span></div>`).join('') : '<p class="inspect-empty">Nothing selected yet</p>';
+      const html = rows ? rows.map(r => `<div class="irow"><b>${r.k}</b><span class="v ${r.cls || ''}${/\d/.test(r.v) ? '' : ' w'}">${r.v}</span></div>`).join('') : '<p class="inspect-empty">' + TX.ins.none + '</p>';
       if (html !== ibody._h) { ibody._h = html; ibody.innerHTML = html; }
       [...list.children].forEach((li, i) => { const z = s.steps[i]; li.classList.toggle('is-wait', !(pinned || t >= z.ev.say0)); li.classList.toggle('is-fixed', pinned || t >= z.ev.say1); });
     };
     return s;
   };
-  const fill = k => { list.innerHTML = sceneOf(k).steps.map(s => `<li class="is-wait"><span class="who">${s.agent}</span><span class="sr">: </span><span class="fault">${s.say[0]}</span> <span class="fix">${s.say[1]}</span></li>`).join(''); };
-  const demoPlayer = new Player(document.querySelector('[data-ctl="demo"]'), () => [proof.querySelector('.sheet.is-on'), dlayer], 'the agents on the file');
+  const fill = k => { list.innerHTML = sceneOf(k).steps.map(s => `<li class="is-wait"><span class="who">${s.agent}</span><span class="sr">${TX.colon}</span><span class="fault">${s.say[0]}</span> <span class="fix">${s.say[1]}</span></li>`).join(''); };
+  const demoPlayer = new Player(document.querySelector('[data-ctl="demo"]'), () => [proof.querySelector('.sheet.is-on'), dlayer], TX.ctl.demo);
   const show = k => {
     curK = k;
     Object.keys(scenes).forEach(n => { if (n !== k) { scenes[n].steps.forEach(s => { s._n = s._o = s._a = s._k = s._s = s._v = undefined; s.edit?.(-1); }); scenes[n].steps.forEach(s => s.ov.draw({}, scenes[n].k || 1)); } });
@@ -1045,14 +1136,14 @@ function boot() {
   const lines = [...win2.querySelectorAll('.export-log li .tw')].map(typeable), thumb = win2.querySelector('.export-thumb');
   const state = win2.querySelector('[data-export-state]'), check = win2.querySelector('[data-export]');
   const T = { bad: thumb.querySelector('[data-te="w-bad"]'), good: thumb.querySelector('[data-te="w-good"]'), rest: thumb.querySelector('[data-te="w-rest"]'), sb: thumb.querySelector('[data-te="sun-bad"]'), sg: thumb.querySelector('[data-te="sun-good"]'), logo: thumb.querySelector('[data-te="logo"]') };
-  const tg = T.bad.parentNode, tw0 = textLen(tg, 'Unleash'), tw1 = textLen(tg, 'Start'), tsp = textLen(tg, 'Unleash the') - tw0 - textLen(tg, 'the');
+  const tg = T.bad.parentNode, tw0 = textLen(tg, TX.board.bad), tw1 = textLen(tg, TX.board.good), tsp = spaceLen(tg);
   T.good.removeAttribute('opacity');
   const fixThumb = [
     on => { T.bad.style.opacity = on ? 0 : 1; T.good.style.opacity = on ? 1 : 0; T.rest.setAttribute('x', (44 + (on ? tw1 : tw0) + tsp).toFixed(2)); },
     on => { T.sb.style.opacity = on ? 0 : 1; T.sg.style.opacity = on ? 1 : 0; },
     on => { T.logo.setAttribute('transform', on ? 'translate(-31 35)' : ''); },
   ];
-  const ewho = ['Tone', 'Colour', 'Layout'];
+  const ewho = ['tone', 'color', 'layout'].map(k => TX.who[k]);
   const expScene = new PxScene(elayer, () => {
     const W = win2.getBoundingClientRect();
     return lines.map((ln, i) => {
@@ -1100,7 +1191,7 @@ function boot() {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const v = form.mail.value.trim();
-    out.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Thanks. This is a fictional product, so nothing was sent.' : 'Please enter a work email.';
+    out.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? TX.form.ok : TX.form.bad;
   });
   RM.addEventListener?.('change', () => location.reload());
   /* frame-exact review: holds the two small scenes at a given time */

@@ -208,6 +208,43 @@ html.menu-ouvert { overflow: hidden; }
 /* Sous 360 px, l'appel quitte la barre (il est dans le menu et dans le héros) : logo, menu, rien ne se touche */
 @media (max-width: 359px) { .tete-appel { display: none; } }
 
+/* ---------- Langue : EN et FR ----------
+   Sur grand écran, une plaque du même verre que la navigation ; les deux langues y sont séparées par un trait à 19,5°, la
+   pente de la pluie et du logotype. La langue lue est à l'encre pleine, l'autre en encre douce. Sur écran étroit, le texte
+   seul (la bande .tete-fond passe derrière) ; au téléphone, seulement l'autre langue. Dans le portfolio (html.is-framed,
+   posé par lang.js), la barre du portfolio porte le sélecteur : celui-ci s'efface et l'en-tête est celui d'origine. */
+.lang { display: flex; align-items: stretch; flex: none; height: 48px; padding: 0 5px; border-radius: 12px; font-size: 15px; font-weight: 500; transition: background-color var(--av-duration-moyen) var(--av-ease-standard); }
+.av-nuit .lang, .av-nuit.tete .lang { background: rgb(6 21 40 / 0.74); }
+.av-jour .lang, .av-jour.tete .lang { background: rgb(247 249 252 / 0.8); }
+.lang > * { position: relative; display: grid; place-items: center; min-width: 42px; }
+.lang > * + *::before { content: ''; position: absolute; left: -0.5px; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: var(--av-line-strong); transform: rotate(var(--av-hatch-angle)); }
+.lang__on { color: var(--av-text); }
+.lang__to { color: var(--av-text-muted); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color var(--av-duration-moyen) var(--av-ease-standard); }
+.lang__to:focus-visible { outline-offset: -7px; border-radius: 12px; }
+.av-nuit .lang__to { color: var(--av-brume-200); }   /* 5:1 encore quand la plaque passe sur une fenêtre blanche */
+@media (hover: hover) { .lang .lang__to:hover { color: var(--av-text); } }
+@media (max-width: 899px) {
+  .lang { padding: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lang::before, .lang::after { display: none; }
+}
+@media (max-width: 479px) {
+  .lang__on { display: none; }
+  .lang > * + *::before { display: none; }
+  .lang .lang__to { min-width: 44px; color: var(--av-text); }
+}
+/* Sous 412 px, la langue se glisse entre le logo et l'appel, dont le libellé se resserre ; sous 390 px, l'appel laisse sa
+   flèche. Rien de cela dans le portfolio, où la langue n'est pas dans cet en-tête. */
+@media (max-width: 411px) {
+  .lang { margin-left: -6px; }
+  .lang .lang__to { min-width: 36px; }
+  html:not(.is-framed) .tete-appel .bouton-texte { padding: 0 14px; }
+}
+@media (max-width: 389px) {
+  html:not(.is-framed) .tete-appel .bouton-fleche { display: none; }
+  html:not(.is-framed) .tete-appel .bouton-texte { border-radius: 12px; }
+}
+html.is-framed .lang { display: none; }
+
 /* ---------- 1 · Héros « L'instrument » (v25, 2026-11-03) ----------
    Le pluviomètre au centre ; tout se lit à travers lui, de gauche à droite. Au-dessus, la promesse. À gauche, la ville
    du chantier (ce qui entre) ; à droite, le verdict posé sur la surface de l'eau (ce qui sort), qui monte et descend avec
@@ -654,6 +691,11 @@ html.menu-ouvert { overflow: hidden; }
 /* 320 px : la colonne des chantiers cède 12 px, les barres étroites leur marge intérieure (« À suivre » tient entier) */
 @media (max-width: 359px) { .app-defile { --pg-site: 92px; } }
 @container (max-width: 84px) { .barre { padding-inline: 6px; } }
+/* Anglais : « Moved up (indoors) » est plus long que « Avancée à l'abri » ; la précision s'efface quand elle serait coupée
+   (le gris de la barre dit déjà « à l'abri »), et les barres d'une demi-journée cèdent un peu de marge. */
+@container (max-width: 127px) { :lang(en) .barre--abri .etat-suf { display: none; } }
+@media (min-width: 800px) and (max-width: 819px), (min-width: 1100px) and (max-width: 1239px) { :lang(en) .barre { padding-inline: 4px; } }
+@media (max-width: 359px) { :lang(en) .onglet { padding: 0; } }
 
 /* ---------- 3 · Comment ça marche : le téléphone du chef de chantier ---------- */
 .tel-socle { grid-column: 9 / span 4; position: relative; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -701,8 +743,9 @@ html.menu-ouvert { overflow: hidden; }
 .tel-barre { position: absolute; left: 50%; bottom: 9px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgb(242 245 250 / 0.85); }
 
 @media (max-width: 400px) {
-  .tel { width: min(300px, 100%); height: 628px; }
+  .tel { width: min(300px, 100%); height: 692px; }   /* la réponse du chef tient sur deux lignes entre l'heure et la notification */
   .tel-horloge { font-size: 80px; }
+  .tel-retour { top: 184px; }
 }
 
 /* ---------- 7 · Fin de page, de nuit : le tarif et l'essai côte à côte, puis les questions ----------

@@ -13,12 +13,63 @@
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const nombre = (v, d = 0) => v.toFixed(d).replace('.', ',').replace('-', '−');
   const hh = (t) => `${((t + 6) % 24 + 24) % 24}${NB}h`;           // heure du modèle -> « 9 h »
-  const JOURS = ['mardi', 'mercredi', 'jeudi', 'vendredi'];
   const DATES = ['mardi 13', 'mercredi 14', 'jeudi 15', 'vendredi 16'];
   const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // ---------- Textes : français dans index.html, anglais (États-Unis) dans en.html ----------
+  // Les scènes restent en France, dans leurs unités (mm, km/h) ; en anglais, les heures passent sur douze heures.
+  const FR = document.documentElement.lang !== 'en';
+  const T = FR ? {
+    jours: ['mardi', 'mercredi', 'jeudi', 'vendredi'],
+    semaineProchaine: 'la semaine prochaine',
+    mm: (n) => `${n}${NB}mm`,
+    moinsDunMm: `moins de 1${NB}mm`,
+    pluieDu: (jour, ville) => ` de pluie ${jour} à ${ville}.`,
+    verdict: {
+      rien: (ville) => `Cette semaine, la météo ne bloque rien à ${ville}.`,
+      froid: (jour, quand) => `${maj(jour)}, il fera trop froid${NB}: la coule de la dalle attendra ${quand}.`,
+      coulage: (jour, quand) => `${maj(jour)}, la coule de la dalle attendra ${quand}.`,
+      nacelle: (jour) => `${maj(jour)}, le vent laissera la nacelle au sol.`,
+      toitVent: (jour, quand) => `${maj(jour)}, le vent repousse la pose de la toiture à ${quand}.`,
+      toitPluie: (jour, quand) => `${maj(jour)}, la pluie repousse la pose de la toiture à ${quand}.`,
+      levage: (jour) => `${maj(jour)}, le levage attendra que le vent tombe.`,
+    },
+    graphe: { heure: (h) => `${h}${NB}h`, pasMini: 44, creneau: 'Coulage prévu', limite: 'Limite du coulage', trop: 'Trop de pluie pour couler' },
+    telephone: { lu: `Lu${NB}: le bureau est prévenu.`, probleme: 'Le conducteur de travaux va vous appeler.' },
+    essai: {
+      bouton: 'Essayer un mois', envoi: 'Envoi en cours', fait: 'C’est noté',
+      incomplet: `Cette adresse est incomplète. Exemple${NB}: nom@entreprise.fr.`,
+      vide: 'Indiquez votre adresse e-mail pour recevoir le premier bulletin.',
+      merci: (ville) => `Votre premier bulletin pour ${ville} arriverait demain à 6${NB}h. Rien n’est envoyé${NB}: Auvent est une démonstration.`,
+    },
+    nullePart: (lien) => `«${NB}${lien}${NB}» n’existe pas${NB}: Auvent est une marque de démonstration.`,
+  } : {
+    jours: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    semaineProchaine: 'next week',
+    mm: (n) => `${n}${NB}mm (${(n / 25.4).toFixed(2)}${NB}in)`,
+    moinsDunMm: `less than 1${NB}mm`,
+    pluieDu: (jour, ville) => ` of rain in ${ville} on ${jour}.`,
+    verdict: {
+      rien: (ville) => `The weather won’t stop any work in ${ville} this week.`,
+      froid: (jour, quand) => `${jour} will be too cold to pour. The slab will have to wait until ${quand}.`,
+      coulage: (jour, quand) => `${jour}’s slab pour will have to wait until ${quand}.`,
+      nacelle: (jour) => `Wind will keep the boom lift on the ground ${jour}.`,
+      toitVent: (jour, quand) => `Wind will push ${jour}’s roofing to ${quand}.`,
+      toitPluie: (jour, quand) => `Rain will push ${jour}’s roofing to ${quand}.`,
+      levage: (jour) => `${jour}’s crane work will have to wait for the wind to die down.`,
+    },
+    graphe: { heure: (h) => (h === 12 ? 'noon' : `${h % 12}${NB}${h < 12 ? 'a.m.' : 'p.m.'}`), pasMini: 60, creneau: 'Planned pour', limite: 'Limit for pouring', trop: 'Too much rain to pour' },
+    telephone: { lu: 'Read. The office has been notified.', probleme: 'Your project manager will call you.' },
+    essai: {
+      bouton: 'Try it for a month', envoi: 'Sending', fait: 'All set',
+      incomplet: 'This email address is incomplete. It should look like name@company.com.',
+      vide: 'Enter your email address to get your first morning update.',
+      merci: (ville) => `Your first morning update for ${ville} would arrive tomorrow at 6${NB}a.m. Nothing is actually sent: Auvent is a demo.`,
+    },
+    nullePart: (lien) => `There is no “${lien}” page: Auvent is a demo brand.`,
+  };
   document.documentElement.classList.add('js');
   // le squelette de l'artefact pose <html> sans langue : sans elle, un lecteur d'écran lit la page avec une voix anglaise
-  document.documentElement.lang = 'fr';
+  if (FR) document.documentElement.lang = 'fr';
   if (q.has('rm') || FIGE) document.documentElement.classList.add('rm');
 
   // ---------- Logo ----------
@@ -39,19 +90,19 @@
   // Le verdict : la tâche que la météo bloque, le jour, et quand elle reprend. La cause est dite quand ce n'est pas la
   // pluie que mesure l'instrument (le vent, le froid du matin). Aucune mesure dans la phrase : elle est sur la cote.
   function verdictDe(b) {
-    if (!b.cle) return `Cette semaine, la météo ne bloque rien à ${b.nom}.`;
-    const J = maj(JOURS[b.jour]), suite = b.prochain(b.cle), quand = suite !== null ? JOURS[suite] : 'la semaine prochaine';
+    if (!b.cle) return T.verdict.rien(b.nom);
+    const J = T.jours[b.jour], suite = b.prochain(b.cle), quand = suite !== null ? T.jours[suite] : T.semaineProchaine;
     if (b.cle === 'coulage') {
       const froid = !b.types.coulage[b.jour].heures.some((t) => b.serie[t].pluie > 1);
-      return froid ? `${J}, il fera trop froid${NB}: la coule de la dalle attendra ${quand}.` : `${J}, la coule de la dalle attendra ${quand}.`;
+      return froid ? T.verdict.froid(J, quand) : T.verdict.coulage(J, quand);
     }
-    if (b.cle === 'nacelle') return `${J}, le vent laissera la nacelle au sol.`;
+    if (b.cle === 'nacelle') return T.verdict.nacelle(J);
     if (b.cle === 'couverture') {
       // cause dominante : le vent si toutes les heures bloquées dépassent 40 km/h, sinon la pluie
       const vent = b.types.couverture[b.jour].heures.every((h) => b.serie[h].rafales > 40);
-      return `${J}, ${vent ? 'le vent' : 'la pluie'} repousse la pose de la toiture à ${quand}.`;
+      return vent ? T.verdict.toitVent(J, quand) : T.verdict.toitPluie(J, quand);
     }
-    return `${J}, le levage attendra que le vent tombe.`;
+    return T.verdict.levage(J);
   }
   function titreEnLignes(el, texte) {
     el.textContent = '';
@@ -68,7 +119,7 @@
     if (anime && !reduit()) { verdict.classList.remove('rejoue'); void verdict.offsetWidth; verdict.classList.add('rejoue'); }
     choixEssai.value = id;
     niveauMm = b.mm < 1 ? 0 : Math.round(b.mm);       // la cote et le niveau disent la même valeur, au millimètre
-    $('#cote-quand').textContent = ` de pluie ${JOURS[b.jour]} à ${b.nom}.`;
+    $('#cote-quand').textContent = T.pluieDu(T.jours[b.jour], b.nom);
     if (anime && !reduit() && affiche === null) cotes(true, DUREE_VILLE, COURBE_VILLE); else cotes();
     if (anime && averse) averse(3500);
   }
@@ -83,7 +134,7 @@
   const IMG = { w: 1360, h: 2048, axe: 680, bordG: 265, bordD: 1095, bordY: 82, tubeG: 501, tubeD: 858, tubeH: 450, tubeB: 1515,
     inG: 503, inD: 857, zero: 1509.6, grad: 29.6, fond: 1503, menH: 62, menLu: 45.5 };
   const niveauY = (mm) => Math.max(IMG.tubeH + 70, IMG.zero - mm * IMG.grad);
-  const texteMm = (mm) => (mm < 1 ? `moins de 1${NB}mm` : `${mm}${NB}mm`);
+  const texteMm = (mm) => (mm < 1 ? T.moinsDunMm : T.mm(mm));
   // La montée d'ouverture dure le temps de l'averse ; un changement de ville est plus court. Le chiffre compte avec l'eau,
   // la surface frémit à l'arrivée. Rien de tout cela en mouvement réduit.
   const COURBE_EAU = [0.3, 0.1, 0.25, 1], COURBE_VILLE = [0.45, 0.05, 0.2, 1];
@@ -99,7 +150,7 @@
     const el = $('#cote-mm'), f = bezier(courbe), t0 = performance.now();
     const pas = (now) => {
       const p = Math.min(1, (now - t0) / duree);
-      el.textContent = p >= 1 ? texteMm(a) : `${Math.round(de + (a - de) * f(p))}${NB}mm`;
+      el.textContent = p >= 1 ? texteMm(a) : T.mm(Math.round(de + (a - de) * f(p)));
       if (p < 1) rafCompte = requestAnimationFrame(pas);
     };
     rafCompte = requestAnimationFrame(pas);
@@ -304,7 +355,7 @@
   // page. Ouvert : la page est inerte et ne défile plus, le focus va au premier lien et reste dans le menu (bouton,
   // liens, appel) ; Échap, le voile ou un lien le ferment. Mouvements réduits : il s'ouvre et se ferme d'un coup.
   const btnMenu = $('#tete-menu'), feuille = $('#tete-feuille'), voile = $('#tete-voile');
-  const horsMenu = ['#contenu', '#pied', '.evitement', '.tete-marque', '.tete-appel'].map((s) => $(s)).filter(Boolean);
+  const horsMenu = ['#contenu', '#pied', '.evitement', '.tete-marque', '.lang', '.tete-appel'].map((s) => $(s)).filter(Boolean);
   let menuOuvert = false, animMenu = null;
   const COURBE_STD = 'cubic-bezier(.2,0,0,1)';
   function ouvrirMenu() {
@@ -391,8 +442,8 @@
     const bloques = serieH.map((v, i) => ({ h: HEURES[i], p: v.pluie })).filter((b) => depasse(b.h, b.p));
     const pleins = bloques.map((b) => `<path class="b-depasse" data-h="${b.h}" d="${barre(b.h, b.p)}"/>`).join('');
     // une étiquette toutes les 2 h, toutes les 4 h si la place manque ; pas de graduations sous l'axe (elles faisaient règle)
-    const tous = pas * 2 >= 44 ? 2 : 4;
-    const axes = HEURES.filter((h) => (h - 6) % tous === 0).map((h) => `<text class="g-heure" x="${r1(x(h))}" y="${H - 8}" text-anchor="middle">${h}${NB}h</text>`).join('');
+    const tous = pas * 2 >= T.graphe.pasMini ? 2 : 4;
+    const axes = HEURES.filter((h) => (h - 6) % tous === 0).map((h) => `<text class="g-heure" x="${r1(x(h))}" y="${H - 8}" text-anchor="middle">${T.graphe.heure(h)}</text>`).join('');
     const yL = net(yP(COULAGE.limite)) + 0.5 / dpr, xa = xb(COULAGE.debut), xf = xb(COULAGE.fin);
     // accolade au-dessus des heures bloquées, son libellé centré dessus (gardé dans le cadre)
     let accolade = '';
@@ -400,7 +451,7 @@
       const a0 = xb(bloques[0].h) + 3, a1 = xb(bloques[bloques.length - 1].h + 1) - 3;
       const ya = net(Math.min(...bloques.map((b) => yP(b.p))) - 14) + 0.5 / dpr;
       accolade = `<g class="g-accolade"><path d="M${r1(a0)} ${r1(ya + 6)}V${r1(ya)}H${r1(a1)}V${r1(ya + 6)}M${r1((a0 + a1) / 2)} ${r1(ya)}v-5"/>`
-        + `<text class="g-accolade-txt" x="${r1((a0 + a1) / 2)}" y="${r1(ya - 12)}" text-anchor="middle">Trop de pluie pour couler</text></g>`;
+        + `<text class="g-accolade-txt" x="${r1((a0 + a1) / 2)}" y="${r1(ya - 12)}" text-anchor="middle">${T.graphe.trop}</text></g>`;
     }
     hote.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
       <defs>
@@ -408,11 +459,11 @@
         <linearGradient id="barre-bloquee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9C1FF"/><stop offset="1" stop-color="#4F80F2"/></linearGradient>
       </defs>
       <rect class="g-fenetre" x="${r1(xa)}" y="0" width="${r1(xf - xa)}" height="${r1(base)}" rx="10"/>
-      <text class="g-fenetre-txt" x="${r1(xa + 12)}" y="24">Coulage prévu</text>
+      <text class="g-fenetre-txt" x="${r1(xa + 12)}" y="24">${T.graphe.creneau}</text>
       <g class="g-pluie">${barres}</g>
       <g class="g-pluie-depasse">${pleins}</g>
       <g class="g-limite"><line class="g-seuil" x1="${g}" x2="${W - dr}" y1="${r1(yL)}" y2="${r1(yL)}"/></g>
-      <text class="g-seuil-txt" x="${W - dr}" y="${r1(yL - 9)}" text-anchor="end">Limite du coulage</text>
+      <text class="g-seuil-txt" x="${W - dr}" y="${r1(yL - 9)}" text-anchor="end">${T.graphe.limite}</text>
       ${accolade}
       <line class="g-base" x1="${g}" x2="${W - dr}" y1="${r1(base)}" y2="${r1(base)}"/>
       ${axes}
@@ -424,6 +475,9 @@
     const touche = serieH.some((v, i) => x(HEURES[i]) + bw / 2 > W - dr - lt - 6 && yP(v.pluie) < yL - 2);
     if (touche) ts.remove();
     $('#releve-legende').hidden = !touche;
+    // la première heure ne sort pas du cadre à gauche (« 6 a.m. » est plus large que « 6 h »)
+    const h0 = hote.querySelector('.g-heure'), l0 = h0.getComputedTextLength() / 2;
+    if (+h0.getAttribute('x') < l0) h0.setAttribute('x', r1(l0));
     const t = hote.querySelector('.g-accolade-txt');
     if (t) { const l = t.getComputedTextLength(), cx = +t.getAttribute('x'); t.setAttribute('x', r1(Math.min(W - dr - l / 2, Math.max(g + l / 2, cx)))); }
   }
@@ -586,8 +640,8 @@
     b.setAttribute('aria-pressed', on); autre.setAttribute('aria-pressed', 'false');
     retour.textContent = on ? texte : ''; retour.classList.toggle('visible', on);
   }
-  $('#notif-ok').addEventListener('click', () => repondre('#notif-ok', `Lu à 6${NB}h${NB}04${NB}: le bureau est prévenu.`));
-  $('#notif-pb').addEventListener('click', () => repondre('#notif-pb', `Le conducteur de travaux vous rappelle.`));
+  $('#notif-ok').addEventListener('click', () => repondre('#notif-ok', T.telephone.lu));
+  $('#notif-pb').addEventListener('click', () => repondre('#notif-pb', T.telephone.probleme));
 
   // ---------- Questions : l'ouverture est native (::details-content dans landing.css), plus de script ----------
 
@@ -602,7 +656,7 @@
   let minuterieEssai = 0;
   function reposEssai() {
     clearTimeout(minuterieEssai);
-    envoi.removeAttribute('aria-busy'); envoi.removeAttribute('aria-disabled'); envoi.classList.remove('fait'); flecheEnvoi.setAttribute('d', FLECHE); texteEnvoi.textContent = 'Essayer un mois';
+    envoi.removeAttribute('aria-busy'); envoi.removeAttribute('aria-disabled'); envoi.classList.remove('fait'); flecheEnvoi.setAttribute('d', FLECHE); texteEnvoi.textContent = T.essai.bouton;
     retourEssai.textContent = ''; retourEssai.classList.remove('erreur'); mail.removeAttribute('aria-invalid');
   }
   [mail, choixEssai].forEach((el) => el.addEventListener('input', () => {
@@ -615,16 +669,16 @@
     if (!MAIL.test(v)) {
       mail.setAttribute('aria-invalid', 'true');
       retourEssai.classList.add('erreur');
-      retourEssai.textContent = v ? `Cette adresse est incomplète. Exemple${NB}: nom@entreprise.fr.` : 'Indiquez votre adresse e-mail pour recevoir le premier bulletin.';
+      retourEssai.textContent = v ? T.essai.incomplet : T.essai.vide;
       mail.focus();
       return;
     }
     const nom = VILLES.find((x) => x.id === choixEssai.value).nom;
     retourEssai.textContent = ''; retourEssai.classList.remove('erreur');
-    envoi.setAttribute('aria-busy', 'true'); texteEnvoi.textContent = 'Envoi en cours';
+    envoi.setAttribute('aria-busy', 'true'); texteEnvoi.textContent = T.essai.envoi;
     minuterieEssai = setTimeout(() => {
-      envoi.removeAttribute('aria-busy'); envoi.setAttribute('aria-disabled', 'true'); envoi.classList.add('fait'); flecheEnvoi.setAttribute('d', COCHE); texteEnvoi.textContent = 'C’est noté';
-      retourEssai.textContent = `Votre premier bulletin pour ${nom} arriverait demain à 6${NB}h. Rien n’est envoyé${NB}: Auvent est une démonstration.`;
+      envoi.removeAttribute('aria-busy'); envoi.setAttribute('aria-disabled', 'true'); envoi.classList.add('fait'); flecheEnvoi.setAttribute('d', COCHE); texteEnvoi.textContent = T.essai.fait;
+      retourEssai.textContent = T.essai.merci(nom);
     }, reduit() ? 300 : 1100);
   });
 
@@ -632,7 +686,7 @@
   const notePied = $('#pied-note');
   $$('[data-nulle-part]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    notePied.textContent = `«${NB}${a.textContent.trim()}${NB}» n’existe pas${NB}: Auvent est une marque de démonstration.`;
+    notePied.textContent = T.nullePart(a.textContent.trim());
     notePied.classList.add('visible');
   }));
 

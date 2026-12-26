@@ -11,6 +11,63 @@
   var ease = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 
   /* ---------------------------------------------------------------------------------------------------------- */
+  /* every text this script writes, in the language of the page (index.html: en, fr.html: fr) */
+  var T = {
+    en: {
+      menu: 'Menu', close: 'Close',
+      draft: 'Draft', drafting: 'Drafting',
+      draftingOf: function (n) { return 'Drafting ' + n + ' of 6'; },
+      drafted: '6 of 6 drafted',
+      reviewer: 'Hana, German reviewer', approvedBy: 'Approved by Hana',
+      terms: function (n) { return n + ' terms'; },
+      queued: 'Queued',
+      fits: 'Fits', tooLong: function (px) { return px + ' px too long'; }, applied: 'Applied',
+      before: ['Glossa reads pull request #482.', 'Drafting 96 translations.', 'Merging into main.'],
+      after: [
+        'Pull request #482 adds 3 strings and changes 1.',
+        '21 of 24 languages approved. Korean, Thai and Hebrew are in review.',
+        'Merged 98 minutes after the pull request opened.'
+      ],
+      found: function (n) { return n + (n === 1 ? ' string found' : ' strings found'); },
+      approved: function (n) { return n + ' of 24 approved'; },
+      pause: 'Pause the walkthrough', play: 'Play the walkthrough',
+      months: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+      week: function (n) { return 'Week ' + n; },
+      words: function (n) { return n.toLocaleString('en-US') + ' words'; },
+      percent: function (n) { return n + '%'; },
+      emailWrong: 'Please enter a work email address, like name@company.com.',
+      emailDone: 'Thanks. Glossa is a fictional product, so nothing was sent.'
+    },
+    fr: {
+      menu: 'Menu', close: 'Fermer',
+      draft: 'Brouillon', drafting: 'En cours',
+      draftingOf: function (n) { return 'Brouillon\u00a0' + n + ' sur\u00a06'; },
+      drafted: '6\u00a0brouillons prêts',
+      reviewer: 'Hana relit l’allemand', approvedBy: 'Validé par Hana',
+      terms: function (n) { return n + '\u00a0termes'; },
+      queued: 'En attente',
+      fits: 'Ça tient', tooLong: function (px) { return px + '\u00a0px de trop'; }, applied: 'Appliqué',
+      before: ['Glossa lit la pull request\u00a0#482.', 'Glossa prépare 96\u00a0traductions.', 'Glossa fusionne les traductions dans main.'],
+      after: [
+        'La pull request\u00a0#482 ajoute 3\u00a0chaînes et en modifie une.',
+        '21\u00a0langues validées sur\u00a024. Le coréen, le thaï et l’hébreu sont en relecture.',
+        'Tout est fusionné 98\u00a0minutes après l’ouverture de la pull request.'
+      ],
+      /* in French, 0 and 1 are both singular */
+      found: function (n) { return n + (n < 2 ? '\u00a0chaîne trouvée' : '\u00a0chaînes trouvées'); },
+      approved: function (n) { return n + (n < 2 ? '\u00a0validée sur\u00a024' : '\u00a0validées sur\u00a024'); },
+      pause: 'Mettre la démonstration en pause', play: 'Reprendre la démonstration',
+      months: ['Juin', 'Juil.', 'Août', 'Sept.', 'Oct.'],
+      week: function (n) { return 'Semaine\u00a0' + n; },
+      /* the fonts have U+00A0, not the U+202F that fr-FR puts between thousands */
+      words: function (n) { return n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0') + '\u00a0mots'; },
+      percent: function (n) { return n + '\u00a0%'; },
+      emailWrong: 'Saisissez une adresse e-mail professionnelle, par exemple prenom@entreprise.fr.',
+      emailDone: 'Merci. Comme Glossa est un produit fictif, rien n’a été envoyé.'
+    }
+  }[root.lang === 'fr' ? 'fr' : 'en'];
+
+  /* ---------------------------------------------------------------------------------------------------------- */
   /* plates (WebGL halftone, image fallback) */
   var screens = [];
   function fallback(el) {
@@ -43,8 +100,10 @@
     try { parent.postMessage({ type: 'landing:hello' }, '*'); } catch (e) { done(); }
     setTimeout(function () { if (!held) done(); }, 150);
   });
+  /* arrived from the other language: the engravings are already printed, the change of language stays a cross-fade */
+  var twin = root.classList.contains('is-twin');
   mountPlate('hero', {
-    tone: 'img/hero-tone.webp', pitch: 4, bg: '#ce0f3d', ink: '#fffafb', reduced: reduced, gate: cue,
+    tone: 'img/hero-tone.webp', pitch: 4, bg: '#ce0f3d', ink: '#fffafb', reduced: reduced, developed: twin, gate: cue,
     focus: [0.8, 0.62], push: 'leave', pushAmount: 0.06,
     pitchFn: function (w) { return w < 600 ? 3 : 4; }
   });
@@ -54,7 +113,7 @@
   }
 
   mountPlate('footer', {
-    tone: 'img/footer-tone.webp', pitch: 4, bg: '#ce0f3d', ink: '#fffafb', reduced: reduced,
+    tone: 'img/footer-tone.webp', pitch: 4, bg: '#ce0f3d', ink: '#fffafb', reduced: reduced, developed: twin,
     focus: [0.3, 0.6], startRatio: 0.2,
     /* the footer is one screen tall, so the plate's height varies: keep the orator's raised fist 28 px under the
        plate's top edge (it sits 6.6 % down the 2048 x 1232 tone), cropping sky first and city last */
@@ -92,7 +151,7 @@
     var setMenu = function (open) {
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       var lab = menuBtn.querySelector('[data-menu-label]');
-      if (lab) lab.textContent = open ? 'Close' : 'Menu';
+      if (lab) lab.textContent = open ? T.close : T.menu;
       clearTimeout(closeTimer);
       if (open) {
         sheet.hidden = false;
@@ -165,7 +224,7 @@
     }
     function reset() {
       store.forEach(function (r) { r.li.className = 'is-wait'; show(r, r.len); });
-      state.textContent = 'Drafting';
+      state.textContent = T.drafting;
     }
     async function play() {
       if (reduced) return;
@@ -173,10 +232,10 @@
       for (var i = 0; i < store.length; i++) {
         var r = store[i];
         r.li.className = 'is-typing';
-        $('.drafts__tag', r.li).textContent = 'Drafting';
+        $('.drafts__tag', r.li).textContent = T.drafting;
         show(r, 0);
         r.el.appendChild(caret);
-        state.textContent = 'Drafting ' + (i + 1) + ' of 6';
+        state.textContent = T.draftingOf(i + 1);
         for (var k = 1; k <= r.len; k++) {
           show(r, k);
           await wait(18 + Math.random() * 22);
@@ -184,9 +243,9 @@
         await wait(120);
         caret.remove();
         r.li.className = '';
-        $('.drafts__tag', r.li).textContent = 'Draft';
+        $('.drafts__tag', r.li).textContent = T.draft;
       }
-      state.textContent = '6 of 6 drafted';
+      state.textContent = T.drafted;
     }
     if (!reduced) reset();
     onView(ui, play, 0.5);
@@ -227,11 +286,11 @@
     }
     function finalState() {
       label(true); target.classList.remove('is-marked'); note.classList.remove('is-hidden');
-      who.textContent = 'Approved by Hana'; who.classList.add('is-ok'); cur.classList.remove('is-on');
+      who.textContent = T.approvedBy; who.classList.add('is-ok'); cur.classList.remove('is-on');
     }
     function startState() {
       label(false); note.classList.add('is-hidden'); target.classList.remove('is-marked');
-      who.textContent = 'Hana, German reviewer'; who.classList.remove('is-ok'); cur.classList.remove('is-on');
+      who.textContent = T.reviewer; who.classList.remove('is-ok'); cur.classList.remove('is-on');
     }
     async function play() {
       if (reduced) { finalState(); return; }
@@ -252,7 +311,7 @@
       label(true);
       await wait(800);
       target.classList.remove('is-marked');
-      who.textContent = 'Approved by Hana';
+      who.textContent = T.approvedBy;
       who.classList.add('is-ok');
       await wait(500);
       cur.classList.remove('is-on');
@@ -272,7 +331,7 @@
     caret.className = 'caret';
     dd.textContent = '';
     dd.appendChild(text);
-    if (!reduced) { text.nodeValue = ''; count.textContent = '47 terms'; }
+    if (!reduced) { text.nodeValue = ''; count.textContent = T.terms(47); }
     async function play() {
       if (reduced) return;
       await wait(500);
@@ -284,7 +343,7 @@
       }
       await wait(380);
       dd.removeChild(caret);
-      count.textContent = '48 terms';
+      count.textContent = T.terms(48);
       await wait(500);
       row.classList.remove('is-lit');
     }
@@ -298,7 +357,7 @@
     var checks = $$('[data-check]', ui), merge = $('[data-merge]', ui);
     if (!reduced) {
       merge.classList.add('is-off');
-      checks.forEach(function (li) { li.classList.add('is-queued'); $('em', li).textContent = 'Queued'; });
+      checks.forEach(function (li) { li.classList.add('is-queued'); $('em', li).textContent = T.queued; });
     }
     async function play() {
       if (reduced) return;
@@ -349,9 +408,9 @@
     var b = $('[data-bfit]', ui), verdict = $('[data-verdict]', ui), alt = $('.fit__alt', ui), tag = $('.fit__now em', ui);
     function verdictOver(on) {
       verdict.classList.toggle('is-bad', on);
-      verdict.textContent = on ? (b.getAttribute('data-over-px') || '') + ' px too long' : 'Fits';
+      verdict.textContent = on ? T.tooLong(b.getAttribute('data-over-px') || '') : T.fits;
     }
-    if (reduced) { b.classList.remove('is-over'); verdictOver(false); alt.classList.add('is-struck', 'is-on'); tag.textContent = 'Applied'; }
+    if (reduced) { b.classList.remove('is-over'); verdictOver(false); alt.classList.add('is-struck', 'is-on'); tag.textContent = T.applied; }
     else { b.classList.add('is-over'); verdictOver(true); }
     if (document.fonts) document.fonts.ready.then(function () { measureAll(); if (b.classList.contains('is-over')) verdictOver(true); });
     window.addEventListener('resize', function () { if (b.classList.contains('is-over')) verdictOver(true); });
@@ -365,7 +424,7 @@
       b.classList.remove('is-over');
       await wait(380);
       verdictOver(false);
-      tag.textContent = 'Applied';
+      tag.textContent = T.applied;
     }
     onView(ui, play, 0.55);
   })();
@@ -399,12 +458,6 @@
     list.prepend(box);
     var idx = 0, timer = 0, paused = false, inView = false, run = 0;
     var DWELL = 7000;
-    var PRE = ['Glossa reads pull request #482.', 'Drafting 96 translations.', 'Merging into main.'];
-    var LIVE = [
-      'Pull request #482 adds 3 strings and changes 1.',
-      '21 of 24 languages approved. Korean, Thai and Hebrew are in review.',
-      'Merged 98 minutes after the pull request opened.'
-    ];
 
     /* grid of 24 languages x 4 strings */
     var codes = ['FR', 'DE', 'ES', 'IT', 'PT', 'NL', 'PL', 'SV', 'DA', 'FI', 'NO', 'CS', 'TR', 'EL', 'RO', 'HU', 'UK', 'AR', 'HE', 'HI', 'JA', 'KO', 'ZH', 'TH'];
@@ -413,10 +466,10 @@
     grid.innerHTML = '';
     codes.forEach(function (c) {
       var b = document.createElement('div');
-      b.className = 'lang';
+      b.className = 'grid__lang';
       b.innerHTML = '<span class="grid__code">' + c + '</span>';
       var row = document.createElement('span');
-      row.className = 'lang__sq';
+      row.className = 'grid__sq';
       for (var i = 0; i < 4; i++) {
         var q = document.createElement('i');
         q.className = 'sq sq--empty';
@@ -436,25 +489,25 @@
     }
     function settle(n) {
       /* the end state of scene n, shown at once (reduced motion, tab jumps) */
-      if (n === 0) { lit.forEach(function (b) { b.classList.add('is-lit'); }); countEl.textContent = '4'; }
-      if (n === 1) { cells.forEach(function (c) { c.q.className = finalOf(c); }); approvedEl.textContent = '21 of 24 approved'; }
+      if (n === 0) { lit.forEach(function (b) { b.classList.add('is-lit'); }); countEl.textContent = T.found(4); }
+      if (n === 1) { cells.forEach(function (c) { c.q.className = finalOf(c); }); approvedEl.textContent = T.approved(21); }
       if (n === 2) { logs.forEach(function (l) { l.style.opacity = 1; }); chips.forEach(function (c) { c.style.opacity = 1; }); }
     }
     async function animate(n, token) {
       var alive = function () { return token === run; };
       if (n === 0) {
         lit.forEach(function (b) { b.classList.remove('is-lit'); });
-        countEl.textContent = '0';
+        countEl.textContent = T.found(0);
         await wait(500);
         for (var i = 0; i < lit.length && alive(); i++) {
           lit[i].classList.add('is-lit');
-          countEl.textContent = String(i + 1);
+          countEl.textContent = T.found(i + 1);
           await wait(520);
         }
       }
       if (n === 1) {
         cells.forEach(function (c) { c.q.className = 'sq sq--empty'; });
-        approvedEl.textContent = '0 of 24 approved';
+        approvedEl.textContent = T.approved(0);
         await wait(300);
         for (var k = 0; k < cells.length && alive(); k += 4) {
           for (var j = 0; j < 4; j++) cells[k + j].q.className = 'sq sq--draft';
@@ -470,7 +523,7 @@
             if (c.q.className !== 'sq sq--ok') full = false;
           }
           if (full) done++;
-          approvedEl.textContent = done + ' of 24 approved';
+          approvedEl.textContent = T.approved(done);
           await wait(90);
         }
       }
@@ -503,11 +556,11 @@
       scenes.forEach(function (s, i) { s.classList.toggle('is-on', i === n); });
       if (user) live.setAttribute('aria-live', 'polite');
       moveBox();
-      if (reduced || user === 'jump') { live.textContent = LIVE[n]; if (reduced || n !== 0) settle(n); }
+      if (reduced || user === 'jump') { live.textContent = T.after[n]; if (reduced || n !== 0) settle(n); }
       else {
-        live.textContent = PRE[n];
+        live.textContent = T.before[n];
         var token = run;
-        animate(n, token).then(function () { if (token === run) live.textContent = LIVE[n]; });
+        animate(n, token).then(function () { if (token === run) live.textContent = T.after[n]; });
       }
       schedule();
     }
@@ -533,7 +586,7 @@
     function setPaused(p) {
       paused = p;
       pauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
-      pauseLabel.textContent = p ? 'Play the walkthrough' : 'Pause the walkthrough';
+      pauseLabel.textContent = p ? T.play : T.pause;
       schedule();
     }
     pauseBtn.addEventListener('click', function () { setPaused(!paused); });
@@ -555,7 +608,7 @@
     }).observe(sceneBox);
     show(0, 'jump');
     if (reduced) settle(0);
-    else { lit.forEach(function (b) { b.classList.remove('is-lit'); }); countEl.textContent = '0'; live.textContent = PRE[0]; }
+    else { lit.forEach(function (b) { b.classList.remove('is-lit'); }); countEl.textContent = T.found(0); live.textContent = T.before[0]; }
   })();
 
   /* ---------------------------------------------------------------------------------------------------------- */
@@ -570,7 +623,7 @@
     cover.innerHTML = codes.map(function (c) {
       var r = review[c];
       return '<span class="cover__t' + (r ? ' is-rev' : '') + '"><b>' + c + '</b>' +
-        (r ? '<span>' + r + '%</span>' : '') + '</span>';
+        (r ? '<span>' + T.percent(r) + '</span>' : '') + '</span>';
     }).join('');
 
     var chart = $('[data-chart]', fit), tip = $('[data-tip]', fit);
@@ -585,15 +638,15 @@
     chart.insertAdjacentHTML('beforeend', frag);
     var cols = $$('.chart__col', chart);
     /* week 21 starts on 18 May 2026: first week of each month */
-    var months = [['Jun', 2], ['Jul', 7], ['Aug', 11], ['Sep', 15], ['Oct', 20]];
-    $('[data-months]', chart).innerHTML = months.map(function (m) {
-      return '<span style="left:' + (m[1] / weeks.length * 100).toFixed(2) + '%">' + m[0] + '</span>';
+    var months = [2, 7, 11, 15, 20];
+    $('[data-months]', chart).innerHTML = months.map(function (at, i) {
+      return '<span style="left:' + (at / weeks.length * 100).toFixed(2) + '%">' + T.months[i] + '</span>';
     }).join('');
     function point(i) {
       cols.forEach(function (c, k) { c.classList.toggle('is-hot', k === i); });
       var c = cols[i], cr = chart.getBoundingClientRect(), r = c.getBoundingClientRect(), s = parseFloat(getComputedStyle(fit).getPropertyValue('--s')) || 1;
-      $('[data-tip-week]', tip).textContent = 'Week ' + (21 + i);
-      $('[data-tip-val]', tip).textContent = Math.round(weeks[i] * 1000).toLocaleString('en-US') + ' words';
+      $('[data-tip-week]', tip).textContent = T.week(21 + i);
+      $('[data-tip-val]', tip).textContent = T.words(Math.round(weeks[i] * 1530));
       var x = (r.left - cr.left) / s + (r.width / s) / 2 - tip.offsetWidth / 2;
       x = Math.max(0, Math.min(chart.offsetWidth - tip.offsetWidth, x));
       tip.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
@@ -651,12 +704,12 @@
       var v = input.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
         input.setAttribute('aria-invalid', 'true');
-        msg.textContent = 'Please enter a work email address, like name@company.com.';
+        msg.textContent = T.emailWrong;
         input.focus();
         return;
       }
       input.removeAttribute('aria-invalid');
-      msg.textContent = 'Thanks. Glossa is a fictional product, so nothing was sent.';
+      msg.textContent = T.emailDone;
     });
   })();
 

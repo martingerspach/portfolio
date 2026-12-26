@@ -18,7 +18,7 @@
   // never ends a line on its own (no-break space after it)
   const nw = (s) => esc(s).replace(/ de (?=\S)/g, ' de\u00a0').replace(/(^|\s)I (?=\S)/g, '$1I\u00a0').replace(/([^\s,.()]+-[^\s,.()]+)/g, '<span class="nw">$1</span>');
   const GROUPS = [
-    { label: 'Generation', groups: ['Generation'] },
+    { label: 'Generative media', groups: ['Generation'] },
     { label: 'Web', groups: ['Web'] },
     { label: 'Apps', groups: ['Apps'] },
     { label: 'Agents and automation', groups: ['Agents', 'Automation'] },
@@ -238,48 +238,54 @@
     return a.slice(0, -1).join(', ') + (inner ? ', and ' : ' and ') + a[a.length - 1];
   };
 
+  /* The other language: names stay the keys of the wiring (a skill is 'AI agents' everywhere), only what is shown is
+     translated. French sentences need the preposition of each place and the article of each skill (fr.js, about). */
+  const I18N = window.I18N, tr = I18N.t, FR = (window.FR && window.FR.about) || { chez: {}, pour: {} };
+  const isFr = () => I18N.lang === 'fr';
+  const et = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]);
+
   function mount(main, h) {
     const JS = SITE.jobSkills || {}, ST = SITE.skillTools || {};
     const jobs = SITE.experience;
     const desc = Object.fromEntries(SITE.skills);
     const ar = arranged();
-    const hint = () => (HOVER.matches ? 'Point at a job, a skill or a tool to follow its wires.' : 'Tap a job, a skill or a tool to see what goes with it.');
+    const hint = () => tr(HOVER.matches ? 'Point at a job, a skill or a tool to follow its wires.' : 'Tap a job, a skill or a tool to see what goes with it.');
 
     main.innerHTML = `
       <section class="page about cb" aria-labelledby="aboutTitle">
-        <h1 class="sr" id="aboutTitle">About Martin Gerspach</h1>
+        <h1 class="sr" id="aboutTitle">${tr('About Martin Gerspach')}</h1>
         <div class="cb__head">
           <div class="cb__intro">
             <p class="cb__say rise" style="--k:1">${nw(SITE.intro)}</p>
-            <div class="cb__act rise" style="--k:2"><a class="btn btn--accent" href="#contact">Get in touch ${h.ico('arrow')}</a><p>${esc(SITE.availability)}</p></div>
+            <div class="cb__act rise" style="--k:2"><a class="btn btn--accent" href="#contact">${tr('Get in touch')} ${h.ico('arrow')}</a><p>${esc(SITE.availability)}</p></div>
           </div>
           <p class="cb__read rise" style="--k:3" aria-live="polite"><span class="is-hint">${hint()}</span></p>
         </div>
         <div class="cb__loom">
           <svg class="cb__wires" aria-hidden="true"><g class="cb__w"></g><g class="cb__bus"></g></svg>
           <div class="cb__row cb__row--jobs">
-            <h2>Where</h2>
+            <h2>${tr('Experience')}</h2>
             <ul>${jobs.map((j) => `<li><button class="cb__node" type="button" aria-pressed="false" data-k="job:${esc(j.at)}"><b>${nw(j.at)}</b><span>${nw(j.role)}, ${esc(j.when)}</span></button></li>`).join('')}</ul>
           </div>
           <div class="cb__row cb__row--skills">
-            <h2>What I do</h2>
-            <ul>${ar.skills.map((s) => `<li><button class="cb__node" type="button" aria-pressed="false" data-k="skill:${esc(s)}"><b>${esc(s)}</b><span>${nw(desc[s])}</span></button></li>`).join('')}</ul>
+            <h2>${tr('What I do')}</h2>
+            <ul>${ar.skills.map((s) => `<li><button class="cb__node" type="button" aria-pressed="false" data-k="skill:${esc(s)}"><b>${esc(tr(s))}</b><span>${nw(tr(desc[s]))}</span></button></li>`).join('')}</ul>
           </div>
           <div class="cb__row cb__row--tools">
-            <h2>Tools</h2>
+            <h2>${tr('Tools')}</h2>
             <div class="cb__tools">
-              ${GROUPS.map((g, i) => `<div class="cb__grp" role="group" aria-label="${g.label}"><ul class="cb__glist">${ar.groups[i].map((n) => `<li class="cb__tool">${tile(n)}<span class="cb__tname" aria-hidden="true">${esc(n)}</span></li>`).join('')}</ul><span class="cb__glabel" aria-hidden="true">${g.label}</span></div>`).join('')}
+              ${GROUPS.map((g, i) => `<div class="cb__grp" role="group" aria-label="${tr(g.label)}"><ul class="cb__glist">${ar.groups[i].map((n) => `<li class="cb__tool">${tile(n)}<span class="cb__tname" aria-hidden="true">${esc(n)}</span></li>`).join('')}</ul><span class="cb__glabel" aria-hidden="true">${tr(g.label)}</span></div>`).join('')}
             </div>
           </div>
         </div>
         <div class="cb__foot">
-          <div><h2>About</h2>${SITE.bio.map((b, i) => `<p${i ? ' class="muted"' : ''}>${nw(b)}</p>`).join('')}</div>
-          <div><h2>Education</h2><ul class="cb__list">${SITE.education.map((x) => `<li><b>${esc(x.at)}</b><time>${esc(x.when)}</time></li>`).join('')}</ul><h2>Languages</h2><p>${esc(SITE.languages)}</p></div>
+          <div><h2>${tr('About')}</h2>${SITE.bio.map((b, i) => `<p${i ? ' class="muted"' : ''}>${nw(b)}</p>`).join('')}</div>
+          <div><h2>${tr('Education')}</h2><ul class="cb__list">${SITE.education.map((x) => `<li><b>${esc(x.at)}</b><time>${esc(x.when)}</time></li>`).join('')}</ul><h2>${tr('Languages')}</h2><p>${esc(SITE.languages)}</p></div>
           <div>
-            <h2>Elsewhere</h2>
+            <h2>${tr('Elsewhere')}</h2>
             <ul class="links">
               ${SITE.links.map((l) => `<li><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ${h.ico('arrow')}</a></li>`).join('')}
-              <li class="mail"><span class="mail__addr">${esc(SITE.email)}</span><button class="copy" type="button" data-copy>${h.ico('copy')}Copy</button></li>
+              <li class="mail"><span class="mail__addr">${esc(SITE.email)}</span><button class="copy" type="button" data-copy>${h.ico('copy')}${tr('Copy')}</button></li>
             </ul>
           </div>
         </div>
@@ -391,7 +397,13 @@
     // in running text, a name that takes an article takes it, as in the bio: "at the World Trade Center Metz-Strasbourg"
     const named = (n) => (jobs.some((j) => j.at === n && j.the) ? 'the ' + n : n);
     function sentence(r) {
-      if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `At ${named(j.at)}, ${j.when}: ${list(r.S.map(low))}.`; }
+      if (isFr()) {
+        const chez = r.J.map((n) => FR.chez[n] || 'chez ' + n), pour = r.S.map((s) => FR.pour[s] || low(tr(s)));
+        if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `${chez[0].charAt(0).toUpperCase() + chez[0].slice(1)}, ${/^\d/.test(j.when) ? 'en ' : ''}${j.when}\u00a0: ${et(r.S.map((s) => low(tr(s))))}.`; }
+        if (r.type === 'skill') return `${tr(r.name)} avec ${et(r.T)}${chez.length ? `, ${et(chez)}` : ''}.`;
+        return `${r.name}, pour ${et(pour)}.`;
+      }
+      if (r.type === 'job') { const j = jobs.find((x) => x.at === r.name); return `At ${named(j.at)}${/^\d/.test(j.when) ? ' in ' : ', '}${j.when}: ${list(r.S.map(low))}.`; }
       if (r.type === 'skill') return `${r.name} with ${list(r.T)}${r.J.length ? `, at ${list(r.J.map(named), 'at')}` : ''}.`;
       // a tool is tied to skills only: which job it served is not in the CV, so it is not said
       return `${r.name}, for ${list(r.S.map(low), 'for')}.`;
@@ -406,7 +418,7 @@
     function reserve() {
       const w = Math.round(read.clientWidth);
       if (!w) return;
-      const key = w + '|' + HOVER.matches + '|' + (document.fonts ? document.fonts.status : '');
+      const key = I18N.lang + '|' + w + '|' + HOVER.matches + '|' + (document.fonts ? document.fonts.status : '');
       if (!RESERVED.has(key)) {
         const keys = Object.keys(node).filter((k, i, a) => a.indexOf(k) === i);
         const probe = document.createElement('span');
@@ -523,7 +535,7 @@
     }
     let onReveal = null, waitObs = null, revealTimer = 0;
     layout(true);
-    if (!RM.matches) {
+    if (!RM.matches && !h.still) {      // (still: the same page in the other language, already drawn)
       if (main.classList.contains('tr-own')) {
         loom.classList.add('is-pre');
         onReveal = () => { clearTimeout(revealTimer); document.removeEventListener('mg:reveal', onReveal); onReveal = null; entrance(false); };

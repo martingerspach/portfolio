@@ -210,6 +210,38 @@ h1, h2, h3, p { margin: 0; }
 }
 .top.is-quiet .top__cta { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s var(--ease), visibility 0s .3s; }
 
+/* The two languages close the bar: the one being read in full ink, the other softer, cut by the hairline that cuts the
+   panels, with the silk sheen of the nav links on hover. In the portfolio's frame, the bar above has the same link. */
+.logo { flex: none; }
+.lang { display: flex; align-items: center; flex: none; margin-inline: -8px; font-size: 15px; font-weight: 500; line-height: 1; }
+.lang > * { position: relative; display: grid; place-items: center; min-width: 38px; height: 40px; }
+.lang > * + *::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 14px; margin-top: -7px; background: var(--line-3); }
+.lang__on { color: var(--text); }
+.lang__to { text-decoration: none; }
+.is-framed .lang { display: none; }
+@media (max-width: 760px) {
+  .lang > * { height: 44px; }
+}
+/* where the bar has no room for both, the other language alone; the French button is longer, so it comes sooner */
+@media (max-width: 385px), (min-width: 621px) and (max-width: 655px) {
+  .lang__on, .lang > * + *::before { display: none; }
+}
+@media (max-width: 430px), (min-width: 621px) and (max-width: 700px) {
+  .lang:lang(fr) .lang__on, .lang:lang(fr) > * + *::before { display: none; }
+}
+@media (min-width: 621px) and (max-width: 655px) {
+  html:lang(fr):not(.is-framed) .top__in { gap: 16px; }
+}
+@media (max-width: 390px) {
+  .top__cta:lang(fr) { padding-inline: 14px; }
+  .top__cta:lang(fr) .weave__eye { display: none; }
+}
+@media (max-width: 359px) {
+  html:not(.is-framed) .top__in { gap: 12px; }
+  html:not(.is-framed) .top__cta { font-size: 15px; }
+  html:not(.is-framed) .top__cta:lang(fr) { padding-inline: 12px; }
+}
+
 /* Type */
 .display {
   font-size: clamp(42px, 5.4vw, 74px); line-height: 1.02; font-weight: 500; letter-spacing: -0.042em; color: var(--text);
@@ -638,7 +670,7 @@ input[aria-invalid="true"] { border-color: var(--apricot); }
 }
 
 /* text links without a card: a silk sheen passes over the word, left to right, and leaves it lit */
-.top__nav a, .foot__cols a, .foot__cols .link, .foot__base a {
+.top__nav a, .lang__to, .foot__cols a, .foot__cols .link, .foot__base a {
   --rest: var(--text-2);
   color: transparent;
   background-image: linear-gradient(90deg, var(--text) 0%, var(--text) 40%, #fbf6ee 47%, #f4dcc6 50%, #fbf6ee 53%, var(--rest) 60%, var(--rest) 100%);
@@ -646,10 +678,62 @@ input[aria-invalid="true"] { border-color: var(--apricot); }
   -webkit-background-clip: text; background-clip: text;
   transition: background-position 1.2s cubic-bezier(.45, .1, .2, 1);
 }
-.foot__base a { --rest: var(--text-3); }
-.top__nav a:hover, .top__nav a:focus-visible, .foot__cols a:hover, .foot__cols a:focus-visible, .foot__cols .link:hover, .foot__cols .link:focus-visible, .foot__base a:hover, .foot__base a:focus-visible {
+.foot__base a, .lang__to { --rest: var(--text-3); }
+.top__nav a:hover, .top__nav a:focus-visible, .lang__to:hover, .lang__to:focus-visible, .foot__cols a:hover, .foot__cols a:focus-visible, .foot__cols .link:hover, .foot__cols .link:focus-visible, .foot__base a:hover, .foot__base a:focus-visible {
   color: transparent; background-position: 0 0; transition-duration: 1.25s;
 }
 @media (forced-colors: active) {
-  .top__nav a, .foot__cols a, .foot__cols .link, .foot__base a { color: LinkText; background: none; }
+  .top__nav a, .lang__to, .foot__cols a, .foot__cols .link, .foot__base a { color: LinkText; background: none; }
+}
+
+/* Arrived from the page in the other language: the hero stands as it was left */
+.is-twin .hero__text > *, .is-twin .hero__stage { animation: none; }
+.is-twin .hero__loom { transition-duration: .35s; }
+
+/* Narrow cards, both languages: the marks keep their size, a version keeps to one line, and a job's name takes two
+   lines instead of being cut */
+.approve__head svg, .msg__head svg { flex: none; }
+.skill__head span { white-space: nowrap; }
+@media (max-width: 620px) { .run b { white-space: normal; line-height: 1.3; } }
+@media (max-width: 359px) { .board { --row: 92px; } }
+
+/* French lines are longer: no word left alone at the end of a title or a price line, a wider tab for the saved
+   procedure so its name keeps to one line */
+.cell h3:lang(fr), .approve__act:lang(fr), .plan li:lang(fr) { text-wrap: balance; }
+.cell__text p:lang(fr), .skill__note:lang(fr), .msg > p:lang(fr) { text-wrap: pretty; }
+.sheet-clip--up:lang(fr) { width: 368px; }
+.foot__base a:lang(fr) { flex: none; }
+.run:lang(fr) { grid-template-columns: 62px 1fr auto; }
+.price span:lang(fr), [data-state]:lang(fr) { white-space: nowrap; }
+.report__when:lang(fr) { text-wrap: balance; }
+@media (min-width: 901px) and (max-width: 1060px) {
+  .price b:lang(fr) { font-size: calc(8.5vw - 41.5px); }
+  .plan__alt:lang(fr) { font-size: 15px; text-align: left; }
+}
+@media (max-width: 620px) {
+  .board:lang(fr) { --row: 92px; }
+  .run:lang(fr) { grid-template-columns: 58px minmax(0, 1fr) auto; }
+  .run time:lang(fr) { font-size: 15px; }
+}
+@media (max-width: 559px) {
+  .sheet--ask:lang(fr) { gap: 10px; }
+  .sheet--ask [data-ask-btn]:lang(fr) { min-width: 84px; }
+  .now__job:lang(fr) { flex-direction: column; min-height: 51px; }
+}
+@media (max-width: 389px) {
+  .sheet__who:lang(fr) { white-space: normal; }
+  .hero__grid:lang(fr) { padding-bottom: 143px; }
+}
+@media (max-width: 344px) { .hero__grid:lang(fr) { padding-bottom: 165px; } }
+@media (max-width: 359px) {
+  .seg button:lang(fr), .demo__foot .weave:lang(fr) { font-size: 15px; }
+  .hero__cta:lang(fr), .foot__ctas .weave:lang(fr) { gap: 10px; padding-left: 18px; font-size: 15px; }
+  .demo__foot .weave:lang(fr) { padding-inline: 12px; }
+  .run:lang(fr) { gap: 8px; }
+  .price:lang(fr) { gap: 6px; }
+  .price b:lang(fr) { font-size: 40px; }
+  .msg:lang(fr) { padding-inline: 12px; }
+  .msg__head:lang(fr) { gap: 5px; }
+  .msg__list li:lang(fr) { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+  .msg__list li:lang(fr) span:last-child { margin-left: auto; }
 }

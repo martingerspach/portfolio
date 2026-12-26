@@ -12,6 +12,57 @@
   const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
   const r2 = (n) => Math.round(n * 100) / 100;
   const params = new URLSearchParams(location.search);
+  const HTML = document.documentElement;
+  const TWIN = HTML.classList.contains('is-twin'); // on arrive de l'autre langue (lang.js) : la planche est déjà dessinée
+
+  /* ---------- textes ---------- */
+
+  // La page porte ses textes (index.html en français, en.html en anglais) ; ceux que ce fichier écrit sont ici, et à côté
+  // de leurs données pour la nuit (TASKS, LOG, SAY : { fr, en }).
+  const LANG = HTML.lang === 'fr' ? 'fr' : 'en';
+  const h12 = (h) => h % 12 || 12, ampm = (h) => (h < 12 ? 'AM' : 'PM'), mm = (m) => String(m).padStart(2, '0');
+  const TXT = {
+    fr: {
+      allHours: 520, // largeur de la piste, en px, à partir de laquelle chaque heure tient sous elle
+      hour: (h) => h + NB + 'h',
+      time: (h, m) => h + NB + 'h' + NB + mm(m),
+      logTime: (h, m) => String(h).padStart(2, '0') + ':' + mm(m),
+      night: 'de 22' + NB + 'h à 7' + NB + 'h',
+      noteAgent: ['l’agent', 'travaille'],
+      notePr: ['sa PR', 'vous attend'],
+      noteKeys: ['vos clés', 'restent ici'],
+      machineHour: ['une heure de machine', '1' + NB + 'h de machine'],
+      off: 'éteinte', working: 'travaille', waiting: 'attend votre réponse', missing: 'variable manquante',
+      starting: 'Machines en route',
+      count: (n) => (n === 0 ? 'Aucune machine au travail' : n === 1 ? '1 machine au travail' : n + ' machines au travail'),
+      asleep: ', 1' + NB + 'en' + NB + 'veille',
+      play: 'Lire la nuit', pause: 'Mettre la nuit en pause', replay: 'Rejouer la nuit',
+      emailError: 'Indiquez une adresse e-mail complète, par exemple nom@domaine.fr.',
+      thanks: 'Merci',
+      sent: 'Quart est une marque fictive, conçue par Topiary' + NB + ': aucun e-mail n’a été envoyé.',
+      nowhere: (page) => 'La page «' + NB + page + NB + '» n’existe pas' + NB + ': Quart est une marque fictive, conçue par le studio Topiary.',
+    },
+    en: {
+      allHours: 720,
+      hour: (h) => h12(h) + NB + ampm(h),
+      time: (h, m) => h12(h) + ':' + mm(m) + NB + ampm(h),
+      logTime: (h, m) => h12(h) + ':' + mm(m) + NB + ampm(h),
+      night: '10' + NB + 'PM to 7' + NB + 'AM',
+      noteAgent: ['the agent', 'at work'],
+      notePr: ['its PR', 'is waiting'],
+      noteKeys: ['your keys', 'stay here'],
+      machineHour: ['per machine-hour', 'per hour'],
+      off: 'off', working: 'working', waiting: 'waiting on you', missing: 'needs an env' + NB + 'var',
+      starting: 'Machines starting up',
+      count: (n) => (n === 0 ? 'No machines running' : n === 1 ? '1 machine running' : n + ' machines running'),
+      asleep: ', 1 asleep',
+      play: 'Play the night shift', pause: 'Pause the night shift', replay: 'Replay the night shift',
+      emailError: 'Enter a full email address, like name@company.com.',
+      thanks: 'Thank you',
+      sent: 'Quart is a fictional brand, designed by Topiary. No email was sent.',
+      nowhere: (page) => 'There is no “' + page + '” page. Quart is a fictional brand, designed by Topiary.',
+    },
+  }[LANG];
   const unlock = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('q-load')));
   if (document.readyState === 'complete') unlock(); else addEventListener('load', unlock, { once: true });
   setTimeout(() => document.documentElement.classList.remove('q-load'), 2500);
@@ -531,7 +582,7 @@
         const xd = 12 + Math.max(0.8, 34 / s), g0 = 12 + 5 / s, g1 = xd + 7 / s;
         S.line(P(g0, 0, Z0), P(g1, 0, Z0), 'ln ln-f', 160);
         S.line(P(g0, 8, Z0), P(g1, 8, Z0), 'ln ln-f', 160);
-        const label = 'de 22' + NB + 'h à 7' + NB + 'h';
+        const label = TXT.night;
         const tl = (sansW(label) + 22) / s;
         const showLabel = tl < 6.2; // sous cette échelle, la cote reste sans texte
         if (showLabel) {
@@ -624,11 +675,11 @@
         const pr = P(col(1.6, 6.6) + 0.55, 6.6 + sz(0.95), 0.05); // milieu du bord avant gauche de la feuille
         const kp = P(kx, ky, vh);                                    // anneau de la clé
         const notes = [
-          { text: ['l’agent', 'travaille'], ref: [g1[0] - 4, g1[1] - 5], tip: agentTip, first: true, tries: [
+          { text: TXT.noteAgent, ref: [g1[0] - 4, g1[1] - 5], tip: agentTip, first: true, tries: [
             ['end', -1.3, -0.95, 'right', 0.2], ['end', -1.7, -0.15, 'right', 0.16], ['end', -0.9, -1.55, 'right', 0.22]] },
-          { text: ['sa PR', 'vous attend'], tip: [pr[0] - 4.3, pr[1] + 2.6], head: 0.85, tries: [
+          { text: TXT.notePr, tip: [pr[0] - 4.3, pr[1] + 2.6], head: 0.85, tries: [
             ['end', -1.1, 0.75, 'right', -0.2], ['start', -0.6, 1.8, 'top', 0.2], ['start', -0.8, 2.5, 'top', 0.18], ['start', -1.0, 3.2, 'top', 0.16]] },
-          { text: ['vos clés', 'restent ici'], tip: [kp[0], kp[1] - 0.17 * s - 6], head: 0.85, tries: [
+          { text: TXT.noteKeys, tip: [kp[0], kp[1] - 0.17 * s - 6], head: 0.85, tries: [
             ['start', 0.25, -2.7, 'bottom', -0.16], ['end', -0.25, -2.7, 'bottom', 0.16], ['start', 1.0, -1.7, 'left', 0.2]] },
         ];
         notes.forEach((nt, i) => {
@@ -792,7 +843,7 @@
     if (el.dataset.arrived) { fn(); return; }
     arrivals.set(el, fn); arrIO.observe(el);
   }
-  const animate = () => !RM.matches && !params.has('t') && params.get('intro') !== '0';
+  const animate = () => !RM.matches && !TWIN && !params.has('t') && params.get('intro') !== '0';
 
   /* ---------- vue éclatée : les couches s'écartent à l'arrivée ---------- */
 
@@ -977,9 +1028,9 @@
     // Chaque trait de part et d'autre du libellé garde au moins 26 px (les obliques ne touchent jamais le texte) ;
     // sinon le libellé court, et en dernier recours le libellé passe au-dessus d'un trait continu.
     const GAP = 11, MIN = 26;
-    let label = 'une heure de machine';
+    let label = TXT.machineHour[0];
     let tw = sansW(label) + 2 * GAP;
-    if (w - tw < 2 * MIN) { label = '1' + NB + 'h de machine'; tw = sansW(label) + 2 * GAP; }
+    if (w - tw < 2 * MIN) { label = TXT.machineHour[1]; tw = sansW(label) + 2 * GAP; }
     const above = w - tw < 2 * MIN;
     S.line([0.5, y - 7], [0.5, H - 2], 'ln ln-f', 200);
     S.line([w - 0.5, y - 7], [w - 0.5, H - 2], 'ln ln-f', 200);
@@ -1015,70 +1066,70 @@
 
   const hm = (t) => {
     const h = (22 + Math.floor(t / 60)) % 24, m = Math.floor(t % 60);
-    return h + NB + 'h' + NB + String(m).padStart(2, '0');
+    return TXT.time(h, m);
   };
   const hmLog = (t) => {
     const h = (22 + Math.floor(t / 60)) % 24, m = Math.floor(t % 60);
-    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    return TXT.logTime(h, m);
   };
 
   const TASKS = [
-    { name: 'formulaires', on: 2, pr: 312, n: '#214' },
-    { name: 'pagination', on: 3, pr: 168, n: '#213' },
-    { name: 'tests du panier', on: 4, pr: 455, n: '#215' },
-    { name: 'webhooks Stripe', on: 5, stop: 82 },
+    { name: { fr: 'formulaires', en: 'forms' }, on: 2, pr: 312, n: '#214' },
+    { name: { fr: 'pagination', en: 'pagination' }, on: 3, pr: 168, n: '#213' },
+    { name: { fr: 'tests du panier', en: 'cart tests' }, on: 4, pr: 455, n: '#215' },
+    { name: { fr: 'webhooks Stripe', en: 'Stripe webhooks' }, on: 5, stop: 82 },
   ];
 
   const LOG = [
-    [0, '', 'quart › 4 tâches, 4 machines'],
-    [2, 1, 'machine prête, acme/boutique cloné'],
-    [3, 2, 'machine prête, branche quart/pagination'],
-    [4, 3, 'machine prête, npm ci'],
-    [5, 4, 'machine prête, branche quart/stripe'],
-    [9, 1, 'claude › lit src/forms, 38 fichiers'],
-    [12, 2, 'codex › reproduit le bug : page 2 vide'],
-    [16, 4, 'aider › lit src/payments/webhook.ts'],
-    [19, 3, 'vitest › 12 tests, 12 passent'],
-    [25, 2, 'codex › offset calculé avant le filtre'],
-    [33, 1, 'claude › contact.tsx migré'],
-    [41, 2, 'codex › correctif écrit, 1 fichier'],
-    [48, 3, 'claude › écrit cart.add.test.ts'],
-    [56, 1, 'claude › devis.tsx migré'],
-    [64, 4, 'aider › STRIPE_WEBHOOK_SECRET introuvable'],
-    [72, 4, 'aider › aucune valeur dans le coffre'],
-    [82, 4, 'quart › tâche en attente, machine en veille', 'k'],
-    [96, 2, 'vitest › 31 tests, 31 passent'],
-    [112, 1, 'claude › inscription.tsx migré'],
-    [128, 3, 'vitest › 24 tests, 2 échouent'],
-    [141, 3, 'claude › arrondi de la TVA corrigé'],
-    [152, 2, 'git › push quart/pagination'],
-    [168, 2, 'quart › PR #213 ouverte, machine effacée', 'o'],
-    [186, 1, 'claude › adresse.tsx migré'],
-    [205, 3, 'vitest › 33 tests, 33 passent'],
-    [227, 1, 'claude › paiement.tsx migré'],
-    [249, 1, 'claude › retour.tsx migré'],
-    [266, 1, 'tsc › aucune erreur'],
-    [283, 1, 'vitest › 58 tests, 58 passent'],
-    [300, 1, 'git › push quart/formulaires'],
-    [312, 1, 'quart › PR #214 ouverte, machine effacée', 'o'],
-    [331, 3, 'claude › cas limite : panier vide'],
-    [358, 3, 'claude › cas limite : code promo expiré'],
-    [386, 3, 'vitest › 47 tests, 47 passent'],
-    [411, 3, 'claude › couverture du panier : 91 %'],
-    [433, 3, 'git › push quart/tests-panier'],
-    [455, 3, 'quart › PR #215 ouverte, machine effacée', 'o'],
-    [470, '', 'quart › plus rien à faire cette nuit'],
-    [538, '', 'quart › résumé envoyé, 3 PR, 1 question', 'k'],
+    [0, '', { fr: 'quart › 4 tâches, 4 machines', en: 'quart › 4 tickets, 4 machines' }],
+    [2, 1, { fr: 'machine prête, acme/boutique cloné', en: 'machine ready, cloned acme/storefront' }],
+    [3, 2, { fr: 'machine prête, branche quart/pagination', en: 'machine ready, branch quart/pagination' }],
+    [4, 3, { fr: 'machine prête, npm ci', en: 'machine ready, npm ci' }],
+    [5, 4, { fr: 'machine prête, branche quart/stripe', en: 'machine ready, branch quart/stripe' }],
+    [9, 1, { fr: 'claude › lit src/forms, 38 fichiers', en: 'claude › read src/forms, 38 files' }],
+    [12, 2, { fr: 'codex › reproduit le bug : page 2 vide', en: 'codex › reproduced the bug: page 2 empty' }],
+    [16, 4, { fr: 'aider › lit src/payments/webhook.ts', en: 'aider › read src/payments/webhook.ts' }],
+    [19, 3, { fr: 'vitest › 12 tests, 12 passent', en: 'vitest › 12 tests, 12 passed' }],
+    [25, 2, { fr: 'codex › offset calculé avant le filtre', en: 'codex › offset computed before the filter' }],
+    [33, 1, { fr: 'claude › contact.tsx migré', en: 'claude › migrated contact.tsx' }],
+    [41, 2, { fr: 'codex › correctif écrit, 1 fichier', en: 'codex › fix written, 1 file changed' }],
+    [48, 3, { fr: 'claude › écrit cart.add.test.ts', en: 'claude › wrote cart.add.test.ts' }],
+    [56, 1, { fr: 'claude › devis.tsx migré', en: 'claude › migrated quote.tsx' }],
+    [64, 4, { fr: 'aider › STRIPE_WEBHOOK_SECRET introuvable', en: 'aider › STRIPE_WEBHOOK_SECRET not found' }],
+    [72, 4, { fr: 'aider › aucune valeur dans le coffre', en: 'aider › no value for it in the vault' }],
+    [82, 4, { fr: 'quart › tâche en attente, machine en veille', en: 'quart › ticket on hold, machine asleep' }, 'k'],
+    [96, 2, { fr: 'vitest › 31 tests, 31 passent', en: 'vitest › 31 tests, 31 passed' }],
+    [112, 1, { fr: 'claude › inscription.tsx migré', en: 'claude › migrated signup.tsx' }],
+    [128, 3, { fr: 'vitest › 24 tests, 2 échouent', en: 'vitest › 24 tests, 2 failed' }],
+    [141, 3, { fr: 'claude › arrondi de la TVA corrigé', en: 'claude › fixed sales tax rounding' }],
+    [152, 2, { fr: 'git › push quart/pagination', en: 'git › push quart/pagination' }],
+    [168, 2, { fr: 'quart › PR #213 ouverte, machine effacée', en: 'quart › PR #213 opened, machine deleted' }, 'o'],
+    [186, 1, { fr: 'claude › adresse.tsx migré', en: 'claude › migrated address.tsx' }],
+    [205, 3, { fr: 'vitest › 33 tests, 33 passent', en: 'vitest › 33 tests, 33 passed' }],
+    [227, 1, { fr: 'claude › paiement.tsx migré', en: 'claude › migrated payment.tsx' }],
+    [249, 1, { fr: 'claude › retour.tsx migré', en: 'claude › migrated returns.tsx' }],
+    [266, 1, { fr: 'tsc › aucune erreur', en: 'tsc › no errors' }],
+    [283, 1, { fr: 'vitest › 58 tests, 58 passent', en: 'vitest › 58 tests, 58 passed' }],
+    [300, 1, { fr: 'git › push quart/formulaires', en: 'git › push quart/forms' }],
+    [312, 1, { fr: 'quart › PR #214 ouverte, machine effacée', en: 'quart › PR #214 opened, machine deleted' }, 'o'],
+    [331, 3, { fr: 'claude › cas limite : panier vide', en: 'claude › edge case: empty cart' }],
+    [358, 3, { fr: 'claude › cas limite : code promo expiré', en: 'claude › edge case: expired promo code' }],
+    [386, 3, { fr: 'vitest › 47 tests, 47 passent', en: 'vitest › 47 tests, 47 passed' }],
+    [411, 3, { fr: 'claude › couverture du panier : 91 %', en: 'claude › cart coverage: 91%' }],
+    [433, 3, { fr: 'git › push quart/tests-panier', en: 'git › push quart/cart-tests' }],
+    [455, 3, { fr: 'quart › PR #215 ouverte, machine effacée', en: 'quart › PR #215 opened, machine deleted' }, 'o'],
+    [470, '', { fr: 'quart › plus rien à faire cette nuit', en: 'quart › nothing left to do tonight' }],
+    [538, '', { fr: 'quart › résumé envoyé, 3 PR, 1 question', en: 'quart › summary sent, 3 PRs, 1 question' }, 'k'],
   ];
 
   const SAY = [
-    [0, 'Vous confiez quatre tâches. Quatre machines s’allument.'],
-    [42, 'Quatre agents travaillent, chacun sur sa machine.'],
-    [82, 'La tâche Stripe attend une variable. Sa machine se met en veille.'],
-    [168, 'La pagination est corrigée. Sa PR vous attend.'],
-    [312, 'Les formulaires sont migrés. Deux PR vous attendent.'],
-    [455, 'Les tests du panier sont écrits. Trois PR sur quatre sont prêtes.'],
-    [532, 'Il est 7\u00a0h. Trois PR sont prêtes, une tâche attend une variable.'],
+    [0, { fr: 'Vous confiez quatre tâches. Quatre machines s’allument.', en: 'You hand off four tickets. Four machines start up.' }],
+    [42, { fr: 'Quatre agents travaillent, chacun sur sa machine.', en: 'Four agents are working, each on its own machine.' }],
+    [82, { fr: 'La tâche Stripe attend une variable. Sa machine se met en veille.', en: 'The Stripe ticket needs an\u00a0env\u00a0var. Its machine goes to sleep.' }],
+    [168, { fr: 'La pagination est corrigée. Sa PR vous attend.', en: 'Pagination is fixed. The\u00a0PR\u00a0is ready for review.' }],
+    [312, { fr: 'Les formulaires sont migrés. Deux PR vous attendent.', en: 'The forms are migrated. Two\u00a0PRs\u00a0are ready for review.' }],
+    [455, { fr: 'Les tests du panier sont écrits. Trois PR sur quatre sont prêtes.', en: 'The cart tests are written. Three of four PRs are ready.' }],
+    [539.5, { fr: 'Il est 7\u00a0h. Trois PR sont prêtes, une tâche attend une variable.', en: 'It’s 7\u00a0AM. Three PRs are ready, and one ticket still needs an env\u00a0var.' }],
   ];
 
   // Instants où chaque machine écrit dans le journal : son noyau s'éclaircit un instant.
@@ -1086,11 +1137,11 @@
 
   function stateWord(i, t) {
     const T = TASKS[i];
-    if (t < T.on) return 'éteinte';
-    if (T.stop != null && t >= 532) return 'il manque une variable';
-    if (T.stop != null && t >= T.stop) return 'attend votre réponse';
+    if (t < T.on) return TXT.off;
+    if (T.stop != null && t >= 532) return TXT.missing;
+    if (T.stop != null && t >= T.stop) return TXT.waiting;
     if (T.pr != null && t >= T.pr) return 'PR ' + T.n;
-    return 'travaille';
+    return TXT.working;
   }
 
   const Night = {
@@ -1273,8 +1324,7 @@
         if (T.pr != null && t >= T.pr) return;
         work++;
       });
-      const w1 = work === 0 ? 'Aucune machine au travail' : work === 1 ? '1 machine au travail' : work + ' machines au travail';
-      setAttr(appCount, 'text', t < 2 ? 'Machines en route' : (wait ? w1 + ', 1 en veille' : w1));
+      setAttr(appCount, 'text', t < 2 ? TXT.starting : TXT.count(work) + (wait ? TXT.asleep : ''));
     }
 
     let idx = 0;
@@ -1282,8 +1332,8 @@
     if (idx !== sayIdx) {
       const first = sayIdx === -1;
       sayIdx = idx;
-      if (first || RM.matches || !say.animate) say.textContent = SAY[idx][1];
-      else swapSay(SAY[idx][1]);
+      if (first || RM.matches || !say.animate) say.textContent = SAY[idx][1][LANG];
+      else swapSay(SAY[idx][1][LANG]);
     }
   }
 
@@ -1312,7 +1362,7 @@
     probe.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${w}px;min-height:0`;
     say.parentNode.appendChild(probe);
     let hmax = 0;
-    for (const [, t] of SAY) { probe.textContent = t; hmax = Math.max(hmax, probe.offsetHeight); }
+    for (const [, t] of SAY) { probe.textContent = t[LANG]; hmax = Math.max(hmax, probe.offsetHeight); }
     probe.remove();
     say.style.minHeight = hmax + 'px';
   }
@@ -1323,7 +1373,7 @@
     logList.innerHTML = LOG.map(([t, m, x, c]) => {
       // « outil › action » reste d'un tenant ; les deux-points et le pour cent gardent leur espace insécable.
       // Les noms de fichiers et de branches ne se coupent jamais (passage à la ligne entre les mots seulement).
-      const txt = x.replace(' › ', NB + '›' + NB).replace(' : ', NB + ': ').replace(' %', NB + '%')
+      const txt = x[LANG].replace(' › ', NB + '›' + NB).replace(' : ', NB + ': ').replace(' %', NB + '%')
         .replace(/(\S*[\/._-]\S*)/g, (w) => (/[a-z]/i.test(w) && w.length > 2 ? `<span class="nw">${w.replace(/\//g, '/</span><wbr><span class="nw">')}</span>` : w));
       return `<li${m ? ` data-k="${m}"` : ''}><span class="t">${hmLog(t)}</span><span class="m">${m}</span><span class="x${c ? ' ' + c : ''}">${txt}</span></li>`;
     }).join('');
@@ -1345,11 +1395,11 @@
     const box = q('#hours');
     const W = box.clientWidth;
     if (!W) return;
-    const step = W < 520 ? 3 : 1;
+    const step = W < TXT.allHours ? 3 : 1;
     let html = '';
     for (let k = 0; k <= 9; k += step) {
       const m = k * 60;
-      html += `<span data-m="${m}" style="left:${(m / 540 * 100).toFixed(3)}%">${(22 + k) % 24}${NB}h</span>`;
+      html += `<span data-m="${m}" style="left:${(m / 540 * 100).toFixed(3)}%">${TXT.hour((22 + k) % 24)}</span>`;
     }
     box.innerHTML = html;
     hourEls = [...box.children].map((el) => ({ el, m: +el.dataset.m, past: null }));
@@ -1489,12 +1539,12 @@
     if (Night.playing || Night.rewind) return;
     const end = Night.target >= 539.5;
     play.dataset.state = end ? 'ended' : 'paused';
-    play.setAttribute('aria-label', end ? 'Rejouer la nuit' : 'Lire la nuit');
+    play.setAttribute('aria-label', end ? TXT.replay : TXT.play);
   }
   function setPlaying(v) {
     Night.playing = v;
     play.dataset.state = v ? 'playing' : (Night.target >= 540 ? 'ended' : 'paused');
-    play.setAttribute('aria-label', v ? 'Mettre la nuit en pause' : (Night.target >= 540 ? 'Rejouer la nuit' : 'Lire la nuit'));
+    play.setAttribute('aria-label', v ? TXT.pause : (Night.target >= 540 ? TXT.replay : TXT.play));
     if (v) { Night.last = 0; kick(); }
   }
 
@@ -1503,7 +1553,7 @@
     // Au téléphone, les repères 1 à 4 gardent leur nom et leur état dans une légende sous la scène.
     const lg = q('#legend');
     if (lg) {
-      lg.innerHTML = TASKS.map((T, i) => `<li data-k="${i + 1}"><span class="n">${i + 1}</span><span class="nm">${T.name}</span><span class="st"></span></li>`).join('');
+      lg.innerHTML = TASKS.map((T, i) => `<li data-k="${i + 1}"><span class="n">${i + 1}</span><span class="nm">${T.name[LANG]}</span><span class="st"></span></li>`).join('');
       Night.legend = [...lg.querySelectorAll('.st')];
       // Suivre une tâche : survol d'une entrée de la légende ou d'une ligne du journal (pointeur fin seulement).
       const app = lg.closest('.app');
@@ -1565,7 +1615,7 @@
         if (RM.matches) { Night.t = Night.u = Night.target = 0; kick(); setPlaying(true); return; }
         Night.rewind = { from: Night.u, to: 0, t0: performance.now(), d: 1400, then: () => setPlaying(true) };
         play.dataset.state = 'playing';
-        play.setAttribute('aria-label', 'Mettre la nuit en pause');
+        play.setAttribute('aria-label', TXT.pause);
         kick();
         return;
       }
@@ -1626,7 +1676,7 @@
       e.preventDefault();
       if (busy || btn.classList.contains('is-done')) return;
       if (!email.value || !email.checkValidity()) {
-        setMsg('Indiquez une adresse e-mail complète, par exemple nom@domaine.fr.', 'error');
+        setMsg(TXT.emailError, 'error');
         email.setAttribute('aria-invalid', 'true');
         champ.classList.remove('is-ok');
         email.focus();
@@ -1647,9 +1697,9 @@
         champ.classList.add('is-ok');
         // « C'est noté » : le bouton garde sa largeur et ne se rejoue pas tant que l'adresse ne change pas.
         btn.style.width = btn.offsetWidth + 'px';
-        label.textContent = 'Merci';
+        label.textContent = TXT.thanks;
         btn.classList.add('is-done'); btn.setAttribute('aria-disabled', 'true');
-        setMsg('Quart est une marque fictive, conçue par le studio Topiary' + NB + ': aucun e-mail n’a été envoyé.', 'ok');
+        setMsg(TXT.sent, 'ok');
       }, RM.matches ? 0 : 900);
     });
   }
@@ -1778,7 +1828,7 @@
     document.querySelectorAll('[data-nulle-part]').forEach((a) => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        note.textContent = 'La page « ' + a.textContent.trim() + ' » n’existe pas : Quart est une marque de démonstration du studio Topiary.';
+        note.textContent = TXT.nowhere(a.textContent.trim());
         note.classList.add('is-on');
         clearTimeout(t);
         t = setTimeout(() => note.classList.remove('is-on'), 6000);
@@ -1796,7 +1846,7 @@
   function start() {
     const hero = q('#plan-hero');
     let first = true;
-    const intro = !RM.matches && !params.has('t') && params.get('intro') !== '0';
+    const intro = animate();
     const drawH = () => { drawHero(hero, first && intro); first = false; };
     new ResizeObserver(() => drawH()).observe(hero);
     initForm();

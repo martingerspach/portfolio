@@ -9,6 +9,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Auvent surveille la météo de vos chantiers et vous prévient trois jours à l’avance quand une tâche risque d’être bloquée. Démonstration d’une marque fictive conçue par Topiary.">
+<meta property="og:locale" content="fr_FR">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="alternate" hreflang="fr" href="index.html">
+<script src="../../../lang.js"></script>
 <link rel="icon" href="marque/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="marque/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +35,10 @@
       <a href="#tarif">Tarif</a>
       <a href="#questions">Questions</a>
       <span class="tete-curseur" aria-hidden="true"></span>
+    </div>
+    <div class="lang" role="group" aria-label="Langue" data-verre="bord:12 flou:6">
+      <a class="lang__to" href="en.html" data-lang="en" hreflang="en" lang="en" aria-label="View this page in English">EN</a>
+      <span class="lang__on" aria-current="true" lang="fr">FR</span>
     </div>
     <a class="bouton bouton--plein tete-appel" href="#essai"><span class="bouton-texte">Essayer</span><span class="bouton-fleche" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
     <button class="tete-menu" id="tete-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="tete-feuille" data-verre="bord:12 flou:6"><span class="tete-menu-traits" aria-hidden="true"><i></i><i></i></span></button>
@@ -98,15 +106,15 @@
         <div class="tel" id="tel">
           <div class="tel-ecran av-nuit" id="tel-ecran">
             <div class="tel-ile" id="tel-ile" aria-hidden="true"></div>
-            <div class="tel-statut" aria-hidden="true"><span>6:00</span><span class="tel-icones"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke-width="1"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6"/><path d="M24 4.2v3.6a1.9 1.9 0 0 0 0-3.6z"/></svg></span></div>
+            <div class="tel-statut" aria-hidden="true"><span>6:02</span><span class="tel-icones"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke-width="1"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6"/><path d="M24 4.2v3.6a1.9 1.9 0 0 0 0-3.6z"/></svg></span></div>
             <p class="tel-date">mardi 13 octobre</p>
-            <p class="tel-horloge" aria-hidden="true">6:00</p>
+            <p class="tel-horloge" aria-hidden="true">6:02</p>
             <div class="tel-notifs" id="tel-notifs" aria-live="polite">
               <div class="notif-place" id="notif-place">
               <div class="notif notif--neuve" id="notif" data-verre="bord:16 flou:5">
                 <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">maintenant</span></div>
                 <p class="notif-titre">Les Bateliers, Nantes</p>
-                <p class="notif-texte">Pas de coulage mercredi&nbsp;: il pleut à partir de 9&nbsp;h. On monte les cloisons du RDC à la place. On coule jeudi à 7&nbsp;h.</p>
+                <p class="notif-texte">Pas de coulage mercredi&nbsp;: trop de pluie dès 9&nbsp;h. On monte les cloisons du RDC à la place. On coule jeudi à 7&nbsp;h.</p>
                 <div class="notif-actions">
                   <button type="button" class="notif-action" id="notif-ok">C’est noté</button>
                   <button type="button" class="notif-action" id="notif-pb">Signaler un problème</button>
@@ -114,7 +122,7 @@
               </div>
               </div>
               <div class="notif notif--veille" data-verre="bord:16 flou:5">
-                <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">hier, 17:00</span></div>
+                <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">hier, 17&nbsp;h</span></div>
                 <p class="notif-titre">Les Bateliers, Nantes</p>
                 <p class="notif-texte">Pluie possible mercredi matin. On vous confirme le coulage demain à 6&nbsp;h.</p>
               </div>
@@ -137,7 +145,7 @@
         <ol class="etapes" id="etapes">
           <li class="etape" data-etape="0">
             <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Samedi soir</span><span class="etape-titre">La pluie s’annonce pour mercredi</span></button>
-            <p class="etape-texte">Trois tâches sont menacées. Vous prévenez la centrale à béton sans rien annuler.</p>
+            <p class="etape-texte">Trois tâches sont menacées et deux coulages sont à suivre. Vous prévenez la centrale à béton sans rien annuler.</p>
           </li>
           <li class="etape" data-etape="1">
             <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi, 6&nbsp;h</span><span class="etape-titre">La pluie est confirmée</span></button>

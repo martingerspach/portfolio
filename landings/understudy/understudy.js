@@ -3,6 +3,114 @@
    pencil answer, and the ticket. */
 (() => {
   'use strict';
+
+  /* ---------- the texts: the page's language picks one of the two sets ---------- */
+  // NB: a non-breaking space. The green screen is a grid of 80 columns: its labels keep the width of their column.
+  // MAIL: a word joiner keeps « e-mail » on one line
+  const NB = '\u00a0', MAIL = 'e-\u2060mail';
+  const TXT = {
+    en: {
+      clock: (hhmm) => hhmm.replace(/^0/, '') + NB + 'a.m.',
+      money: (v) => v.toFixed(2),
+      today: '11/02/26', date: (day) => `11/0${day}/26`,
+      // the purchasing system, on the green screen
+      menuId: 'PURMENU', menuTitle: 'Purchasing', menuAsk: 'Select one of the following:',
+      menu: ['1. Enter purchase orders', '2. Change a purchase order', '3. Receive goods', '4. Supplier inquiry', '5. Print reports'],
+      signOff: '90. Sign off', command: 'Selection or command',
+      menuKeys: ' F3=Exit   F4=Prompt   F9=Retrieve   F12=Cancel',
+      poId: 'PO100R', poTitle: 'Purchase Order Entry', poAsk: 'Type information, press Enter.',
+      poFields: ['Order number . . . . . . . .', 'Supplier . . . . . . . . . .', 'Supplier tax ID  . . . . . :', 'Delivery date  . . . . . . .', 'Warehouse  . . . . . . . . .'],
+      poLines: 'Line  Item        Description                Qty    Unit price', poTotal: 'Order total',
+      poKeys: ' F3=Exit   F4=Prompt   F6=Hold   F10=Post order   F12=Cancel', keyHold: 'F6=Hold', keyPost: 'F10=Post order',
+      msgCols: 32,   // the columns the message line takes, for the phone's camera
+      msgPosted: (no) => `Order ${no} posted.`, msgHeld: (no) => `Order ${no} held.`, msgVat: 'Supplier 20981 has no tax ID.',
+      // tax IDs that belong to nobody: the IRS gives out no number starting with 07, 17, 28 or 49
+      suppliers: [['20417', 'Brindle Lumber Co', '07-2147781'], ['20552', 'Ashby Sand & Gravel', '17-3182045'], ['20063', 'Pell & Rowe Plumbing', '28-1095520'],
+        ['20730', 'Corvale Slate Co', '49-4470981'], ['20981', 'Kettrin Fasteners', '']],
+      items: [['LBR-4410', 'Doug fir 2 x 6 x 8', 4.85], ['FST-0912', 'Lag screws 3/8 x 4', 0.31], ['AGG-2020', 'Concrete sand, bulk bag', 46.5],
+        ['PLB-1210', 'Copper pipe 1/2 x 10 ft', 13.2], ['SLT-0600', 'Roofing slate 20 x 10', 2.74], ['FST-0450', 'Wall anchors, box of 100', 3.1], ['LBR-2290', 'Stud 2 x 4 x 8', 3.95]],
+      // the tag on the hand
+      act: {
+        ready: 'Ready', option: 'Choosing option 1', enter: 'Pressing Enter', read: 'Reading the screen',
+        order: (no) => `Entering ${no}`, typing: (v) => `Typing ${v}`, line1: 'Moving to line 1',
+        toPost: 'Moving to F10', post: 'Pressing F10', posted: (no) => `Posted ${no}`,
+        error: 'Reading the error', unsure: 'Not sure', hold: 'Holding with F6', write: 'Writing to Marie', done: 'Done for the morning',
+      },
+      // the surtitles: who speaks, and the line of the script being played
+      screen: 'THE SCREEN',
+      sur: {
+        scene: `Scene 1. Purchasing, 6:00${NB}a.m.`, menu: '(at the menu, types 1, then Enter)', title: 'Purchase Order Entry.',
+        order: '(in Order number) 4471-0201.', supplier: '(Tab, Supplier) 20417.', date: '(Tab, Delivery date) 11/05/26.', lines: '(one line per item, then F10)',
+        posted: 'Order 4471-0201 posted.', again: 'UNDERSTUDY plays the scene again for each order in the inbox.',
+        vat: 'Supplier 20981 has no tax ID.', stops: 'UNDERSTUDY stops. It holds the order with F6.',
+        asks: '(to Marie, by email) I held order 4471-0231. Should I post it without a tax ID?',
+        last: 'UNDERSTUDY plays the scene again for the last seven orders.', marie: `(at 8:40${NB}a.m., on a note)`,
+      },
+      // the journal under the screen; the second text, where there is one, is for screen readers
+      note: {
+        first: ['Typing order 4471-0201 the way you did it.', 'The morning has started: order 4471-0201.'],
+        again: 'Playing the scene again for each order in the inbox.',
+        count: (n) => `Entered ${n} of 38 orders.`,
+        order: (no, sup) => `Order ${no}: supplier ${sup}.`,
+        stop: ['Stopped on 4471-0231 to ask before posting.', 'Stopped on order 4471-0231: the supplier has no tax ID.'],
+        asked: [`Asked Marie at 6:14${NB}a.m., by email.`, `Asked Marie at 6:14${NB}a.m.`],
+        final: 'Entered 37 purchase orders, held 4471-0231 because supplier 20981 has no tax ID, and asked Marie.',
+        answer: ` At 8:40${NB}a.m., Marie answered on a note: Hold it. I’ll call them.`,
+      },
+      // the stage manager's key: its label, then its accessible name (which starts with the label, WCAG 2.5.3)
+      key: { go: ['Go', 'Go, play the morning'], resume: ['Go', 'Go, resume the performance'], pause: ['Pause', 'Pause the performance'], again: ['Go again', 'Go again, play the morning again'] },
+      write: [[0.55, 1.15], [1.3, 1.95], [2.05, 2.45], [2.6, 2.85]],   // Marie's note: when her pencil writes each line, then the initial
+      reply: { bad: 'A work email, please.', ok: 'Thanks. This is a demo, so nothing was sent.' },
+    },
+    fr: {
+      clock: (hhmm) => hhmm.replace(/^0/, '').replace(':', NB + 'h' + NB),
+      money: (v) => v.toFixed(2).replace('.', ','),
+      today: '02/11/26', date: (day) => `0${day}/11/26`,
+      menuId: 'ACHMENU', menuTitle: 'Achats', menuAsk: `Choisissez l’une des options suivantes${NB}:`,
+      menu: ['1. Saisir des commandes fournisseurs', '2. Modifier une commande fournisseur', '3. Enregistrer une réception', '4. Consulter un fournisseur', '5. Imprimer les états'],
+      signOff: '90. Fin de session', command: 'Option ou commande',
+      menuKeys: ' F3=Sortir   F4=Invite   F9=Rappel   F12=Annuler',
+      poId: 'CF100R', poTitle: 'Saisie des commandes fournisseurs', poAsk: 'Remplissez les zones, puis appuyez sur Entrée.',
+      poFields: ['N° de commande . . . . . . .', 'Fournisseur  . . . . . . . .', 'N° TVA fournisseur . . . . :', 'Date de livraison  . . . . .', 'Dépôt  . . . . . . . . . . .'],
+      poLines: 'Lig.  Article     Désignation                Qté    Prix unit.', poTotal: 'Total commande',
+      poKeys: ' F3=Sortir   F4=Invite   F6=Attente   F10=Valider   F12=Annuler', keyHold: 'F6=Attente', keyPost: 'F10=Valider',
+      msgCols: 39,
+      msgPosted: (no) => `Commande ${no} validée.`, msgHeld: (no) => `Commande ${no} mise en attente.`, msgVat: 'Fournisseur 20981 sans numéro de TVA.',
+      suppliers: [['20417', 'Brindel Bois', 'FR 41214778130'], ['20552', 'Granulats Asbel', 'FR 77318204577'], ['20063', 'Plomberie Pell & Roux', 'FR 13109552013'],
+        ['20730', 'Ardoises de Cotval', 'FR 62447098162'], ['20981', 'Visserie Ketrin', '']],
+      items: [['BOI-4410', 'Bastaing épicéa 50 x 150', 4.85], ['FIX-0912', 'Tirefonds 10 x 100', 0.31], ['GRA-2020', 'Sable 0/4, big bag', 46.5],
+        ['PLB-1403', 'Tube cuivre 14 mm x 3 m', 13.2], ['ARD-0600', 'Ardoise 500 x 250', 2.74], ['FIX-0450', 'Chevilles, boîte de 100', 3.1], ['BOI-2290', 'Montant 45 x 95 x 2,4 m', 3.95]],
+      act: {
+        ready: 'Prêt', option: 'Choisit l’option 1', enter: 'Appuie sur Entrée', read: 'Lit l’écran',
+        order: (no) => `Saisit ${no}`, typing: (v) => `Tape ${v}`, line1: 'Va à la ligne 1',
+        toPost: 'Va sur F10', post: 'Appuie sur F10', posted: (no) => `A validé ${no}`,
+        error: 'Lit l’erreur', unsure: 'Hésite', hold: 'Met en attente (F6)', write: 'Écrit à Marie', done: 'A fini pour ce matin',
+      },
+      screen: 'L’ÉCRAN',
+      sur: {
+        scene: `Scène 1. Service${NB}achats, 6${NB}h.`, menu: `(au menu, tape${NB}1, puis${NB}Entrée)`, title: 'Saisie des commandes fournisseurs.',
+        order: `(dans N°${NB}de commande) 4471-0201.`, supplier: '(Tab, Fournisseur) 20417.', date: '(Tab, Date de livraison) 05/11/26.', lines: `(une ligne par article, puis${NB}F10)`,
+        posted: 'Commande 4471-0201 validée.', again: `UNDERSTUDY rejoue la scène pour chaque commande à${NB}saisir.`,
+        vat: 'Fournisseur 20981 sans numéro de TVA.', stops: `UNDERSTUDY s’arrête. Il met la commande en attente avec${NB}F6.`,
+        asks: `(à Marie, par ${MAIL}) J’ai mis la commande 4471-0231 en attente. Je la valide sans numéro de TVA${NB}?`,
+        last: 'UNDERSTUDY rejoue la scène pour les sept dernières commandes.', marie: `(à 8${NB}h${NB}40, sur un mot collé à${NB}l’écran)`,
+      },
+      note: {
+        first: ['Understudy saisit la commande 4471-0201 comme vous l’avez fait.', `La matinée commence${NB}: commande 4471-0201.`],
+        again: `Il rejoue la scène pour chaque commande à${NB}saisir.`,
+        count: (n) => `${n} commandes saisies sur 38.`,
+        order: (no, sup) => `Commande ${no}${NB}: fournisseur ${sup}.`,
+        stop: ['Il s’arrête sur la commande 4471-0231 pour demander avant de valider.', `Il s’arrête sur la commande 4471-0231${NB}: le fournisseur n’a pas de numéro de TVA.`],
+        asked: [`Question envoyée à${NB}Marie par ${MAIL}, à 6${NB}h${NB}14.`, `Question envoyée à${NB}Marie à 6${NB}h${NB}14.`],
+        final: `Understudy a saisi 37 commandes, mis la 4471-0231 en attente (fournisseur 20981 sans numéro de TVA) et posé la question à${NB}Marie.`,
+        answer: ` À 8${NB}h${NB}40, Marie a laissé un mot${NB}: «${NB}Attends, je les appelle.${NB}»`,
+      },
+      key: { go: ['Jouer', 'Jouer la matinée'], resume: ['Jouer', 'Jouer la suite de la matinée'], pause: ['Pause', `Pause${NB}: suspendre la représentation`], again: ['Rejouer', 'Rejouer la matinée'] },
+      write: [[0.55, 1.2], [1.34, 1.78], [1.9, 2.48], [2.62, 2.85]],
+      reply: { bad: `Indiquez une adresse ${MAIL}${NB}valide.`, ok: `Merci. C’est une démo, rien${NB}n’a${NB}été${NB}envoyé.` },
+    },
+  }[document.documentElement.lang === 'fr' ? 'fr' : 'en'];
+
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   // transitions wait for the first painted frame, so nothing fades in from an unstyled state
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('preload')));
@@ -344,10 +452,8 @@
     const pad = (s, n, right) => (right ? s.padStart(n) : s.padEnd(n)).slice(0, n);
 
     // the fictional purchasing system on an IBM i: HD/400 for Hollis & Daughters
-    const FKEYS_MENU = ' F3=Exit   F4=Prompt   F9=Retrieve   F12=Cancel';
-    const FKEYS_PO = ' F3=Exit   F4=Prompt   F6=Hold   F10=Post order   F12=Cancel';
-    const hot = (label) => { const i = FKEYS_PO.indexOf(label); return { r: 22, c: i, n: label.length }; };
-    const HOT = { F6: hot('F6=Hold'), F10: hot('F10=Post order') };
+    const hot = (label) => { const i = TXT.poKeys.indexOf(label); return { r: 22, c: i, n: label.length }; };
+    const HOT = { F6: hot(TXT.keyHold), F10: hot(TXT.keyPost) };
     const F = { po: [5, 34, 10], sup: [6, 34, 6], date: [8, 34, 8], wh: [9, 34, 2] };
     const L = (i) => ({ item: [12 + i, 9, 10], qty: [12 + i, 50, 5], price: [12 + i, 57, 10] });
 
@@ -356,29 +462,29 @@
     function drawClock() { put(1, 70, clockStr(clockSec), 0); }
     function menuScreen() {
       clearAll();
-      put(0, 1, 'PURMENU', 0); center(0, 'Purchasing'); put(0, 70, '02/11/26', 0);
+      put(0, 1, TXT.menuId, 0); center(0, TXT.menuTitle); put(0, 70, TXT.today, 0);
       put(1, 1, 'HD/400', 0); drawClock();
-      put(3, 1, 'Select one of the following:', 1);
-      ['1. Enter purchase orders', '2. Change a purchase order', '3. Receive goods', '4. Supplier enquiry', '5. Print reports'].forEach((s, i) => put(5 + i, 6, s, 0));
-      put(11, 5, '90. Sign off', 0);
-      put(19, 1, 'Selection or command', 0);
+      put(3, 1, TXT.menuAsk, 1);
+      TXT.menu.forEach((s, i) => put(5 + i, 6, s, 0));
+      put(11, 5, TXT.signOff, 0);
+      put(19, 1, TXT.command, 0);
       put(20, 1, '===>', 1); field(20, 6, 73);
-      put(22, 0, FKEYS_MENU, 0);
+      put(22, 0, TXT.menuKeys, 0);
     }
     function poScreen() {
       clearAll();
-      put(0, 1, 'PO100R', 0); center(0, 'Purchase Order Entry'); put(0, 70, '02/11/26', 0);
+      put(0, 1, TXT.poId, 0); center(0, TXT.poTitle); put(0, 70, TXT.today, 0);
       put(1, 1, 'HD/400', 0); drawClock();
-      put(3, 1, 'Type information, press Enter.', 1);
-      put(5, 3, 'Order number . . . . . . . .', 0); field(...F.po);
-      put(6, 3, 'Supplier . . . . . . . . . .', 0); field(...F.sup);
-      put(7, 3, 'Supplier VAT number  . . . :', 0);
-      put(8, 3, 'Delivery date  . . . . . . .', 0); field(...F.date);
-      put(9, 3, 'Warehouse  . . . . . . . . .', 0); field(...F.wh); put(F.wh[0], F.wh[1], 'B', 2);
-      put(11, 3, 'Line  Item        Description                Qty    Unit price', 1);
+      put(3, 1, TXT.poAsk, 1);
+      put(5, 3, TXT.poFields[0], 0); field(...F.po);
+      put(6, 3, TXT.poFields[1], 0); field(...F.sup);
+      put(7, 3, TXT.poFields[2], 0);
+      put(8, 3, TXT.poFields[3], 0); field(...F.date);
+      put(9, 3, TXT.poFields[4], 0); field(...F.wh); put(F.wh[0], F.wh[1], 'B', 2);
+      put(11, 3, TXT.poLines, 1);
       for (let i = 0; i < 4; i++) { put(12 + i, 4, '0' + (i + 1), 0); const l = L(i); field(...l.item); field(...l.qty); field(...l.price); }
-      put(17, 42, 'Order total', 0);
-      put(22, 0, FKEYS_PO, 0);
+      put(17, 53 - TXT.poTotal.length, TXT.poTotal, 0);
+      put(22, 0, TXT.poKeys, 0);
     }
     function clearPo() {
       for (const k of ['po', 'sup', 'date']) field(...F[k]);
@@ -387,11 +493,10 @@
       put(17, 55, ' '.repeat(12), 0);
     }
 
-    // The inbox: 38 orders. One supplier, 20981, has no VAT number on file.
-    const SUP = [['20417', 'Brindle Timber Ltd', 'GB 214 7781 30'], ['20552', 'Ashby Aggregates', 'GB 318 2045 77'], ['20063', 'Pell & Rowe Plumbing', 'GB 109 5520 13'],
-      ['20730', 'Cotswold Slate Co', 'GB 447 0981 62'], ['20981', 'Kettering Fixings', '']];
-    const ITEMS = [['TMB-4410', 'Sawn larch 47 x 150', 4.85], ['FIX-0912', 'Coach screws M10 x 100', 0.31], ['AGG-2020', 'Sharp sand, bulk bag', 46.5],
-      ['PLB-1503', 'Copper pipe 15 mm x 3 m', 13.2], ['SLT-0600', 'Welsh slate 500 x 250', 2.74], ['FIX-0450', 'Wall plugs, box of 100', 3.1], ['TMB-2290', 'CLS stud 38 x 89 x 2.4', 3.95]];
+    // The inbox: 38 orders. One supplier, 20981, has no tax number on file.
+    const SUP = TXT.suppliers, ITEMS = TXT.items;
+    // what each supplier sells: rows of TXT.items, so no order asks a screw maker for sand
+    const SELLS = { 20417: [0, 6, 1], 20552: [2], 20063: [3], 20730: [4], 20981: [5, 1] };
     const R = rng(2026);
     const orders = [];
     for (let i = 0; i < 38; i++) {
@@ -400,14 +505,14 @@
       const n = i === 0 ? 2 : 1 + Math.floor(R() * 3);
       const lines = [];
       for (let k = 0; k < n; k++) {
-        const it = i === 0 ? ITEMS[k] : ITEMS[Math.floor(R() * ITEMS.length)];
-        const q = i === 0 ? [120, 400][k] : [12, 25, 40, 60, 100, 150, 200][Math.floor(R() * 7)];
-        lines.push([it[0], it[1], q, it[2]]);
+        const own = SELLS[sup[0]], it = i === 0 ? ITEMS[k] : ITEMS[own[(Math.floor(R() * own.length) + k) % own.length]];
+        const q = i === 0 ? [120, 400][k] : (sup[0] === '20552' ? [2, 3, 4, 6, 8, 10, 12] : [12, 25, 40, 60, 100, 150, 200])[Math.floor(R() * 7)];   // sand comes by the big bag
+        if (k < own.length) lines.push([it[0], it[1], q, it[2]]);
       }
-      const day = 4 + Math.floor(R() * 4);
-      orders.push({ no, sup, lines, date: i === 0 ? '05/11/26' : `0${day}/11/26` });
+      const day = 3 + Math.floor(R() * 4);   // Tuesday to Friday: no site takes a delivery on a Saturday
+      orders.push({ no, sup, lines, date: TXT.date(i === 0 ? 5 : day) });
     }
-    const money = (v) => v.toFixed(2);
+    const money = TXT.money;
 
     /* the timeline: ops sorted by time, pointer segments, surtitles, camera shots, journal notes */
     const ops = [], segs = [], notes = [], surs = [], shots = [], acts = [];
@@ -419,7 +524,7 @@
     const sur = (who, text, dt = 0) => surs.push({ t: T + dt, who, text: nb(text) });
     // camera rectangles in cells: [col, row, cols, rows]. Whole fields and whole lines, never a point.
     // each holds whole words only: labels and values (names start at column 49), the item lines, the keys and message rows
-    const WIDE = [0, 0, 80, 24], FIELDS = [2, 5, 46, 5], LINES = [3, 11, 64, 7], KEYS = [0, 22, 62, 1], MSG = [0, 23, 36, 1], ERR = [0, 17, 64, 7];
+    const WIDE = [0, 0, 80, 24], FIELDS = [2, 5, 46, 5], LINES = [3, 11, 64, 7], KEYS = [0, 22, Math.max(62, TXT.poKeys.length + 1), 1], MSG = [0, 23, TXT.msgCols, 1], ERR = [0, 17, 68, 7];
     const shot = (rect, dt = 0) => shots.push({ t: T + dt, rect });
     // the tag on the hand says what it is doing; it sits on the side of the arrow that hides nothing being typed
     const act = (text, dt = 0) => acts.push({ t: T + dt, text: nb(text) });
@@ -464,7 +569,7 @@
     const keyGap = (pace) => (pace === 0 ? 0.0011 + R() * 0.001 : (0.075 + R() * 0.07) * (pace === 1 ? 1 : 0.46));
     function type(r, c, s, pace, a = 2) {
       for (let i = 0; i < s.length; i++) {
-        const k = i, gap = keyGap(pace) + (pace && /[-/.]/.test(s[i]) ? 0.08 * pace : 0);
+        const k = i, gap = keyGap(pace) + (pace && /[-/.,]/.test(s[i]) ? 0.08 * pace : 0);
         op(gap, () => { put(r, c + k, s[k], a); cursor = { r, c: c + k + 1, on: true }; });
       }
     }
@@ -478,34 +583,34 @@
     function performOrder(o, mode) {
       const pace = mode === 'fast' ? 0 : mode === 'medium' ? 0.5 : 1, slow = mode === 'slow';
       const gap = (q, s) => (pace === 0 ? q : s * pace);
-      if (!slow) act(`Entering ${o.no}`);
+      if (!slow) act(TXT.act.order(o.no));
       if (slow) {
-        sur('UNDERSTUDY', '(in Order number) 4471-0201.'); reach(cell(...F.po), 0.95); click(F.po);
-        act('Typing 4471-0201'); glide(REST, 0.75, { bend: -0.12 });
+        sur('UNDERSTUDY', TXT.sur.order); reach(cell(...F.po), 0.95); click(F.po);
+        act(TXT.act.typing(o.no)); glide(REST, 0.75, { bend: -0.12 });
       }
       else op(gap(0.03, 0.3), () => { cursor = { r: F.po[0], c: F.po[1], on: true }; });
       type(...F.po.slice(0, 2), o.no, pace);
-      if (slow) sur('UNDERSTUDY', '(Tab, Supplier) 20417.', 0.1);
-      tab(F.sup, pace); if (slow) act('Typing 20417');
+      if (slow) sur('UNDERSTUDY', TXT.sur.supplier, 0.1);
+      tab(F.sup, pace); if (slow) act(TXT.act.typing(o.sup[0]));
       type(F.sup[0], F.sup[1], o.sup[0], pace);
       op(gap(0.01, 0.22), () => { put(6, 49, pad(o.sup[1], 26), 1); put(7, 34, pad(o.sup[2], 14), 1); });
-      if (slow) sur('UNDERSTUDY', '(Tab, Delivery date) 05/11/26.', 0.1);
-      tab(F.date, pace); if (slow) act('Typing 05/11/26');
+      if (slow) sur('UNDERSTUDY', TXT.sur.date, 0.1);
+      tab(F.date, pace); if (slow) act(TXT.act.typing(o.date));
       type(F.date[0], F.date[1], o.date, pace);
       let total = 0;
       o.lines.forEach((ln, i) => {
         const l = L(i);
         if (slow && i === 0) {
-          shot(LINES); sur('UNDERSTUDY', '(one line per item, then F10)'); act('Moving to line 1'); reach(cell(...l.item), 0.85, { bendD: 0.12 }); click(l.item);
+          shot(LINES); sur('UNDERSTUDY', TXT.sur.lines); act(TXT.act.line1); reach(cell(...l.item), 0.85, { bendD: 0.12 }); click(l.item);
           glide(REST, 0.7, { bend: 0.1 });
         }
         else tab(l.item, pace);
-        if (slow) act(`Typing ${ln[0]}`);
+        if (slow) act(TXT.act.typing(ln[0]));
         type(l.item[0], l.item[1], ln[0], pace);
         op(gap(0.008, 0.2), () => put(12 + i, 21, pad(ln[1], 26), 0));
-        tab(l.qty, pace); if (slow) act(`Typing ${ln[2]}`);
+        tab(l.qty, pace); if (slow) act(TXT.act.typing(ln[2]));
         type(l.qty[0], l.qty[1], pad(String(ln[2]), 5, true), pace);
-        tab(l.price, pace); if (slow) act(`Typing ${money(ln[3])}`);
+        tab(l.price, pace); if (slow) act(TXT.act.typing(money(ln[3])));
         type(l.price[0], l.price[1], pad(money(ln[3]), 10, true), pace);
         total += ln[2] * ln[3];
         const tt = total;
@@ -515,91 +620,91 @@
     }
     function post(o, mode) {
       const fast = mode === 'fast';
-      if (mode === 'slow') { act('Moving to F10'); reach({ x: HOT.F10.c + 4, get y() { return KEY.y; } }, 1.05, { over: 1.4, bendD: 0 }); shot(KEYS, -0.6); click(null, 0.24); act('Pressing F10'); flashHot(HOT.F10); }
+      if (mode === 'slow') { act(TXT.act.toPost); reach({ x: HOT.F10.c + 4, get y() { return KEY.y; } }, 1.05, { over: 1.4, bendD: 0 }); shot(KEYS, -0.6); click(null, 0.24); act(TXT.act.post); flashHot(HOT.F10); }
       else { op(fast ? 0.02 : 0.3, () => {}); flashHot(HOT.F10); }
       wait(fast ? 0.045 : 0.42);
-      op(0, () => { msg(`Order ${o.no} posted.`, 1); cursor = { r: F.po[0], c: F.po[1], on: true }; clearPo(); clockSec += fast ? (clockSec < 6 * 3600 + 14 * 60 ? 22 : 19) + Math.floor(R() * 8) : 31; drawClock(); });   // 06:00 at the start, 06:16 at the end
-      if (mode === 'slow') act(`Posted ${o.no}`);
+      op(0, () => { msg(TXT.msgPosted(o.no), 1); cursor = { r: F.po[0], c: F.po[1], on: true }; clearPo(); clockSec += fast ? (clockSec < 6 * 3600 + 14 * 60 ? 22 : 19) + Math.floor(R() * 8) : 31; drawClock(); });   // 06:00 at the start, 06:16 at the end
+      if (mode === 'slow') act(TXT.act.posted(o.no));
     }
 
     // ----- write the morning -----
-    sur('', 'Scene 1. Purchasing, 06:00.');
+    sur('', TXT.sur.scene);
     op(0.2, () => { menuScreen(); cursor = { r: 20, c: 6, on: true }; switchAt = 0; });
     T += 0.5;
-    sur('UNDERSTUDY', '(at the menu, types 1, then Enter)');
-    act('Ready', -0.7);
-    act('Choosing option 1');
+    sur('UNDERSTUDY', TXT.sur.menu);
+    act(TXT.act.ready, -0.7);
+    act(TXT.act.option);
     // the hand points at the option it reads (the cursor already waits on the command line), clear of every label
-    reach({ x: 30.6, y: 5.55 }, 1.15, { over: 0.9, side: 'tr' });
+    reach({ x: 6 + TXT.menu[0].length + 0.6, y: 5.55 }, 1.15, { over: 0.9, side: 'tr' });
     T += 0.25; type(20, 6, '1', 1); op(0.28, () => {});
-    act('Pressing Enter');
+    act(TXT.act.enter);
     wait(0.45);
     op(0, () => { poScreen(); cursor = { r: F.po[0], c: F.po[1], on: true }; switchAt = 1; });
-    act('Reading the screen');
-    sur('THE SCREEN', 'Purchase Order Entry.'); shot(FIELDS, 0.2);
-    note('Typing order 4471-0201 the way you did it.', 'The morning has started: order 4471-0201.');
+    act(TXT.act.read);
+    sur(TXT.screen, TXT.sur.title); shot(FIELDS, 0.2);
+    note(...TXT.note.first);
     T += 0.9;
     performOrder(orders[0], 'slow');
     post(orders[0], 'slow');
     shot(MSG, -0.1);
-    sur('THE SCREEN', 'Order 4471-0201 posted.');
+    sur(TXT.screen, TXT.sur.posted);
     T += 1.1;
     shot(WIDE);
     // the pointer rests at the side of the keyboard: from here, keys only
-    sur('', 'UNDERSTUDY plays the scene again for each order in the inbox.');
+    sur('', TXT.sur.again);
     move(REST, 0.9, { bend: 0.12, bendD: 0 });
     for (let i = 1; i < 30; i++) {
       const o = orders[i];
-      if (i === 1) note('Playing the scene again for each order in the inbox.');
+      if (i === 1) note(TXT.note.again);
       performOrder(o, 'fast'); post(o, 'fast');
       // once its first line has been read (about 2 s), the journal counts each order at the instant the screen posts it
       // (never behind it); the live region keeps its own milestones
-      if (i >= 7) note(`Entered ${i + 1} of 38 orders.`);
+      if (i >= 7) note(TXT.note.count(i + 1));
     }
-    // order 31: the supplier has no VAT number
+    // order 31: the supplier has no tax number
     const held = orders[30];
     shot(FIELDS, 0.1);
-    note(`Order ${held.no}: supplier ${held.sup[0]}.`);
+    note(TXT.note.order(held.no, held.sup[0]));
     performOrder(held, 'medium');
     op(0.32, () => {}); flashHot(HOT.F10);
     wait(0.45);
-    op(0, () => { msg('Supplier 20981 has no VAT number.', 3); cursor.on = false; });
-    act('Reading the error');
+    op(0, () => { msg(TXT.msgVat, 3); cursor.on = false; });
+    act(TXT.act.error);
     // phones: a second on the message alone, then one framing for what follows (the hesitation over F10, F6, the
     // message line): the hand stays in view through the decision instead of leaving and coming back between close-ups
     shot(MSG, 0.05); shot(ERR, 1.0);
-    sur('THE SCREEN', 'Supplier 20981 has no VAT number.', 0.15);
-    note('Stopped on 4471-0231 to ask before posting.', 'Stopped on order 4471-0231: the supplier has no VAT number.');
+    sur(TXT.screen, TXT.sur.vat, 0.15);
+    note(...TXT.note.stop);
     // the hand hesitates over F10, then backs away
     move(HOV1, 1.1, { bend: -0.1, bendD: 0 });
-    act('Not sure');
+    act(TXT.act.unsure);
     move(HOV2, 0.5, { bend: 0 });
     T += 0.55;
     move(BACK, 0.8, { bend: 0.2, bendD: 0 });
-    sur('', 'UNDERSTUDY stops. It holds the order with F6.', -0.5);
+    sur('', TXT.sur.stops, -0.5);
     reach({ x: HOT.F6.c + 3.5, get y() { return KEY.y; } }, 0.95, { over: 0.8, bendD: 0 });
-    click(null, 0.24); act('Holding with F6'); flashHot(HOT.F6);
+    click(null, 0.24); act(TXT.act.hold); flashHot(HOT.F6);
     wait(0.32);
-    op(0, () => { msg(`Order ${held.no} held.`, 1); cursor = { r: F.po[0], c: F.po[1], on: true }; clearPo(); clockSec = 6 * 3600 + 14 * 60 + 6; drawClock(); });
+    op(0, () => { msg(TXT.msgHeld(held.no), 1); cursor = { r: F.po[0], c: F.po[1], on: true }; clearPo(); clockSec = 6 * 3600 + 14 * 60 + 6; drawClock(); });
     shot(WIDE, 0.3);
-    sur('UNDERSTUDY', '(to Marie, by email) I held order 4471-0231. Should I post it without a VAT number?', 0.3);
-    act('Writing to Marie', 0.3);
+    sur('UNDERSTUDY', TXT.sur.asks, 0.3);
+    act(TXT.act.write, 0.3);
     // the hand goes back to rest once the camera has opened on the whole screen (on phones it would leave the frame)
     T += 0.6;
     move(REST, 1.0, { bend: 0.15, bendD: 0 });
     T += 2.8;
-    note('Asked Marie at 06:14, by email.', 'Asked Marie at 06:14.');
-    sur('', 'UNDERSTUDY plays the scene again for the last seven orders.');
+    note(...TXT.note.asked);
+    sur('', TXT.sur.last);
     for (let i = 31; i < 38; i++) { const o = orders[i]; performOrder(o, 'fast'); post(o, 'fast'); }
     T += 1.0;
-    act('Done for the morning');
-    const FINAL = 'Entered 37 purchase orders, held 4471-0231 because supplier 20981 has no VAT number, and asked Marie.';
+    act(TXT.act.done);
+    const FINAL = TXT.note.final;
     notes.push({ t: T, text: nb(FINAL), live: FINAL, final: true });
     // 08:40: Marie answers on a sticky note, pressed on the corner of the screen
     T += 1.8;
     const NOTE_T = T;
-    sur('MARIE', '(at 08:40, on a note)');
-    const ANSWER = FINAL + ' At 08:40, Marie answered on a note: Hold it. I’ll call them.';
+    sur('MARIE', TXT.sur.marie);
+    const ANSWER = FINAL + TXT.note.answer;
     notes.push({ t: NOTE_T + 2.9, live: ANSWER, liveOnly: true });
     const T_END = NOTE_T + 3.1;
     ops.sort((a, b) => a.t - b.t);
@@ -923,7 +1028,7 @@
       const id = g.getAttribute('mask').replace(/^url\(#|\)$/g, '');
       return { a, b, lg: postit.querySelector('#' + id + 'g') };
     }) : [];
-    const WRITE = [[0.55, 1.15], [1.3, 1.95], [2.05, 2.45], [2.6, 2.85]];
+    const WRITE = TXT.write;
     // the pencil is four pictures: decode them before the morning, so the note lands without a paint stall
     if (postit) for (const im of postit.querySelectorAll('image')) { const pre = new Image(); pre.src = im.getAttribute('href'); pre.decode().catch(() => 0); }
     let pk = null;
@@ -989,7 +1094,7 @@
       };
       const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       probe($('[data-surtitle]'), surs.map((s) => `<span><span class="who">${esc(s.who ? s.who + ' ' : '')}</span><span>${esc(s.text)}</span></span>`));
-      probe(journal, [...notes.filter((n) => n.text).map((n) => esc(n.text)), `<time>06:16</time>${esc(nb(FINAL))}`]);
+      probe(journal, [...notes.filter((n) => n.text).map((n) => esc(n.text)), `<time>${TXT.clock('06:16')}</time>${esc(nb(FINAL))}`]);
     }
 
     /* ---------- playback ---------- */
@@ -1008,15 +1113,15 @@
     }
     function setJournal(text, final) {
       if (!journal) return;
-      if (final) { journal.textContent = ''; const tm = document.createElement('time'); tm.textContent = clockStr(clockSec).slice(0, 5); journal.append(tm, text); }
+      if (final) { journal.textContent = ''; const tm = document.createElement('time'); tm.textContent = TXT.clock(clockStr(clockSec).slice(0, 5)); journal.append(tm, text); }
       else journal.textContent = text;
     }
     function label() {
       if (!goKey) return;
       const again = t >= T_END && !posed;
-      goKey.textContent = playing ? 'Pause' : again ? 'Go again' : 'Go';
-      // the accessible name starts with the word on the key (WCAG 2.5.3), the rest says what it does
-      goKey.setAttribute('aria-label', playing ? 'Pause the performance' : again ? 'Go again, play the morning again' : started && t < T_END ? 'Go, resume the performance' : 'Go, play the morning');
+      const [word, name] = TXT.key[playing ? 'pause' : again ? 'again' : started && t < T_END ? 'resume' : 'go'];
+      goKey.textContent = word;
+      goKey.setAttribute('aria-label', name);
     }
     let needsFrame = 0;
     const kick = (n = 2) => { needsFrame = Math.max(needsFrame, n); wake(); };
@@ -1081,9 +1186,9 @@
   if (form) form.addEventListener('submit', (e) => {
     e.preventDefault();
     const input = $('input', form), reply = $('[data-reply]', form);
-    if (!input.value.trim() || !input.checkValidity()) { reply.textContent = 'A work email, please.'; input.setAttribute('aria-invalid', 'true'); form.classList.remove('is-torn'); input.focus(); return; }
+    if (!input.value.trim() || !input.checkValidity()) { reply.textContent = TXT.reply.bad; input.setAttribute('aria-invalid', 'true'); form.classList.remove('is-torn'); input.focus(); return; }
     input.removeAttribute('aria-invalid');
-    reply.textContent = 'Thanks. Nothing was sent.';
+    reply.textContent = TXT.reply.ok;
     form.classList.add('is-torn');
   });
 })();

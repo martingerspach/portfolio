@@ -6,7 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glossa</title>
 <meta name="description" content="Glossa drafts every new string of your product in all your languages, has native speakers approve them on the real screen, and merges them back before you release.">
+<meta property="og:title" content="Glossa">
+<meta property="og:description" content="Glossa drafts every new string of your product in all your languages, has native speakers approve them on the real screen, and merges them back before you release.">
+<meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#ce0f3d">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<script src="../../lang.js"></script>
 <link rel="preload" href="fonts/glossa-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -53,6 +59,10 @@
       <a href="#compare">Compare</a>
       <a href="#pricing">Pricing</a>
     </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <span class="lang__on" aria-current="true" lang="en">EN</span>
+      <a class="lang__to" href="fr.html" data-lang="fr" hreflang="fr" lang="fr" aria-label="Voir cette page en français">FR</a>
+    </div>
     <div class="mast__cta">
       <a class="btn btn--light btn--sm" href="#demo">Start for free</a>
       <a class="btn btn--dark btn--sm" href="#demo">Book a demo</a>
@@ -315,7 +325,7 @@
 <span class="diff__ln diff__ln--add">44</span><span class="diff__add">+ &lt;p&gt;{t("cart.free", <b data-hl>"Free returns"</b>)}&lt;/p&gt;</span>
 <span class="diff__ln diff__ln--add">45</span><span class="diff__add">+ &lt;p&gt;{t("cart.eta", <b data-hl>"Arrives {date}"</b>)}&lt;/p&gt;</span>
 <span class="diff__ln diff__ln--chg">46</span><span class="diff__chg">~ {t("cart.empty", <b data-hl>"Your cart is empty"</b>)}</span></pre>
-              <div class="diff__found"><span data-count>4</span> strings found</div>
+              <div class="diff__found" data-count>4 strings found</div>
             </div>
           </div>
 
@@ -387,7 +397,7 @@
                   <div class="panel__head"><b>Words shipped</b><small>Last 24 weeks</small></div>
                   <div class="chart" data-chart>
                     <div class="chart__months" data-months></div>
-                    <div class="chart__tip" data-tip><b data-tip-week>Week 44</b><span data-tip-val>6,120 words</span></div>
+                    <div class="chart__tip" data-tip><b data-tip-week>Week 44</b><span data-tip-val>12,240 words</span></div>
                   </div>
                 </div>
               </div>
@@ -478,7 +488,7 @@
                       <span class="cal__d">26</span><span class="cal__d">27</span><span class="cal__d">28</span><span class="cal__d is-back">29</span><span class="cal__d">30</span><span class="cal__d is-we">31</span><span class="cal__d is-we is-next">1</span>
                     </div>
                   </div>
-                  <div class="inst__foot"><span class="tag tag--crimson">21 days later</span><span>8 Oct to 29 Oct</span></div>
+                  <div class="inst__foot"><span class="tag tag--crimson">21 days later</span><span>Oct 8 to 29</span></div>
                 </div>
                 <p>Translations come back weeks later, after the release has shipped.</p>
               </td>
@@ -599,7 +609,7 @@
           <button class="btn btn--light" type="submit" value="start">Start for free</button>
           <button class="btn btn--dark" type="submit" value="demo">Book a demo</button>
         </div>
-        <p class="demo__msg" id="demo-msg" aria-live="polite">We reply within one working day.</p>
+        <p class="demo__msg" id="demo-msg" aria-live="polite">We reply within one business day.</p>
       </form>
     </div>
     <div class="foot__side">

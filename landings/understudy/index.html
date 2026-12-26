@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Understudy</title>
 <meta name="description" content="Understudy watches a task once, then runs it every morning in software with no API. A fictional product designed by Martin Gerspach.">
+<meta property="og:locale" content="en_US">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<script src="../../lang.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/caslon-display-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/caslon-text-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,17 +41,23 @@
     <a href="#morning">The performance</a>
   </nav>
   <a class="mast-logo" href="#top" aria-label="Understudy, back to the cover"><svg viewBox="0 0 5884 1090" aria-hidden="true"><use href="#us-word-sm"/></svg></a>
-  <div class="mast-nav mast-nav--r">
-    <a href="#tickets">Pricing</a>
-    <a class="btn btn--small" href="#tickets">Book a rehearsal</a>
+  <div class="mast-end">
+    <div class="mast-nav mast-nav--r">
+      <a href="#tickets">Pricing</a>
+      <a class="btn btn--small" href="#tickets">Book a rehearsal</a>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <span class="lang__on" aria-current="true" lang="en">EN</span>
+      <a class="lang__to" href="fr.html" data-lang="fr" hreflang="fr" lang="fr" aria-label="Voir cette page en français">FR</a>
+    </div>
   </div>
-  <button class="mast-prog" type="button" aria-haspopup="dialog" aria-controls="programme" data-prog-open>Programme</button>
+  <button class="mast-prog" type="button" aria-haspopup="dialog" aria-controls="programme" data-prog-open>Program</button>
 </header>
 
 <dialog class="prog" id="programme" aria-labelledby="prog-title" data-prog>
   <div class="prog-in">
     <div class="prog-bar">
-      <h2 id="prog-title">Programme</h2>
+      <h2 id="prog-title">Program</h2>
       <button class="prog-x" type="button" data-prog-close aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
     </div>
     <nav class="prog-list" aria-labelledby="prog-title">
@@ -79,11 +89,11 @@
     </div>
     <div class="cover-copy">
       <h1 id="cover-title"><span class="l">Show it once.</span> <span class="l">It runs the task every morning.</span></h1>
-      <p class="cover-sub">Understudy learns a routine in software with no API, then plays it back before anyone is in.</p>
+      <p class="cover-sub">Understudy learns a routine in software with no API, then plays it back before anyone gets in.</p>
       <a class="btn on-dark" href="#morning">Watch a morning</a>
     </div>
   </div>
-  <aside class="slip" aria-label="Insert slip">
+  <aside class="slip" aria-label="Program insert">
     <p>At this performance, the role of</p>
     <span class="typed">Purchasing clerk</span>
     <p>will be played by</p>
@@ -95,14 +105,14 @@
 <section class="act act--1" id="act-1" aria-labelledby="a1-title">
   <header class="act-head">
     <h2 id="a1-title"><span class="act-no">Act I</span> <span class="act-name">The script</span></h2>
-    <p class="act-lead">You do the task once. Understudy writes it down as a script, and you tick each line.</p>
+    <p class="act-lead">You do the task once. Understudy writes it down as a script, and you check off each line.</p>
   </header>
   <div class="script">
     <article class="page" data-page aria-label="Script, page 3">
       <canvas class="pencil" aria-hidden="true" data-pencil></canvas>
       <p class="pg" aria-hidden="true">3.</p>
       <div class="typo">
-        <p class="slug">Scene 1. Purchasing, 06:00.</p>
+        <p class="slug">Scene 1. Purchasing, 6:00&nbsp;a.m.</p>
         <p class="dir">The office is dark. One screen is lit: HD/400, the purchasing system. UNDERSTUDY sits down.</p>
         <p class="cue">UNDERSTUDY</p>
         <p class="par" data-tick>(at the menu, types 1, then Enter)</p>
@@ -115,7 +125,7 @@
         <p class="par">(Tab, Supplier)</p>
         <p class="dia" data-tick>20417.</p>
         <p class="par">(Tab, Delivery date)</p>
-        <p class="dia" data-tick>05/11/26.</p>
+        <p class="dia" data-tick>11/05/26.</p>
         <p class="par" data-tick>(one line per item, <span class="nw">then F10)</span></p>
         <p class="cue">THE SCREEN</p>
         <p class="dia" data-tick>Order <span class="nw">4471-0201</span> posted.</p>
@@ -132,7 +142,7 @@
     <p class="act-lead">At six every morning, the script plays in the real software.</p>
   </header>
   <div class="perf" id="morning">
-    <p class="surtitle" aria-hidden="true" data-surtitle><span><span class="who" data-who></span><span data-line>Scene 1. Purchasing, 06:00.</span></span></p>
+    <p class="surtitle" aria-hidden="true" data-surtitle><span><span class="who" data-who></span><span data-line>Scene 1. Purchasing, 6:00&nbsp;a.m.</span></span></p>
     <div class="monitor" data-terminal>
       <canvas aria-hidden="true" data-screen width="1008" height="650"></canvas>
       <div class="glass" aria-hidden="true">
@@ -144,17 +154,17 @@
       <div class="postit" aria-hidden="true" data-postit><svg class="scrawl" viewBox="-3.0 2.5 177.1 139.6"><!--postit--><defs><linearGradient id="pw0g" gradientUnits="userSpaceOnUse" x1="-8.98" x2="3.02" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw0" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw0g)"/></mask><linearGradient id="pw1g" gradientUnits="userSpaceOnUse" x1="-3.61" x2="8.39" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw1" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw1g)"/></mask><linearGradient id="pw2g" gradientUnits="userSpaceOnUse" x1="4.43" x2="16.43" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw2" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw2g)"/></mask><linearGradient id="pw3g" gradientUnits="userSpaceOnUse" x1="113.28" x2="125.28" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw3" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw3g)"/></mask></defs><g mask="url(#pw0)" data-x="3.02 132.81"><image href="img/note-0.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw1)" data-x="8.39 144.29"><image href="img/note-1.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw2)" data-x="16.43 108.17"><image href="img/note-2.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw3)" data-x="125.28 168.13"><image href="img/note-3.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><!--/postit--></svg></div>
     </div>
     <div class="desk">
-      <p class="journal" aria-hidden="true" data-journal>Ready at 06:00 with 38 orders in the inbox.</p>
+      <p class="journal" aria-hidden="true" data-journal>Ready at 6:00&nbsp;a.m. with 38 orders in the inbox.</p>
       <button class="cue-key" type="button" data-go aria-label="Go, play the morning" aria-describedby="journal-live">Go</button>
     </div>
-    <p class="sr" id="journal-live" aria-live="polite" data-live>Ready at 06:00 with 38 orders in the inbox.</p>
+    <p class="sr" id="journal-live" aria-live="polite" data-live>Ready at 6:00&nbsp;a.m. with 38 orders in the inbox.</p>
   </div>
 </section>
 
 <!-- Box office: the morning after, the ticket, the credits. One screen. -->
 <section class="morning" id="tickets" aria-labelledby="t-title">
   <figure class="still">
-    <img src="img/morning-2400.webp" srcset="img/morning-1200.webp 1200w, img/morning-1600.webp 1600w, img/morning-2400.webp 2400w" sizes="100vw" width="2400" height="976" fetchpriority="low" decoding="async"
+    <img src="img/morning-us-2400.webp" srcset="img/morning-us-1200.webp 1200w, img/morning-us-1600.webp 1600w, img/morning-us-2400.webp 2400w" sizes="100vw" width="2400" height="976" fetchpriority="low" decoding="async"
       alt="The same office later that morning, in cold daylight. The screen still shows the order entry in green, and a yellow note on its corner reads: Hold it. I’ll call them. M.">
   </figure>
   <form class="ticket" data-form novalidate>

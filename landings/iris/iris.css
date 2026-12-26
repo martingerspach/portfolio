@@ -231,6 +231,30 @@ code, pre { font-family: var(--f-mono); }
 .top.on-paper .nav-mark::before { opacity: 0; }
 .top.on-paper .nav-mark::after { opacity: 1; }
 
+/* le choix de la langue (index.html, fr.html, ../../lang.js) : deux mots dans la barre, comme les liens de navigation. La
+   langue lue est à l'encre pleine, l'autre en retrait (≥ 4,5:1 sur la nuit et sur le papier). Au téléphone, 44 px de
+   haut ; sous 360 px, seule l'autre langue reste. Dans le portfolio, sa barre porte le même choix. */
+.lang { display: flex; margin: 0 -8px; }
+.lang > * { display: grid; place-items: center; min-width: 38px; height: 40px; color: var(--light); font-size: 16px; line-height: 1; text-decoration: none; border-radius: 8px; transition: color var(--out) var(--ease); }
+.lang .lang__to { color: var(--ash); }
+.top.on-paper .lang > * { color: var(--ink); }
+.top.on-paper .lang .lang__to { color: var(--steel); }
+.lang > :focus-visible { outline-offset: -2px; }
+@media (hover: hover) {
+  .lang .lang__to:hover { color: var(--light); transition-duration: var(--in); }
+  .top.on-paper .lang .lang__to:hover { color: var(--ink); }
+}
+@media (max-width: 700px) {
+  .lang { margin: 0 -20px; }
+  .lang > * { min-width: 32px; height: 44px; }
+}
+@media (max-width: 359px) {
+  .lang { margin: 0 -21px; }
+  .lang > * { min-width: 28px; }
+  .lang .lang__on { display: none; }
+}
+.is-framed .lang { display: none; }
+
 /* ---------- Héros : la photo, l'éventail, la plaque courbe ---------- */
 /* v11 : la lumière du héros irradie toute la page. Un seul canvas fixe sous le contenu (fonds/lumiere.js, monté par
    iris.js) : z-index -1 dans le contexte racine, donc au-dessus du fond du body et sous tout le contenu ; le héros et les
@@ -560,6 +584,32 @@ code, pre { font-family: var(--f-mono); }
   .hero .h1 { --th: clamp(36px, 11svh, 56px); }
   .hero-foot { width: min(100%, 680px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin-top: 18px; text-align: left; }
   .hero-foot p { max-width: none; }
+}
+
+/* ---------- La page française (fr.html) : la même mise en page, réglée pour des mots plus longs ---------- */
+/* le bloc justifié : la ligne la plus longue du titre (« Suivez vos agents IA ») mesure 6,63 em */
+@media (min-width: 1180px) { :lang(fr) .hero-foot { width: calc(clamp(50px, 7.4vw, 118px) * 6.63); } }
+/* le sélecteur d'exécutions prend ses libellés courts plus tôt ; le compte du rejeu se coupe au milieu, pas avant son
+   dernier mot */
+@media (max-width: 900px) {
+  :lang(fr) .seg .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :lang(fr) .seg .ss { display: inline; }
+  :lang(fr) .tally .t { text-wrap: balance; }
+}
+/* téléphone : chaque case du sélecteur a la place de son mot, les deux comptes s'empilent */
+@media (max-width: 700px) {
+  :lang(fr) .seg label { flex: 1 1 auto; }
+  :lang(fr) .tally { flex-direction: column; gap: 6px; }
+}
+/* le titre garde ses deux lignes jusqu'à 320 px */
+@media (max-width: 480px) { :lang(fr) .hero .h1 { --th: min(50px, calc((100vw - 2 * var(--m)) / 6.75)); } }
+/* le bouton de l'en-tête y perd sa flèche : le choix de la langue se détache du logo */
+@media (max-width: 359px) { :lang(fr) .top .btn--sm svg { display: none; } :lang(fr) .top .btn--sm { padding-inline: 15px; } }
+/* petits téléphones : la chasse d'Archivo se resserre, les libellés restent sur une ligne */
+@media (max-width: 379px) { :lang(fr) .seg label { padding-inline: 3px; font-stretch: 84%; } }
+@media (max-width: 345px) {
+  :lang(fr) .seg label { font-size: 15px; line-height: 24px; font-stretch: 78%; }
+  :lang(fr) .signup-row { font-stretch: 86%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

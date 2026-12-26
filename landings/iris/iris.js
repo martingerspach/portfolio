@@ -35,6 +35,73 @@ const OUT = bez(0.22, 0.7, 0.18, 1);    // sortie douce
 const DEV = bez(0.33, 0, 0.15, 1);      // développement d'une plaque
 const seg = (t, a, b, f = (x) => x) => f(clamp((t - a) / (b - a)));
 
+/* ---------- Textes : les deux langues de la page (index.html, fr.html), dans une seule table ----------
+   Tout ce que ce fichier écrit à l'écran ou dit au lecteur d'écran est ici. Les identifiants (exécutions, outils, réponse
+   HTTP) ne se traduisent pas. Un troisième terme 'f' dans `insp` met la valeur à la teinte de l'échec. */
+const TEXTS = {
+  en: {
+    dec: '.', money: (n) => '$' + n, wait: 'wait ',
+    type: { model: 'model', read: 'read', write: 'write' },
+    run: {
+      '8f2c': {
+        title: 'Refund', state: 'failed', words: ['refund sent', 'timed out', 'refunded again'],
+        insp: [['amount', '49.00 USD'], ['status', 'refunded'], ['response', 'none after 30.0 s', 'f']],
+        answer: ['Run 8f2c failed.', '<code>refund_order</code> timed out after the refund had gone through, so the retry refunded it a\u00a0second time.', 'Make the tool idempotent.'],
+      },
+      c05e: {
+        title: 'Stock check', state: 'slow', words: ['rate-limited', 'rate-limited', 'rate-limited', 'rate-limited'],
+        insp: [['status', '429 rate limited', 'f'], ['attempt', '4 of 5'], ['next wait', '5.8 s']],
+        answer: ['Run c05e worked but took 21.6\u00a0s.', 'The stock API rate-limited four calls, and the agent backed off longer each time.', 'Cache the stock for a minute.'],
+      },
+      '31a7': {
+        title: 'Address change', state: 'clean', words: [],
+        answer: ['Run 31a7 is clean.', 'It finished its six steps in 7.4\u00a0s.', 'Nothing needs fixing.'],
+      },
+    },
+    replay: { title: 'Replay', state: 'fixed', withFix: 'with the fix', steps: 'steps 4 to 6', input: 'same input', none: 'nothing written' },
+    demo: { play: 'Play the demo', pause: 'Pause the demo', again: 'Play the demo again' },
+    ownLoop: 'your own loop',
+    form: {
+      empty: 'Enter your work email to start tracing.',
+      partial: 'This address is incomplete. Write it as you@company.com.',
+      ok: 'Iris is a fictional product, so nothing was sent or stored.',
+    },
+    copy: { idle: 'Copy', ok: 'Copied', ko: 'Select', okLive: 'Code copied.', koLive: 'Copy failed. Select the code instead.' },
+  },
+  fr: {
+    dec: ',', money: (n) => n + '\u00a0€', wait: 'attente ',
+    type: { model: 'modèle', read: 'lecture', write: 'écriture' },
+    run: {
+      '8f2c': {
+        title: 'Remboursement', state: 'échec', words: ['remboursé', 'timeout', 'remboursé à nouveau'],
+        insp: [['montant', '49,00\u00a0EUR'], ['statut', 'remboursé'], ['réponse', 'aucune après 30,0\u00a0s', 'f']],
+        answer: ['L’exécution 8f2c a échoué.', '<code>refund_order</code> est tombé en timeout après avoir remboursé la commande. L’agent a réessayé et l’a remboursée une deuxième fois.', 'Rendez l’outil idempotent.'],
+      },
+      c05e: {
+        title: 'Vérification du stock', state: 'lente', words: ['refusé (429)', 'refusé (429)', 'refusé (429)', 'refusé (429)'],
+        insp: [['statut', '429 Too Many Requests', 'f'], ['tentative', '4 sur 5'], ['prochaine tentative', 'dans 5,8\u00a0s']],
+        answer: ['L’exécution c05e a réussi, mais en 21,6\u00a0s.', 'L’API de stock a refusé quatre appels trop rapprochés, et l’agent a attendu chaque fois plus longtemps.', 'Mettez le stock en cache pendant une minute.'],
+      },
+      '31a7': {
+        title: 'Changement d’adresse', state: 'sans erreur', words: [],
+        answer: ['L’exécution 31a7 s’est terminée sans erreur.', 'Ses six étapes ont pris 7,4\u00a0s.', 'Il n’y a rien à corriger.'],
+      },
+    },
+    replay: { title: 'Rejeu', state: 'corrigé', withFix: 'avec le correctif', steps: 'étapes 4 à 6', input: 'même entrée', none: 'déjà remboursé' },
+    demo: { play: 'Lancer la démo', pause: 'Mettre la démo en pause', again: 'Revoir la démo' },
+    ownLoop: 'votre boucle maison',
+    form: {
+      empty: 'Indiquez votre e-mail professionnel pour tracer un agent.',
+      partial: 'Cette adresse est incomplète. Exemple\u00a0:\u00a0vous@entreprise.fr.',
+      ok: 'Iris est un produit fictif\u00a0: rien n’a été envoyé ni enregistré.',
+    },
+    copy: { idle: 'Copier', ok: 'Copié', ko: 'Échec', okLive: 'Code copié.', koLive: 'La copie a échoué. Sélectionnez le code à la main.' },
+  },
+};
+const TXT = TEXTS[document.documentElement.lang === 'fr' ? 'fr' : 'en'];
+const num = (x, d = 1) => x.toFixed(d).replace('.', TXT.dec);
+const secs = (x, d = 1) => num(x, d) + '\u00a0s';
+
 /* ---------- Données : couleur = type d'étape, largeur = durée, lettres = classes de défaut ---------- */
 const RUNS = {
   '8f2c': {
@@ -63,11 +130,6 @@ const RUNS = {
 const TAIL = { from: 4.1, total: 36.9, steps: [[null, 'wait', 4.1], ['refund_order', 'write', 30.0], ['decide_retry', 'model', 1.6, 0.003], ['refund_order', 'write', 1.2]] };
 RUNS['8f2c-tail'] = { ...TAIL, lines: [['A', 10.3], ['C', 34.1], ['A', 36.4]] };
 RUNS['8f2c-fix'] = { ...TAIL, lines: [['A', 10.3], ['C', 34.1]] };
-const ANSWERS = {
-  '8f2c': ['Run 8f2c failed.', '<code>refund_order</code> timed out after the refund had gone through, so the retry refunded it a\u00a0second time.', 'Make the tool idempotent.'],
-  c05e: ['Run c05e worked but took 21.6\u00a0s.', 'The stock API rate-limited four calls, and the agent backed off longer each time.', 'Cache the stock for a minute.'],
-  '31a7': ['Run 31a7 is clean.', 'It finished its six steps in 7.4\u00a0s.', 'Nothing needs fixing.'],
-};
 
 // boucle partagée, plafonnée à 60 images/s ; v12 : `full` lève le plafond pour un mouvement qui accompagne le
 // défilement (le filet de la navigation glissait à 72 i/s sur l'écran à 144 Hz, une position tenue deux images)
@@ -151,8 +213,10 @@ function lightBg(gate) {
       boxes: doc.map((b) => [b[0], b[6] ? b[1] : b[1] - sy, b[2], b[3], b[4], b[5] * fk]),
     };
   };
-  let t0 = null, stop = null, armed = false, pend = 0;
-  const now = () => (tFix !== null ? tFix : reduced() ? lumiere.still : t0 === null ? 0 : (NOW() - t0) / 1000);
+  // arrivé de l'autre langue (lang.js, html.is-twin) : la lumière est déjà exposée, seule sa dérive part
+  const twin = document.documentElement.classList.contains('is-twin');
+  let t0 = null, stop = null, armed = false, pend = 0, raf = 0, lead = twin ? 2600 : 0;
+  const now = () => (tFix !== null ? tFix : reduced() ? lumiere.still : (t0 === null ? lead : NOW() - t0) / 1000);
   const covered = () => cutY - scrollY <= 0;
   const draw = () => inst.frame(now(), scene());
   const live = () => armed && !document.hidden && tFix === null && !reduced() && !covered();
@@ -165,7 +229,6 @@ function lightBg(gate) {
     const sy = scrollY;
     if (sy !== lastY || ts - lastD >= 12.5 || now() < 2.6) { lastD = ts; lastY = sy; draw(); }
   };
-  let raf = 0, lead = 0;
   const run = () => { if (stop || !live()) return; if (t0 === null) t0 = NOW() - lead; raf = requestAnimationFrame(loop); stop = () => cancelAnimationFrame(raf); };
   const halt = () => { if (stop) { stop(); stop = null; } };
   const once = () => { if (!stop && !pend) pend = requestAnimationFrame(() => { pend = 0; if (!stop && !covered()) draw(); }); };
@@ -178,7 +241,7 @@ function lightBg(gate) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });
   // levée du rideau du portfolio : l'exposition part 0,4 s plus loin dans sa courbe (avant, la lumière ne pointait que
   // 0,6 s après le départ des derniers carrés : un temps de noir immobile entre les deux)
-  gate.then((v) => requestAnimationFrame(() => requestAnimationFrame(() => { lead = v && v[1] === 'reveal' ? 400 : 0; armed = true; run(); })));
+  gate.then((v) => requestAnimationFrame(() => requestAnimationFrame(() => { if (!twin) lead = v && v[1] === 'reveal' ? 400 : 0; armed = true; run(); })));
 }
 /* 2026-12-08 : le pied répond au formulaire. Une inscription acceptée envoie une impulsion le long de la ligne (une
    exécution qui passe : elle entre dans le champ, ressort en trois raies) ; le message du formulaire donne sa boîte au
@@ -208,7 +271,7 @@ const STEPS_OF = (run) => {
 };
 const rowOf = (sp, tm) => sp.findIndex((s) => tm >= s.a - 1e-6 && tm <= s.b + 1e-6);
 const costOf = (run) => run.steps.reduce((a, s) => a + (s[3] || 0), 0);
-const money = (c) => '$' + c.toFixed(3);
+const money = (c) => TXT.money(num(c, 3));
 const textW = (() => {
   const c = document.createElement('canvas').getContext('2d');
   return (s, px = 15, w = 400, fam = '"Atkinson Mono Iris", ui-monospace, monospace') => { c.font = `${w} ${px}px ${fam}`; return Math.ceil(c.measureText(s).width); };
@@ -218,19 +281,19 @@ const textW = (() => {
 // elles se rallument), dimAt / relight = les autres lignes s'effacent puis reviennent, say = les trois phrases
 const SCRIPT = {
   '8f2c': {
-    title: 'Refund', state: 'failed', bad: true, words: ['refund sent', 'timed out', 'refunded again'], kinds: ['a', 'f', 'f'],
+    bad: true, kinds: ['a', 'f', 'f'],
     ev: [4.1, 5.4, 7.7], dimAt: 3.75, relight: 9.1, lit: { 3: 0, 4: 6.4, 5: 6.4 }, link: [3, 6.5],
     stateAt: 5.5, say: [5.7, 8.0, 9.4], dur: 10.7,
     // l'encart s'ouvre une fois « timed out » posé (5,4 s + 0,42 s) : il ne devance pas la preuve
-    insp: { ev: 0, at: 5.85, title: 'refund_order', lines: [['amount', '49.00 EUR'], ['status', 'refunded'], ['response', 'none after 30.0 s', 'f']] },
+    insp: { ev: 0, at: 5.85, title: 'refund_order' },
   },
   c05e: {
-    title: 'Stock check', state: 'slow', words: ['rate-limited', 'rate-limited', 'rate-limited', 'rate-limited'], kinds: ['f', 'f', 'f', 'f'],
+    kinds: ['f', 'f', 'f', 'f'],
     ev: [4.05, 4.5, 4.95, 5.4], waitsAt: 6.2, dimAt: 3.75, relight: 8.3, lit: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-    insp: { ev: 3, at: 5.9, title: 'check_stock', lines: [['status', '429 rate limited', 'f'], ['attempt', '4 of 5'], ['next wait', '5.8 s']] },
+    insp: { ev: 3, at: 5.9, title: 'check_stock' },
     stateAt: 6.2, say: [6.7, 7.9, 9.0], dur: 9.9,
   },
-  '31a7': { title: 'Address change', state: 'clean', good: true, words: [], kinds: [], ev: [], stateAt: 3.4, say: [3.5, 4.0, 4.5], dur: 5.4 },
+  '31a7': { good: true, kinds: [], ev: [], stateAt: 3.4, say: [3.5, 4.0, 4.5], dur: 5.4 },
 };
 
 function traceView(host, extraCls = '') {
@@ -255,15 +318,15 @@ function traceView(host, extraCls = '') {
     v.hState = o.state ? mk('tr-state' + (o.bad ? ' is-bad' : o.good ? ' is-good' : ''), o.state, head, 'span') : null;
     v.hState2 = o.state2 ? mk('tr-state is-good', o.state2, head, 'span') : null;
     v.hCost = o.noCost ? null : mk('tr-cost', o.note || money(o.total != null ? o.total : costOf(v.run)), head, 'span');
-    v.ax0 = mk('tr-ax', (v.run.from || 0).toFixed(v.run.from ? 1 : 0) + ' s');
-    v.ax1 = mk('tr-ax tr-ax--r', v.run.total.toFixed(1) + ' s');
+    v.ax0 = mk('tr-ax', secs(v.run.from || 0, v.run.from ? 1 : 0));
+    v.ax1 = mk('tr-ax tr-ax--r', secs(v.run.total));
     v.rows = v.sp.map((s) => {
       const el = mk('tr-row', '');
       const r = { s, el, ev: [], wait: null };
       r.name = mk('tr-name', s.name, el, 'span');
-      r.type = mk('tr-type k-' + s.type, s.type, el, 'span');
+      r.type = mk('tr-type k-' + s.type, TXT.type[s.type], el, 'span');
       r.bar = mk('tr-bar tb-' + s.type, '', el, 'i');
-      r.dur = mk('tr-dur', s.d.toFixed(1) + ' s', el, 'span');
+      r.dur = mk('tr-dur', secs(s.d), el, 'span');
       r.cost = s.cost ? mk('tr-c', money(s.cost), el, 'span') : null;
       return r;
     });
@@ -316,7 +379,7 @@ function traceView(host, extraCls = '') {
     v.mob = mob;
     root.style.left = x + 'px'; root.style.top = y + 'px'; root.style.width = w + 'px';
     root.classList.toggle('is-mob', mob);
-    const nameRows = v.o.names || v.rows.map((r) => [r.s.name, r.s.type]);
+    const nameRows = v.o.names || v.rows.map((r) => [r.s.name, TXT.type[r.s.type]]);
     // v8 : le type forme sa propre colonne, alignée à gauche, à 20 px du nom le plus long
     const maxN = Math.max(...nameRows.map(([n]) => textW(n))), maxT = Math.max(...nameRows.map(([, t]) => textW(t)));
     const typeX = maxN + 20;
@@ -329,7 +392,7 @@ function traceView(host, extraCls = '') {
     const X = (tm) => x0 + ((tm - T0) / (v.run.total - T0)) * (x1 - x0);
     v.X = X;
     Object.assign(v.head.style, { left: padX + 'px', top: top + 'px', width: (w - 2 * padX) + 'px' });
-    if (v.hState2) { v.hState2.textContent = mob ? 'with the fix' : v.o.state2; v.hState2.style.left = v.hState.offsetLeft + 'px'; }
+    if (v.hState2) { v.hState2.textContent = mob ? TXT.replay.withFix : v.o.state2; v.hState2.style.left = v.hState.offsetLeft + 'px'; }
     v.head.style.flexWrap = mob ? 'wrap' : '';
     v.head.style.rowGap = mob ? '6px' : '';
     const headH = mob ? Math.max(18, v.head.offsetHeight || 18) : 18;
@@ -350,15 +413,15 @@ function traceView(host, extraCls = '') {
     // la ligne de la barre, non
     const loLane = padX, loBar = x0 - 14;
     // le format des attentes vaut pour tout le run : « wait x s » avant le trait si toutes tiennent, sinon « x s »
-    const wTxt = (d, full) => (full ? 'wait ' : '') + d.toFixed(1) + '\u00a0s';
+    const wTxt = (d, full) => (full ? TXT.wait : '') + secs(d);
     const fitsBar = (full) => v.rows.every((r) => !r.wait || X(r.wait.prev) - 10 - (textW(wTxt(r.wait.d, full)) + 2) >= loBar);
     const wFull = mob ? true : fitsBar(true) || !fitsBar(false);
     const wInline = !mob && fitsBar(wFull);
-    const costMob = mob ? v.rows.every((r) => !r.cost || padX + textW(r.s.name) + (hideType ? 0 : 10 + textW(r.s.type)) + 16 <= x1 - textW(r.dur.textContent) - 14 - textW(r.cost.textContent)) : stepCost;
+    const costMob = mob ? v.rows.every((r) => !r.cost || padX + textW(r.s.name) + (hideType ? 0 : 10 + textW(TXT.type[r.s.type])) + (TXT.dec === ',' ? 8 : 16) <= x1 - textW(r.dur.textContent) - 14 - textW(r.cost.textContent)) : stepCost;
     v.rows.forEach((r) => {
       const s = r.s;
       if (r.cost) r.cost.style.display = costMob ? '' : 'none';
-      const nw = textW(s.name), tw = textW(s.type), dw = textW(r.dur.textContent), cw = r.cost && costMob ? textW(r.cost.textContent) : 0;
+      const nw = textW(s.name), tw = textW(TXT.type[s.type]), dw = textW(r.dur.textContent), cw = r.cost && costMob ? textW(r.cost.textContent) : 0;
       r.type.style.display = hideType ? 'none' : '';
       // voies des mots : 0 puis 1 ; un mot ne touche jamais un autre mot ni la durée (16 px d'air)
       const lanes = [[], []];
@@ -531,7 +594,7 @@ function demoEngine(fig, { duration, frame, layout, onEnd }) {
   function setIcon() {
     const ic = st.ended ? 'i-replay' : st.playing ? 'i-pause' : 'i-play';
     btn.querySelector('use').setAttribute('href', '#' + ic);
-    btn.setAttribute('aria-label', st.ended ? 'Play the demo again' : st.playing ? 'Pause the demo' : 'Play the demo');
+    btn.setAttribute('aria-label', st.ended ? TXT.demo.again : st.playing ? TXT.demo.pause : TXT.demo.play);
   }
   function play(from = null) {
     if (reduced()) { st.t = dur(); st.ended = true; st.started = true; draw(); setIcon(); if (onEnd) onEnd(); return; }
@@ -598,7 +661,7 @@ function demoEngine(fig, { duration, frame, layout, onEnd }) {
   return api;
 }
 
-const answerHTML = (id) => ANSWERS[id].map((s) => `<span class="as" style="--k:0">${s}</span>`).join(' ');
+const answerHTML = (id) => TXT.run[id].answer.map((s) => `<span class="as" style="--k:0">${s}</span>`).join(' ');
 const padOf = (w) => (w < 640 ? 18 : clamp(Math.round(w * 0.034), 24, 44));
 
 // l'état d'une lecture à l'instant t : les lignes entrent une à une, puis les événements, le filet, l'état du run
@@ -628,8 +691,8 @@ function readFilm() {
   const answer = $('.answer', fig);
   let run = '8f2c', parts = $$('.as', answer);
   const tv = traceView(stage);
-  const NAMES = Object.keys(SCRIPT).flatMap((id) => STEPS_OF(RUNS[id]).map((s) => [s.name, s.type]));
-  const opts = (id) => { const S = SCRIPT[id]; return { title: S.title, state: S.state, bad: S.bad, good: S.good, words: S.words, kinds: S.kinds, link: S.link ? S.link[0] : null, insp: S.insp, names: NAMES }; };
+  const NAMES = Object.keys(SCRIPT).flatMap((id) => STEPS_OF(RUNS[id]).map((s) => [s.name, TXT.type[s.type]]));
+  const opts = (id) => { const S = SCRIPT[id], W = TXT.run[id]; return { title: W.title, state: W.state, bad: S.bad, good: S.good, words: W.words, kinds: S.kinds, link: S.link ? S.link[0] : null, insp: S.insp && { ...S.insp, lines: W.insp }, names: NAMES }; };
   const build = () => tv.build(run, opts(run));
   build();
   // une vue de mesure, hors page : la scène prend la hauteur de la plus haute des trois exécutions
@@ -685,10 +748,11 @@ function replayFilm() {
   const tally = $$('.tally p', fig);
   const A = traceView(stage, 'tr--big');
   const B = traceView(stage, 'tr--big');
-  A.build('8f2c-tail', { title: 'Refund', label: '8f2c', state: 'failed', bad: true, note: 'steps 4 to 6', big: true,
-    words: ['refund sent', 'timed out', 'refunded again'], kinds: ['a', 'f', 'f'] });
-  B.build('8f2c-fix', { title: 'Replay', label: '8f2c', state: 'fixed', good: true, note: 'same input', big: true, noAxis: true,
-    words: ['refund sent', 'timed out'], kinds: ['a', 'f'], extra: [[36.3, 'nothing written', 'ok']] });
+  const W = TXT.run['8f2c'], R = TXT.replay;
+  A.build('8f2c-tail', { title: W.title, label: '8f2c', state: W.state, bad: true, note: R.steps, big: true,
+    words: W.words, kinds: ['a', 'f', 'f'] });
+  B.build('8f2c-fix', { title: R.title, label: '8f2c', state: R.state, good: true, note: R.input, big: true, noAxis: true,
+    words: W.words.slice(0, 2), kinds: ['a', 'f'], extra: [[36.3, R.none, 'ok']] });
   const sep = document.createElement('i');
   sep.className = 'tr-sep';
   stage.appendChild(sep);
@@ -728,7 +792,7 @@ function replayFilm() {
    entrent dans Iris, puis l'exécution se décompose en ses étapes (la cascade de 8f2c, aux couleurs des types). Au
    bureau le flux va de gauche à droite ; au téléphone il descend le long d'une tige. Joué une fois à l'arrivée
    (traits tracés, puis barres), mouvement réduit = image finale. Encres ≥ 3:1 sur le papier (calculé). */
-const FLOW_SRC = [['LangGraph', 'LangGraph'], ['Claude Agent SDK', 'Claude Agent SDK'], ['OpenAI Agents SDK', 'OpenAI Agents SDK'], ['your own loop', 'your own loop']];
+const FLOW_SRC = [['LangGraph', 'LangGraph'], ['Claude Agent SDK', 'Claude Agent SDK'], ['OpenAI Agents SDK', 'OpenAI Agents SDK'], [TXT.ownLoop, TXT.ownLoop]];
 const FLOW_INK = { model: '#3557d6', read: '#1f8a4a', write: '#a8650a' };
 function flowPlate() {
   const fig = $('.flow');
@@ -948,9 +1012,9 @@ function form() {
   });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!input.value.trim()) { say('error', 'Enter your work email to start tracing.'); input.focus(); return; }
-    if (!valid()) { say('error', 'This address is incomplete. Write it as you@company.com.'); input.focus(); return; }
-    say('ok', 'Iris is a fictional product, so nothing was sent or stored.');
+    if (!input.value.trim()) { say('error', TXT.form.empty); input.focus(); return; }
+    if (!valid()) { say('error', TXT.form.partial); input.focus(); return; }
+    say('ok', TXT.form.ok);
     if (!reduced()) foot.sent = NOW();
   });
 }
@@ -1060,10 +1124,10 @@ function copyCode() {
       try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
       ta.remove();
     }
-    l.textContent = ok ? 'Copied' : 'Select';
-    live.textContent = ok ? 'Code copied.' : 'Copy failed. Select the code instead.';
+    l.textContent = ok ? TXT.copy.ok : TXT.copy.ko;
+    live.textContent = ok ? TXT.copy.okLive : TXT.copy.koLive;
     clearTimeout(timer);
-    timer = setTimeout(() => { l.textContent = 'Copy'; live.textContent = ''; }, 2200);
+    timer = setTimeout(() => { l.textContent = TXT.copy.idle; live.textContent = ''; }, 2200);
   });
 }
 

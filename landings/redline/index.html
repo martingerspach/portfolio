@@ -5,13 +5,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redline</title>
-<meta name="description" content="Redline’s agents read your brand book and fix every poster, post and slide before it ships.">
+<meta name="description" content="Redline’s AI agents read your brand book and fix every poster, post and slide before it ships.">
+<meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#061019">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-sub.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/night-2000.webp" imagesrcset="img/night-1200.webp 1200w, img/night-2000.webp 2000w, img/night-2800.webp 2800w" imagesizes="(max-width: 999px) 190vw, 100vw">
 <script>document.documentElement.classList.add('js')</script>
+<script src="../../lang.js"></script>
 <link rel="stylesheet" href="redline.css">
 <script>(function(h){var go=function(){h.classList.add('fonts-in')};setTimeout(go,1200);if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 60px "Mona Sans"'),document.fonts.load('330 70px Fraunces')]).then(go,go)})(document.documentElement)</script>
 <script src="redline.js" defer onerror="document.documentElement.classList.replace('js','nojs')"></script>
@@ -37,6 +41,10 @@
     <a class="sel" href="#demo">Try it<i></i><i></i><i></i><i></i></a>
     <a class="sel" href="#pricing">Pricing<i></i><i></i><i></i><i></i></a>
   </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <span class="lang__on" aria-current="true" lang="en">EN</span>
+    <a class="lang__to sel" href="fr.html" data-lang="fr" hreflang="fr" lang="fr" aria-label="Voir cette page en français">FR<i></i><i></i><i></i><i></i></a>
+  </div>
   <a class="btn btn--ink sel top-cta" href="#start"><span>Request access</span><i></i><i></i><i></i><i></i></a>
 </header>
 
@@ -105,7 +113,7 @@
   </div>
   <div class="hero-copy">
     <h1 id="hero-title" class="display">Your brand book checks every file before it ships.</h1>
-    <p class="lede">Redline’s agents read your guidelines, then fix each file the way your designers would.</p>
+    <p class="lede">Redline’s AI agents read your guidelines, then fix each file the way your designers would.</p>
     <div class="actions">
       <a class="btn btn--paper sel" href="#demo"><span>Try it on a file</span><i></i><i></i><i></i><i></i></a>
       <button class="ctl sel" type="button" data-ctl="hero"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span><i></i><i></i><i></i><i></i></button>
@@ -134,10 +142,10 @@
       </svg>
     </figure>
     <figure class="frame frame--b">
-      <figcaption class="frame-name" aria-hidden="true">Page 4, Colour, type and voice</figcaption>
+      <figcaption class="frame-name" aria-hidden="true">Page 4, Color, type and voice</figcaption>
       <svg viewBox="0 0 440 560" aria-hidden="true">
         <rect width="440" height="560" fill="#F4EFE5"/>
-        <text class="dr-type dr-display" x="40" y="70" font-size="30" fill="#1C2045">Colour, type, voice</text>
+        <text class="dr-type dr-display" x="40" y="70" font-size="30" fill="#1C2045">Color, type, voice</text>
         <rect x="40" y="108" width="120" height="96" fill="#1C2045"/><rect x="160" y="108" width="120" height="96" fill="#F09A3A"/><rect x="280" y="108" width="120" height="96" fill="#8F90B6"/>
         <g class="dr-type dr-text" font-size="15"><text x="50" y="192" fill="#F4EFE5">Night</text><text x="170" y="192" fill="#1C2045">Lamp</text><text x="290" y="192" fill="#1C2045">Dusk</text></g>
         <text class="dr-type dr-text" x="170" y="230" font-size="15" fill="#3B3E62">Always flat.</text>
@@ -156,12 +164,12 @@
     </figure>
   </div>
   <aside class="panel rules-panel" aria-labelledby="rules-panel">
-    <p class="panel-head" id="rules-panel">Rules kept</p>
+    <p class="panel-head" id="rules-panel">Rules found</p>
     <ol class="rule-list" data-rules>
       <li><span class="idx">1</span><span class="rt">Keep one sun of space around the logo.</span></li>
-      <li><span class="idx">2</span><span class="rt">Lamp is always flat.</span></li>
+      <li><span class="idx">2</span><span class="rt">Lamp orange is always flat.</span></li>
       <li><span class="idx">3</span><span class="rt">Headlines in Fraunces, sentence case.</span></li>
-      <li><span class="idx">4</span><span class="rt">Never write ‘Unleash’, ‘epic’ or ‘!’.</span></li>
+      <li><span class="idx">4</span><span class="rt">Never write “unleash,” “epic” or “!”.</span></li>
     </ol>
   </aside>
 </section>
@@ -203,7 +211,7 @@
           <text data-el="book" x="40" y="212">Book tonight</text>
           <text data-el="bang" x="200" y="212">!!</text>
         </g>
-        <text data-el="info" class="dr-type dr-text" x="40" y="246" font-size="18" fill="#EBC593">Fri 21:40 from Paris, every night in July</text>
+        <text data-el="info" class="dr-type dr-text" x="40" y="246" font-size="18" fill="#EBC593">21:40 from Paris, every night in July</text>
         <!-- the view from the berth: the sleeper car's window, its blind half up, the moon over the hills -->
         <rect y="290" width="540" height="250" fill="#1C2045"/>
         <path d="M0 297.4h540v1.6H0z" fill="#8F90B6"/>
@@ -318,8 +326,8 @@
       <div class="export-check" data-export>
         <div class="export-head"><svg class="export-mark" viewBox="0 0 48 48"><use href="#rl-mark"/></svg><b>Redline</b><span class="export-state" data-export-state><span>Checking against Duskrail’s brand book</span><span>Three fixes made. Ready to export.</span></span></div>
         <ul class="export-log">
-          <li><b>Tone</b> <span class="tw">changed ‘Unleash’ to ‘Start’.</span></li>
-          <li><b>Colour</b> <span class="tw">set the sun to flat Lamp.</span></li>
+          <li><b>Tone</b> <span class="tw">changed “Unleash” to “Start.”</span></li>
+          <li><b>Color</b> <span class="tw">set the sun to flat Lamp.</span></li>
           <li><b>Layout</b> <span class="tw">moved the logo clear of the edges.</span></li>
         </ul>
       </div>
@@ -327,7 +335,7 @@
     </div>
     <figcaption class="sr" id="export-cap">An export window for the billboard. Before the file leaves, Redline checks it against Duskrail’s brand book and lists what its agents fixed: Unleash became Start, the sun is flat, the logo is clear of the edge.</figcaption>
   </figure>
-  <p class="price"><span class="price-n">€49</span><span class="price-t">a month per brand, every seat included.</span></p>
+  <p class="price"><span class="price-n">$49</span><span class="price-t">a month per brand, every seat included.</span></p>
 </section>
 
 <!-- 5. The close, then the page's own styles -->
@@ -361,7 +369,7 @@
   </figure>
   <dl class="foot-specs">
     <div class="spec spec--type"><dt>Text</dt><dd><span class="spec-aa" aria-hidden="true">Aa</span><span class="spec-t">Mona Sans for words, Martian Mono for figures.</span></dd></div>
-    <div class="spec spec--colour"><dt>Colour</dt><dd><ul class="tiles">
+    <div class="spec spec--colour"><dt>Color</dt><dd><ul class="tiles">
       <li style="--c:#F2F1EC"><i></i><b>Paper</b></li>
       <li style="--c:#0B1622"><i></i><b>Ink</b><span>16.1:1</span></li>
       <li style="--c:#2346FF"><i></i><b>Cobalt</b><span>5.5:1</span></li>

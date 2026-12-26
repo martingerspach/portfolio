@@ -27,6 +27,7 @@
   const main = $('#main');
   const P = window.PROJECTS;
   const SITE = window.SITE;
+  const I18N = window.I18N, say = I18N.t;   // the page's two languages (i18n.js): the texts of P, SITE and PLAY change in place
   const F = 1;                       // frames per project on the reel
   const GATE = (F - 1) / 2;          // which of a project's frames faces us
   const NP = P.length;
@@ -69,11 +70,11 @@
     toast.t = setTimeout(() => t.classList.remove('is-on'), 2200);
   }
   async function copyEmail() {
-    try { await navigator.clipboard.writeText(SITE.email); toast('Email address copied'); }
+    try { await navigator.clipboard.writeText(SITE.email); toast(say('Email address copied')); }
     catch (e) {
       const el = $('.mail__addr');
       if (el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-      toast('Address selected: press Ctrl+C to copy');
+      toast(say('Address selected, now copy it'));
     }
   }
 
@@ -99,10 +100,10 @@
   const isDark = () => html.getAttribute('data-theme') === 'dark';   // light unless the visitor chose dark
   function paintThemeUI() {
     const dark = isDark();
-    $('#themeLabel').textContent = dark ? 'Light' : 'Dark';
-    $('#themeBtn').setAttribute('aria-label', dark ? 'Switch to the light theme' : 'Switch to the dark theme');
+    $('#themeLabel').textContent = say(dark ? 'Light' : 'Dark');
+    $('#themeBtn').setAttribute('aria-label', say(dark ? 'Switch to the light theme' : 'Switch to the dark theme'));
     $('#themeBtn svg').innerHTML = dark ? ICONS.sun : ICONS.moon;
-    $$('[data-theme-label]').forEach((e) => { e.textContent = dark ? 'Light theme' : 'Dark theme'; });
+    $$('[data-theme-label]').forEach((e) => { e.textContent = say(dark ? 'Light theme' : 'Dark theme'); });
     // the browser's own bar (a phone's address bar, an installed app's title bar) takes the page's ground
     const tc = $('meta[name="theme-color"]');
     if (tc) tc.content = getComputedStyle(html).getPropertyValue('--bg').trim() || tc.content;
@@ -124,9 +125,9 @@
   paintThemeUI();
 
   /* ---------- Clock (Metz) ---------- */
-  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: SITE.tz, hour: '2-digit', minute: '2-digit', hour12: false });
+  const FMT = { en: new Intl.DateTimeFormat('en-US', { timeZone: SITE.tz, hour: 'numeric', minute: '2-digit' }), fr: new Intl.DateTimeFormat('fr-FR', { timeZone: SITE.tz, hour: '2-digit', minute: '2-digit' }) };
   function tick() {
-    const t = fmt.format(new Date());
+    const t = FMT[I18N.lang].format(new Date());
     $$('#clock, [data-clock]').forEach((e) => { e.textContent = t; });
   }
   tick();
@@ -174,17 +175,17 @@
     menu.setAttribute('aria-hidden', String(!open));
     html.classList.toggle('is-menu', open);   // the header's ground stays on while the menu scrolls under it (portfolio.css)
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.textContent = open ? 'Close' : 'Menu';
+    menuBtn.textContent = say(open ? 'Close' : 'Menu');
     document.body.classList.toggle('is-locked', open);
     main.inert = open;               // the page under the menu is out of reach of Tab and of screen readers
   }
   menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
-  // Escape closes the menu and gives the focus back to its button; Tab turns within the button and the menu
+  // Escape closes the menu and gives the focus back to its button; Tab turns within the header's buttons and the menu
   document.addEventListener('keydown', (e) => {
     if (!menu.classList.contains('is-open')) return;
     if (e.key === 'Escape') { e.preventDefault(); setMenu(false); menuBtn.focus(); return; }
     if (e.key !== 'Tab') return;
-    const f = [menuBtn, ...$$('a, button', menu)];
+    const f = [...$$('.lang button', $('#chrome')), menuBtn, ...$$('a, button', menu)];
     const k = f.indexOf(document.activeElement);
     if (k < 0 || (e.shiftKey ? k === 0 : k === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   });
@@ -223,6 +224,7 @@
   let current = null;
   let viewer = null;                 // the open project view: { p, ready, setTab }
   let teardown = null;
+  let relabel = null;                // the open page's own way to change language in place (else it is mounted again)
   let busy = false;
 
   function setHash(token, replace) {
@@ -232,6 +234,7 @@
     } catch (e) { /* the frame may refuse history changes: the page still works */ }
   }
 
+  const setTitle = (r) => { document.title = r.name === 'work' ? TITLE : `${r.name === 'project' ? r.p.name : say(PAGES[r.name].label)} · ${SITE.name}`; };
   function mount(r, opts = {}) {
     if (teardown) {
       const td = teardown;
@@ -244,13 +247,15 @@
     closeLightbox(true);
     current = r;
     viewer = null;
+    relabel = null;
     markNav(r.name);
     html.classList.toggle('on-work', r.name === 'work');
     html.classList.toggle('on-project', r.name === 'project');
     html.classList.toggle('on-play', r.name === 'playground');
     // each page has its own title: the tab, the history and a screen reader say where we are
-    document.title = r.name === 'work' ? TITLE : `${r.name === 'project' ? r.p.name : PAGES[r.name].label} · ${SITE.name}`;
+    setTitle(r);
     if (opts.via !== 'tr') main.classList.remove('tr-done', 'tr-own');   // a page mounted without a page change plays its own entrance
+    if (opts.via === 'lang') main.classList.add('tr-done');              // the same page in the other language: it is already there
     if (r.name !== 'work') { window.scrollTo(0, 0); }
     if (r.name === 'work') teardown = renderWork(opts);
     else if (r.name === 'project') teardown = renderViewer(r.p, { ...opts, tab: r.tab });
@@ -281,9 +286,11 @@
     [main, $('#reel')].forEach((el) => { el.style.transition = 'opacity .2s linear'; el.style.opacity = 0; });
     setTimeout(() => location.assign(url), REDUCE ? 0 : 200);
   }
-  // back from the landing, the browser may show this page as it was left (back-forward cache): show it again
+  // back from the landing, the browser may show this page as it was left (back-forward cache): show it again, in the
+  // language chosen meanwhile on the landing
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
+    try { const l = localStorage.getItem('mg-lang'); if (l) setTimeout(() => setLang(l)); } catch (x) { /* it keeps its own */ }
     [main, $('#reel')].forEach((el) => { el.style.transition = ''; el.style.opacity = ''; });
     busy = false;
   });
@@ -366,6 +373,7 @@
     }
   }
   function afterChange() {
+    if (pendingLang) { const l = pendingLang; pendingLang = null; setLang(l); }
     const next = pendingNav;
     pendingNav = null;
     if (pendingPop) {
@@ -400,7 +408,7 @@
   // a link pressed (or pressed through the curtain of squares, transitions.js); the project bar's arrows set the way
   // the next project comes in
   function press(a) {
-    const dir = a.classList.contains('pv-arrow') ? (/^Next/.test(a.getAttribute('aria-label') || '') ? 1 : -1) : 0;
+    const dir = a.classList.contains('pv-arrow') ? (a.classList.contains('pv-arrow--prev') ? -1 : 1) : 0;
     navigate(a.getAttribute('href').slice(1), { origin: a, dir });
   }
   addEventListener('popstate', () => navigate(location.hash, { pop: true }));
@@ -430,9 +438,10 @@
   /* The reel's place on screen for the current window (the work page and the page changes share it). */
   // The top of the texts under the reel on the phone: the tallest project's name (whatever its wrap) and the counter.
   // Read on the work page; kept for the changes of page that draw the reel once it is gone (transitions.js).
-  let textAt = { vw: 0, vh: 0, y: 0 };
+  let textAt = { vw: 0, vh: 0, y: 0 }, sayAt = 126;   // sayAt: where the statement above the reel ends (two lines, or three in French on 320 px)
   function textTop(vw, vh) {
-    const list = $('#wList'), num = $('.w-count');
+    const list = $('#wList'), num = $('.w-count'), st = $('.w-say');
+    if (st && st.offsetHeight) sayAt = Math.round(st.offsetTop + st.offsetHeight) + 2;
     if (list && main.contains(list)) {
       const below = (el) => parseFloat(getComputedStyle(el).bottom) || 0;
       let y = vh - below(list) - Math.max(0, ...$$('.w-item', list).map((el) => el.offsetHeight));
@@ -453,7 +462,7 @@
     if (mode === 'phone') {
       cx = vw / 2; cy = vh * 0.395;
       Rr = clamp(Math.min(vw * 0.54, vh * 0.3), 120, 260);   // the strip runs off both sides of the screen
-      fade = [vh * 0.05 + 76, vh * 0.12 + 88, vh * 0.59, vh * 0.69];   // under the statement
+      fade = [vh * 0.05 + 90, vh * 0.12 + 102, vh * 0.59, vh * 0.69];   // under the statement
       STEP = clamp(vh * 0.2, 130, 190);
       SP = 1;
       // a very low narrow window (a page zoomed to 400 %): a smaller coil between the header and the project's name,
@@ -462,8 +471,8 @@
       else {
         // a short phone (320 × 568): the whole coil draws up and in, its strip gone 12 px above the tallest name
         const t = textTop(vw, vh) - 12;
-        // and it stays under the statement, whose two lines end 112 px from the top
-        if (t > 0 && fade[3] > t) { const k = Math.max(t / fade[3], 0.6), a = 112; cy = (a + t) / 2; Rr = Math.min(Rr * k, (t - a) * 0.66); fade = [a, a + (t - a) * 0.17, t - (t - a) * 0.2, t]; }
+        // and it stays under the statement, wherever its lines end
+        if (t > 0 && fade[3] > t) { const k = Math.max(t / fade[3], 0.6), a = sayAt; cy = (a + t) / 2; Rr = Math.min(Rr * k, (t - a) * 0.66); fade = [a, a + (t - a) * 0.17, t - (t - a) * 0.2, t]; }
       }
     } else if (mode === 'mid') {
       const listW = 300 + 48;
@@ -495,7 +504,7 @@
   function renderWork(opts) {
     main.innerHTML = `
       <section class="work" aria-labelledby="workTitle">
-        <h1 class="sr" id="workTitle">Selected work</h1>
+        <h1 class="sr" id="workTitle">${say('Selected work')}</h1>
         <div class="work__spacer" id="spacer"></div>
         <div class="stage" id="stage">
           <p class="w-say">${esc(SITE.short)} <span>${esc(SITE.availability)}</span></p>
@@ -503,7 +512,7 @@
             ${[['Role', (p) => esc(p.role)],
                ['Scope', (p) => p.scope.map((s) => `<span>${esc(s)}</span>`).join('')],
                ['Made with', (p) => p.tools.map((s) => `<span>${esc(s)}</span>`).join('')]].map(([k, v]) => `
-              <div class="w-meta__row"><dt>${k}</dt><dd>${P.map((p) => `<span class="w-val">${v(p)}</span>`).join('')}</dd></div>`).join('')}
+              <div class="w-meta__row"><dt>${say(k)}</dt><dd>${P.map((p) => `<span class="w-val">${v(p)}</span>`).join('')}</dd></div>`).join('')}
           </dl>
           <ol class="w-list" id="wList">
             ${P.map((p, i) => `
@@ -511,9 +520,9 @@
                 <a href="#${p.id}" data-open aria-describedby="wd${i}">
                   <span class="w-cat">${esc(catOf(p))}</span>
                   <span class="w-title">${esc(p.name)}</span>
-                  <span class="w-more"><span class="w-desc">${esc(p.short)}</span><span class="w-go" aria-hidden="true"><span>${p.external ? `Visit ${esc(hostOf(p))}` : 'View the project'}</span>${ico(p.external ? 'arrow' : 'fwd')}</span></span>
+                  <span class="w-more"><span class="w-desc">${esc(p.short)}</span><span class="w-go" aria-hidden="true"><span>${p.external ? say('Visit {0}', esc(hostOf(p))) : say('View the project')}</span>${ico(p.external ? 'arrow' : 'fwd')}</span></span>
                 </a>
-                <span class="sr" id="wd${i}">Role: ${esc(p.role)}. Year: ${esc(p.year)}. Scope: ${p.scope.map(esc).join(', ')}. Tools: ${p.tools.map(esc).join(', ')}.${p.external ? ` Opens ${esc(hostOf(p))} in a new tab.` : ''}</span>
+                <span class="sr" id="wd${i}">${say('Role: {0}. Year: {1}. Scope: {2}. Tools: {3}.', esc(p.role), esc(p.year), p.scope.map(esc).join(', '), p.tools.map(esc).join(', '))}${p.external ? say(' Opens {0} in a new tab.', esc(hostOf(p))) : ''}</span>
               </li>`).join('')}
           </ol>
           <div class="w-count">
@@ -521,10 +530,10 @@
             <span class="w-count__tot" aria-hidden="true">/ ${pad2(NP)}</span>
             <button class="w-pause" type="button" id="wPause" hidden></button>
           </div>
-          <p class="w-hint" id="wHint" style="opacity:${W.first ? 1 : 0}"><i aria-hidden="true"></i>${matchMedia('(pointer: coarse)').matches && !FINE.matches ? 'Swipe' : 'Scroll'} to turn the reel</p>
+          <p class="w-hint" id="wHint" style="opacity:${W.first ? 1 : 0}"><i aria-hidden="true"></i>${say(matchMedia('(pointer: coarse)').matches && !FINE.matches ? 'Swipe to turn the reel' : 'Scroll to turn the reel')}</p>
           <div class="w-cta">
-            <a class="btn btn--line w-open" id="wOpen" href="#${P[0].id}" data-open><span id="wOpenLab">View ${esc(P[0].name)}</span></a>
-            <a class="btn btn--accent" href="#contact">Get in touch ${ico('arrow')}</a>
+            <a class="btn btn--line w-open" id="wOpen" href="#${P[0].id}" data-open><span id="wOpenLab">${say('View {0}', esc(P[0].name))}</span></a>
+            <a class="btn btn--accent" href="#contact">${say('Get in touch')} ${ico('arrow')}</a>
           </div>
         </div>
       </section>`;
@@ -635,7 +644,7 @@
       clearTimeout(liveT);
       liveT = setTimeout(() => {
         const p = P[wrapP(W.rest)];
-        $('#live').textContent = `${p.name}, ${catOf(p)}. Project ${wrapP(W.rest) + 1} of ${NP}.`;
+        $('#live').textContent = say('{0}, {1}. Project {2} of {3}.', p.name, catOf(p), wrapP(W.rest) + 1, NP);
       }, 500);
     }
     function stepTo(i) {
@@ -685,7 +694,7 @@
       clearTimeout(liveT);
       liveT = setTimeout(() => {
         const p = P[wrapP(W.rest)];
-        $('#live').textContent = `${p.name}, ${catOf(p)}. Project ${wrapP(W.rest) + 1} of ${NP}.`;
+        $('#live').textContent = say('{0}, {1}. Project {2} of {3}.', p.name, catOf(p), wrapP(W.rest) + 1, NP);
       }, 500);
     }
 
@@ -788,7 +797,7 @@
       if (idx !== shown) {
         openBtn.setAttribute('href', '#' + P[idx].id);
         items.forEach((it, i) => it.classList.toggle('is-gate', i === idx));
-        openLab.textContent = (P[idx].external ? 'Visit ' : 'View ') + P[idx].name;
+        openLab.textContent = say(P[idx].external ? 'Visit {0}' : 'View {0}', P[idx].name);
         shown = idx;
       }
       const lo = fadeAt(e - Math.round(e)).toFixed(3);
@@ -832,7 +841,7 @@
     if (playPaused === null) playPaused = saveData();
     const pauseBtn = $('#wPause');
     pauseBtn.hidden = REDUCE || !R || !Object.keys(LIVE).length;
-    const paintPause = () => { pauseBtn.innerHTML = ico(playPaused ? 'play' : 'pause'); pauseBtn.setAttribute('aria-label', playPaused ? 'Play the covers' : 'Pause the covers'); };
+    const paintPause = () => { pauseBtn.innerHTML = ico(playPaused ? 'play' : 'pause'); pauseBtn.setAttribute('aria-label', say(playPaused ? 'Play the covers' : 'Pause the covers')); };
     paintPause();
     pauseBtn.addEventListener('click', () => {
       playPaused = !playPaused;
@@ -953,7 +962,7 @@
       const j = dragging ? -1 : projectAt(pointer.x, pointer.y);
       canvas.classList.toggle('is-hover', j >= 0);
       if (j >= 0) {
-        const txt = j === wrapP(Math.round(W.target)) ? (P[j].external ? `Visit ${hostOf(P[j])}` : `Open ${P[j].name}`) : `Go to ${P[j].name}`;
+        const txt = j === wrapP(Math.round(W.target)) ? (P[j].external ? say('Visit {0}', hostOf(P[j])) : say('View {0}', P[j].name)) : say('Go to {0}', P[j].name);
         if (tag.textContent !== txt) tag.textContent = txt;
         tag.classList.add('is-on');
         tag.style.transform = `translate3d(${pointer.x + 18}px, ${pointer.y + 20}px, 0)`;
@@ -1084,25 +1093,26 @@
     main.innerHTML = `
       <section class="pv${arriving ? ' is-arriving' : ''}" data-id="${p.id}" aria-labelledby="pvTitle">
         <header class="pv-bar">
-          <a class="pv-back" href="#work" data-nav="work">${ico('back')}<span>All work</span></a>
+          <a class="pv-back" href="#work" data-nav="work">${ico('back')}<span data-t="All work">${say('All work')}</span></a>
           <div class="pv-id">
             <h1 class="pv-name" id="pvTitle">${esc(p.name)}</h1>
             <p class="pv-tag">${esc(p.tag)}</p>
           </div>
           <div class="pv-end">
+            ${I18N.html()}
             ${p.film ? `
             <div class="pv-tabs" role="tablist" aria-label="${esc(p.name)}">
-              <button type="button" role="tab" id="pvTabSite" aria-controls="pvSite">Website</button>
+              <button type="button" role="tab" id="pvTabSite" aria-controls="pvSite" data-t="Website">${say('Website')}</button>
               <button type="button" role="tab" id="pvTabFilm" aria-controls="pvFilm">${esc(p.film.tab)}</button>
             </div>` : ''}
             <span class="pv-count" aria-hidden="true">${pad2(i + 1)}<span> / ${pad2(NP)}</span></span>
-            <a class="pv-arrow pv-arrow--prev" href="#${prev.id}" aria-label="Previous project: ${esc(prev.name)}">${ico('prev')}</a>
-            <a class="pv-arrow" href="#${next.id}" aria-label="Next project: ${esc(next.name)}">${ico('next')}</a>
+            <a class="pv-arrow pv-arrow--prev" href="#${prev.id}" aria-label="${say('Previous project: {0}', esc(prev.name))}">${ico('prev')}</a>
+            <a class="pv-arrow" href="#${next.id}" aria-label="${say('Next project: {0}', esc(next.name))}">${ico('next')}</a>
           </div>
         </header>
         <div class="pv-stage">
           <div class="pv-panel pv-site" id="pvSite"${p.film ? ' role="tabpanel" aria-labelledby="pvTabSite"' : ''}>
-            <iframe class="pv-frame" title="${esc(p.name)}, the live page" allow="autoplay; fullscreen"></iframe>
+            <iframe class="pv-frame" title="${say('{0}, the live page', esc(p.name))}" allow="autoplay; fullscreen"></iframe>
           </div>
           ${p.film ? `
           <div class="pv-panel pv-film is-off" id="pvFilm" role="tabpanel" aria-labelledby="pvTabFilm" inert>
@@ -1204,6 +1214,21 @@
       arrived: () => root.classList.remove('is-arriving'),
     };
     if (!arriving) root.classList.remove('is-arriving');
+    // the other language: the bar's words change in place, and the landing in the frame turns to its twin by itself,
+    // where the reader was (lang.js); a landing not there yet is asked for in the new language
+    relabel = () => {
+      $('.pv-tag', root).textContent = p.tag;
+      const [a, b] = $$('.pv-arrow', root);
+      a.setAttribute('aria-label', say('Previous project: {0}', prev.name));
+      b.setAttribute('aria-label', say('Next project: {0}', next.name));
+      frame.title = say('{0}, the live page', p.name);
+      if (p.film) { $('#pvTabFilm').textContent = p.film.tab; film.setAttribute('aria-label', p.film.title); }
+      if (!p.sites || !frame.getAttribute('src')) return;
+      let w = null, there = false;
+      try { w = frame.contentWindow; there = !!(w.__LANG && w.document.querySelector(`a[data-lang="${I18N.lang}"]`)); } catch (e) { w = null; }
+      if (there) w.postMessage({ type: 'portfolio:lang', lang: I18N.lang }, location.origin);
+      else if (w) w.location.replace(new URL(p.site, location.href).href);
+    };
     return () => {
       removeEventListener('keydown', onKey);
       clearTimeout(watchT);
@@ -1213,10 +1238,11 @@
   }
 
   /* ---------- The end of a page that scrolls: one line, and the way to Contact (the path always goes on) ---------- */
+  const ASK = 'Tell me what you need. I’ll reply with questions, then a plan.';
   const pageEnd = () => `
     <footer class="page-end">
-      <p class="page-end__line">Tell me what you need. I reply with questions, then a plan.</p>
-      <a class="page-end__go" href="#contact"><span>Get in touch</span>${ico('arrow')}</a>
+      <p class="page-end__line" data-t="${ASK}">${say(ASK)}</p>
+      <a class="page-end__go" href="#contact"><span data-t="Get in touch">${say('Get in touch')}</span>${ico('arrow')}</a>
     </footer>`;
 
   /* ---------- Playground ----------
@@ -1253,6 +1279,7 @@
     }
     return out;
   }
+  const WALL_NOTE = 'Heroes, footers and films from my projects, and smaller pieces made along the way. New work lands here first.';
   function renderPlayground() {
     const items = window.PLAY;
     if (playPaused === null) playPaused = saveData();
@@ -1266,16 +1293,16 @@
     main.innerHTML = `
       <section class="page play" aria-labelledby="playTitle">
         <header class="play-head"><div class="play-head__in">
-          <h1 class="play-title rise" id="playTitle">Playground <span aria-hidden="true">${pad2(items.length)}</span></h1>
+          <h1 class="play-title rise" id="playTitle">${say('Playground')} <span aria-hidden="true">${pad2(items.length)}</span></h1>
           <div class="play-side rise" style="--k:1">
-            <p class="play-note">Heroes, footers and films from my projects, and smaller pieces made along the way. New work lands here first.</p>
+            <p class="play-note" data-t="${WALL_NOTE}">${say(WALL_NOTE)}</p>
             <button class="play-pause" type="button" id="playPause"></button>
           </div>
         </div></header>
         <div class="play-grid" id="playGrid">
           ${items.map((x, i) => `
             <figure style="--a:${ratios[i].toFixed(4)};${Object.keys(WALL).map((k) => `--r${k}:${share(i, k)};--n${k}:${rows[k][i].n}`).join(';')}">
-              <button type="button" data-i="${i}" aria-label="Enlarge: ${esc(x.title)}">
+              <button type="button" data-i="${i}" aria-label="${say('Enlarge: {0}', esc(x.title))}">
                 ${x.video
                   ? `<video src="${esc(x.video)}" data-poster="${esc(poster(x, i))}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
                   : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${x.mid ? `${esc(x.mid)} ${x.mw}w, ` : ''}${esc(x.src)} ${x.w}w" sizes="${sizes(i)}"` : ''} alt="${esc(x.alt || x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
@@ -1357,9 +1384,20 @@
     playSync = () => vids.forEach(sync);
     const pauseBtn = $('#playPause');
     const paintPause = () => {
-      pauseBtn.innerHTML = playPaused ? `${ico('play')}<span>Play the videos</span>` : `${ico('pause')}<span>Pause the videos</span>`;
+      pauseBtn.innerHTML = playPaused ? `${ico('play')}<span>${say('Play the videos')}</span>` : `${ico('pause')}<span>${say('Pause the videos')}</span>`;
     };
     paintPause();
+    // the other language: the wall stays as it is, its films go on, only its words change
+    relabel = () => {
+      $('.play-title', main).firstChild.data = say('Playground') + ' ';
+      $$('button[data-i]', grid).forEach((b) => {
+        const x = items[+b.dataset.i], im = $('img', b);
+        b.setAttribute('aria-label', say('Enlarge: {0}', x.title));
+        if (im) im.alt = x.alt || x.title;
+      });
+      unname();
+      paintPause();
+    };
     pauseBtn.hidden = REDUCE || !vids.length;
     pauseBtn.addEventListener('click', () => { playPaused = !playPaused; paintPause(); vids.forEach(sync); });
     const onReveal = () => vids.forEach(sync);
@@ -1416,10 +1454,10 @@
     const proj = x.project && P.find((p) => p.id === x.project);
     lb.setAttribute('aria-describedby', 'zoomNote');
     lb.innerHTML = `<div class="zoom__scrim"></div><div class="zoom__media"></div>
-      <div class="zoom__cap"><p class="zoom__title">${esc(x.title)}</p><p class="zoom__note" id="zoomNote">${esc(x.note || '')}</p>${proj ? `<a class="zoom__proj" href="#${proj.id}">${proj.external ? `Visit ${esc(hostOf(proj))}<span class="sr"> (opens in a new tab)</span>` : `View ${esc(proj.name)}`}</a>` : ''}</div>
+      <div class="zoom__cap"><p class="zoom__title">${esc(x.title)}</p><p class="zoom__note" id="zoomNote">${esc(x.note || '')}</p>${proj ? `<a class="zoom__proj" href="#${proj.id}">${proj.external ? `${say('Visit {0}', esc(hostOf(proj)))}<span class="sr">${say(' (opens in a new tab)')}</span>` : say('View {0}', esc(proj.name))}</a>` : ''}</div>
       <div class="zoom__bar"><p class="zoom__count" aria-hidden="true">${pad2(i + 1)} / ${pad2(window.PLAY.length)}</p>
-        <button class="zoom__btn" type="button" data-step="-1" aria-label="Previous piece">${ico('prev')}</button><button class="zoom__btn" type="button" data-step="1" aria-label="Next piece">${ico('next')}</button>
-        <button class="zoom__btn zoom__close" type="button" aria-label="Close">${ico('close')}</button></div>`;
+        <button class="zoom__btn" type="button" data-step="-1" aria-label="${say('Previous piece')}">${ico('prev')}</button><button class="zoom__btn" type="button" data-step="1" aria-label="${say('Next piece')}">${ico('next')}</button>
+        <button class="zoom__btn zoom__close" type="button" aria-label="${say('Close')}">${ico('close')}</button></div>`;
     const box = $('.zoom__media', lb), cap = $('.zoom__cap', lb);
     const film = x.video && x.loop === false;   // a film with its sound (also one that plays once in the grid)
     let media, rest;
@@ -1438,7 +1476,7 @@
       // a video that cannot load says so under it (the controls alone stood at 0:00)
       media.addEventListener('error', () => {
         if (!cap.isConnected || $('.zoom__err', cap)) return;
-        cap.insertAdjacentHTML('beforeend', '<p class="zoom__err" role="status">This video did not load. Close it and try again later.</p>');
+        cap.insertAdjacentHTML('beforeend', '<p class="zoom__err" role="status">' + say('This video didn’t load. Close it and try again later.') + '</p>');
       }, { once: true });
       tile.pause();
     } else {
@@ -1594,8 +1632,8 @@
   const closeLightbox = (silent) => closeZoom(silent);
 
   /* ---------- About: the wiring (about.js; the page before 2026-11-03 is in archive/about-v1/) ---------- */
-  function renderAbout() {
-    return window.AboutPage.mount(main, { ico, copyEmail, pageEnd });
+  function renderAbout(opts) {
+    return window.AboutPage.mount(main, { ico, copyEmail, pageEnd, still: opts.via === 'lang' });
   }
 
   /* ---------- Contact: « L’empreinte » (contact.js; the page before 2026-11-05 is in archive/contact-v1/) ---------- */
@@ -1620,6 +1658,40 @@
     if (!p) return;
     mount(routeOf('work'), { entrance: p, focus: false });
   }
+
+  /* ---------- Language ----------
+     The switch of the header, of the project bar and of the phone's header (I18N.html). Every text changes at once, on
+     the page as it stands: Work and About are written again (the reel and the scroll stay where they are), the other
+     pages change their words in place, and a landing shown in its frame turns to its twin. The browser cross-fades the
+     two states, so what is the same in both does not blink. */
+  let pendingLang = null;
+  function setLang(lang) {
+    if (lang === I18N.lang) return;
+    if (busy) { pendingLang = lang; return; }       // during a page change: as it ends
+    closeLightbox(true);
+    const swap = () => {
+      const y = window.scrollY;
+      I18N.set(lang);
+      paintThemeUI();
+      menuBtn.textContent = say(menu.classList.contains('is-open') ? 'Close' : 'Menu');
+      tick();
+      setTitle(current);
+      document.dispatchEvent(new CustomEvent('mg:lang'));
+      if (relabel) relabel();
+      else if (current.name === 'work' || current.name === 'about') {
+        mount(current, { via: 'lang', focus: false });
+        if (current.name !== 'work') window.scrollTo({ top: y, behavior: 'instant' });
+      }
+      placeLine();
+      $('#live').textContent = say('The site is now in English.');
+    };
+    if (REDUCE || !document.startViewTransition || current.name === 'project' || document.hidden) { swap(); return; }
+    html.classList.add('is-turning');
+    const vt = document.startViewTransition(swap);
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).then(() => html.classList.remove('is-turning'));
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('button[data-lang]'); if (b) setLang(b.dataset.lang); });
 
   /* ---------- What the page changes (transitions.js) and the opening (opening.js) may use ---------- */
   window.__APP = {

@@ -18,6 +18,7 @@
    inline opacity. Phones (no pointer) see named selections. */
 (function () {
   'use strict';
+  const say = window.I18N.t;   // the page's two languages (i18n.js)
   const OPENINGS = {};
 
   const NOTE = 'La page Work se finit en direct, comme dans un fichier de design partagé : Type tape le nom, Motion enroule en bobine la couverture posée à plat, Colour tape le corail du bouton, Review en mesure le contraste à partir des tokens et Martin approuve, puis tous s’en vont ; le pointeur du visiteur porte « You » (au téléphone, des sélections nommées remplacent les curseurs). 4 s environ, un clic ou Entrée accélère, Échap entre ; mouvement réduit : la page finie d’emblée et une ligne qui crédite l’équipe 2,6 s.';
@@ -85,7 +86,7 @@
     const line = document.createElement('p');
     line.className = 'op-equipe-credit';
     line.setAttribute('aria-hidden', 'true');
-    line.textContent = 'Finished with my agents: Type, Motion, Colour and Review.';
+    line.textContent = say('I finished this page with my agents: Type, Motion, Color and Review.');
     // the reel's hint gives its line to the credit from the first frame (no hint that shows, then goes)
     if (ctx.geom().mode !== 'phone') html.classList.add('op-equipe-rm', 'op-equipe-rm-hide');
     ctx.mounted.then(() => {
@@ -133,7 +134,7 @@
     const saved = { op: canvas ? canvas.style.opacity : '', tr: canvas ? canvas.style.transition : '' };
     const HEX = (ctx.token('accent') || '#FF7360').toUpperCase();
     const RATIO = contrast(ctx.token('on-accent') || '#141414', ctx.token('accent') || '#FF7360');
-    const VERDICT = RATIO >= 7 ? 'passes AAA' : RATIO >= 4.5 ? 'passes AA' : RATIO >= 3 ? 'large text only' : 'fails AA';
+    const VERDICT = say(RATIO >= 7 ? 'passes AAA' : RATIO >= 4.5 ? 'passes AA' : RATIO >= 3 ? 'large text only' : 'fails AA');
     const RTXT = (Math.floor(RATIO * 10) / 10).toFixed(1) + ':1';   // rounded down: never claims more than it is
 
     /* The page, unfinished: no name, no fill, the cover lying flat, the reel's texts not there yet. */
@@ -173,9 +174,9 @@
 
     /* The session layer. */
     const layer = ctx.layer('op-equipe');
-    layer.setAttribute('aria-label', 'Introduction: Martin and four AI agents, Type, Motion, Colour and Review, finish this page. Click or press Enter to speed it up, Escape to go straight to the work.');
+    layer.setAttribute('aria-label', say('Introduction: Martin and four AI agents, Type, Motion, Color and Review, finish this page. Click or press Enter to speed it up, Escape to go straight to the work.'));
     const dart = '<svg class="op-equipe__dart" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2 17.6 8.2 10.2 10.2 8.2 17.6Z"/></svg>';
-    const who = [['type', 'Type'], ['motion', 'Motion'], ['colour', 'Colour'], ['review', 'Review'], ['martin', 'Martin']];
+    const who = [['type', say('Type')], ['motion', say('Motion')], ['colour', say('Color')], ['review', say('Review')], ['martin', 'Martin']];
     layer.innerHTML = `
       <svg class="op-equipe__sel" aria-hidden="true">
         <g data-s="brand"><polygon/></g>
@@ -184,14 +185,14 @@
         <g data-s="lbl"><polygon/></g>
       </svg>
       <i class="op-equipe__caret" aria-hidden="true"></i>
-      <div class="op-equipe__box" data-b="field" aria-hidden="true"><span>Fill</span><b class="is-empty">None</b><i class="op-equipe__caret"></i></div>
-      <div class="op-equipe__box" data-b="note" aria-hidden="true"><span>Contrast ${RTXT}, ${VERDICT}</span><em>Approve</em></div>
-      <p class="op-equipe__line" aria-hidden="true">My agents and I are finishing this page.</p>
+      <div class="op-equipe__box" data-b="field" aria-hidden="true"><span>${say('Fill')}</span><b class="is-empty">${say('None')}</b><i class="op-equipe__caret"></i></div>
+      <div class="op-equipe__box" data-b="note" aria-hidden="true"><span>${say('Contrast {0}, {1}', window.I18N.lang === 'fr' ? RTXT.replace('.', ',') : RTXT, VERDICT)}</span><em>${say('Approve')}</em></div>
+      <p class="op-equipe__line" aria-hidden="true">${say('My agents and I are finishing this page.')}</p>
       ${CURSORS
         ? who.map(([k, n]) => `<div class="op-equipe__cur is-${k}" data-c="${k}" aria-hidden="true">${dart}<span class="op-equipe__tag">${n}</span></div>`).join('')
-          + '<div class="op-equipe__cur is-you" data-c="you" aria-hidden="true"><span class="op-equipe__tag">You</span></div>'
+          + '<div class="op-equipe__cur is-you" data-c="you" aria-hidden="true"><span class="op-equipe__tag">' + say('You') + '</span></div>'
         : who.map(([k, n]) => `<div class="op-equipe__flag is-${k}" data-f="${k}" aria-hidden="true"><span class="op-equipe__tag">${n}</span></div>`).join('')
-          + '<div class="op-equipe__flag is-you" aria-hidden="true"><span class="op-equipe__tag">You</span></div>'}`;
+          + '<div class="op-equipe__flag is-you" aria-hidden="true"><span class="op-equipe__tag">' + say('You') + '</span></div>'}`;
     const $ = (s) => layer.querySelector(s);
     const sel = {};
     ['brand', 'img', 'btn', 'lbl'].forEach((k) => { const gEl = $(`[data-s="${k}"]`); sel[k] = { g: gEl, poly: gEl.querySelector('polygon'), handles: [...gEl.querySelectorAll('rect')], last: '', o: -1 }; });
@@ -266,7 +267,7 @@
       if (G.btn) {
         const keepV = fieldVal.textContent, keepE = noteEm.textContent;
         field.style.width = note.style.width = '';
-        fieldVal.textContent = HEX; noteEm.textContent = 'Approved';
+        fieldVal.textContent = HEX; noteEm.textContent = say('Approved');
         const fw = Math.ceil(field.scrollWidth + 4), nw = Math.ceil(note.scrollWidth + 4);
         fieldVal.textContent = keepV; noteEm.textContent = keepE;
         field.style.width = fw + 'px'; note.style.width = nw + 'px';
@@ -556,7 +557,7 @@
       if (!CURSORS) drawFlag('colour', rectQuad(G.field, 0), fo);
       const nH = typedAt(S.hex, vt);
       if (nH !== typedH) {
-        if (nH === 0) { fieldVal.textContent = 'None'; fieldVal.classList.add('is-empty'); }
+        if (nH === 0) { fieldVal.textContent = say('None'); fieldVal.classList.add('is-empty'); }
         else { fieldVal.textContent = HEX.slice(0, nH); fieldVal.classList.remove('is-empty'); }
         typedH = nH;
       }
@@ -580,7 +581,7 @@
       if (!CURSORS) { drawFlag('review', rectQuad(G.note, 0), no); drawFlag('martin', rectQuad(G.note, 0), vt >= S.martinPress - 200 ? no : 0); }
       const u = s5(S.approve[0], S.approve[1], vt).toFixed(3);
       if (u !== uLast) { noteEm.style.setProperty('--op-equipe-u', u); uLast = u; }
-      if ((vt >= S.approved) !== approvedOn) { approvedOn = vt >= S.approved; noteEm.textContent = approvedOn ? 'Approved' : 'Approve'; }
+      if ((vt >= S.approved) !== approvedOn) { approvedOn = vt >= S.approved; noteEm.textContent = say(approvedOn ? 'Approved' : 'Approve'); }
 
       // the presence line
       const lo = (s5(S.lineIn[0], S.lineIn[1], vt) * (1 - s5(S.lineOut[0], S.lineOut[1], vt))).toFixed(3);
@@ -737,7 +738,7 @@
         el.className = 'op-layer' + (cls ? ' ' + cls : '');
         el.setAttribute('role', 'dialog');
         el.setAttribute('aria-modal', 'true');
-        el.setAttribute('aria-label', 'Introduction. Press Escape to go straight to the work.');
+        el.setAttribute('aria-label', say('Introduction. Press Escape to go straight to the work.'));
         el.tabIndex = -1;
         // first in the page: removed at the first Tab, it leaves the focus where Tab starts, and Tab goes to the skip link
         document.body.prepend(el);

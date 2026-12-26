@@ -248,6 +248,21 @@ body.is-locked { overflow: hidden; }
   will-change: transform, width;
 }
 .nav-plate.is-on { opacity: 1; }
+/* la langue : deux cases, celle de la page est pleine ; la zone de clic déborde, comme celle des renvois.
+   Dans le portfolio (is-framed), la barre du portfolio porte le même choix. */
+.lang { display: flex; align-items: center; gap: 2px; flex: none; }
+.lang--page { display: none; }
+html.is-framed .lang { display: none; }
+.lang__on, .lang__to {
+  position: relative; display: inline-grid; place-items: center;
+  height: 26px; padding: 0 6px; border-radius: var(--r-cell);
+  font: 500 15px/1 var(--mono); text-decoration: none; color: var(--ink-2);
+  transition: background-color var(--d-out) var(--ease), color var(--d-out) var(--ease);
+}
+.lang__on { background: var(--tile); color: var(--ink); }
+.lang__to::after { content: ""; position: absolute; inset: -9px 0; }
+.lang__to:hover { background: var(--tile-2); color: var(--ink); transition-duration: var(--d-in); }
+.lang__to:active { background: var(--shark); color: var(--paper); transition-duration: var(--d-tap); }
 .top-cta { min-height: 40px; padding: 0 16px; border-radius: 8px; max-width: 12rem; overflow: hidden; transition: background-color var(--d-out) var(--ease), opacity var(--d-in) var(--ease), max-width var(--d-out) var(--ease), padding var(--d-out) var(--ease), margin var(--d-out) var(--ease), visibility 0s linear 0s; }
 /* le formulaire est à l'écran : le bouton de la barre s'efface, une seule action à la fois */
 .top-cta.is-quiet { opacity: 0; visibility: hidden; transition: opacity var(--d-in) var(--ease), visibility 0s linear var(--d-in); }
@@ -590,6 +605,15 @@ h2 { margin: 0; font: 250 var(--t-section)/1.02 var(--sans-thin); letter-spacing
   .bar { gap: var(--s-3); }
   .nav a { padding: 0 11px 0 8px; }
 }
+/* « What do you want to know? » est plus long que la question française : il lui faut toute la largeur pour tenir sur une ligne */
+@media (min-width: 1101px) {
+  html[lang="en"] h1 { margin-inline: calc(50% - 48vw); }
+}
+/* petite tablette : la barre cède la place au choix de la langue (le poisson seul, et l'autre langue seule) */
+@media (min-width: 601px) and (max-width: 699px) {
+  html:not(.is-framed) .bar .logo-word { max-width: 0; }
+  .bar .lang__on { display: none; }
+}
 @media (min-width: 601px) and (max-width: 1023px) {
   .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .examples button { min-height: 54px; padding: 8px 12px; line-height: 1.3; text-wrap: balance; }
@@ -601,7 +625,7 @@ h2 { margin: 0; font: 250 var(--t-section)/1.02 var(--sans-thin); letter-spacing
   .top.is-in { transform: none; transition-duration: 560ms; }
   .bar { height: 60px; padding: 0 6px; gap: 0; border-radius: 20px; }
   .nav-plate { border-radius: 14px; }
-  .bar .logo, .top-cta { display: none; }
+  .bar .logo, .bar .lang, .top-cta { display: none; }
   .nav { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
   .nav a { justify-content: center; min-height: 48px; padding: 0 6px; gap: 8px; border-radius: 14px; }
   .logo--page {
@@ -609,6 +633,8 @@ h2 { margin: 0; font: 250 var(--t-section)/1.02 var(--sans-thin); letter-spacing
     top: max(12px, env(safe-area-inset-top, 0px)); left: var(--gutter);
   }
   .logo--page .logo-word { font-size: 22px; }
+  /* entre le logo et la pause, dont le libellé le plus long tient dans la réserve */
+  .lang--page { display: flex; position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top, 0px)); right: calc(var(--gutter) + 96px); height: 44px; }
   .pause { top: max(12px, env(safe-area-inset-top, 0px)); bottom: auto; padding: 0 12px; }
   .pause-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pause-short { display: inline; }

@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiroir</title>
 <meta name="description" content="Tiroir répond à vos questions en citant le passage exact de vos fichiers.">
+<meta property="og:locale" content="fr_FR">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="alternate" hreflang="fr" href="index.html">
+<script src="../../../lang.js"></script>
 <meta name="theme-color" content="#0e4c9e">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -14,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Karla:ital,wght@0,400..700;1,400..500&display=swap">
 <link rel="preload" as="image" href="img/colline.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="tiroir.css">
-<script>(function(d){d.classList.remove('no-js');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.classList.contains('is-twin')&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
 </head>
 <body>
 <a class="skip" href="#demo">Aller à la démonstration</a>
@@ -41,7 +45,13 @@
     </nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn-label">Menu</span></button>
     <a class="brand" href="#haut" aria-label="Tiroir, retour en haut de la page"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg></a>
-    <a class="btn btn--sheet btn--s head-cta" href="#essai">Essayer</a>
+    <div class="head-end">
+      <div class="lang" role="group" aria-label="Langue">
+        <a class="lang__to" href="en.html" data-lang="en" hreflang="en" lang="en" aria-label="View this page in English">EN</a>
+        <span class="lang__on" aria-current="true" lang="fr">FR</span>
+      </div>
+      <a class="btn btn--sheet btn--s head-cta" href="#essai">Essayer</a>
+    </div>
   </div>
 </header>
 

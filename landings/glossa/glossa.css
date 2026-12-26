@@ -173,7 +173,7 @@ ul, ol { padding: 0; list-style: none; }
 }
 .mast.is-over::before { opacity: 1; background: var(--crimson); box-shadow: 0 1px 0 rgb(255 255 255 / .22); }
 /* text switches at mid-fade, so it never sits on a background of its own tone */
-.mast, .mast .brand__tile { transition: color 0s linear .15s, background-color 0s linear .15s; }
+.mast, .mast .brand__tile, .lang__to { transition: color 0s linear .15s, background-color 0s linear .15s; }
 .mast .wrap { --frame: inherit; border-inline-color: var(--frame); }
 .mast__row {
   display: flex; align-items: center; gap: 24px;
@@ -200,6 +200,22 @@ ul, ol { padding: 0; list-style: none; }
 .mast__menu-bars i { display: block; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
 .mast__menu[aria-expanded="true"] .mast__menu-bars i:first-child { transform: translateY(3.25px) rotate(45deg); }
 .mast__menu[aria-expanded="true"] .mast__menu-bars i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+/* the language of the page: two codes in the buttons' mono, split by the frame's hairline; the current one is in full
+   ink and carries the glossary's underline. Hidden in the portfolio, whose bar has the same control */
+.lang { display: flex; font: 400 15px/1 var(--mono); }
+.lang > * { position: relative; display: grid; place-items: center; min-width: 40px; height: 40px; }
+.lang > :last-child::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--frame); }
+.lang > *::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 2ch; height: 1.5px; translate: -50% 0; background: currentColor; }
+.lang__on { font-weight: 600; }
+.lang__to { color: rgb(255 255 255 / .9); }
+.mast.is-solid .lang__to { color: var(--ink-3); }
+.lang__to::after { opacity: 0; transition: opacity .8s var(--ease); }
+@media (hover: hover) {
+  .lang__to:hover, .mast.is-solid .lang__to:hover { color: inherit; }
+  .lang__to:hover::after { opacity: .9; transition-duration: .28s; }
+}
+html.is-framed .lang { display: none; }
 
 .mast.is-solid { color: var(--ink); --frame: var(--line); }
 .mast.is-solid::before { opacity: 1; background: var(--paper); box-shadow: 0 1px 0 var(--line); }
@@ -552,10 +568,10 @@ li.is-queued .pr__run { opacity: 1; }
 .grid__head { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
 .grid__head span:last-child { font: 500 13px/1.4 var(--mono); color: var(--violet-600); }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 14px; margin-top: 16px; }
-.lang { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.grid__lang { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .grid__code { font: 500 12px/1 var(--mono); color: var(--ink-2); }
-.lang__sq { display: grid; grid-template-columns: repeat(4, 12px); gap: 3px; }
-.lang__sq .sq { width: 12px; height: 12px; }
+.grid__sq { display: grid; grid-template-columns: repeat(4, 12px); gap: 3px; }
+.grid__sq .sq { width: 12px; height: 12px; }
 .sq { display: block; border-radius: 1px; transition: background-color .45s var(--ease), box-shadow .45s var(--ease); }
 .sq--empty { box-shadow: inset 0 0 0 1px var(--line); background: var(--paper-2); }
 .sq--draft { background: #fff; box-shadow: inset 0 0 0 1.5px var(--violet-300); }
@@ -1030,6 +1046,66 @@ li.is-queued .pr__run { opacity: 1; }
   .ui--fit { padding-inline: 6px; }
   .ui--fit .bfit { --bw: 124px; }
   .ui--fit .bfit__btn, .ui--fit .bfit__ghost { font-size: 12px; }
+}
+
+/* room for the language link (not in the portfolio's frame, where it is hidden) -------------------------------- */
+@media (min-width: 961px) and (max-width: 1023px) {
+  html:not(.is-framed) .mast__row { gap: 14px; }
+  html:not(.is-framed) .nav { gap: 20px; }
+}
+/* the menu button keeps the width of its longer label, so the language link stays still when the menu opens */
+@media (max-width: 960px) {
+  html:not(.is-framed) .mast__menu-label { min-width: 5ch; text-align: right; }
+  html:not(.is-framed):lang(fr) .mast__menu-label { min-width: 6ch; }
+}
+@media (max-width: 760px) {
+  html:not(.is-framed) .mast__row { gap: 8px; }
+  .lang > * { height: 44px; }
+  .lang > :last-child::before { top: 14px; bottom: 14px; }
+  .lang > *::after { bottom: 10px; }
+}
+/* narrow phones: only the other language */
+@media (max-width: 374px) {
+  .lang__on { display: none; }
+  .lang > :last-child::before { content: none; }
+}
+@media (max-width: 340px) {
+  html:not(.is-framed) .mast__row { gap: 6px; }
+  html:not(.is-framed) .mast .brand { gap: 9px; }
+  .lang > * { min-width: 36px; }
+}
+
+/* the French page: its words are longer ------------------------------------------------------------------------ */
+@media (min-width: 961px) and (max-width: 1239px) {
+  /* one button in the header; the demo stays in the footer form */
+  :lang(fr) .mast__cta .btn--dark { display: none; }
+}
+@media (min-width: 761px) {
+  :lang(fr) .hero__title { font-size: clamp(42px, 5vw, 76px); max-width: 12em; }
+  :lang(fr) .flow__title { font-size: clamp(34px, 3.8vw, 54px); max-width: 11em; }
+  /* the field takes the first row, the two buttons the second */
+  :lang(fr) .demo__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :lang(fr) .demo__input { grid-column: 1 / -1; }
+}
+:lang(fr) .drafts__tag { min-width: 74px; }
+:lang(fr) .ship__log li { grid-template-columns: 74px 1fr; }
+@media (max-width: 1100px) {
+  :lang(fr) .versus__table tbody td.versus__them::before { content: "Tableurs et agences"; content: "Tableurs et agences" / ""; }
+}
+:lang(fr) .note__text { text-wrap: balance; }
+/* "En attente" does not fit beside the check on a narrow phone; the count of seconds takes its place when the check starts */
+@media (max-width: 350px) {
+  :lang(fr) .pr__checks li.is-queued em { visibility: hidden; }
+}
+@media (max-width: 760px) {
+  :lang(fr) .foot__cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+@media (max-width: 479px) {
+  :lang(fr) .demo__row { grid-template-columns: minmax(0, 1fr); }
+}
+/* the stacked buttons take a row more: the footer links leave below 900 px of height (800 in English), so it still fits one screen */
+@media (max-width: 479px) and (max-height: 899px) {
+  :lang(fr) .foot__cols { display: none; }
 }
 
 /* reduced motion --------------------------------------------------------------------------------------------- */

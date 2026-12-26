@@ -3,6 +3,124 @@
   'use strict';
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NB = ' ';
+
+  /* =========================================================
+     Les textes : la page choisit sa langue (index.html en français, en.html en anglais) ; tout ce que ce fichier écrit
+     vient d'ici. Les questions : la réponse s'appuie sur le passage surligné (body[1]).
+     L'index du pied de page : mots forts (s), mots faibles (w), phrases citées (ids), où les trouver (where).
+     ========================================================= */
+  const TEXTS = {
+    fr: {
+      menu: 'Menu', close: 'Fermer',
+      pause: 'Mettre en pause l’animation du personnage', resume: 'Reprendre l’animation du personnage',
+      heroStart: 'Six mois avant la fin',
+      spoken: (q) => `${q.a} Source${NB}: ${q.file}, ${q.page}.`,
+      qa: [
+        {
+          a: 'Six mois avant la fin de chaque période de trois ans.',
+          file: 'Bail commercial Lyon 3e.pdf', path: 'Drive, Juridique, Baux', page: 'page 3', h: 'Article 4. Durée',
+          nh: 'Article 5. Loyer', next: `Le présent bail est consenti et accepté moyennant un loyer annuel hors taxes et hors charges, payable par trimestre et d’avance.`,
+          body: [`Le présent bail est consenti pour neuf années entières et consécutives. Le Preneur pourra donner congé `, `à${NB}l’expiration de chaque période triennale, en respectant un préavis de six mois`, `, par lettre recommandée avec demande d’avis de réception ou par acte de commissaire de justice.`],
+        },
+        {
+          a: `La directrice générale, ou le directeur administratif et financier en son absence.`,
+          file: 'Délégations de signature 2026.docx', path: 'SharePoint, Direction', page: 'page 2', h: 'Article 3. Engagements de dépenses',
+          nh: 'Article 4. Contrats de prestation', next: `Les contrats conclus pour plus d’un an sont signés par la directrice générale, après avis du directeur administratif et financier.`,
+          body: [`Les devis et bons de commande d’un montant supérieur à 5${NB}000${NB}€${NB}HT sont `, `signés par la directrice générale ou, en son absence, par le directeur administratif et financier`, `. En deçà, le responsable du service concerné signe seul.`],
+        },
+        {
+          a: `Oui, même hors de vos locaux, jusqu’à 15${NB}000${NB}€ par sinistre, après franchise.`,
+          file: 'Multirisque professionnelle 2025.pdf', path: 'Drive, Assurances', page: 'page 12', h: 'Article 7. Matériel prêté',
+          nh: 'Article 8. Exclusions', next: `Ne sont pas garantis les dommages dus à l’usure normale des biens ou à un défaut d’entretien.`,
+          body: [``, `Est garanti le matériel appartenant à l’assuré et prêté temporairement à ses clients, y${NB}compris hors des locaux assurés, dans la limite de 15${NB}000${NB}€ par sinistre, après application de la franchise`, ` prévue aux conditions particulières.`],
+        },
+      ],
+      signup: {
+        empty: 'Indiquez votre adresse e-mail.',
+        wrong: 'Cette adresse est incomplète. Elle doit ressembler à nom@entreprise.fr.',
+        busy: 'Un instant', done: 'C’est noté',
+        thanks: `Merci. Tiroir est une marque de démonstration du studio Topiary${NB}: vous ne recevrez aucun e-mail.`,
+      },
+      noPage: (page) => `${page}${NB}: cette page n’existe pas. Tiroir est une marque de démonstration du studio Topiary.`,
+      faq: {
+        examples: `Exemples${NB}:`, instead: `Essayez plutôt${NB}:`,
+        empty: 'Écrivez votre question dans le champ.',
+        none: 'Je ne trouve pas cette information sur cette page.',
+        quote: (t) => `«${NB}${t}${NB}»`,
+        index: [
+          { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer', 'commenc', 'inscri', 'premier'], w: ['mois', 'version'], ids: ['p-essai'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
+          { s: ['prix', 'cout', 'tarif', 'cher', 'chere', 'euro', 'paye', 'paya', 'paie', 'ttc', 'tva', 'taxe', 'mensuel', 'abonn', 'facture', 'facturat', 'budget', 'personne', 'utilisateur'], w: ['combien'], ids: ['p-prix'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
+          { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'confidenti', 'acces', 'prive', 'autoris', 'permission', 'ouvr', 'brancher', 'connect', 'compatib', 'lit', 'lire', 'lis', 'lisez', 'chois', 'lesquel', 'dossier', 'voit', 'voyez', 'logiciel', 'outil', 'accord', 'proteg'], w: ['fichier', 'voir', 'donnee', 'document', 'contrat', 'factur', 'pdf', 'mail', 'mails'], ids: ['p-acces', 'p-sources'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
+          { s: ['tromp', 'erreur', 'fiable', 'invent', 'verifi', 'preuve', 'cite', 'citation', 'sourc', 'halluc', 'faux', 'fauss', 'passage', 'juste', 'exactes', 'viennent', 'confiance', 'origin'], w: ['repons', 'voir', 'vient', 'sur', 'indiqu', 'affich', 'montr', 'vrai', 'vraie'], ids: ['p-preuve'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
+          { s: ['demo', 'exemple'], w: ['voir'], ids: ['demo-titre'], where: `Sur cette page, section «${NB}La démo${NB}»` },
+          { s: ['fonctionn', 'marche', 'sert', 'utilis', 'cherch'], w: ['comment', 'quoi', 'question', 'repond', 'repons'], ids: ['p-comment'], where: 'Sur cette page, en haut' },
+          { s: ['fictif', 'fictive', 'vrai', 'vraie', 'reel', 'existe', 'topiary', 'demonstration', 'studio', 'entreprise', 'societe', 'marque', 'derriere', 'concu', 'createur', 'cree', 'fabriqu', 'developp', 'site'], w: [], ids: ['p-fictif'], where: 'Sur cette page, en bas' },
+        ],
+        stop: 'le la les un une des du de et ou est ce ca cela ceci que qui quoi quel quelle quels quelles comment combien pourquoi quand '
+          + 'il elle ils elles on je tu vous nous me te se mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs ya ai as avez avons ont '
+          + 'en dans sur pour par avec sans pas ne plus tres tiroir peut peux pouvez puis puisje faire fait etre sont suis es avoir aux au si oui non '
+          + 'petit petite petits petites grand grande possible toujours jamais souvent vraiment vraiement encore deja seulement avant debut fin hors rester reste restera acheter achat obtenir recevoir donner donne savez sait dire dit marcher aller va vais allez vont chaque plusieurs certaines autre autres meme memes chez entre depuis ici periode beaucoup nombre depend meme travaille travaillons offre offrez proposez dure temps veux voudrais aimerais deplacer ajouter garder limiter certains poser pose trouve trouver prevoir passe produit pendant apres cest faut faites restent mois an equipe savoir qu etes exact exacte exactement deux trois quatre cinq dix vingt cent donc mais alors aussi bien tout tous toute toutes cette cet ces lui elle eux moi toi il-y-a est-ce ils-elles a',
+      },
+    },
+    en: {
+      menu: 'Menu', close: 'Close',
+      pause: 'Pause the character animation', resume: 'Resume the character animation',
+      heroStart: 'At least six months',
+      spoken: (q) => `${q.a} Source: ${q.file}, ${q.page}.`,
+      qa: [
+        {
+          a: 'At least six months before the end of the fifth or seventh year.',
+          file: 'Denver commercial lease.pdf', path: 'Drive, Legal, Leases', page: 'page 3', h: 'Section 4. Term',
+          nh: 'Section 5. Rent', next: 'Tenant shall pay annual base rent, exclusive of taxes and operating expenses, in equal monthly installments, in advance.',
+          body: ['The term of this Lease is ten years. Tenant may terminate it early, ', 'effective at the end of the fifth or seventh year, by giving Landlord written notice at least six months before that date', ', sent by certified mail, return receipt requested, or by overnight courier.'],
+        },
+        {
+          a: 'The CEO or, in the CEO’s absence, the CFO.',
+          file: 'Signing authority 2026.docx', path: 'SharePoint, Management', page: 'page 2', h: 'Section 3. Purchases',
+          nh: 'Section 4. Service Agreements', next: 'Agreements that run longer than one year must be signed by the CEO, after review by the CFO.',
+          body: ['Vendor quotes and purchase orders over $5,000, before tax, must be signed by ', 'the CEO or, in the CEO’s absence, the CFO', '. Department heads may sign for anything up to that amount.'],
+        },
+        {
+          a: 'Yes, up to $15,000 per occurrence, even away from your premises, after the deductible.',
+          file: 'Business owners policy 2025.pdf', path: 'Drive, Insurance', page: 'page 12', h: 'Section 7. Property on Loan',
+          nh: 'Section 8. Exclusions', next: 'We will not pay for loss or damage caused by wear and tear or by lack of maintenance.',
+          body: ['', 'We cover property you own while it is temporarily on loan to your customers, even away from your premises, up to $15,000 per occurrence, after the deductible', ' shown in the Declarations.'],
+        },
+      ],
+      signup: {
+        empty: 'Enter your email address.',
+        wrong: 'This address is incomplete. It should look like name@company.com.',
+        busy: 'One moment', done: 'Done',
+        thanks: 'Thank you. Tiroir is a fictional brand designed by Topiary, so you won’t get an email.',
+      },
+      noPage: (page) => `${page}: this page doesn’t exist. Tiroir is a fictional brand designed by Topiary.`,
+      faq: {
+        examples: 'Examples:', instead: 'Try one of these:',
+        empty: 'Type your question in the box.',
+        none: 'I can’t find that on this page.',
+        quote: (t) => `“${t}”`,
+        index: [
+          { s: ['trial', 'free', 'try', 'test', 'start'], w: ['first', 'month', 'version'], ids: ['p-essai'], where: 'On this page, under “Pricing”' },
+          { s: ['pric', 'cost', 'fee', 'fees', 'expens', 'cheap', 'afford', 'dollar', 'pay', 'paid', 'payment', 'charg', 'monthly', 'subscri', 'billing', 'billed', 'budget', 'rate', 'plan', 'tax', 'taxes', 'person', 'people', 'user', 'seat'], w: ['much', 'many', 'month', 'per', 'extra', 'number', 'bill', 'invoic'], ids: ['p-prix'], where: 'On this page, under “Pricing”' },
+          { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'safe', 'confidenti', 'access', 'privat', 'privacy', 'authoriz', 'permission', 'folder', 'cloud', 'connect', 'integrat', 'compatib', 'read', 'see', 'choose', 'tool', 'apps', 'protect'], w: ['share', 'sharing', 'file', 'document', 'data', 'which', 'invoic', 'bill', 'contract', 'support', 'pdf', 'pdfs', 'docs', 'open', 'email', 'emails'], ids: ['p-acces', 'p-sources'], where: 'On this page, under “Your folders”' },
+          { s: ['wrong', 'mistake', 'error', 'reliab', 'accura', 'trust', 'invent', 'verif', 'check', 'proof', 'prove', 'come', 'cite', 'citation', 'source', 'halluc', 'passage', 'right', 'correct', 'quote', 'quotes', 'original'], w: ['answer', 'see', 'file', 'document', 'where', 'up', 'show', 'true'], ids: ['p-preuve'], where: 'On this page, under “Your folders”' },
+          { s: ['demo', 'exampl'], w: ['see', 'watch'], ids: ['demo-titre'], where: 'On this page, under “Demo”' },
+          { s: ['work', 'function', 'use', 'uses', 'using', 'search'], w: ['how', 'what', 'question', 'answer'], ids: ['p-comment'], where: 'On this page, at the top' },
+          { s: ['fiction', 'fake', 'real', 'exist', 'topiary', 'demonstration', 'studio', 'company', 'brand', 'behind', 'design', 'made', 'creat', 'built', 'site', 'website'], w: ['who'], ids: ['p-fictif'], where: 'On this page, at the bottom' },
+        ],
+        stop: 'the an and or of to in on at for from by with without is are was were be been am do does did don doesn didn isn aren wasn won '
+          + 'wouldn couldn shouldn can could will would should may might must has have had having you he she it its we they me my mine your yours our '
+          + 'ours us them their this that these those there here what which who whom whose when where why how much many if then so but not no yes '
+          + 'any some all every each more most very just also too only about into out up down over under as than get gets got give make makes need '
+          + 'small big large ok okay something possible always never ever often really actually still already only before buy buying stay stays remain first later now again else other others own both same between while since able going go goes know put say says tell told let lets period lot lots depend same kept long last own original look add keep limit certain ask find product during after done everyone whats hows one per month year team know show whole entire everything exact exactly two three four five ten twenty hundred needs want please tell ll ve re tiroir',
+      },
+    },
+  };
+  const TXT = TEXTS[document.documentElement.lang === 'fr' ? 'fr' : 'en'];
+
+  /* arrivé de l'autre langue (lang.js) : l'ouverture a déjà été vue, la page est là tout de suite */
+  const TWIN = document.documentElement.classList.contains('is-twin');
+
   const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -189,6 +307,13 @@ void main() {
   const menuBtn = $('.menu-btn'), menu = $('#menu'), menuLabel = $('.menu-btn-label');
   let lastY = Math.max(0, scrollY), menuOpen = false;
   let hTarget = 0, hShown = 0, hMax = 84, lastDir = 0, idleT = 0, hLoop = false, hLast = 0, hTau = 55;
+  /* arrivé de l'autre langue, la page se remet à sa place (lang.js) : ce défilement-là ne range pas l'en-tête */
+  let settling = TWIN;
+  if (TWIN) {
+    const free = () => { settling = false; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => addEventListener(n, free, { passive: true, once: true }));
+    addEventListener('load', () => setTimeout(free, 900));
+  }
   const measureHead = () => { hMax = head.offsetHeight + 20; };   // la bande et sa poignée (14 px), plus une marge
   measureHead();
   /* L'en-tête rattrape sa cible en douceur (approche exponentielle : constante de temps de 55 ms quand il suit le défilement,
@@ -220,7 +345,7 @@ void main() {
     const dy = y - lastY;
     lastY = y;
     if (dy) lastDir = Math.sign(dy);
-    if (menuOpen || head.contains(document.activeElement)) { setTarget(0); return; }
+    if (menuOpen || settling || head.contains(document.activeElement)) { setTarget(0); return; }
     /* l'en-tête ne se range qu'au-delà de 55 % de la hauteur d'écran, et jamais plus que la distance parcourue au-delà */
     const room = Math.max(0, y - innerHeight * 0.55);
     setTarget(Math.min(hTarget + dy, room));
@@ -248,13 +373,13 @@ void main() {
 
   /* Menu de téléphone : le panneau sort comme un tiroir. Focus gardé dans le panneau, Échap ferme. */
   const outside = [$('main'), $('.end'), $('.skip'), $('.brand', head), $('.head-cta', head)];
-  const trapList = () => [menuBtn, ...$$('a, button', menu)];
+  const trapList = () => [menuBtn, ...$$('.lang__to', head), ...$$('a, button', menu)];
   let closeT = 0;
   function openMenu() {
     if (menuOpen) return;
     menuOpen = true; clearTimeout(closeT); head.classList.add('is-menu');
     menu.hidden = false;
-    menuBtn.setAttribute('aria-expanded', 'true'); menuLabel.textContent = 'Fermer';
+    menuBtn.setAttribute('aria-expanded', 'true'); menuLabel.textContent = TXT.close;
     html.classList.add('is-locked');
     outside.forEach((el) => el && (el.inert = true));
     onScroll();
@@ -265,7 +390,7 @@ void main() {
     if (!menuOpen) return;
     menuOpen = false; head.classList.remove('is-menu');
     menu.classList.remove('is-open');
-    menuBtn.setAttribute('aria-expanded', 'false'); menuLabel.textContent = 'Menu';
+    menuBtn.setAttribute('aria-expanded', 'false'); menuLabel.textContent = TXT.menu;
     html.classList.remove('is-locked');
     outside.forEach((el) => el && (el.inert = false));
     closeT = setTimeout(() => { if (!menuOpen) menu.hidden = true; }, RM ? 0 : 480);
@@ -350,26 +475,7 @@ void main() {
   }
 
   /* Les trois questions et leurs fiches (documents fictifs, rédaction plausible). */
-  const QA = [
-    {
-      a: 'Six mois avant la fin de chaque période de trois ans.',
-      file: 'Bail commercial Lyon 3e.pdf', path: 'Drive, Juridique, Baux', page: 'page 3', h: 'Article 4. Durée',
-      nh: 'Article 5. Loyer', next: `Le présent bail est consenti et accepté moyennant un loyer annuel hors taxes et hors charges, payable par trimestre et d’avance.`,
-      body: [`Le présent bail est consenti pour neuf années entières et consécutives. Le Preneur pourra donner congé `, `à${NB}l’expiration de chaque période triennale, en respectant un préavis de six mois`, `, par lettre recommandée avec demande d’avis de réception ou par acte de commissaire de justice.`],
-    },
-    {
-      a: `La directrice générale, ou le directeur administratif et financier en son absence.`,
-      file: 'Délégations de signature 2026.docx', path: 'SharePoint, Direction', page: 'page 2', h: 'Article 3. Engagements de dépenses',
-      nh: 'Article 4. Contrats de prestation', next: `Les contrats conclus pour plus d’un an sont signés par la directrice générale, après avis du directeur administratif et financier.`,
-      body: [`Les devis et bons de commande d’un montant supérieur à 5${NB}000${NB}€${NB}HT sont `, `signés par la directrice générale ou, en son absence, par le directeur administratif et financier`, `. En deçà, le responsable du service concerné signe seul.`],
-    },
-    {
-      a: `Oui, même hors de vos locaux, jusqu’à 15${NB}000${NB}€ par sinistre, après franchise.`,
-      file: 'Multirisque professionnelle 2025.pdf', path: 'Drive, Assurances', page: 'page 12', h: 'Article 7. Biens confiés',
-      nh: 'Article 8. Exclusions', next: `Ne sont pas garantis les dommages dus à l’usure normale des biens ou à un défaut d’entretien.`,
-      body: [`Sont garantis les biens appartenant à l’assuré et confiés temporairement à ses clients, `, `y${NB}compris hors des locaux assurés, dans la limite de 15${NB}000${NB}€ par sinistre`, `, après application de la franchise prévue aux conditions particulières.`],
-    },
-  ];
+  const QA = TXT.qa;
 
   /* =========================================================
      Hero : la question est posée, la fiche sort du tiroir, la réponse s'écrit
@@ -380,8 +486,8 @@ void main() {
   const askA = $('.ask-a', ask), askS = $('.ask-src', ask);
   const ANSWER = askA.textContent;
   /* Premier affichage : la question est déjà posée et la réponse est en cours d'écriture. */
-  const START = 'Six mois avant la fin'.length;
-  if (!RM) {
+  const START = TXT.heroStart.length;
+  if (!RM && !TWIN) {
     askA.textContent = ANSWER.slice(0, START);
     const c = document.createElement('span'); c.className = 'caret'; askA.append(c);
     askS.classList.add('wait');
@@ -508,7 +614,7 @@ void main() {
       persoBtn.addEventListener('click', () => {
         persoPaused = !persoPaused;
         persoBtn.setAttribute('aria-pressed', String(persoPaused));
-        label.textContent = persoPaused ? 'Reprendre l’animation du personnage' : 'Mettre en pause l’animation du personnage';
+        label.textContent = persoPaused ? TXT.resume : TXT.pause;
         kickPerso();
       });
     }
@@ -528,9 +634,9 @@ void main() {
   const FLY_AT = 520;
   async function heroPlay() {
     buildHero();                                   // mesuré avant les entrées (aucune transformation en cours)
-    root.classList.add('rv-open');
+    if (!TWIN) root.classList.add('rv-open');
     persoOn = true; placePerso(); kickPerso();
-    if (RM) return;
+    if (RM || TWIN) return;
     await heroFly(FLY_AT);
     await sleep(120);
     await typeIn(askA, ANSWER, 26, null, START);
@@ -751,14 +857,14 @@ void main() {
   function show(i) {
     const q = QA[i];
     fillFiche(i); replyEl.textContent = q.a; srcT.textContent = `${q.file}, ${q.page}`; plaque.textContent = folderOf(q);
-    live.textContent = `${q.a} Source${NB}: ${q.file}, ${q.page}.`;
+    live.textContent = TXT.spoken(q);
   }
   async function askDemo(i) {
     const my = ++tok, alive = () => my === tok;
     qs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     stage.setAttribute('aria-busy', 'true');
     const q = QA[i];
-    live.textContent = `${q.a} Source${NB}: ${q.file}, ${q.page}.`;
+    live.textContent = TXT.spoken(q);
     if (RM) {
       show(i); layoutStage(); pageTo(true, 0);
       requestAnimationFrame(() => { hl = buildHL(); drawHL(1); stage.removeAttribute('aria-busy'); });
@@ -970,16 +1076,16 @@ void main() {
     e.preventDefault();
     if (submit.classList.contains('is-busy') || submit.classList.contains('is-done')) return;
     const v = field.value.trim();
-    if (!v) return invalid(`Indiquez votre adresse e-mail.`);
-    if (!EMAIL.test(v)) return invalid(`Cette adresse est incomplète. Elle doit ressembler à nom@entreprise.fr.`);
+    if (!v) return invalid(TXT.signup.empty);
+    if (!EMAIL.test(v)) return invalid(TXT.signup.wrong);
     field.removeAttribute('aria-invalid');
-    submit.classList.add('is-busy'); submit.setAttribute('aria-disabled', 'true'); btnLabel.textContent = 'Un instant';
+    submit.classList.add('is-busy'); submit.setAttribute('aria-disabled', 'true'); btnLabel.textContent = TXT.signup.busy;
     field.readOnly = true; say('', '');
     await sleep(RM ? 300 : 1100);
     submit.classList.remove('is-busy');
-    submit.classList.add('is-done'); btnLabel.textContent = `C’est noté`;
+    submit.classList.add('is-done'); btnLabel.textContent = TXT.signup.done;
     field.classList.add('is-done');
-    say(`Merci. Tiroir est une marque de démonstration du studio Topiary${NB}: vous ne recevrez aucun e-mail.`, 'done');
+    say(TXT.signup.thanks, 'done');
   });
 
   /* =========================================================
@@ -992,7 +1098,7 @@ void main() {
     e.preventDefault();
     clearTimeout(noteT);
     note.classList.remove('is-on');
-    note.textContent = `${label(a)}${NB}: cette page n’existe pas. Tiroir est une marque de démonstration du studio Topiary.`;
+    note.textContent = TXT.noPage(label(a));
     requestAnimationFrame(() => requestAnimationFrame(() => {
       note.classList.add('is-on');
       /* au téléphone, la note sort sous la dernière colonne, souvent sous le bord de l'écran : on la montre entière
@@ -1012,23 +1118,12 @@ void main() {
   const fForm = $('.faq-card'), fIn = $('#faq-q'), fA = $('.faq-a'), fLive = $('#faq-a');
   const fCite = $('.faq-cite'), fSrc = $('.faq-src'), fWhere = $('.faq-where'), fEx = $('.faq-ex-row'), fLead = $('.faq-ex-lead');
   const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const words = (t) => norm(t).split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !/^\d+$/.test(w));
-  const SECTION = (n) => `Sur cette page, section «${NB}${n}${NB}»`;
-  /* Tiroir répond seulement avec les phrases de la page, citées mot pour mot. Un mot fort suffit ; les mots faibles
-     ne comptent que pour moitié. Un mot de la question absent de la page et inconnu de l'index : « Je ne trouve pas ». */
-  const KB = [
-    { s: ['prix', 'cout', 'tarif', 'cher', 'euro', 'payer', 'abonn', 'factur', 'budget', 'personne'], w: ['combien'], ids: ['p-prix'], where: SECTION('Tarif') },
-    { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer'], w: ['premier', 'mois'], ids: ['p-essai'], where: SECTION('Tarif') },
-    { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'confidenti', 'acces', 'prive', 'autoris', 'permission', 'ouvr', 'brancher', 'connect', 'compatib', 'lit', 'lire', 'lesquel'], w: ['dossier', 'fichier', 'voir', 'donnee'], ids: ['p-acces', 'p-sources'], where: SECTION('Vos dossiers') },
-    { s: ['tromp', 'erreur', 'fiable', 'invent', 'verifi', 'preuve', 'cite', 'citation', 'source', 'halluc', 'exact'], w: ['passage', 'juste'], ids: ['p-preuve'], where: SECTION('Vos dossiers') },
-    { s: ['fonctionn', 'marche', 'sert', 'utilis'], w: ['comment', 'quoi', 'question', 'repond'], ids: ['p-comment'], where: 'Sur cette page, en haut' },
-    { s: ['fictif', 'fictive', 'vrai', 'vraie', 'reel', 'existe', 'topiary', 'demonstration', 'studio', 'entreprise', 'societe', 'marque', 'derriere', 'concu', 'createur'], w: [], ids: ['p-fictif'], where: 'Sur cette page, en bas' },
-  ];
-  const STOP = new Set(('le la les un une des du de et ou est ce ca cela ceci que qui quoi quel quelle quels quelles comment combien pourquoi quand '
-    + 'il elle ils elles on je tu vous nous me te se mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs ya ai as avez avons ont '
-    + 'en dans sur pour par avec sans pas ne plus tres tiroir peut peux pouvez puis puisje faire fait etre sont suis es avoir aux au si oui non '
-    + 'donc mais alors aussi bien tout tous toute toutes cette cet ces lui elle eux moi toi il-y-a est-ce ils-elles a').split(' '));
-  const stem = (w, k) => (k.length <= 3 ? w === k : w.startsWith(k));
+  const words = (t) => norm(t).split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !/^\d+(er|re|e|st|nd|rd|th)?$/.test(w));
+  /* Tiroir répond seulement avec les phrases de la page, citées mot pour mot. Un mot fort suffit, ou deux mots
+     faibles, qui comptent chacun pour moitié. Un mot de la question absent de la page et inconnu de l'index : « Je ne trouve pas ». */
+  const KB = TXT.faq.index;
+  const STOP = new Set(TXT.faq.stop.split(' '));
+  const stem = (w, k) => (k.length <= 3 || k === 'cher' || k === 'facture' ? w === k : w.startsWith(k));   // « cher » n'est pas « chercher », « facture » parle du prix et « factures » des documents
   let VOCAB = null;
   function vocab() {
     if (VOCAB) return VOCAB;
@@ -1050,16 +1145,21 @@ void main() {
       if (!known && w.length >= 3) return null;              // un mot que la page ne contient pas
     }
     for (const e of KB) {
-      let sc = 0, strong = false;
+      let sc = 0;
       for (const w of ws) {
-        if (e.s.some((k) => stem(w, k))) { sc += 1; strong = true; } else if (e.w.some((k) => stem(w, k))) sc += 0.5;
+        if (e.s.some((k) => stem(w, k))) sc += 1; else if (e.w.some((k) => stem(w, k))) sc += 0.5;
       }
-      if (strong && sc >= 1 && sc > top) { top = sc; best = e; }
+      if (e.ids[0] === 'p-comment') sc = Math.min(sc, 1);   // la phrase de présentation ne passe devant aucune autre
+      if (sc >= 1 && sc > top) { top = sc; best = e; }
     }
+    /* rien que des mots courants (« C'est quoi Tiroir ? », « How much is it? ») : le prix, sinon la phrase qui présente Tiroir */
+    if (!best && ws.length && ws.every((w) => STOP.has(w)) && !/\b(where|when|long|month|ou|quand|temps)\b/.test(ws.join(' '))) best = KB.find((e) => e.ids[0] === (/\b(much|combien)\b/.test(ws.join(' ')) ? 'p-prix' : /^(qui|who) (?!.*\bfor\b)/.test(ws.join(' ')) ? 'p-fictif' : 'p-comment'));
     return best;
   }
   const clean = (t) => t.replace(/[ \t\r\n]+/g, ' ').trim().replace(/(\d)\s*€/g, `$1${NB}€`);
-  const quoteOf = (e) => clean(e.ids.map((id) => document.getElementById(id).textContent).join(' '));
+  // relevés au chargement : pendant leur entrée en scène, certains titres sont découpés et leur texte n'est plus lisible
+  const QUOTE = new Map(KB.map((e) => [e, clean(e.ids.map((id) => document.getElementById(id).textContent).join(' '))]));
+  const quoteOf = (e) => QUOTE.get(e);
   if (/[?&]bench/.test(location.search)) window.__tiroirAsk = (q) => { const h = lookup(q); return h ? quoteOf(h) : '—'; };
   let faqTok = 0, lastHit = null;
   function showExamples(lead) { fLead.textContent = lead; fEx.hidden = false; }
@@ -1070,13 +1170,12 @@ void main() {
     fCite.classList.add('is-off');
     fEx.hidden = true;
     fA.classList.toggle('is-nope', !hit);
-    const text = !q.trim() ? `Écrivez votre question dans le champ.`
-      : hit ? `«${NB}${quoteOf(hit)}${NB}»` : 'Je ne trouve pas cette information sur cette page.';
+    const text = !q.trim() ? TXT.faq.empty : hit ? TXT.faq.quote(quoteOf(hit)) : TXT.faq.none;
     fLive.textContent = hit ? `${text} ${hit.where}.` : text;
     if (RM) fA.textContent = text;
     else { fA.textContent = ''; await sleep(220); if (!alive() || !(await typeIn(fA, text, 16, alive))) return; }
     if (!alive()) return;
-    if (!hit) { showExamples(`Essayez plutôt${NB}:`); return; }
+    if (!hit) { showExamples(TXT.faq.instead); return; }
     fSrc.href = '#' + hit.ids[0];
     fWhere.textContent = hit.where;
     fCite.classList.remove('is-off');
@@ -1086,7 +1185,7 @@ void main() {
   $$('.faq-ex', fEx).forEach((b) => b.addEventListener('click', () => { fIn.value = label(b); fIn.focus({ preventScroll: true }); answer(fIn.value); }));
   fIn.addEventListener('input', () => {
     if (fIn.value.trim()) return;
-    faqTok++; fLive.textContent = ''; fA.textContent = ''; fCite.classList.add('is-off'); showExamples(`Exemples${NB}:`);
+    faqTok++; fLive.textContent = ''; fA.textContent = ''; fCite.classList.add('is-off'); showExamples(TXT.faq.examples);
   });
   fCite.classList.add('is-off');
   /* « Lire le passage » : la page défile jusqu'au passage, qui se souligne au crayon puis s'efface. */

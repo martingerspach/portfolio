@@ -17,7 +17,7 @@ const T_FACTS = 1.1;                    // s après le partage : les faits s'éc
 const PER_CHAR = 0.016;                 // s par caractère
 const T_MIN = P('vmin', 3.2), T_MAX = P('vmax', 5);   // le verdict, quand les deux bancs sont formés
 
-export function mountSplit({ isReduced, cssOn, isPaused, setPaused, onPause, phone }) {
+export function mountSplit({ texts, isReduced, cssOn, isPaused, setPaused, onPause, phone }) {
   const sec = document.getElementById('recoupement');
   if (!sec) return;
   window.__bancSplit = true;            // la page a son script : la classe « js » posée en tête peut rester
@@ -260,8 +260,8 @@ export function mountSplit({ isReduced, cssOn, isPaused, setPaused, onPause, pho
   /* ---------- la pause : la même que celle du hero ---------- */
   const label = (p) => {
     pauseBtn.setAttribute('aria-pressed', String(p));
-    pauseBtn.querySelector('.pause-long').textContent = p ? 'Relancer l’animation' : 'Mettre l’animation en pause';
-    pauseBtn.querySelector('.pause-short').textContent = p ? 'Relancer' : 'Pause';
+    pauseBtn.querySelector('.pause-long').textContent = (p ? texts.resume : texts.pause)[0];
+    pauseBtn.querySelector('.pause-short').textContent = (p ? texts.resume : texts.pause)[1];
   };
   pauseBtn.addEventListener('click', () => setPaused(!isPaused()));
   onPause((p) => {

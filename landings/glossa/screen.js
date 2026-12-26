@@ -2,7 +2,7 @@
    The tone map (share of light ink per pixel, made by _outils/halftone.py) is screened on the GPU with an
    Euclidean dot at 45 degrees, at the device pixel density, so dots stay sharp at any size and zoom.
    Arrival: the plate develops like a print, lights first, then the mid-tones (1.9 s), once it is in view and its
-   opts.gate promise (if any) has resolved. Scrolling the plate out of view eases a slight push-in on its focus.
+   opts.gate promise (if any) has resolved; with opts.developed it is printed at once. Scrolling the plate out of view eases a slight push-in on its focus.
    Draws only when something changes. */
 (function () {
   'use strict';
@@ -108,7 +108,7 @@
     gl.uniform3fv(U.uInk, hex(opts.ink));
 
     var tex = gl.createTexture(), img = null, iw = 1, ih = 1;
-    var W = 0, H = 0, dpr = 1, dev = opts.reduced ? 1 : 0, zoom = 1, want = 1, raf = 0, visible = false, started = false;
+    var W = 0, H = 0, dpr = 1, dev = opts.reduced || opts.developed ? 1 : 0, zoom = 1, want = 1, raf = 0, visible = false, started = false;
     var t0 = 0, DUR = 2600;
     var gateOpen = !opts.gate;
     if (opts.gate) opts.gate.then(function () { gateOpen = true; if (visible && img && !started) { started = true; t0 = 0; kick(); } });

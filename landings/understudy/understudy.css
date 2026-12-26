@@ -112,6 +112,17 @@ img, canvas, svg { display: block; }
 .mast-nav a:not(.btn) { color: inherit; text-decoration: none; font-size: 17px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size .9s var(--ease); }
 @media (hover: hover) { .mast-nav a:not(.btn):hover { background-size: 100% 1px; transition-duration: .45s; } }
 .mast-nav { transition: transform .5s var(--ease); }
+/* the language, beside the main button: the masthead's own type, the page's language in full ink, the other one in
+   graphite (4.7:1 on the shaded paper) with the links' line under it on hover. Shown in the portfolio, the landing leaves
+   it to the portfolio's bar and the masthead is the one it had before */
+.mast-end { justify-self: end; display: flex; align-items: center; gap: 24px; }
+.lang { display: flex; align-items: center; gap: 6px; font-size: 17px; }
+.lang__on, .lang__to { min-width: 26px; padding-bottom: 2px; text-align: center; }
+.lang__to { position: relative; color: var(--graphite); text-decoration: none; background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat; transition: background-size .9s var(--ease), color .45s ease-out; }
+.lang__to::after { content: ""; position: absolute; inset: -8px -3px; }
+@media (hover: hover) { .lang__to:hover { color: var(--ink); background-size: 22px 1px; transition-duration: .45s; } }
+.lang__to:focus-visible { outline: 2px dotted currentColor; outline-offset: 2px; color: var(--ink); transition: none; }
+.is-framed .lang { display: none; }
 .mast-home, .mast-prog { display: none; }
 @media (max-width: 900px) {
   .mast { gap: 8px; padding: 0 12px; }
@@ -124,6 +135,14 @@ img, canvas, svg { display: block; }
   .mast-prog { display: block; justify-self: end; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; cursor: pointer;
     font: 400 17px/44px var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
   .mast::after, .mast::before { left: var(--frame); right: var(--frame); }
+  /* the language stands beside the mark, so the wordmark keeps the middle; on phones, the other language alone */
+  .mast-end { display: contents; }
+  .mast-home, .lang { grid-area: 1 / 1; }
+  .mast-logo { grid-area: 1 / 2; }
+  .mast-prog { grid-area: 1 / 3; }
+  .lang { justify-self: start; margin-left: 50px; gap: 0; }
+  .lang__on, .lang__to { display: grid; place-items: center; min-width: 40px; min-height: 44px; padding: 0; }
+  .lang__to { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
   /* touch targets: the wordmark's link as tall as the masthead's other controls (44 px), the programme's close key too */
   .mast-logo { display: grid; place-items: center; min-height: 44px; }
   .prog-x { height: 44px; }
@@ -447,6 +466,44 @@ main { display: block; padding-top: var(--mast); }
   .credits dl > div:nth-child(n) dd { grid-column: 2; }
 }
 
+/* ---------- The two languages: room for the switch in narrow windows, room for the French labels ---------- */
+/* small desktop windows: the other language alone, closer to the button, so the wordmark keeps the middle */
+@media (min-width: 901px) and (max-width: 1023px) { .mast-end { gap: 14px; } .lang__on { display: none; } }
+@media (min-width: 901px) and (max-width: 1180px) {
+  html[lang="fr"] .mast-end { gap: 14px; }
+  html[lang="fr"] .mast-nav { gap: 20px; }
+  html[lang="fr"] .mast .btn { padding: 0 14px; }
+  html[lang="fr"] .mast .btn:active { padding: 1px 13px 0 15px; }
+}
+@media (min-width: 901px) and (max-width: 1023px) {
+  html[lang="fr"] .mast { gap: 12px; }
+  html[lang="fr"] .mast .btn { padding: 0 10px; }
+  html[lang="fr"] .mast .btn:active { padding: 1px 9px 0 11px; }
+}
+@media (max-width: 480px) { .lang__on { display: none; } .lang__to { min-width: 44px; } }
+/* French runs longer: the subtitle keeps one line on wide stages, the ticket its one-line title, and the email's label
+   goes over the field (as it does on tablets) so the field keeps the width of an address */
+html[lang="fr"] .cover-sub { max-width: 52em; }
+@media (min-width: 901px) {
+  html[lang="fr"] .ticket-body h2 { font-size: clamp(28px, min(3.1vw, 5.6svh), 39px); }
+  html[lang="fr"] .field { grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; margin-top: 0; }
+  html[lang="fr"] .field label { grid-column: 1 / -1; }
+}
+/* small phones: the French button is as wide as the ticket, so the ticket takes a little of its margins */
+@media (max-width: 384px) {
+  html[lang="fr"] .ticket-body { padding-inline: 14px; }
+  html[lang="fr"] .field .btn { padding-inline: 0; font-size: 15px; }
+}
+@media (max-width: 359px) {
+  html[lang="fr"] .ticket { width: calc(100% - 12px); }
+  html[lang="fr"] .ticket-stub { width: 44px; }
+  html[lang="fr"] .field .btn { letter-spacing: -.03em; }
+}
+/* and the title its three lines, clear of the lit screen */
+@container (max-aspect-ratio: 1 / 1) and (max-width: 372px) { html[lang="fr"] .cover h1 { font-size: clamp(27px, 9.6cqw, 36px); } }
+/* Marie's French note is a little wider: her letters keep their size */
+html[lang="fr"] .scrawl { inset: 13% 6% 15% 7%; }
+
 /* ---------- Scroll-linked motion, on the compositor (no class toggles, no transitions to chase) ---------- */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -465,12 +522,12 @@ main { display: block; padding-top: var(--mast); }
     @keyframes logo-in { from { opacity: 0; } to { opacity: 1; } }
     :root { --bill-end: clamp(108px, 16svh, 168px); }
     @keyframes logo-tight { to { translate: 0 7px; scale: .8; } }
-    .mast-nav { animation: nav-tight linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+    .mast-nav, .lang { animation: nav-tight linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
     @keyframes nav-tight { to { translate: 0 7px; } }
     .mast::before { animation: rule-thin linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
     @keyframes rule-thin { to { opacity: 0; } }
     @media (max-width: 900px) {
-      .mast, .mast-nav, .mast::before, .cover-copy { animation: none; }
+      .mast, .mast-nav, .lang, .mast::before, .cover-copy { animation: none; }
       .morning { padding-top: var(--mast); }
       .mast-logo { animation: logo-in linear both; animation-timeline: scroll(root); animation-range: calc(var(--bill-end) * .4) var(--bill-end); }
     }

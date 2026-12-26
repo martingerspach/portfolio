@@ -275,6 +275,17 @@ body::before {
 .lien-nav[aria-current="true"] { color: var(--c-text); }
 .lien-nav[aria-current="true"]::after { transform: none; }
 .lien-nav:focus-visible { outline-offset: -6px; }
+/* Le choix de la langue : une case de l'en-tête, coupée en deux. La langue de la page est à l'encre pleine ; l'autre a le
+   ton et le survol des liens voisins. Dans le portfolio (is-framed), la barre du portfolio porte ce choix. */
+.lang { position: relative; z-index: 1; display: flex; border-left: 1px solid var(--t-cell); font-size: var(--t-small); transition: border-color var(--d-tone) var(--e-out); }
+html.is-framed .lang { display: none; }
+.lang__on, .lang__to { display: flex; align-items: center; padding: 0 9px; }
+.lang > :first-child { padding-left: var(--s-4); }
+.lang > :last-child { padding-right: var(--s-4); }
+.lang__on { color: var(--c-text); font-weight: 500; transition: color var(--d-tone) var(--e-out); }
+.lang__to { color: var(--c-text-2); text-decoration: none; transition: color var(--d-tone) var(--e-out), background-color var(--d-out) var(--e-out); }
+.lang__to:hover { color: var(--c-text); background: var(--c-hover); transition-duration: var(--d-in); }
+.lang__to:focus-visible { outline-offset: -6px; }
 .tete__cta {
   align-self: stretch; min-height: 0; height: auto; border-radius: 0; padding: 0 var(--s-5);
   box-shadow: none; margin-left: 0;
@@ -795,6 +806,11 @@ body::before { bottom: var(--s-8); }
 @media (max-width: 479px) {
   .tete__cta { display: none; }
 }
+/* L'en-tête du téléphone fait la place du choix de la langue (jusqu'à 320 px). */
+@media (max-width: 560px) {
+  html:not(.is-framed) .tete__marque { padding-right: var(--s-2); }
+  html:not(.is-framed) .tete__cta { padding: 0 var(--s-4); }
+}
 @media (max-width: 359px) {
   .cartouche__grid { grid-template-columns: 1fr; }
 }
@@ -808,6 +824,16 @@ body::before { bottom: var(--s-8); }
   .hero__actions { margin-top: var(--s-5); }
   .hero__plan { grid-column: 2; grid-row: 1 / span 2; aspect-ratio: auto; min-height: 280px; margin: 0; }
 }
+
+/* ---------- Anglais ---------- */
+
+/* L'heure sur 12 h prend plus de place dans le journal ; le titre de la machine tient sur une ligne, comme en français. */
+html[lang="en"] .log__list li { grid-template-columns: 8.4ch 2.2ch minmax(0, 1fr); }
+html[lang="en"] .log__list .t { text-align: right; }
+html[lang="en"] .machine h2 { max-width: 16em; }
+/* Petits téléphones : le titre tient sur quatre lignes, comme en français. */
+@media (max-width: 379px) { html[lang="en"] .hero h1 { font-size: 11vw; } }
+@media (max-width: 640px) { html[lang="en"] .log__list li { grid-template-columns: 8.2ch 1.2ch minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

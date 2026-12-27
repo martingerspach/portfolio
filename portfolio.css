@@ -594,6 +594,8 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .zoom__scrim { position: absolute; inset: 0; background: var(--scrim); cursor: zoom-out; }
 .zoom__media { position: fixed; transform-origin: 0 0; will-change: transform; cursor: zoom-out; }
 .zoom__media img, .zoom__media video { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.zoom__media video { position: relative; }
+.zoom__shot { position: absolute; inset: 0; width: 100%; height: 100%; }   /* the tile's image, under the film until its first frame */
 .zoom__media video[controls] { cursor: auto; }
 .zoom__media .zoom__full { position: absolute; inset: 0; }   /* the large image, over the one it opened with */
 .zoom__media .zoom__hd { position: absolute; inset: 0; opacity: 0; }   /* the sharper loop, shown once it holds the same frame */
@@ -615,6 +617,15 @@ html.on-project .chrome { opacity: 0; visibility: hidden; transition: opacity .3
 .zoom__btn:hover { background: rgba(244, 242, 239, .1); }
 .zoom__btn .ico { width: 20px; height: 20px; }
 .zoom__close { margin-left: 8px; }
+.zoom__play { margin-right: 8px; }
+.zoom__play[hidden] { display: none; }
+/* a phone on its side: the buttons stand in the margin the piece leaves (app.js, zoomRect), never over it */
+@media (max-height: 559px) and (orientation: landscape) {
+  .zoom__bar { left: auto; right: max(18px, env(safe-area-inset-right, 0px)); flex-direction: column; }
+  .zoom__close { order: -1; margin: 0; }
+  .zoom__play { margin: 0; }
+  .zoom__count { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 20px); left: max(16px, env(safe-area-inset-left, 0px)); }
+}
 .zoom :focus-visible { outline-color: #F4F2EF; }
 /* no shift of the grid when the page locks under the zoom; the veil cannot reach the gutter kept for the scrollbar,
    which would stay a light band beside it: the gutter takes the veil's tone, on the veil's own clock */

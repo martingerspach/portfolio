@@ -56,6 +56,7 @@
     prev: '<path d="m15 6-6 6 6 6"/>',
     next: '<path d="m9 6 6 6-6 6"/>',
     pause: '<path d="M9 6v12M15 6v12"/>',
+    replay: '<path d="M5 12a7 7 0 1 0 7-7 7.6 7.6 0 0 0-5.2 2.1L5 9"/><path d="M5 5v4h4"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
@@ -1289,7 +1290,9 @@
     const sizes = (i) => `(max-width: 560px) calc((100vw - 32px) * ${share(i, 'p')}), (max-width: 1100px) calc((100vw - 48px) * ${share(i, 't')}), (max-width: 2199px) calc((100vw - 64px) * ${share(i, 'd')}), calc((100vw - 64px) * ${share(i, 'x')})`;
     const at = innerWidth <= 560 ? 'p' : innerWidth <= 1100 ? 't' : innerWidth < 2200 ? 'd' : 'x';
     // a video's poster: the small one, or the full one where the tile is wide
-    const poster = (x, i) => (REDUCE && x.end ? x.end : rows[at][i].r * innerWidth * Math.min(2, devicePixelRatio || 1) > 800 && !saveData() ? x.src || x.small : x.small);
+    const poster = (x, i) => (REDUCE && x.end ? small(i) && x.endS || x.end : rows[at][i].r * innerWidth * Math.min(2, devicePixelRatio || 1) > 800 && !saveData() ? x.src || x.small : x.small);
+    // so does its film: a small tile plays the light cut, 720 px wide (the zoom goes on with the full one)
+    const small = (i) => rows[at][i].r * innerWidth * Math.min(2, devicePixelRatio || 1) <= (at === 'p' ? 900 : 640) || saveData();
     main.innerHTML = `
       <section class="page play" aria-labelledby="playTitle">
         <header class="play-head"><div class="play-head__in">
@@ -1304,7 +1307,7 @@
             <figure style="--a:${ratios[i].toFixed(4)};${Object.keys(WALL).map((k) => `--r${k}:${share(i, k)};--n${k}:${rows[k][i].n}`).join(';')}">
               <button type="button" data-i="${i}" aria-label="${say('Enlarge: {0}', esc(x.title))}">
                 ${x.video
-                  ? `<video src="${esc(x.video)}" data-poster="${esc(poster(x, i))}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
+                  ? `<video src="${esc(small(i) && x.videoS || x.video)}" data-poster="${esc(poster(x, i))}" muted${x.once ? '' : ' loop'} playsinline preload="none" data-auto${x.once ? ' data-once' : ''}${x.end ? ` data-end="${esc(small(i) && x.endS || x.end)}"` : ''} width="${x.w}" height="${x.h}" aria-hidden="true"></video>`
                   : `<img src="${esc(x.small)}"${x.sw ? ` srcset="${esc(x.small)} ${x.sw}w, ${x.mid ? `${esc(x.mid)} ${x.mw}w, ` : ''}${esc(x.src)} ${x.w}w" sizes="${sizes(i)}"` : ''} alt="${esc(x.alt || x.title)}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async">`}
               </button>
             </figure>`).join('')}
@@ -1345,6 +1348,7 @@
     // arrival film would begin before its piece has landed): they start when it ends (mg:reveal)
     const sync = (v) => {
       if (ready.has(v) && v._shown && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
+        if (once(v) && v.ended && !v._fresh) return;      // it has played: it rests on its last image until it leaves the screen
         v.preload = 'auto';
         if (once(v) && v._fresh) { v._fresh = false; v.currentTime = 0; }
         v.play().catch(() => { still(v); });
@@ -1352,7 +1356,11 @@
     };
     // a piece that does not play (paused, or its playing refused: a phone saving power) shows its last frame when
     // it has one: an arriving piece starts from nothing, and its first frame was empty or black
-    const still = (v) => { if (v.dataset.end && v.readyState < 2) { v.dataset.poster = v.dataset.end; if (v._shown) v.poster = v.dataset.end; } };
+    const still = (v) => {
+      if (!v.dataset.end) return;
+      if (v.readyState < 2) { v.dataset.poster = v.dataset.end; if (v._shown) v.poster = v.dataset.end; }
+      else if (v._fresh && v.duration) v.currentTime = v.duration;
+    };
     // a poster is asked as its tile comes within a screen of view (the attribute knows no loading="lazy": the 24 of
     // the wall left at once, and on a phone the first tile came after them); a video starts once its poster is there
     // (or 2.5 s later), so that the two do not share a slow line
@@ -1373,7 +1381,8 @@
       const v = en.target;
       // an arriving piece waits until half of it is on screen; a loop starts as soon as it shows
       if (en.intersectionRatio >= (once(v) ? 0.5 : 0.15)) ready.add(v); else ready.delete(v);
-      if (!en.isIntersecting) v._fresh = true;   // fully gone: it plays from its start next time
+      // fully gone: it plays from its start next time, and is already back on its first image when it returns
+      if (!en.isIntersecting) { v._fresh = true; if (once(v) && v.currentTime && !playPaused) v.currentTime = 0; }
       sync(v);
     }), { threshold: [0, 0.15, 0.5] });
     vids.forEach((v) => { v._fresh = true; vio.observe(v); near.observe(v); });
@@ -1413,7 +1422,8 @@
   function zoomRect(w, h, below = 0) {
     // a phone on its side: the height is what it lacks, the width keeps the close button clear of the piece
     const vw = html.clientWidth, vh = innerHeight, low = vh < 560 && vw > vh;
-    const mx = vw < 760 && !low ? 16 : low ? 80 : 64, top = vw < 760 && !low ? 64 : low ? 16 : 56, bottom = (vw < 760 || low ? 16 : 40) + below;
+    // (its buttons stand 18 px from the edge, or past a phone's notch: 44 px wide, and 18 px of air)
+    const mx = vw < 760 && !low ? 16 : low ? parseFloat(getComputedStyle($('.zoom__bar', lb)).right) + 62 : 64, top = vw < 760 && !low ? 64 : low ? 16 : 56, bottom = (vw < 760 || low ? 16 : 40) + below;
     const s = Math.min((vw - 2 * mx) / w, (vh - top - bottom) / h);
     // the piece and its caption sit together in the middle of what the close button leaves
     return { x: (vw - w * s) / 2, y: top + (vh - top - bottom - h * s) / 2, w: w * s, h: h * s };
@@ -1425,7 +1435,7 @@
     if (!lb) return;
     const n = window.PLAY.length, i = ((lb._i + d) % n + n) % n, btn = $(`#playGrid button[data-i="${i}"]`);
     if (!btn) return;
-    const old = $('.zoom__media', lb), on = document.activeElement && document.activeElement.dataset.step;
+    const old = $('.zoom__media:not(.zoom__out)', lb), on = document.activeElement && document.activeElement.dataset.step;
     $$('video', old).forEach((v) => v.pause());
     closeZoom(true, true);
     const r = btn.getBoundingClientRect();
@@ -1456,28 +1466,40 @@
     lb.innerHTML = `<div class="zoom__scrim"></div><div class="zoom__media"></div>
       <div class="zoom__cap"><p class="zoom__title">${esc(x.title)}</p><p class="zoom__note" id="zoomNote">${esc(x.note || '')}</p>${proj ? `<a class="zoom__proj" href="#${proj.id}">${proj.external ? `${say('Visit {0}', esc(hostOf(proj)))}<span class="sr">${say(' (opens in a new tab)')}</span>` : say('View {0}', esc(proj.name))}</a>` : ''}</div>
       <div class="zoom__bar"><p class="zoom__count" aria-hidden="true">${pad2(i + 1)} / ${pad2(window.PLAY.length)}</p>
-        <button class="zoom__btn" type="button" data-step="-1" aria-label="${say('Previous piece')}">${ico('prev')}</button><button class="zoom__btn" type="button" data-step="1" aria-label="${say('Next piece')}">${ico('next')}</button>
+        ${x.video && x.loop !== false ? '<button class="zoom__btn zoom__play" type="button" data-play></button>' : ''}<button class="zoom__btn" type="button" data-step="-1" aria-label="${say('Previous piece')}">${ico('prev')}</button><button class="zoom__btn" type="button" data-step="1" aria-label="${say('Next piece')}">${ico('next')}</button>
         <button class="zoom__btn zoom__close" type="button" aria-label="${say('Close')}">${ico('close')}</button></div>`;
     const box = $('.zoom__media', lb), cap = $('.zoom__cap', lb);
     const film = x.video && x.loop === false;   // a film with its sound (also one that plays once in the grid)
+    const hush = !film && (REDUCE || playPaused);    // nothing starts by itself: the piece opens at rest, with its button
+    const playBtn = $('.zoom__play', lb);
     let media, rest;
     const el = lb, opened = new Promise((r) => { rest = r; });
     if (x.video) {
       media = document.createElement('video');
       media.playsInline = true;
-      media.poster = tile.poster || x.small;
-      media.src = film && x.full ? x.full : x.video;   // the grid plays a light, silent cut; opened, the film itself
-      if (film || REDUCE) media.controls = true;      // reduced motion: nothing starts by itself, the controls are there
+      media.src = film ? x.full || x.video : hush && !saveData() ? x.video : tile.currentSrc || x.video;   // the grid plays a light, silent cut; opened, the film itself
+      // it opens on the very image its tile shows, held under the film until its first frame (the poster blinked there)
+      if (tile.readyState >= 2 && tile.videoWidth) {
+        const shot = document.createElement('canvas');
+        shot.className = 'zoom__shot';
+        shot.width = tile.videoWidth; shot.height = tile.videoHeight;
+        shot.getContext('2d').drawImage(tile, 0, 0);
+        box.appendChild(shot);
+      } else media.poster = hush && x.end ? x.end : tile.poster || x.small;
+      if (film) media.controls = true;      // a silent piece has one button, in the bar: the browser's own controls darkened its last image
       if (!film) { media.muted = true; media.loop = !x.once; }
       media.setAttribute('aria-label', x.title);
       const over = x.once && (tile.ended || (tile.duration && tile.currentTime >= tile.duration - 0.1));
       try { media.currentTime = film || over ? 0 : tile.currentTime || 0; } catch (e) { /* set once metadata arrives */ }
-      if (x.once) media.addEventListener('ended', () => { media.controls = true; }, { once: true });
       // a video that cannot load says so under it (the controls alone stood at 0:00)
       media.addEventListener('error', () => {
-        if (!cap.isConnected || $('.zoom__err', cap)) return;
+        const whole = new URL(x.video, document.baseURI).href;
+        // the light cut alone is missing: the full one takes its place
+        if (!film && media.src !== whole) { $$('.zoom__hd', box).forEach((v) => v.remove()); media.src = whole; if (!hush) media.play().catch(() => {}); return; }
+        if ($('.zoom__err', cap)) return;
+        if (playBtn) playBtn.hidden = true;
         cap.insertAdjacentHTML('beforeend', '<p class="zoom__err" role="status">' + say('This video didn’t load. Close it and try again later.') + '</p>');
-      }, { once: true });
+      });
       tile.pause();
     } else {
       media = new Image();
@@ -1507,14 +1529,25 @@
       const ch = low ? 0 : cap.offsetHeight + 18;
       const r = lb._rect = zoomRect(x.w, x.h, ch);
       box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
-      // under the piece, on its left edge; a narrow piece has it centred under it
+      // under the piece, on its left edge; under a narrow one it runs past the right edge only
       const cw = cap.offsetWidth;
-      cap.style.left = Math.round(r.w >= cw ? r.x : clamp(r.x + (r.w - cw) / 2, m, vw - m - cw)) + 'px';
+      cap.style.left = Math.round(clamp(r.x, m, Math.max(m, vw - m - cw))) + 'px';
       cap.style.top = Math.round(r.y + r.h + 18) + 'px';
       return r;
     };
     const to = place();
-    if (x.hd && !film && !saveData() && to.w * (devicePixelRatio || 1) > x.w * 1.2) sharpen(box, media, x.hd);
+    if (playBtn) {
+      // one button for a silent piece: pause it, play it, or see it again once it has ended
+      const now = () => $('.zoom__hd.is-on', box) || media;
+      const paint = () => { const v = now(), k = v.ended ? ['replay', 'Replay'] : v.paused ? ['play', 'Play'] : ['pause', 'Pause']; if (playBtn._k !== k[0]) { playBtn._k = k[0]; playBtn.innerHTML = ico(k[0]); playBtn.setAttribute('aria-label', say(k[1])); } };
+      playBtn._go = () => { const v = now(); if (v.paused || v.ended) v.play().catch(() => {}); else v.pause(); };
+      playBtn._paint = paint;
+      ['play', 'pause', 'ended', 'seeked'].forEach((n) => box.addEventListener(n, paint, true));      // (they do not bubble)
+      playBtn._k = hush ? 'play' : 'pause'; playBtn.innerHTML = ico(playBtn._k); playBtn.setAttribute('aria-label', say(hush ? 'Play' : 'Pause'));
+      const dense = to.w * (devicePixelRatio || 1), cut = tile.videoWidth || (x.videoS && media.src === new URL(x.videoS, document.baseURI).href ? 720 : x.w);
+      const finer = x.hd && dense > x.w * 1.2 ? x.hd : dense > cut * 1.1 && media.src !== new URL(x.video, document.baseURI).href ? x.video : null;
+      if (finer && !saveData() && !(hush && x.once)) sharpen(box, media, finer);
+    }
     document.body.classList.add('is-locked');
     html.classList.add('is-zoomed');                      // the scrollbar's gutter takes the veil's tone (portfolio.css)
     tile.style.visibility = 'hidden';                     // the piece itself leaves the grid
@@ -1531,9 +1564,10 @@
       $('.zoom__bar', lb).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: dur * 0.55, easing: 'linear', fill: 'both' });
       cap.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: dur * 0.5, easing: ZOOM_IN, fill: 'both' });
     } else rest();
-    if (x.video && !REDUCE) media.play().catch(() => {});   // opened by a click: a film starts with its sound
+    if (x.video && !REDUCE && !hush) media.play().catch(() => { if (playBtn) playBtn._paint(); });   // opened by a click: a film starts with its sound
     lb.addEventListener('click', (e) => {
       if (film && e.target === media) return;
+      if (e.target.closest('[data-play]')) { playBtn._go(); return; }
       const s = e.target.closest('[data-step]');
       if (s) { stepZoom(+s.dataset.step); return; }
       const a = e.target.closest('.zoom__proj');
@@ -1556,31 +1590,39 @@
     const edge = () => Object.assign(document.createElement('span'), { tabIndex: 0, className: 'zoom__edge' });
     const head = edge(), tail = edge();
     lb.prepend(head); lb.append(tail);
-    const stops = () => $$('video[controls], a[href], button', lb);
+    const stops = () => $$('video[controls], a[href], button', lb).filter((n) => n.getClientRects().length);   // (a low window hides the caption and its link)
     head.addEventListener('focus', () => { const f = stops(); f[f.length - 1].focus(); });
     tail.addEventListener('focus', () => stops()[0].focus());
     $('.zoom__close', lb).focus({ preventScroll: true });
   }
   let lbShut = null;                     // the viewer on its way back to its tile (closeZoom)
-  /* A dense screen gets the loop filmed at twice the density: it loads behind the one on screen (the grid's file,
-     already there); once it can play through, the loop holds one frame, the sharp one takes the same frame and goes on. */
+  /* The full cut (or, on a dense screen, the one filmed at twice the density) loads behind the one on screen (the grid's
+     file, already there); once it can play through, it waits a little ahead, and takes over as the light one reaches that
+     image: the piece does not stop meanwhile. */
   function sharpen(box, base, src) {
     const hd = document.createElement('video');
     hd.className = 'zoom__hd';
     hd.muted = true; hd.playsInline = true; hd.loop = base.loop; hd.preload = 'auto';
     hd.setAttribute('aria-hidden', 'true');
     hd.src = src;
-    hd.addEventListener('canplaythrough', () => {
-      if (!base.isConnected) return;
-      const playing = !base.paused;
-      base.pause();
-      hd.addEventListener('seeked', () => {
-        if (!base.isConnected) return;
-        hd.classList.add('is-on');
-        if (playing) hd.play().catch(() => {});
-      }, { once: true });
-      hd.currentTime = base.currentTime;
-    }, { once: true });
+    const gone = () => !base.isConnected || !hd.isConnected;
+    const show = () => { hd.classList.add('is-on'); base.pause(); box.dispatchEvent(new Event('seeked')); };   // (the bar's button follows the sharp one)
+    const meet = () => {
+      if (gone()) return;
+      const still = base.paused || base.ended, d = Math.min(base.currentTime, hd.duration) - hd.currentTime;
+      if (still ? Math.abs(d) > 0.04 : d > 0.2 || d < -1) aim();           // paused, replayed or looped meanwhile
+      else if (still) show();
+      else if (d < -0.008) requestAnimationFrame(meet);
+      else hd.play().catch(() => {}).then(() => { if (gone()) return; if (base.paused) hd.pause(); show(); });
+    };
+    const aim = () => {
+      if (gone()) return;
+      const still = base.paused || base.ended, at = base.currentTime + (still ? 0 : 0.35);
+      if (!still && at > base.duration - 0.1) { setTimeout(aim, 500); return; }      // too near the end: after the loop, or on the last image
+      hd.addEventListener('seeked', meet, { once: true });
+      hd.currentTime = at;
+    };
+    hd.addEventListener('canplaythrough', aim, { once: true });
     box.appendChild(hd);
   }
   function zoomKeys(e) {
@@ -1597,12 +1639,20 @@
     if (!keep) { main.inert = false; $('#chrome').inert = false; }
     el.style.pointerEvents = 'none';      // the page answers at once: a click on another piece is not lost
     $$('video', el).forEach((v) => { if (!v.muted) v.pause(); });   // a film's sound stops with the gesture
-    const midway = $('.zoom__media', el).getAnimations().some((a) => a.playState === 'running');
+    const box = $('.zoom__media:not(.zoom__out)', el);      // (after a step, the piece before it is still on its way out)
+    const midway = box.getAnimations().some((a) => a.playState === 'running');
     if (!keep) html.classList.remove('is-zoomed');
     document.removeEventListener('keydown', zoomKeys);
     removeEventListener('resize', el._resize);
     const tile = btn && btn.isConnected ? btn.querySelector('img, video') : null;
-    const box = $('.zoom__media', el), scrim = $('.zoom__scrim', el), shut = $('.zoom__bar', el), note = $('.zoom__cap', el);
+    const scrim = $('.zoom__scrim', el), shut = $('.zoom__bar', el), note = $('.zoom__cap', el);
+    // a silent piece goes on in its tile from the image the zoom leaves (it lands about half a second later)
+    const seen = $('.zoom__hd.is-on', box) || $('video', box);
+    if (seen && window.PLAY[el._i].loop !== false && tile && tile.duration && seen.currentTime) {
+      const t = seen.currentTime + (seen.paused || silent || REDUCE ? 0 : 0.6);
+      tile._fresh = false;
+      tile.currentTime = seen.ended ? tile.duration : seen.loop ? t % tile.duration : Math.min(t, tile.duration);
+    }
     let landed = false;
     const land = () => {
       if (landed) return;

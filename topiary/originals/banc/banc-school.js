@@ -66,19 +66,20 @@ function fishMesh() {
 
 const VS_FISH = `#version 300 es
 in vec4 aV; in vec4 aN;
-in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iD;   // x y z length | heading, phase | roll bend flash ink | amp dim seed -
+in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iD;   // x y z length | heading, phase | roll bend flash ink | amp dim seed bank
 uniform vec2 uSize; uniform float uTilt;
 out vec3 vN; out vec3 vS; flat out vec4 vC; flat out float vPart;
 void main(){
   float s = aV.x, L = iA.w;
-  vec3 f = normalize(iB.xyz), wu = normalize(vec3(0.0, -1.0, uTilt));
+  // a fish leans into its turn: going up or down the side of the ring it shows its silver flank, not its dark back
+  vec3 f = normalize(iB.xyz), wu = vec3(0.0, -1.0, uTilt) + iD.w * abs(f.y) / max(length(f.xy), 0.2) * vec3(f.y, -f.x, 0.0);
   vec3 u = normalize(wu - dot(wu, f) * f), w = cross(f, u);
   float cr = cos(iC.x), sr = sin(iC.x);
   vec3 u2 = u * cr + w * sr, w2 = w * cr - u * sr;
   // the beat runs from head to tail and grows; a turn bends the whole body
-  float k = 6.2, ph = k * s - iB.w, env = 0.016 + 0.125 * s * s, q = s - 0.28;
+  float k = 6.2, ph = k * s - iB.w, env = 0.014 + 0.1 * s * s, q = s - 0.28;
   float lat = iD.x * env * sin(ph) + iC.y * q * abs(q);
-  float dl = iD.x * (0.25 * s * sin(ph) + env * k * cos(ph)) + 2.0 * iC.y * abs(q);
+  float dl = iD.x * (0.2 * s * sin(ph) + env * k * cos(ph)) + 2.0 * iC.y * abs(q);
   vec3 p = f * (0.42 - s) + u2 * aV.y + w2 * (aV.z + lat);
   vec3 f2 = normalize(f - w2 * dl), w3 = normalize(w2 + f * dl);
   vN = f2 * aN.x + u2 * aN.y + w3 * aN.z;
@@ -361,7 +362,7 @@ export function createSchool(canvas, opts = {}) {
 
   /* ---------- the school ---------- */
   const fish = [], mills = [];
-  const st = { t: 0, rects: [], shown: null, waves: [], entry: null, foot: 90 };
+  const st = { t: 0, rects: [], shown: null, waves: [], entry: null, foot: 90, out: [] };
   function populate() {
     const r = rng(opts.seed ?? 11);
     N = Math.round(P('n', opts.count ? opts.count(W, H) : W >= 1024 ? 230 : W >= 700 ? 150 : 60));
@@ -369,25 +370,59 @@ export function createSchool(canvas, opts = {}) {
     IN = new Float32Array(N * 16);
     fish.length = 0;
     for (let i = 0; i < N; i++) {
-      const k = 0.86 + 0.3 * r();
-      fish.push({ i, x: 0, y: 0, z: 0, hx: 1, hy: 0, hz: 0, u: 0, base: base * k, phase: r() * TAU, roll: 0, bend: 0, flash: 0, dim: 1, dimTo: 1, seed: r(), g: 0, a: 0, r: 0, q: 0, born: false });
+      const k = 0.78 + 0.42 * r();
+      fish.push({ i, x: 0, y: 0, z: 0, hx: 1, hy: 0, hz: 0, u: 0, base: base * k, phase: r() * TAU, roll: 0, bend: 0, flash: 0, dim: 1, dimTo: 1, seed: r(), g: 0, a: 0, r: 0, q: 0, off: 0, born: false });
     }
     if (mills.length) api.seat();
   }
 
   /* A mill: an ellipse seen from above and in front. Its near side passes low on the screen, large and dark; its far
-     side passes behind the text, small and pale. { cx cy rx ry rz thick size speed dir } move smoothly to their targets. */
-  const KEYS = ['cx', 'cy', 'rx', 'ry', 'rz', 'z', 'thick', 'size', 'speed', 'sq', 'drift'];
-  const DEF = { rz: 300, z: 0, thick: 1, size: 1, speed: 1, sq: 1, drift: 0 };
+     side passes behind the text, small and pale. { cx cy rx ry rz thick far size speed dir } move smoothly to their targets.
+     far: how thin the far side is, next to the near one. */
+  const KEYS = ['cx', 'cy', 'rx', 'ry', 'rz', 'z', 'thick', 'far', 'size', 'speed', 'sq', 'drift', 'bank'];
+  const DEF = { rz: 300, z: 0, thick: 1, far: 1, size: 1, speed: 1, sq: 1, drift: 0, bank: P('bank', 1.5) };
+  const pow = (c, q) => (q === 1 ? c : Math.sign(c) * Math.pow(Math.abs(c), q));
+  // the fish keep even distances along the way, whatever its shape: a share of the lap (0 to 1) gives an angle
+  const LAP = 96;
+  function measureLap(m) {
+    const key = m.rx / m.ry * 1000 + m.sq;
+    if (m.lap && Math.abs(key - m.lapKey) < 4) return;
+    m.lapKey = key; m.lap = m.lap || new Float32Array(LAP + 1);
+    let x0 = m.rx, y0 = 0, sum = 0;
+    for (let i = 1; i <= LAP; i++) {
+      const a = (i / LAP) * TAU, x = m.rx * pow(Math.cos(a), m.sq), y = m.ry * pow(Math.sin(a), m.sq);
+      sum += Math.hypot(x - x0, y - y0); m.lap[i] = sum; x0 = x; y0 = y;
+    }
+    for (let i = 1; i <= LAP; i++) m.lap[i] /= sum;
+  }
+  function angleOf(m, u) {
+    u -= Math.floor(u);
+    let a = 0, b = LAP;
+    while (b - a > 1) { const c = (a + b) >> 1; if (m.lap[c] <= u) a = c; else b = c; }
+    return ((a + (u - m.lap[a]) / (m.lap[b] - m.lap[a] || 1)) / LAP) * TAU;
+  }
+  function shareOf(m, a) { const x = (a / TAU - Math.floor(a / TAU)) * LAP, i = Math.min(LAP - 1, Math.floor(x)); return m.lap[i] + (m.lap[i + 1] - m.lap[i]) * (x - i); }
+  // a path: an open line { x, y, d } the fish swim along in lanes, thick = half its width. Used to write a number. A fish that
+  // reaches the end of the stroke goes away in the distance and comes back at its beginning: the number stays alive
+  function onPath(m, f, t, out) {
+    const p = m.path, n = p.d.length, end = m.thick * 2.2;
+    let d = f.a * p.len + m.slide; d -= Math.floor(d / p.len) * p.len; f.end = Math.min(1, d / end, (p.len - d) / end);
+    let i = 0; while (i < n - 2 && p.d[i + 1] < d) i++;
+    const l = p.d[i + 1] - p.d[i] || 1, ux = (p.x[i + 1] - p.x[i]) / l, uy = (p.y[i + 1] - p.y[i]) / l, k = d - p.d[i];
+    const lane = (f.r + 0.1 * Math.sin(t * 0.5 + f.seed * 57)) * m.thick;
+    out[0] = p.x[i] + ux * k - uy * lane; out[1] = p.y[i] + uy * k + ux * lane; out[2] = m.z + f.q * 30;
+  }
   function place(m, f, t, out) {
-    const a = f.a * TAU + m.phase + 0.1 * Math.sin(t * 0.21 + f.seed * 31), c0 = Math.cos(a), s0 = Math.sin(a);
+    if (m.path) { onPath(m, f, t, out); return; }
+    const a = angleOf(m, f.a + f.off + m.phase / TAU + 0.016 * Math.sin(t * 0.21 + f.seed * 31));
     // sq < 1 squares the path, to go round a page
-    const c = m.sq === 1 ? c0 : Math.sign(c0) * Math.pow(Math.abs(c0), m.sq), s = m.sq === 1 ? s0 : Math.sign(s0) * Math.pow(Math.abs(s0), m.sq);
+    const c = pow(Math.cos(a), m.sq), s = pow(Math.sin(a), m.sq), thick = m.thick * (m.far + (1 - m.far) * (0.5 + 0.5 * s));
     const lane = f.r + 0.12 * Math.sin(t * 0.33 + f.seed * 57), e = st.entry ? st.entry.k : 0;
-    const rho = 1 + (0.27 * lane) * m.thick + e * (1.05 + 0.55 * f.seed);
-    out[0] = m.cx + m.rx * rho * c + Math.sin(t * 0.31 + m.i) * m.drift;
-    out[1] = m.cy + m.ry * rho * s + f.q * 0.16 * m.ry * m.thick + Math.cos(t * 0.23 + m.i) * m.drift * 0.6;
-    out[2] = m.z + m.rz * rho * s + f.q * 170 * m.thick;
+    // the lanes are as far apart at the sides as above and below: a wide ring does not get fat flanks
+    const wide = 0.27 * lane * thick, rho = e * (1.05 + 0.55 * f.seed), rim = Math.min(m.rx, m.ry * 1.5);
+    out[0] = m.cx + (m.rx * (1 + rho) + rim * wide) * c + Math.sin(t * 0.31 + m.i) * m.drift;
+    out[1] = m.cy + m.ry * (1 + rho + wide) * s + f.q * 0.16 * m.ry * thick + Math.cos(t * 0.23 + m.i) * m.drift * 0.6;
+    out[2] = m.z + m.rz * (1 + rho + wide) * s + f.q * 170 * m.thick;
   }
 
   const A = [0, 0, 0], ease = (x) => 1 - Math.pow(1 - x, 3.2);
@@ -402,6 +437,32 @@ export function createSchool(canvas, opts = {}) {
       if (s[4] < 0.004) s[4] = 0;
     });
   }
+  // towards a path each fish has a course of its own, a curve from where it swims to its place, then it keeps to the line:
+  // the number is exact while it stays
+  function write(f, m, ax, ay, az, dt, t) {
+    const w = f.fly; w.t += dt;
+    const vx = (ax - f.tx) / dt, vy = (ay - f.ty) / dt; f.tx = ax; f.ty = ay; f.tz = az;
+    const k = clamp(w.t / w.d, 0, 1), e = k * k * (3 - 2 * k), h1 = k * (1 - k) * (1 - k), h2 = k * k * (k - 1), ox = f.x, oy = f.y, oz = f.z;
+    const v = Math.hypot(vx, vy) || 1, jump = v > 2600;
+    if (!jump) { w.ux = vx / v; w.uy = vy / v; }
+    f.x = w.x + (ax - w.x) * e + w.vx * h1 + (w.ux || 0) * w.end * h2;
+    f.y = w.y + (ay - w.y) * e + w.vy * h1 + (w.uy || 0) * w.end * h2;
+    f.z = w.z + (az - w.z) * e;
+    // on its way it looks where it goes ; once on the line, along the line
+    const on = k >= 1, dx = on ? w.ux || 1 : f.x - ox, dy = on ? w.uy || 0 : f.y - oy, dz = on ? 0 : (f.z - oz) * 0.4, l = Math.hypot(dx, dy, dz) || 1, kt = Math.min(1, dt * 16), ohx = f.hx, ohy = f.hy;
+    f.hx += (dx / l - f.hx) * kt; f.hy += (dy / l - f.hy) * kt; f.hz += (dz / l - f.hz) * kt;
+    const hl = Math.hypot(f.hx, f.hy, f.hz) || 1; f.hx /= hl; f.hy /= hl; f.hz /= hl;
+    f.bend += (clamp(((ohx * f.hy - ohy * f.hx) / dt) * 0.1, -0.3, 0.3) - f.bend) * Math.min(1, dt * 7);
+    f.u = on ? m.speed * 60 : Math.min(l / dt, 900);
+    f.size += (m.size - f.size) * Math.min(1, dt * 3.4);
+    f.L = f.base * f.size / (1 - clamp(f.z, -900, 560) / 1250);
+    f.roll += (0.1 * Math.sin(t * 0.55 + f.seed * 23) - f.roll) * Math.min(1, dt * 6);
+    f.flash += -f.flash * Math.min(1, dt * 16);
+    f.bank += (-m.dir * m.bank - f.bank) * Math.min(1, dt * 3);
+    f.dim += (f.dimTo * (1 - e + e * clamp(f.end, 0, 1)) - f.dim) * Math.min(1, dt * 12);
+    f.phase += dt * TAU * (1.15 + 0.75 * Math.min(4, f.u / f.base));
+    f.amp = 0.62 + 0.3 * Math.min(1.4, f.u / f.base);
+  }
   function step(dt) {
     if (!mills.length || !N) return;
     tune(dt); glide(dt);
@@ -411,19 +472,29 @@ export function createSchool(canvas, opts = {}) {
     for (const m of mills) {
       const k = 1 - Math.exp(-dt * m.rate);
       for (const key of KEYS) m[key] += (m.to[key] - m[key]) * k;
+      measureLap(m);
       m.vel = (P('v', 92) * m.speed) / ((m.rx + Math.hypot(m.ry, m.rz)) / 2);      // rad/s
-      m.phase += m.dir * m.vel * dt;
+      m.phase += m.dir * m.vel * dt; m.slide += m.speed * 60 * dt;
       m.rush = Math.max(0, m.rush - dt * 0.9);
     }
     st.waves = st.waves.filter((w) => t - w.t0 < 4);
+    for (const m of st.out) m.slide += m.speed * 60 * dt;
     for (const f of fish) {
+      const s = f.stay;                                 // still on the stroke it is about to leave
+      if (s) {
+        s.t -= dt;
+        if (s.t > 0) { place(s.m, s, t, A); f.end = s.end; write(f, s.m, A[0], A[1], A[2], dt, t); continue; }
+        f.stay = null;
+      }
       const m = mills[f.g] || mills[0];
+      f.off *= Math.exp(-dt * 1.9); if (Math.abs(f.off) < 1e-4) f.off = 0;      // on its way to its own place along the ring
       place(m, f, t, A); const ax = A[0], ay = A[1], az = A[2];
+      if (m.path && f.born) { write(f, m, ax, ay, az, dt, t); continue; }
       if (!f.born) {
         f.born = true; place(m, { ...f, a: f.a + m.dir * 0.004 }, t, A);
         f.x = ax; f.y = ay; f.z = az; f.tx = ax; f.ty = ay; f.tz = az;
         const l = Math.hypot(A[0] - ax, A[1] - ay, A[2] - az) || 1; f.hx = (A[0] - ax) / l; f.hy = (A[1] - ay) / l; f.hz = (A[2] - az) / l; f.u = f.base;
-        f.dim = f.dimTo;
+        f.dim = f.dimTo; f.bank = -m.dir * m.bank; f.size = m.size;
       }
       // where the place is going, plus a pull towards it
       const vx = (ax - f.tx) / dt, vy = (ay - f.ty) / dt, vz = (az - f.tz) / dt; f.tx = ax; f.ty = ay; f.tz = az;
@@ -452,14 +523,16 @@ export function createSchool(canvas, opts = {}) {
       f.hx += (gx - f.hx) * kt * (1 + ang * 0.2); f.hy += (gy - f.hy) * kt * (1 + ang * 0.2); f.hz += (gz - f.hz) * kt * (1 + ang * 0.2);
       const hl = Math.hypot(f.hx, f.hy, f.hz) || 1; f.hx /= hl; f.hy /= hl; f.hz /= hl;
       const yaw = (ohx * f.hy - ohy * f.hx) / dt;
-      f.bend += (clamp(yaw * 0.16, -0.5, 0.5) - f.bend) * Math.min(1, dt * 7);
+      f.bend += (clamp(yaw * 0.16, -0.3, 0.3) - f.bend) * Math.min(1, dt * 7);
       f.u += (sp * (0.55 + 0.45 * Math.max(0, dot)) - f.u) * Math.min(1, dt * (st.entry ? 12 : 3.4));
       f.x += f.hx * f.u * dt; f.y += f.hy * f.u * dt; f.z += f.hz * f.u * dt;
       f.z += (az - f.z) * Math.min(1, dt * 0.8);
       const scale = 1 / (1 - clamp(f.z, -900, 560) / 1250);
-      f.L = f.base * scale * m.size;
+      f.size += (m.size - f.size) * Math.min(1, dt * 3);
+      f.L = f.base * scale * f.size;
       f.roll += (0.22 * Math.sin(t * 0.55 + f.seed * 23) - f.bend * 0.7 - wr * 0.95 - f.roll) * Math.min(1, dt * 9);
       f.flash += (wf - f.flash) * Math.min(1, dt * 16);
+      f.bank += (-m.dir * m.bank - f.bank) * Math.min(1, dt * 3);
       f.dim += (f.dimTo - f.dim) * Math.min(1, dt * 1.6);
       f.phase += dt * TAU * (1.15 + 0.75 * f.u / f.base);
       f.amp = 0.62 + 0.42 * Math.min(1.4, f.u / f.base) + 0.3 * m.rush;
@@ -485,7 +558,7 @@ export function createSchool(canvas, opts = {}) {
       IN[o] = f.x; IN[o + 1] = f.y; IN[o + 2] = f.z; IN[o + 3] = f.L;
       IN[o + 4] = f.hx; IN[o + 5] = f.hy; IN[o + 6] = f.hz; IN[o + 7] = f.phase;
       IN[o + 8] = f.roll; IN[o + 9] = f.bend; IN[o + 10] = f.flash; IN[o + 11] = INK.far + (INK.near - INK.far) * near;
-      IN[o + 12] = f.amp; IN[o + 13] = f.dim; IN[o + 14] = f.seed;
+      IN[o + 12] = f.amp; IN[o + 13] = f.dim; IN[o + 14] = f.seed; IN[o + 15] = f.bank;
       n++;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, msFbo);
@@ -556,7 +629,7 @@ export function createSchool(canvas, opts = {}) {
   /* ---------- what the page asks of it ---------- */
   const frac = (x) => x - Math.floor(x);
   const api = {
-    resize, step, render, prepare, fish, st, mills,
+    resize, step, render, prepare, tune, fish, st, mills,
     // the characters again, once their font is there
     font() { if (msFbo) { makeAtlas(); if (pWord) makeWord(); } },
     size: () => [W, H],
@@ -564,24 +637,52 @@ export function createSchool(canvas, opts = {}) {
     set(list, { now = false, rate = 2.6 } = {}) {
       list.forEach((o, i) => {
         const to = { ...DEF, ...o };
-        if (!mills[i]) { const from = mills[0] ? { ...to } : to; mills[i] = { i, phase: mills[0] ? mills[0].phase : 0, rush: 0, dir: o.dir ?? 1, ...from }; }
+        if (!mills[i]) { const from = mills[0] ? { ...to } : to; mills[i] = { i, phase: mills[0] ? mills[0].phase : 0, rush: 0, slide: 0, dir: o.dir ?? 1, ...from }; }
         const m = mills[i];
+        m.path = o.path || null; if (o.path) m.slide = o.slide || 0;
         m.to = {}; for (const k of KEYS) m.to[k] = to[k]; m.rate = rate; if (o.dir) m.dir = o.dir;
         if (now) for (const k of KEYS) m[k] = to[k];
+        measureLap(m);
       });
       mills.length = list.length;
       for (const f of fish) if (f.g >= mills.length) f.g = 0;
     },
-    // seats: evenly spread over the mill, in depth too. In each group the fish keep their order around the centre
-    seat(groupOf) {
+    // seats: evenly spread over the mill, in depth too. In each group the fish keep their order around the centre.
+    // along: each one joins the ring where it is, then swims along it to its seat; nobody crosses the middle
+    seat(groupOf, { along = false } = {}) {
       if (groupOf) for (const f of fish) f.g = groupOf(f);
       mills.forEach((m, gi) => {
         const g = fish.filter((f) => f.g === gi), n = g.length;
-        const seats = g.map((_, i) => ({ a: (i + 0.5) / n, r: frac(i * 0.7548777 + 0.3) * 2 - 1, q: frac(i * 0.5698403 + 0.1) * 2 - 1 }));
-        const ang = (f) => frac((Math.atan2((f.y - m.to.cy) / (m.to.ry || 1), (f.x - m.to.cx) / (m.to.rx || 1)) - m.phase) / TAU);
-        if (n && g[0].born) g.sort((p, q) => ang(p) - ang(q));
-        g.forEach((f, i) => { f.a = seats[i].a; f.r = seats[i].r; f.q = seats[i].q; });
+        if (m.path) {
+          // three lanes, their fish side by side in quincunx; each place takes the nearest fish left
+          const left = new Set(g);
+          for (let i = 0; i < n; i++) {
+            const p = { a: (i + 0.5) / n, r: ((i * 2) % 3) - 1, q: frac(i * 0.57) * 2 - 1, seed: 0 };
+            place(m, { ...p, seed: 0 }, 0, A);
+            let best = null, bd = 1e12;
+            for (const f of left) { const d = (f.x - A[0]) ** 2 + (f.y - A[1]) ** 2; if (d < bd) { bd = d; best = f; } }
+            left.delete(best); best.a = p.a; best.r = p.r; best.q = p.q; best.off = 0;
+            best.fly = { x: best.x, y: best.y, z: best.z, vx: best.hx * 260, vy: best.hy * 260, ux: 0, uy: 0, t: 0, d: 0.95 + 0.5 * p.a, end: 420 };
+          }
+          return;
+        }
+        // small groups with water between them, rather than a rope
+        const knot = (u) => u + P('knot', 1) * (0.021 * Math.sin(u * TAU * 3 + 0.7) + 0.013 * Math.sin(u * TAU * 7 + 2.1));
+        const seats = g.map((_, i) => ({ a: knot((i + 0.5) / n), r: frac(i * 0.7548777 + 0.3) * 2 - 1, q: frac(i * 0.5698403 + 0.1) * 2 - 1 }));
+        const ang = (f) => frac(shareOf(m, Math.atan2((f.y - m.to.cy) / (m.to.ry || 1), (f.x - m.to.cx) / (m.to.rx || 1))) - m.phase / TAU);
+        const at = new Map(g.map((f) => [f, n && f.born ? ang(f) : 0]));
+        if (n && g[0].born) g.sort((p, q) => at.get(p) - at.get(q));
+        g.forEach((f, i) => { f.a = seats[i].a; f.r = seats[i].r; f.q = seats[i].q; f.off = along ? at.get(f) - f.a : 0; });
       });
+    },
+    // called before the new mills are set: the fish of the strokes leave them one after the other, the end of the stroke first
+    leave(spread) {
+      st.out = mills.filter((m) => m.path).map((m) => ({ ...m }));
+      for (const f of fish) {
+        const m = mills[f.g]; if (!m?.path) continue;
+        const o = st.out.find((x) => x.i === m.i), d = f.a + m.slide / m.path.len;
+        f.stay = { m: o, a: f.a, r: f.r, q: f.q, seed: f.seed, t: spread * (1 - frac(d)) }; f.g = 0;
+      }
     },
     enter(d = 1.4) { st.entry = { t: 0, d, k: 1 }; for (const f of fish) f.born = false; },
     rush(v, g) { mills.forEach((m, i) => { if (g === undefined || g === i) m.rush = Math.max(m.rush, v); }); },
@@ -591,7 +692,7 @@ export function createSchool(canvas, opts = {}) {
     settle(sec = 0) {
       st.entry = null; st.shown = null;
       for (const m of mills) { for (const k of KEYS) m[k] = m.to[k]; m.rush = 0; }
-      for (const f of fish) { f.born = false; f.dim = f.dimTo; }
+      for (const f of fish) { f.born = false; f.stay = null; f.dim = f.dimTo; }
       for (let i = 0; i < 1 + sec * 30; i++) step(1 / 30);
     },
     ready: () => ready,

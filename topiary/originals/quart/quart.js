@@ -9,6 +9,9 @@
   const q = (s, r = document) => r.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  // La grammaire de Quart : un trait que l'on trace. Vitesse constante, départ et arrivée courts (part a du temps, de chaque côté).
+  const trait = (x, a = 0.12) => { x = clamp(x); const v = 1 / (1 - a); return x < a ? v * x * x / (2 * a) : x > 1 - a ? 1 - v * (1 - x) * (1 - x) / (2 * a) : v * (x - a / 2); };
+  const TRAIT = 'cubic-bezier(.16, .04, .84, .96)'; // la même, pour les animations de la page (--e-trait)
   const r2 = (n) => Math.round(n * 100) / 100;
   const params = new URLSearchParams(location.search);
   const HTML = document.documentElement;
@@ -27,15 +30,15 @@
       time: (h, m) => h + NB + 'h' + NB + mm(m),
       logTime: (h, m) => String(h).padStart(2, '0') + ':' + mm(m),
       noteAgent: ['l’agent', 'travaille'],
-      notePr: ['sa PR', 'vous attend'],
+      notePr: ['une PR', 'vous attend'],
       noteKeys: ['vos clés', 'restent ici'],
-      machineHour: ['une heure de machine', '1' + NB + 'h de machine'],
+      noteGone: ['la machine', 'est effacée'],
       off: 'éteinte', working: 'travaille', waiting: 'attend votre réponse',
       starting: 'Machines en route',
       facts: (f, n) => '<span class="pr__fich">' + f + NB + (f > 1 ? 'fichiers' : 'fichier') + ', </span>' + n + NB + 'tests passent',
       added: 'Ajoutée au coffre',
       span: (m) => Math.floor(m / 60) + NB + 'h' + NB + mm(m % 60),
-      total: (d) => d + ' à 0,10' + NB + '€',
+      dort: 'en' + NB + 'veille',
       money: (c) => Math.floor(c / 100) + ',' + mm(c % 100) + NB + '€',
       count: (n) => (n === 0 ? 'Aucune machine au travail' : n === 1 ? '1 machine au travail' : n + ' machines au travail'),
       asleep: ', 1' + NB + 'en' + NB + 'veille',
@@ -43,7 +46,6 @@
       emailError: 'Indiquez une adresse e-mail complète, par exemple nom@domaine.fr.',
       thanks: 'Merci',
       sent: 'Quart est une marque fictive, conçue par Topiary' + NB + ': aucun e-mail n’a été envoyé.',
-      nowhere: (page) => 'La page «' + NB + page + NB + '» n’existe pas' + NB + ': Quart est une marque fictive, conçue par le studio Topiary.',
     },
     en: {
       allHours: 720,
@@ -51,15 +53,15 @@
       time: (h, m) => h12(h) + ':' + mm(m) + NB + ampm(h),
       logTime: (h, m) => h12(h) + ':' + mm(m) + NB + ampm(h),
       noteAgent: ['the agent', 'at work'],
-      notePr: ['its PR', 'is waiting'],
+      notePr: ['a PR', 'is waiting'],
       noteKeys: ['your keys', 'stay here'],
-      machineHour: ['per machine-hour', 'per hour'],
+      noteGone: ['the machine', 'is gone'],
       off: 'off', working: 'working', waiting: 'waiting on you',
       starting: 'Machines starting up',
       facts: (f, n) => '<span class="pr__fich">' + f + NB + (f > 1 ? 'files' : 'file') + ', </span>' + n + NB + 'tests passed',
       added: 'Added to vault',
       span: (m) => Math.floor(m / 60) + NB + 'h' + NB + mm(m % 60) + NB + 'min',
-      total: (d) => d + ' at $0.10',
+      dort: 'asleep',
       money: (c) => '$' + Math.floor(c / 100) + '.' + mm(c % 100),
       count: (n) => (n === 0 ? 'No machines running' : n === 1 ? '1 machine running' : n + ' machines running'),
       asleep: ', 1 asleep',
@@ -67,7 +69,6 @@
       emailError: 'Enter a full email address, like name@company.com.',
       thanks: 'Thank you',
       sent: 'Quart is a fictional brand, designed by Topiary. No email was sent.',
-      nowhere: (page) => 'There is no “' + page + '” page. Quart is a fictional brand, designed by Topiary.',
     },
   }[LANG];
   const unlock = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('q-load')));
@@ -226,10 +227,10 @@
 
   // Machine fermée : joint du couvercle, plinthe, deux rangées de fentes sur la face gauche, deux ports et un témoin à droite.
   // Les détails s'effacent sous 26 px par unité (trop serrés au téléphone).
-  function machineDetails(S, P, x, y, z, w, d, h, s) {
+  function machineDetails(S, P, x, y, z, w, d, h, s, ouverte) {
     if (s < 26) { vents(S, P, x, y, z, w, d, h); return; }
     const i = 0.15;
-    S.path([P(x + i, y + i, z + h), P(x + w - i, y + i, z + h), P(x + w - i, y + d - i, z + h), P(x + i, y + d - i, z + h)], true, 'ln ln-f', 220);
+    if (!ouverte) S.path([P(x + i, y + i, z + h), P(x + w - i, y + i, z + h), P(x + w - i, y + d - i, z + h), P(x + i, y + d - i, z + h)], true, 'ln ln-f', 220);
     const pz = z + 0.14;
     S.line(P(x, y + d, pz), P(x + w, y + d, pz), 'ln ln-f', 160);
     S.line(P(x + w, y, pz), P(x + w, y + d, pz), 'ln ln-f', 160);
@@ -259,24 +260,6 @@
       S.line(P(c[0] + Math.cos(a) * r * 0.78, yy, c[2] + Math.sin(a) * r * 0.78), P(c[0] + Math.cos(a) * r * 0.92, yy, c[2] + Math.sin(a) * r * 0.92), 'ln ln-f', 40);
     }
     S.line(P(x + w - m - 0.12, yy, h * 0.66), P(x + w - m - 0.12, yy, h * 0.38), 'ln ln-i', 80);
-  }
-
-  // Cadenas debout : l'anse, d'épaisseur constante, est plantée dans le dessus du corps.
-  function padlock(S, P, x, y, z, sc = 1) {
-    const w = 0.46 * sc, d = 0.2 * sc, h = 0.34 * sc, cx = x + w / 2, cy = y + d / 2, z0 = z + h, leg = 0.13 * sc, r0 = 0.165 * sc, r1 = 0.095 * sc;
-    box(S, P, x, y, z, w, d, h, { dur: 200, outer: 'ln ln-i' });
-    const arc = (r, back) => { const o = []; for (let i = 0; i <= 20; i++) { const a = Math.PI * (back ? i / 20 : 1 - i / 20); o.push(P(cx + Math.cos(a) * r, cy, z0 + leg + Math.sin(a) * r)); } return o; };
-    const anse = [P(cx - r0, cy, z0), ...arc(r0), P(cx + r0, cy, z0), P(cx + r1, cy, z0), ...arc(r1, true), P(cx - r1, cy, z0)];
-    S.face(anse, 'f-t'); S.path(anse, true, 'ln ln-i', 200);
-    S.path(isoCircle(P, 'y', [cx, y + d, z + h * 0.58], 0.045 * sc, 16), true, 'ln ln-i', 40);
-    S.line(P(cx, y + d, z + h * 0.45), P(cx, y + d, z + h * 0.22), 'ln ln-i', 40);
-  }
-
-  // Trait de cote oblique, à 45° de la ligne de cote à l'écran.
-  function tick(a, b, at, len = 6) {
-    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 4;
-    const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
-    return [[at[0] - dx, at[1] - dy], [at[0] + dx, at[1] + dy]];
   }
 
   /* ---------- trait de crayon (annotations à la main) ---------- */
@@ -388,24 +371,27 @@
   const VIOLET = ['#C7B8FB', '#A991F5', '#8B70E4'];
   const JOUR = {
     ln: '#1A1B19', soft: '#6E7068', grid: '#B9BAB2', dash: '#6E7068', lead: '#6E7068', glass: 'rgba(251,250,247,.6)', verre: 'rgba(251,250,247,.16)',
-    'f-t': '#FBFAF7', 'f-l': '#ECEAE3', 'f-r': '#E2E0D8', 'f-p': '#F4F3EE', 'f-under': '#ECEAE3', 'o-q': '#FBFAF7',
+    'f-t': '#FBFAF7', 'f-l': '#ECEAE3', 'f-r': '#E2E0D8', 'f-p': '#F4F3EE', 'o-q': '#FBFAF7',
     hl: '#ECEAE3', hr: '#E2E0D8', hi: '#8E9088', lab: '#1A1B19', ink: '#2B2C28',
     papier: ['#FBFAF7', '#ECEAE3', '#E2E0D8'], bord: '#1A1B19', mots: '#1A1B19', coupe: ['#FBFAF7', '#55574F'], branche: '#8B70E4', 'o-dot': '#C7B8FB',
+    'd-plus': '#D9CFFC', 'd-moins': '#E2E0D8', sol: '#FBFAF7', carreau: '#CFCEC6', 'mur-g': '#E2E0D8', 'mur-d': '#ECEAE3', code: '#55574F',
   };
   const NUIT = {
     ln: '#D9D8D1', soft: '#6B6D66', grid: '#2A2B26', dash: '#64665F', lead: '#6B6D66', glass: 'rgba(230,229,222,.34)', verre: 'rgba(236,235,228,.035)',
-    'f-t': '#1F201C', 'f-l': '#191A17', 'f-r': '#141512', 'f-p': '#121311', 'f-under': '#141512', 'o-q': '#F1EDFF',
+    'f-t': '#1F201C', 'f-l': '#191A17', 'f-r': '#141512', 'f-p': '#121311', 'o-q': '#F1EDFF',
     hl: '#1A1B18', hr: '#151613', hi: '#83857D', lab: '#ECEBE4', ink: '#E6E5DE',
-    papier: ['#E6E4DC', '#BDBBB2', '#A5A39A'], bord: '#F4F3EE', mots: '#4A4B45', coupe: ['#1A1B18', '#83857D'], branche: '#A991F5', 'o-dot': '#C7B8FB',
+    papier: ['#E6E4DC', '#BDBBB2', '#A5A39A'], bord: '#F4F3EE', mots: '#4A4B45', coupe: ['#1A1B18', '#83857D'], 
+    'd-plus': '#3A3159', 'd-moins': '#2A2B26', sol: '#22231F', carreau: '#33342E', 'mur-g': '#171815', 'mur-d': '#1D1E1A', code: '#A5A79F', branche: '#A991F5', 'o-dot': '#C7B8FB',
   };
-  const TRAITS = { 'ln-o': [1.5, 'ln'], 'ln-i': [1, 'ln'], 'ln-d': [0.75, 'ln'], 'ln-f': [0.5, 'soft'], 'ln-g': [0.5, 'grid'], 'ln-h': [0.75, 'dash', 1], 'ln-l': [1, 'lead'], 'ln-v': [1.5, 'branche'], 'ln-glass': [1, 'glass'] };
+  const TRAITS = { 'ln-o': [1.5, 'ln'], 'ln-i': [1, 'ln'], 'ln-d': [0.75, 'ln'], 'ln-f': [0.5, 'soft'], 'ln-g': [0.5, 'grid'], 'ln-h': [0.75, 'dash', 1], 'ln-l': [1, 'lead'], 'ln-a': [1, 'hi'], 'ln-c': [0.75, 'carreau'], 'ln-v': [1.5, 'branche'], 'ln-glass': [1, 'glass'] };
   const TIRETS = [2.5, 3.5];
 
-  function fitCanvas(cv, w, h, x = 0, y = 0) {
+  function fitCanvas(cv, w, h, x = 0, y = 0, cpu) {
     const d = Math.min(3, window.devicePixelRatio || 1);
     cv.width = Math.round(w * d); cv.height = Math.round(h * d);
     Object.assign(cv.style, { width: w + 'px', height: h + 'px', left: x + 'px', top: y + 'px' });
-    const ctx = cv.getContext('2d');
+    // Les bandes du tarif, petites, se tracent sans la carte graphique : leur première hachure y coûterait 150 ms de compilation.
+    const ctx = cv.getContext('2d', { willReadFrequently: !!cpu });
     ctx.setTransform(d, 0, 0, d, -x * d, -y * d);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     return ctx;
@@ -463,7 +449,7 @@
     for (const o of rec.it) {
       const done = e === Infinity || o.t < 0;
       if (o.k === 'l') {
-        const p = done ? 1 : traceEase((e - o.t) / o.d);
+        const p = done ? 1 : trait((e - o.t) / o.d);
         if (p <= 0) continue;
         const [w, key, dash] = o.st;
         if (p >= 1) { seg(ctx, o.ps, w, pal[key], o.close, dash); continue; }
@@ -479,9 +465,9 @@
       if (o.k === 'c') { ctx.save(); trail(ctx, o.ps, true); ctx.clip(); continue; }
       if (o.k === 'u') { ctx.restore(); continue; }
       const a = done ? 1 : smooth((e - o.t) / 420);
-      if (o.k === 'x') { o.fn(ctx, pal, a); continue; }
+      if (o.k === 'x') { o.fn(ctx, pal, a, done ? Infinity : e - o.t); continue; }
       if (o.k === 'i') {
-        const p = done ? 1 : traceEase((e - o.t) / o.d);
+        const p = done ? 1 : trait((e - o.t) / o.d);
         if (p <= 0) continue;
         // Le trait à la plume interrompt de 2 px ce qu'il croise : dehors il efface, sur la dalle il rend la teinte du sol.
         ctx.save(); ctx.globalCompositeOperation = 'destination-out'; const h = new Path2D(inkD(haloOf(o.strokes), p)); ctx.fill(h); ctx.restore();
@@ -796,7 +782,7 @@
       raf = 0; let busy = false;
       for (let i = 0; i < 3; i++) {
         const p = clamp((now - t0[i]) / T), to = on[i] ? Q : 0;
-        Hero.th[i] = from[i] + (to - from[i]) * smooth(p);
+        Hero.th[i] = from[i] + (to - from[i]) * trait(p);
         if (p < 1) busy = true;
       }
       if (Hero.nuit) paintHero(Hero.e, Hero.nuit);
@@ -813,19 +799,6 @@
       });
     };
   }
-
-  // Courbe du tracé (cubic-bezier(.45, .05, .25, 1)), résolue en x.
-  const traceEase = (() => {
-    const x1 = 0.45, y1 = 0.05, x2 = 0.25, y2 = 1;
-    const bx = (t) => 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t;
-    const by = (t) => 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t;
-    return (x) => {
-      if (x <= 0) return 0; if (x >= 1) return 1;
-      let lo = 0, hi = 1, t = x;
-      for (let i = 0; i < 18; i++) { t = (lo + hi) / 2; if (bx(t) < x) lo = t; else hi = t; }
-      return by(t);
-    };
-  })();
 
   /* ---------- l'encre qui convient à une teinte de la page ---------- */
 
@@ -858,240 +831,150 @@
       if (el.dataset.encre === k) return;
       el.dataset.encre = k; el.style.setProperty('--c-text-2', doux); el.style.setProperty('--c-text', fort);
     },
+    oter(el) { if (el.dataset.encre) { delete el.dataset.encre; el.style.removeProperty('--c-text-2'); el.style.removeProperty('--c-text'); } },
   };
 
-  /* ---------- vue éclatée : la machine, couche par couche ---------- */
+  /* ---------- la machine en coupe ---------- */
 
-  /* L'aube répond au crépuscule : le même fondu, à l'envers, et le même procédé. Un seul dessin, deux encres : l'agent est
-     encore dans la nuit, sa machine est déjà dans le jour. La ligne passe entre les deux premières légendes. Section immobile.
-     Bureau : chaque légende est attachée à sa couche par un trait horizontal de 1 px, posé sur une ligne de pixels entière,
-     qui part d'un point sur l'arête droite. Sous 900 px, les légendes passent en liste numérotée sous le dessin. */
-  let exBuilt = false, exCle = '';
-  const EX_KEY = { agent: 'core', repo: 'repo', keys: 'keys', box: 'base' };
-  function drawExploded(host) {
-    const notes = q('#eclate-notes'), leadsBox = q('#eclate-leads');
-    const lis = [...notes.children];
-    if (!exBuilt) {
-      exBuilt = true;
-      leadsBox.innerHTML = lis.map((li, i) => `<span class="eclate__lead" style="--i:${i}"></span>`).join('');
+  /* Une seule machine, toit et cloisons avant retirés, dans la nuit : les deux parois du fond, les tranches hachurées, et dedans
+     l'agent, le diff qu'il écrit (celui de la pagination, dans TASKS), le dépôt et la clé. Dessin immobile.
+     Au bureau, le titre et les quatre légendes occupent les coins ; la machine grandit jusqu'à eux sans les toucher, et chaque
+     légende est reliée à son objet par un trait d'équerre. Sous 1 024 px, le dessin porte des numéros, la liste est dessous. */
+  const Coupe = { cle: '' };
+  const CP = { w: 6.2, d: 6.8, h: 1.8, bas: 0.5, t: 0.24, z: -0.3 };
+  function drawCoupe() {
+    const box0 = q('#coupe'), cv = q('#plan-coupe'), notes = q('#coupe-notes'), h2 = q('#machine-titre');
+    const lis = Object.fromEntries([...notes.children].map((li) => [li.dataset.k, li]));
+    const empile = matchMedia('(max-width: 1023px)').matches, W = box0.clientWidth;
+    if (!W) return;
+    const cle = [W, empile ? 0 : box0.clientHeight, window.devicePixelRatio, monoW('1'), h2.offsetWidth, notes.offsetHeight].join();
+    if (cle === Coupe.cle) return;
+    Coupe.cle = cle;
+    const { w, d, h, bas, t, z: Z0 } = CP;
+    const o0 = box0.getBoundingClientRect();
+    const boite = (el, m) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return { x0: b.left - o0.left, y0: b.top - o0.top, x1: b.right - o0.left, y1: b.bottom - o0.top, m }; };
+    const rects = empile ? [] : [boite(h2, 26), ...Object.values(lis).map((li) => boite(q('.coupe__txt', li), 26))];
+    const haut = (s) => (w + d) / 2 * s + (h - Z0) * s;
+    // La plus grande machine qui tient entre les textes, au plus près du milieu.
+    let P, k, s, H = box0.clientHeight, large = W;
+    const vise = (kk, ox, oy) => { k = kk; s = k / C; P = (x, y, z = 0) => [ox + (x - y) * k, oy + ((x + y) * 0.5 - z) * s]; };
+    if (empile) {
+      // Au téléphone, le dessin déborde dans les marges de la page.
+      large = innerWidth > 760 ? W : innerWidth - 20;
+      k = Math.floor(Math.min((large - 2) / (w + d), Math.max(260, innerHeight - 200) * C / haut(1))); s = k / C; H = Math.ceil(haut(s)) + 16; // entière dans la fenêtre, titre compris
+      vise(k, Math.round((W - (w + d) * k) / 2 + d * k) + 0.5, Math.round(h * s) + 2);
+    } else {
+      trouve: for (let kk = 170; kk >= 30; kk -= 1) {
+        const ss = kk / C, L = (w + d) * kk, T = haut(ss);
+        if (L > W || T > H) continue;
+        for (let i = 0; i <= 24; i++) for (const sg of i ? [1, -1] : [1]) {
+          const x0 = (W - L) / 2 + sg * i * 8;
+          if (x0 < 0 || x0 + L > W) continue;
+          for (let y0 = H - T; y0 >= 0; y0 -= 8) {
+            vise(kk, Math.round(x0 + d * kk) + 0.5, Math.round(y0 + h * ss));
+            const sil = [P(0, 0, h), P(w, 0, h), P(w, 0, Z0), P(w, d, Z0), P(0, d, Z0), P(0, d, h)];
+            if (!rects.some((r) => hitsConvex(sil, r, r.m))) break trouve;
+          }
+        }
+      }
     }
-    const leadEls = [...leadsBox.children];
-    const W = host.clientWidth, H = host.clientHeight;
-    if (!W || !H) return;
-    const stacked = matchMedia('(max-width: 900px)').matches;
-    const cle = [W, H, stacked, window.devicePixelRatio, monoW('1'), notes.offsetHeight].join();
-    if (cle === exCle) return;
-    exCle = cle;
-    // Les légendes commencent sur la colonne 8 de la grille, comme le texte du tarif.
-    const noteW = stacked ? 0 : W - Math.round(7 * (W + 32) / 12);
-    if (!stacked) lis.forEach((li) => { li.style.width = noteW + 'px'; });
-    else lis.forEach((li) => { li.style.left = li.style.top = li.style.width = ''; });
-    const noteH = lis.map((li) => li.offsetHeight);
-    const lead = stacked ? 0 : Math.max(48, Math.min(160, Math.round(W * 0.137))); // longueur des traits d'attache
-
-    // Écarts entre couches (en unités), de haut en bas ; on ouvre celui dont la légende ne tient pas face à sa couche.
-    const ec = stacked ? [1.3, 1.25, 1.05] : [1.3, 1.05, 0.8];
-    let geo;
-    for (let essai = 0; ; essai++) {
-      const Z = { base: 0 };
-      Z.keys = 0.7 + ec[2]; Z.repo = Z.keys + 0.1 + ec[1]; Z.core = Z.repo + 0.1 + ec[0];
-      const pts = [[0, 0, -0.1], [3, 0, -0.1], [3, 3, -0.1], [0, 3, -0.1], [0.75, 0.75, Z.core + 1.5], [2.25, 0.75, Z.core + 1.5], [0.75, 2.25, Z.core + 1.5]];
-      // Le dessin est posé sur le bas de son cadre : le vide jusqu'au filet suivant est exactement le pas des sections.
-      // Au bureau, il s'arrête à une longueur de trait des légendes : l'ensemble tient au milieu du cadre.
-      const pr = projector(pts, W, H, { l: stacked ? 4 : 1, r: stacked ? 64 : noteW + 14 + lead, t: 6, b: 1, ax: stacked ? 0.42 : 1, ay: 1, maxS: 132 });
-      const anchors = { core: pr.P(2.25, 0.75, Z.core + 0.75), repo: pr.P(2.75, 0.25, Z.repo + 0.05), keys: pr.P(2.75, 0.25, Z.keys + 0.05), base: pr.P(3, 0, 0.35) };
-      geo = { Z, ...pr, anchors };
-      if (stacked || essai > 40) break;
-      // La légende i (titre centré sur son point d'attache) doit finir 16 px avant le titre de la suivante.
-      const ys = lis.map((li) => Math.round(anchors[EX_KEY[li.dataset.k]][1]) + 0.5);
-      let fit = true;
-      for (let i = 0; i + 1 < lis.length; i++) if (ys[i + 1] - ys[i] < noteH[i] + (i ? 16 : 44)) { ec[i] += 0.08; fit = false; } // la première laisse passer la ligne du jour
-      if (fit) break;
-    }
-    const { Z, P, s, anchors } = geo;
-
-    // Un seul enregistrement, du fond vers l'avant.
     const S = new Rec(); S.fix = true;
-    // Au téléphone, chaque couche porte son repère numéroté : un point sur l'arête, puis le trait jusqu'au numéro.
-    const tag = (name) => {
-      if (!stacked) return;
-      const i = lis.findIndex((li) => EX_KEY[li.dataset.k] === name), a = anchors[name], y = Math.round(a[1] - 0.5) + 0.5, x = a[0];
-      S.call((ctx, pal) => { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fillStyle = pal.ln; ctx.fill(); });
-      S.line([x + 6, y], [x + 28, y], 'ln ln-l'); S.text(x + 36, y + 5, String(i + 1), 'left');
-    };
+    const quad = (a, b, c, e, cls) => S.face([a, b, c, e], cls);
 
-    // Lignes d'alignement de l'éclaté (derrière tout, fixes).
-    // Elles passent par les sommets des plaques : les points d'attache du dépôt et des clés sont posés sur le rail de droite.
-    for (const c of [[0.25, 2.75], [2.75, 2.75], [2.75, 0.25]]) S.line(P(c[0], c[1], 0.7), P(c[0], c[1], Z.repo + 0.1), 'ln ln-h');
-    S.line(P(1.5, 1.5, Z.repo + 0.1), P(1.5, 1.5, Z.core), 'ln ln-h');
+    // Le fond de la machine : son épaisseur, son plancher quadrillé.
+    quad(P(0, d, 0), P(w, d, 0), P(w, d, Z0), P(0, d, Z0), 'f-l'); quad(P(w, d, 0), P(w, 0, 0), P(w, 0, Z0), P(w, d, Z0), 'f-r');
+    quad(P(t, t), P(w - t, t), P(w - t, d - t), P(t, d - t), 'sol');
+    for (let x = 1; x < w - t; x++) S.line(P(x, t), P(x, d - t), 'ln ln-c');
+    for (let y = 1; y < d - t; y++) S.line(P(t, y), P(w - t, y), 'ln ln-c');
+    // Les deux parois du fond, à pleine hauteur ; tranches hachurées.
+    quad(P(t, t, h), P(t, d, h), P(t, d, 0), P(t, t, 0), 'mur-g'); quad(P(t, t, h), P(w, t, h), P(w, t, 0), P(t, t, 0), 'mur-d');
+    const L6 = [P(0, 0, h), P(w, 0, h), P(w, t, h), P(t, t, h), P(t, d, h), P(0, d, h)];
+    S.face(L6, 'hatch-s'); quad(P(0, d, h), P(t, d, h), P(t, d, bas), P(0, d, bas), 'hatch-s'); quad(P(w, t, h), P(w, 0, h), P(w, 0, bas), P(w, t, bas), 'hatch-s');
+    S.path([P(t, d - t, 0), P(t, t, 0), P(w - t, t, 0)], false, 'ln ln-i'); S.line(P(t, t, 0), P(t, t, h), 'ln ln-i');
 
-    // Machine : bac ouvert.
-    for (const [fx, fy] of [[0.12, 2.58], [2.58, 2.58], [2.58, 0.12]]) box(S, P, fx, fy, -0.1, 0.3, 0.3, 0.1, { dur: 120 });
-    box(S, P, 0, 0, Z.base, 3, 3, 0.7, { fill: ['hatch-s', 'f-l', 'f-r'] });
-    const ins = 0.24;
-    const hole = [P(ins, ins, 0.7), P(3 - ins, ins, 0.7), P(3 - ins, 3 - ins, 0.7), P(ins, 3 - ins, 0.7)];
-    // Intérieur de la baie, découpé à la forme de l'ouverture : les deux parois du fond (seules visibles) et le plancher quadrillé.
-    S.clip(hole);
-    S.face([P(ins, ins, 0.7), P(ins, ins, 0.2), P(3 - ins, ins, 0.2), P(3 - ins, ins, 0.7)], 'f-l');
-    S.face([P(ins, ins, 0.7), P(ins, ins, 0.2), P(ins, 3 - ins, 0.2), P(ins, 3 - ins, 0.7)], 'f-r');
-    S.face([P(ins, ins, 0.2), P(3 - ins, ins, 0.2), P(3 - ins, 3 - ins, 0.2), P(ins, 3 - ins, 0.2)], 'f-p');
-    for (let k = 1; k < 5; k++) {
-      const t = ins + k * (3 - 2 * ins) / 5;
-      S.line(P(t, ins, 0.2), P(t, 3 - ins, 0.2), 'ln ln-g');
-      S.line(P(ins, t, 0.2), P(3 - ins, t, 0.2), 'ln ln-g');
+    // Contenu : le diff au mur, le dépôt et la clé au sol, l'agent.
+    contenuCoupe(S, P, s);
+
+    // Les deux cloisons avant, coupées bas.
+    quad(P(0, d, bas), P(w, d, bas), P(w, d, Z0), P(0, d, Z0), 'f-l'); quad(P(w, d, bas), P(w, 0, bas), P(w, 0, Z0), P(w, d, Z0), 'f-r');
+    S.face([P(w - t, t, bas), P(w, t, bas), P(w, d, bas), P(t, d, bas), P(t, d - t, bas), P(w - t, d - t, bas)], 'hatch-s');
+    S.path([P(0, d, bas), P(t, d, bas), P(t, d - t, bas), P(w - t, d - t, bas), P(w - t, t, bas), P(w, t, bas), P(w, 0, bas)], false, 'ln ln-i');
+    S.path([P(t, d, bas), P(w, d, bas), P(w, t, bas)], false, 'ln ln-i'); S.line(P(w, d, bas), P(w, d, Z0), 'ln ln-i');
+    S.path([P(t, d, bas), P(t, d, h), P(t, t, h), P(w, t, h), P(w, t, bas)], false, 'ln ln-i'); S.line(P(0, d, h), P(t, d, h), 'ln ln-i'); S.line(P(w, 0, h), P(w, t, h), 'ln ln-i');
+    S.path([P(0, 0, h), P(w, 0, h), P(w, 0, Z0), P(w, d, Z0), P(0, d, Z0), P(0, d, h)], true, 'ln ln-o');
+    machineDetails(S, P, 0, 0, Z0, w, d, bas - Z0, s, true);
+
+    // Traits d'attache : à l'horizontale depuis le titre de la légende, puis d'équerre jusqu'à l'objet.
+    const bout = { agent: P(3.4, 1.05, 1.92), repo: P(1.35, 5.9, 0.1), keys: P(5.3, 4.05, 0.1), box: P(w, d - 2.35, Z0) };
+    // Le trait du dépôt part de l'arête de sa plaque, toujours à droite de la légende.
+    if (!empile) {
+      const X = Math.max(bout.repo[0], boite(q('strong', lis.repo), 0).x1 + 54); bout.repo = P(Math.min(3.2, (X - P(0, 0)[0]) / k + 5.9), 5.9, 0.1);
+      // Celui de l'agent, à gauche de la sienne.
+      const xa = boite(q('strong', lis.agent), 0).x0 - 46; if (bout.agent[0] > xa) bout.agent = P(Math.max(2.6, 3.4 - (bout.agent[0] - xa) / k), 1.05, 1.92);
+      // Celui de la machine reste sous le trait des clés.
+      const yc = boite(q('strong', lis.keys), 0).y0 + 34; for (let v = d - 2.35; v < d - 0.5 && (bout.box[1] < yc || Math.abs(bout.box[0] - bout.keys[0]) < 22); v += 0.1) bout.box = P(w, v, Z0);
     }
-    S.line(P(ins, ins, 0.2), P(3 - ins, ins, 0.2), 'ln ln-f'); S.line(P(ins, ins, 0.2), P(ins, 3 - ins, 0.2), 'ln ln-f'); S.line(P(ins, ins, 0.7), P(ins, ins, 0.2), 'ln ln-f');
-    S.unclip();
-    S.path(hole, true, 'ln ln-d');
-    machineDetails(S, P, 0, 0, 0, 3, 3, 0.7, 30);
-    tag('base');
-    // Clés prêtées : la clé est posée dans la bande avant de la plaque, celle que la couche du dessus ne cache pas.
-    box(S, P, 0.25, 0.25, Z.keys, 2.5, 2.5, 0.1);
-    key(S, P, 0.68, 2.2, Z.keys + 0.1, 0.96);
-    padlock(S, P, 2.1, 2.1, Z.keys + 0.1, 1);
-    tag('keys');
-    // Dépôt cloné : arborescence.
-    box(S, P, 0.25, 0.25, Z.repo, 2.5, 2.5, 0.1);
-    {
-      const zz = Z.repo + 0.1, ym = 1.55, yb = 2.35;
-      const dot = (x, y, main) => {
-        const c = isoCircle(P, 'z', [x, y, zz], 0.085, 20);
-        S.face(c, main ? 'f-t' : 'o-dot'); S.path(c, true, main ? 'ln ln-i' : 'ln ln-v', 60);
-      };
-      // main : de bout en bout, deux commits à l'avant-gauche, un à droite (loin de la pointe de la PR)
-      S.line(P(0.45, ym, zz), P(2.6, ym, zz), 'ln ln-i', 300);
-      // départ de la branche : courbe douce de main vers la voie de l'agent
-      const x0 = 0.9, curve = [];
-      for (let i = 0; i <= 16; i++) { const t = i / 16, e = t * t * (3 - 2 * t); curve.push(P(x0 + t * 0.5, ym + (yb - ym) * e, zz)); }
-      S.path(curve.concat([P(2.05, yb, zz)]), false, 'ln ln-v', 360);
-      // la PR : tirets qui montent vers main et s'arrêtent avant, pointe ouverte
-      const pa = P(2.05, yb - 0.14, zz), pb = P(2.05, ym + 0.2, zz);
-      S.line(pa, pb, 'ln ln-h', 200);
-      const ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
-      for (const da of [0.5, -0.5]) S.line(pb, [pb[0] - Math.cos(ang + da) * 6, pb[1] - Math.sin(ang + da) * 6], 'ln ln-f', 60);
-      for (const x of [0.62, 0.9, 2.42]) dot(x, ym, true);
-      for (const x of [1.45, 1.75, 2.05]) dot(x, yb, false);
-    }
-    tag('repo');
-    // L'agent : le cube violet, son quart blanc (le logo inversé), encore dans la nuit.
-    S.call((ctx, pal) => agentCube(ctx, P, pal, 0.75, 0.75, Z.core, 1.5, 1, 0));
-    tag('core');
-
-    // La ligne du jour : entre les deux premières légendes au bureau, entre les deux premiers repères au téléphone.
-    const yc = anchors.core[1], yr = anchors.repo[1];
-    const mi = Math.round(stacked ? (yc + yr) / 2 : (yc - 14 + noteH[0] + yr - 14) / 2);
-    const x0 = Math.floor(P(0, 3)[0]) - 8, x1 = Math.ceil(P(3, 0)[0]) + (stacked ? 56 : 8);
-    let cv = q('canvas', host);
-    if (!cv) { cv = document.createElement('canvas'); host.append(cv); }
-    deuxEncres(cv, S, x1 - x0, H + 8, x0, 0, mi, 88);
-
-    // Le fondu se cale sur cette ligne ; les textes de la section prennent l'encre de leur hauteur.
-    const sec = q('#machine'), sr = sec.getBoundingClientRect().top, py = host.getBoundingClientRect().top - sr;
-    const fh = parseFloat(getComputedStyle(sec, '::after').height) || 1, y0 = Math.round(py + mi - (1 - Encre.ligne) * fh);
-    sec.style.setProperty('--aube-y', y0 + 'px');
-    const teinte = (el, top, bot) => { const nuit = (top + bot) / 2 < py + mi; Encre.mettre(el, nuit, 1 - ((nuit ? bot : top) - y0) / fh); };
-
-    // Légendes au bureau : titre centré sur le point d'attache, trait de la couche à la légende.
-    if (!stacked) {
-      const colX = Math.round(W - noteW);
-      lis.forEach((li, i) => {
-        const name = EX_KEY[li.dataset.k], a = anchors[name];
-        const row = Math.round(a[1] - 0.5);           // ligne de pixels du trait
-        const x0 = Math.floor(a[0]);                  // l'arête tombe au milieu de cette colonne (n + 0,5)
-        li.style.left = colX + 'px';
-        li.style.top = (row - 14) + 'px';             // milieu des capitales du titre sur la ligne du trait
-        const ld = leadEls[i];
-        ld.style.left = x0 + 'px'; ld.style.top = row + 'px'; ld.style.width = Math.max(24, colX - 14 - x0) + 'px';
-        teinte(li, py + row - 10, py + row - 14 + noteH[i]); teinte(ld, py + row - 3, py + row + 3);
+    const point = (x, y) => S.call((ctx, pal) => { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fillStyle = pal.ln; ctx.fill(); });
+    if (!empile) for (const [nom, li] of Object.entries(lis)) {
+      const r = q('strong', li).getBoundingClientRect(), y = Math.round(r.top - o0.top + r.height / 2) + 0.5, a = bout[nom], x = Math.round(a[0]) + 0.5;
+      const x1 = r.left - o0.left > x ? r.left - o0.left - 14 : r.right - o0.left + 14;
+      S.path([[x1, y], [x, y], [x, a[1]]], false, 'ln ln-a');
+      point(x, a[1]);
+    } else {
+      // Les mêmes traits, tout droits, jusqu'à un numéro posé hors de la machine : au-dessus pour l'agent, dessous pour le reste.
+      bout.box = P(w, 2, Z0);
+      [...notes.children].forEach((li, i) => {
+        const a = bout[li.dataset.k], x = Math.round(a[0]) + 0.5, e = i ? P(w, d, Z0) : P(0, 0, h), y = e[1] + (i ? -1 : 1) * Math.abs(x - e[0]) * 0.5 / C + (i ? 14 : -14);
+        S.line([x, y], [x, a[1]], 'ln ln-a'); point(x, a[1]); S.text(x, y + (i ? 14 : -5), String(i + 1), 'center');
       });
-    } else lis.forEach((li) => { const r = li.getBoundingClientRect(); teinte(li, r.top - sr, r.bottom - sr); });
-    { const r = q('#machine-titre').getBoundingClientRect(); teinte(q('#machine-titre'), r.top - sr, r.bottom - sr); }
+    }
+    const clair = matchMedia('(forced-colors: active) and (prefers-color-scheme: light)').matches;
+    paintRec(fitCanvas(cv, large, H, Math.round((W - large) / 2)), S, clair ? JOUR : NUIT, Infinity);
     if (Page.measure) Page.measure();
   }
-  // Le dessin peint deux fois, à l'encre de nuit au-dessus de la ligne, à l'encre de jour au-dessous, fondu sur une bande.
-  function deuxEncres(cv, rec, w, h, x, y, mi, bande) {
-    const bis = document.createElement('canvas'), out = fitCanvas(cv, w, h, x, y);
-    [[out, JOUR, 0], [fitCanvas(bis, w, h, x, y), NUIT, 1]].forEach(([ctx, pal, haut]) => {
-      paintRec(ctx, rec, pal, Infinity);
-      const g = ctx.createLinearGradient(0, mi - bande / 2, 0, mi + bande / 2);
-      for (let i = 0; i <= 8; i++) { const a = smooth(i / 8); g.addColorStop(i / 8, `rgba(0,0,0,${haut ? 1 - a : a})`); }
-      ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
-    });
-    // Les deux parts s'additionnent : la matière reste pleine dans la bande.
-    out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalCompositeOperation = 'lighter'; out.drawImage(bis, 0, 0); out.restore();
-    bis.width = bis.height = 0;
+
+  // Un texte à plat sur un plan de la machine : (a, b) les deux directions du plan à l'écran, pour une unité.
+  function surPlan(ctx, o, a, b, s, fn) {
+    ctx.save(); ctx.transform(a[0] / s, a[1] / s, b[0] / s, b[1] / s, o[0], o[1]); fn(ctx); ctx.restore();
   }
+  function contenuCoupe(S, P, s) {
+    const { t } = CP, vec = (a, b) => [b[0] - a[0], b[1] - a[1]], O = P(0, 0), X = vec(O, P(1, 0)), Y = vec(O, P(0, 1)), Z = vec(O, P(0, 0, 1));
+    const police = (ctx, px) => { ctx.font = `400 ${r2(px)}px "Fragment Mono", "Mono Repli", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; };
+    // Au mur : le diff de la pagination, celui de « Ce matin ».
+    const L = TASKS[1].diff, r = 0.215, zh = 1.6, zb = zh - r * (L.length + 0.7), y1 = 5.95, y0 = 1.6, at = (y, z) => P(t, y, z), hautL = (i) => zh - r * (i + 0.35);
+    S.face([at(y1, zh), at(y0, zh), at(y0, zb), at(y1, zb)], 'f-p');
+    L.forEach((l, i) => { if (l[0] !== ' ') S.face([at(y1, hautL(i)), at(y0, hautL(i)), at(y0, hautL(i + 1)), at(y1, hautL(i + 1))], l[0] === '+' ? 'd-plus' : 'd-moins'); });
+    S.path([at(y1, zh), at(y0, zh), at(y0, zb), at(y1, zb)], true, 'ln ln-i');
+    if (s >= 72) S.call((ctx, pal) => surPlan(ctx, at(y1, zh), [-Y[0], -Y[1]], [-Z[0], -Z[1]], s, () => {
+      police(ctx, r * s * 0.68);
+      L.forEach((l, i) => { ctx.fillStyle = l[0] === '+' ? pal.lab : pal.code; ctx.fillText(l.replace('-', '−'), 0.16 * s, r * s * (i + 0.88)); });
+    }));
+    else L.forEach((l, i) => { const a = 0.35 + (l.length - l.slice(1).trimStart().length) * 0.09; S.line(at(y1 - a, hautL(i + 0.5)), at(y1 - a - l.trim().length * 0.075, hautL(i + 0.5)), l[0] === '+' ? 'ln ln-i' : 'ln ln-a'); });
 
-  /* ---------- cote du tarif : une heure de machine ---------- */
+    // Au sol : le dépôt. main d'un bord à l'autre, la branche de l'agent à côté, et la PR qui demande à la rejoindre.
+    const h = 0.1, x0 = 0.85, v0 = 3.7, u = (x, y) => P(x0 + x, v0 + y, h);
+    box(S, P, x0, v0, 0, 2.6, 2.2, h);
+    const ym = 0.72, yb = 1.5, courbe = [];
+    for (let i = 0; i <= 20; i++) { const e = i / 20; courbe.push(u(0.6 + e * 0.5, ym + (yb - ym) * e * e * (3 - 2 * e))); }
+    S.line(u(0.22, ym), u(2.38, ym), 'ln ln-i'); S.path(courbe.concat([u(2, yb)]), false, 'ln ln-v');
+    const pt0 = Math.min(7, 0.075 * s), pa = u(2, yb - 0.16), pb = u(2, ym + 0.2), g = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+    S.line(pa, pb, 'ln ln-h');
+    S.path([0.5, 0, -0.5].map((e) => (e ? [pb[0] - Math.cos(g + e) * pt0, pb[1] - Math.sin(g + e) * pt0] : pb)), false, 'ln ln-d');
+    const rond = (x, y, mien) => { const c = isoCircle(P, 'z', [x0 + x, v0 + y, h], 0.085, 24); S.face(c, mien ? 'o-dot' : 'sol'); S.path(c, true, mien ? 'ln ln-v' : 'ln ln-i'); };
+    [0.32, 0.6, 2.24].forEach((x) => rond(x, ym)); [1.2, 1.6, 2].forEach((x) => rond(x, yb, true));
+    if (s >= 72) S.call((ctx, pal) => surPlan(ctx, u(0, 0), X, Y, s, () => {
+      police(ctx, 0.16 * s); ctx.fillStyle = pal.lab;
+      ctx.fillText('main', 0.24 * s, (ym - 0.27) * s); ctx.fillText('quart/pagination', 0.82 * s, (yb + 0.29) * s);
+    }));
 
-  function drawCote(host) {
-    const num = q('.tarif__chiffre');
-    if (!num) return;
-    const r = document.createRange(); r.selectNodeContents(num.firstChild);
-    const w = Math.round(r.getBoundingClientRect().width);
-    const H = host.clientHeight;
-    if (!w || !H) return;
-    drawChiffre(num);
-    const S = new Sheet();
-    const y = Math.round(H * 0.5) + 0.5;
-    // Attaches qui dépassent de 7 px, traits obliques de 9 px, coupure ajustée au texte.
-    // Chaque trait de part et d'autre du libellé garde au moins 26 px (les obliques ne touchent jamais le texte) ;
-    // sinon le libellé court, et en dernier recours le libellé passe au-dessus d'un trait continu.
-    const GAP = 11, MIN = 26;
-    let label = TXT.machineHour[0];
-    let tw = sansW(label) + 2 * GAP;
-    if (w - tw < 2 * MIN) { label = TXT.machineHour[1]; tw = sansW(label) + 2 * GAP; }
-    const above = w - tw < 2 * MIN;
-    S.line([0.5, y - 7], [0.5, H - 2], 'ln ln-f', 200);
-    S.line([w - 0.5, y - 7], [w - 0.5, H - 2], 'ln ln-f', 200);
-    if (above) S.line([0.5, y], [w - 0.5, y], 'ln ln-d', 520);
-    else {
-      S.line([0.5, y], [Math.round((w - tw) / 2) + 0.5, y], 'ln ln-d', 360);
-      S.line([Math.round((w + tw) / 2) - 0.5, y], [w - 0.5, y], 'ln ln-d', 360);
-    }
-    for (const x of [0.5, w - 0.5]) S.line(...tick([0, y], [w, y], [x, y], 4.5), 'ln ln-i', 80);
-    S.text(w / 2, above ? y - 8 : y + 5, label, 'lab lab-c', ' text-anchor="middle"');
-    host.style.width = w + 'px';
-    q('#note').style.maxWidth = Math.max(300, w) + 'px'; // la note de la nuit tient sous le prix, à sa largeur
-    mount(host, S.toString(), w, H);
-    // Côte à côte : le haut des attaches de la cote se cale sur le haut des capitales du titre voisin (sur l'encre, pas sur les boîtes).
-    host.style.marginTop = '';
-    if (matchMedia('(min-width: 1024px)').matches) {
-      const h2 = q('#tarif-titre'), cs = getComputedStyle(h2);
-      if (!mctx) mctx = document.createElement('canvas').getContext('2d');
-      mctx.font = `${cs.fontWeight} ${cs.fontSize} "Hanken Grotesk", "Hanken Repli", sans-serif`;
-      const m = mctx.measureText('V');
-      const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
-      const capTop = h2.getBoundingClientRect().top + (parseFloat(cs.lineHeight) - asc - desc) / 2 + (asc - m.actualBoundingBoxAscent);
-      const inkTop = host.getBoundingClientRect().top + (y - 7);
-      host.style.marginTop = Math.round(capTop - inkTop) + 'px';
-    } else host.style.marginTop = -Math.floor(y - 7) + 'px'; // empilé : l'encre de la cote commence au haut de la section
-  }
+    // La clé prêtée.
+    box(S, P, 3.9, 4.05, 0, 1.4, 1.4, h);
+    key(S, P, 4.25, 4.68, h, 0.76);
 
-  // Les très grands chiffres coûtent cher à leur premier affichage : on les peint d'avance sur un canevas, posé sur le texte
-  // (rendu transparent, toujours lu et sélectionnable). Si les largeurs ne concordent pas, le texte reste seul.
-  function drawChiffre(num) {
-    const cs = getComputedStyle(num), dpr = Math.min(3, devicePixelRatio || 1), box = num.getBoundingClientRect();
-    const r = document.createRange(); r.selectNodeContents(num.firstChild);
-    const t = r.getBoundingClientRect(), cle = [cs.fontSize, dpr, Math.round(t.width * 10)].join();
-    if (num.dataset.cle === cle) return;
-    let cv = num.querySelector('canvas');
-    if (!cv) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); }
-    const ctx = cv.getContext('2d'), pad = 12, fs = parseFloat(cs.fontSize);
-    const pose = () => { ctx.font = `${cs.fontWeight} ${cs.fontSize} "Hanken Grotesk", sans-serif`; ctx.letterSpacing = cs.letterSpacing; };
-    pose();
-    const m = ctx.measureText(num.firstChild.data);
-    if (Math.abs(m.width - t.width) > 1) { num.classList.remove('is-peint'); cv.remove(); return; }
-    const w = Math.ceil(t.width) + 2 * pad, h = Math.ceil(fs * 1.3), haut = Math.round((box.height - h) / 2);
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    cv.style.cssText = `left:${-pad}px;top:${haut}px;width:${cv.width / dpr}px;height:${cv.height / dpr}px`;
-    ctx.scale(dpr, dpr); pose(); ctx.fillStyle = JOUR.lab;
-    // Même ligne de base que le texte (montante et descendante arrondies, comme le fait la page), et même fraction de pixel :
-    // le navigateur cale le canevas au pixel de l'appareil, pas les lettres.
-    const cale = (v) => Math.round(v * dpr) / dpr, X = box.left - pad, Y = box.top + scrollY;
-    const A = Math.round(m.fontBoundingBoxAscent), D = Math.round(m.fontBoundingBoxDescent);
-    ctx.fillText(num.firstChild.data, pad + X - cale(X), cale(Y + Math.floor((box.height - A - D) / 2) + A) - cale(Y + haut));
-    num.append(cv); num.dataset.cle = cle; num.classList.add('is-peint');
+    // L'agent.
+    const cs = 1.7, x = 2.55, y = 1.05, m = 0.2;
+    S.path([P(x - m, y - m), P(x + cs + m, y - m), P(x + cs + m, y + cs + m), P(x - m, y + cs + m)], true, 'ln ln-f');
+    S.call((ctx, pal) => agentCube(ctx, P, pal, x, y, 0.22, cs, 1, 0));
   }
 
   /* ---------- la nuit ---------- */
@@ -1199,15 +1082,20 @@
     k: null, mix: [1, 1, 1, 1], // tâche suivie, présence de chaque tâche dans la scène
   };
 
+  const MAT = 48, T4 = () => TASKS[3]; // le mât d'une machine, en px : deux lignes de texte
   function buildNight(host) {
     const W = host.clientWidth, H = host.clientHeight;
     if (!W || !H) return;
-    const M0 = 2.2, gapU = 3.6, labZ = M0 + 1.15;
+    const M0 = 2.2, gapU = 3.6, flag = matchMedia('(min-width: 1024px)').matches, labZ = flag ? M0 : M0 + 1.15;
     const xs0 = [0, 1, 2, 3].map((i) => i * gapU);
     const X1 = xs0[3] + M0 + 0.8, Y1 = M0 + 2.5;
-    const pts = [[-0.8, -0.8, 0], [X1, -0.8, 0], [X1, Y1, -0.3], [-0.8, Y1, -0.3], [0, 0, labZ + 0.35]];
+    const pts = [[-0.8, -0.8, 0], [X1, -0.8, 0], [X1, Y1, -0.3], [-0.8, Y1, -0.3], [0, 0, labZ + (flag ? 0 : 0.35)]];
     const pad = W < 460 ? 14 : 26;
-    const pr = projector(pts, W, H, { l: pad, r: pad, t: pad - 6, b: pad, ay: 0.5 });
+    // Au bureau, le nom et l'état de chaque tâche sont accrochés au mât de sa machine : le dessin laisse la place du dernier.
+    const large = flag ? Math.max(...[T4().name[LANG], TXT.waiting].map(sansW)) + 34 : 0;
+    let pr, serre = 0;
+    do pr = projector(pts, W, H, { l: pad, r: pad + serre, t: flag ? pad + MAT : pad - 6, b: pad, ay: 0.5 });
+    while (flag && pr.P(xs0[3], 0)[0] + large > W - 6 && (serre += 4) < 160);
     const { P, s, k } = pr;
     // Positions et tailles recalées au pixel : arêtes verticales nettes, fils des repères sur la même colonne que les sommets.
     const xs = xs0.map((x) => Math.round(x * k) / k), M = Math.round(M0 * k) / k;
@@ -1216,42 +1104,72 @@
     box(slab, P, -0.8, -0.8, -0.3, X1 + 0.8, Y1 + 0.8, 0.3, { fill: ['f-t', 'hatch-l', 'hatch-r'] });
     for (let i = 1; i < X1 + 0.8; i++) slab.line(P(-0.8 + i, -0.8), P(-0.8 + i, Y1), 'ln ln-g');
     for (let j = 1; j < Y1 + 0.8; j++) slab.line(P(-0.8, -0.8 + j), P(X1, -0.8 + j), 'ln ln-g');
-    Night.geo = { P, s, k, xs, M, cs, co: (M - cs) / 2, slab, labZ, lab: Math.max(16, 0.62 * s) };
+    Night.geo = { P, s, k, xs, M, cs, co: (M - cs) / 2, slab, flag, W, H, lab: flag ? MAT : Math.max(16, 0.62 * s) };
     Night.ctx = fitCanvas(q('#scene'), W, H);
-    // La légende occupe l'angle vide sous la dalle ; si elle la touche, elle se resserre sur les noms.
-    const lg = q('#legend'); lg.classList.remove('is-serre');
-    if (matchMedia('(min-width: 1024px)').matches) {
-      const x0 = lg.offsetLeft - host.offsetLeft, y0 = lg.offsetTop - host.offsetTop;
-      const edge = [P(-0.8, -0.8), P(X1, -0.8), P(X1, Y1, -0.3), P(-0.8, Y1, -0.3)];
-      const hit = [...lg.children].some((li) => { const y = y0 + li.offsetTop; return hitsConvex(edge, { x0, y0: y + 6, x1: x0 + li.offsetLeft + 34 + sansW(q('.nm', li).textContent), y1: y + 44 }, 4); });
-      lg.classList.toggle('is-serre', hit);
-    }
+    Aube.mesurer();
     renderNight(true);
   }
 
   // Une hauteur de coin de la cage ; p de 0 (couchée) à 1 (dressée), chaque coin avec son retard.
   const LAG = 0.2;
-  const corner = (p, lag) => { const x = clamp((p - lag) / (1 - LAG)); return x * x * (3 - 2 * x); };
+  const corner = (p, lag) => { const x = clamp((p - lag) / (1 - LAG)); return trait(x); };
   // L'état d'une machine à l'heure t (et a minutes après la réponse) : une fonction pure, qu'on lise la nuit à l'endroit ou à l'envers.
   function machineAt(i, t, a, ans) {
-    const T = TASKS[i], o = { up: clamp((t - T.on + 2) / 12), lv: smooth((t - T.on - 2) / 9), th: 0, fold: 0, sheet: 0 };
-    for (const tl of ACT[i]) o.th += smooth((t - tl) / 8);
+    const T = TASKS[i], o = { up: clamp((t - T.on + 2) / 12), lv: trait((t - T.on - 2) / 9), th: 0, fold: 0, sheet: 0 };
+    for (const tl of ACT[i]) o.th += trait((t - tl) / 8);
     let end = T.pr != null ? t - T.pr : -99;
     if (T.stop != null) {
-      o.lv *= 1 - smooth((t - T.stop) / 12);
-      if (ans) { o.lv = smooth((a - 2) / (REPRISE.plein - 2)); for (const tl of REPRISE.act) o.th += smooth((a - tl) / 8); end = a - REPRISE.pr; }
+      o.lv *= 1 - trait((t - T.stop) / 12);
+      if (ans) { o.lv = trait((a - 2) / (REPRISE.plein - 2)); for (const tl of REPRISE.act) o.th += trait((a - tl) / 8); end = a - REPRISE.pr; }
     }
     o.th *= Math.PI / 2;
     // Fin de tâche : le cube s'aplatit, glisse devant et devient la PR ; la cage se replie coin après coin.
-    o.plat = smooth((end + 5) / 7); o.glisse = smooth((end + 0.5) / 15); o.ecrit = clamp((end - 9) / 12);
+    o.plat = trait((end + 5) / 7); o.glisse = trait((end + 0.5) / 15); o.ecrit = clamp((end - 9) / 12);
     o.fold = clamp((end - 1) / 15);
     return o;
   }
 
+  // La scène entière, à l'encre de la nuit ou du jour ; pendant l'aube, les deux, fondues sur une bande autour de la ligne
+  // (le procédé du crépuscule du hero).
+  const BANDE = 88;
+  let ombre = null;
   function paintScene(t, a, ans) {
     const { ctx, geo } = Night; if (!ctx) return;
-    const { P, s, xs, M, cs, co, slab, lab } = geo, pal = NUIT;
-    wipe(ctx); paintRec(ctx, slab, pal, Infinity);
+    // La ligne tombe sur un rang de pixels entier : aucune des deux peintures ne laisse de filet à son bord.
+    const d = ctx.getTransform().a, l = Math.round((Aube.ligne - Aube.scene) * d) / d, b = Math.round(BANDE / 2 * d) / d;
+    wipe(ctx);
+    if (Aube.p <= 0 || l - b >= geo.H) { paintTasks(ctx, NUIT, t, a, ans); poserNumeros(ctx); return; }
+    if (Aube.p >= 1 || l + b <= 0) { paintTasks(ctx, JOUR, t, a, ans); poserNumeros(ctx); return; }
+    if (!ombre) ombre = document.createElement('canvas');
+    if (ombre.width !== ctx.canvas.width || ombre.height !== ctx.canvas.height) { ombre.width = ctx.canvas.width; ombre.height = ctx.canvas.height; }
+    const bis = ombre.getContext('2d'); wipe(bis);
+    [[ctx, NUIT, 1, 0, l + b], [bis, JOUR, 0, l - b, geo.H]].forEach(([c, pal, haut, y0, y1]) => {
+      c.save(); c.setTransform(ctx.getTransform()); c.lineJoin = 'round'; c.lineCap = 'round';
+      c.beginPath(); c.rect(0, y0, geo.W, y1 - y0); c.clip();
+      paintTasks(c, pal, t, a, ans);
+      const g = c.createLinearGradient(0, l - b, 0, l + b);
+      for (let i = 0; i <= 8; i++) { const v = smooth(i / 8); g.addColorStop(i / 8, `rgba(0,0,0,${haut ? 1 - v : v})`); }
+      c.globalCompositeOperation = 'destination-in'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, y0, geo.W, y1 - y0);
+      c.restore();
+    });
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(ombre, 0, 0); ctx.restore();
+    poserNumeros(ctx);
+  }
+  // Les numéros du téléphone se posent en dernier, à l'encre qui tient à leur hauteur.
+  let numeros = [];
+  function poserNumeros(ctx) {
+    ctx.font = '400 15px "Fragment Mono", "Mono Repli", monospace'; ctx.textAlign = 'center';
+    for (const [n, x, y, o] of numeros) {
+      const Y = Aube.scene + y - 5, nuit = Aube.etat === 'nuit' || (Aube.etat === 'entre' && Y < Aube.ligne);
+      ctx.globalAlpha = o; ctx.fillStyle = Aube.etat === 'entre' ? Encre.pour(nuit, clamp(1 - (Y - Aube.y) / Aube.F))[0] : (nuit ? NUIT : JOUR).lab;
+      ctx.fillText(n, x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function paintTasks(ctx, pal, t, a, ans) {
+    numeros = [];
+    const { P, s, xs, M, cs, co, slab, lab, flag } = Night.geo;
+    paintRec(ctx, slab, pal, Infinity);
     TASKS.forEach((T, i) => {
       const x = xs[i], y = 0, m = machineAt(i, t, a, ans), mix = Night.mix[i];
       const up = m.up * (1 - m.fold), ghost = smooth(Math.max(1 - m.up, m.fold) * 3 - 1.6);
@@ -1287,22 +1205,79 @@
         if (m.ecrit > 0) sheetInk(ctx, P, pal, tx, ty, z + h, w, d, m.ecrit);
         if (inside) front();
       }
-      // Le repère : son fil est pendu au coin arrière et descend avec la cage.
-      const v = P(x, y, hs[0]), fx = Math.round(v[0] - 0.5) + 0.5, ly = v[1] - lab - (0.8 * s + 6 - lab) * (1 - Math.min(1, hs[0] / 0.6)); // couchée : le numéro reste au-dessus de la dalle
-      seg(ctx, [[fx, ly], [fx, v[1] - 5]], 1, pal.lead);
+      // Le repère : son fil est pendu au coin arrière. Au bureau, le nom ne bouge pas : la cage se replie, le fil s'allonge, et les
+      // quatre noms gardent leur pas. Le haut du fil est tracé par la page, à l'encre du nom (li::before).
+      const v = P(x, y, hs[0]), fx = Math.round(v[0] - 0.5) + 0.5, ly = flag ? P(x, y, M)[1] - 5 : v[1] - lab - (0.8 * s + 6 - lab) * (1 - Math.min(1, hs[0] / 0.6)); // couchée : le numéro reste au-dessus de la dalle
+      if (v[1] - 5 > ly) seg(ctx, [[fx, ly], [fx, v[1] - 5]], 1, pal.lead);
       ctx.beginPath(); ctx.arc(fx, v[1], 3, 0, 7); ctx.fillStyle = pal.ln; ctx.fill();
-      ctx.font = '400 15px "Fragment Mono", "Mono Repli", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = pal.lab; ctx.fillText(String(i + 1), fx, ly - 6);
+      if (!flag) numeros.push([String(i + 1), fx, ly - 6, A0]);
       ctx.globalAlpha = 1;
     });
   }
 
+  /* ---------- l'aube dans la fenêtre ---------- */
+
+  // De 5 h 52 à 6 h 51, le jour monte du pied à la barre. Tout se calcule de l'heure : on peut la glisser, la rejouer, la
+  // rembobiner. La couche claire est déplacée par transformation ; la scène se peint à deux encres ; chaque zone de texte
+  // (barre, pied, repères, lignes du journal) prend l'encre qui tient 4,6:1 à sa hauteur, et change de camp sur la ligne.
+  const TONS = ['--pale', '--lien', '--piste', '--trait-fort'];
+  const Aube = {
+    D: 472, p: 0, H: 0, F: 300, y: 1e4, ligne: 1e4, scene: 0, cote: 0, zones: [], mats: [], etat: '',
+    part(t) { const x = clamp((t - this.D) / (MATIN - this.D)); return x * x * (3 - 2 * x); },
+    mesurer() {
+      const app = q('.app'), r = app.getBoundingClientRect(), y = (el) => el.getBoundingClientRect().top - r.top;
+      this.H = app.clientHeight; this.F = Math.round(clamp(this.H * 0.4, 260, 420));
+      this.el = q('#aube'); this.el.parentNode.style.setProperty('--aube-h', this.F + 'px');
+      this.scene = y(q('#plan-nuit')); this.cote = y(q('#cote'));
+      this.bouton = y(q('.rule__thumb'));
+      this.flag = Night.geo.flag; this.lis = [...q('#legend').children];
+      const plein = (el) => ({ el, a: y(el), b: y(el) + el.offsetHeight });
+      this.zones = [q('.app__bar'), q('.app__foot'), ...(this.flag ? [] : this.lis)].map(plein);
+      const { P, xs, M, lab } = Night.geo;
+      this.mats = this.lis.map((li, i) => {
+        const v = P(xs[i], 0, M), x = Math.round(v[0] - 0.5) + 1, m = Math.round(v[1] - lab);
+        li.style.transform = this.flag ? `translate(${x}px,${m}px)` : '';
+        return this.scene + m;
+      });
+      this.etat = '';
+    },
+    // Avance l'aube à l'heure t ; rend vrai si les encres sont à revoir.
+    regler(t) {
+      this.p = Night.ans ? 1 : this.part(t);
+      this.y = this.H - (this.H + this.F) * this.p;
+      this.ligne = this.y + (1 - Encre.ligne) * this.F;
+      const etat = this.p <= 0 ? 'nuit' : this.p >= 1 ? 'jour' : 'entre';
+      if (etat === this.etat && etat !== 'entre') return false;
+      this.etat = etat;
+      setAttr(this.el.closest('.app'), 'jour', etat === 'jour'); // au repos, toute la fenêtre est au jour, fond compris
+      this.el.style.transform = `translate3d(0,${etat === 'nuit' ? this.H + 2 : r2(this.y)}px,0)`;
+      return true;
+    },
+    // L'encre d'un élément entre les hauteurs a et b de la fenêtre.
+    encre(el, a, b, fond) {
+      const nuit = this.etat === 'nuit' || (this.etat === 'entre' && (a + b) / 2 < this.ligne);
+      setAttr(el, 'jour', !nuit);
+      if (this.etat !== 'entre') { Encre.oter(el); for (const v of TONS) setAttr(el, v, ''); if (fond) el.style.removeProperty('--fen'); return; }
+      const part = (y) => clamp(1 - (y - this.y) / this.F);
+      const p = Math.round(part(nuit ? b : a) * 40) / 40, [doux, fort] = Encre.pour(nuit, p), loin = nuit ? p > 0.94 : p < 0.06;
+      Encre.mettre(el, nuit, p);
+      for (const v of TONS) setAttr(el, v, loin ? '' : v === '--lien' ? fort : doux); // en plein fondu, une seule encre
+      if (fond) el.style.setProperty('--fen', `rgb(${Encre.fond(part(this.bouton)).map(Math.round)})`); // l'anneau du curseur : le fond exact derrière lui
+    },
+    teinter() {
+      this.zones.forEach((z, i) => this.encre(z.el, z.a, z.b, i === 1));
+      if (this.flag) this.lis.forEach((li, i) => this.encre(li, this.mats[i], this.mats[i] + 40));
+    },
+  };
+
+  const ETATS = { jour: 'est-jour', now: 'is-now', suivi: 'is-suivi', la: 'is-la' };
   function setAttr(el, name, v) {
     const key = el;
     let c = Night.cache.get(key);
     if (!c) { c = {}; Night.cache.set(key, c); }
     if (c[name] === v) return;
     c[name] = v;
-    if (name === 'text') el.textContent = v; else el.setAttribute(name, v);
+    if (name === 'text') el.textContent = v; else if (name in ETATS) el.classList.toggle(ETATS[name], v); else if (name === 'opacity') el.style.opacity = v; else if (name[0] === '-') el.style.setProperty(name, v); else el.setAttribute(name, v);
   }
 
   let logEls = [], logLH = 34, logH = [], logViewH = 0, sayIdx = -1, lastPaint = '';
@@ -1310,22 +1285,26 @@
   function renderNight(force) {
     const t = Night.t;
     const key = t.toFixed(3) + '|' + Night.a.toFixed(3) + '|' + Night.mix.map((m) => m.toFixed(3));
+    const teinte = !!Night.ctx && (Aube.regler(t) || !!force);
     if (Night.ctx && (force || key !== lastPaint)) { lastPaint = key; paintScene(t, Night.a, Night.ans); }
+    if (teinte) Aube.teinter();
     if (Night.legend) TASKS.forEach((T, i) => setAttr(Night.legend[i], 'text', stateWord(i, t)));
 
     // Journal : chaque ligne entre en glissant ; le décalage dépend seulement de l'heure (et de la hauteur réelle des lignes).
+    // En haut du volet, les lignes s'effacent l'une après l'autre.
     let shown = 0, now = -1;
-    for (let i = 0; i < LOG.length; i++) {
-      const e = smooth((t - LOG[i][0]) / 2.2);
-      shown += e * (logH[i] || logLH);
-      if (e > 0.5) now = i;
-      const el = logEls[i];
-      if (el) setAttr(el, 'style', `opacity:${r2(e)}`);
-    }
-    for (let i = 0; i < logEls.length; i++) setAttr(logEls[i], 'class', (i === now ? 'is-now' : '') + (Night.k && LOG[i][1] === Night.k ? ' is-suivi' : ''));
+    const entre = LOG.map(([h], i) => { const e = trait((t - h) / 2.2); shown += e * (logH[i] || logLH); if (e > 0.5) now = i; return e; });
     if (logEls.length) {
       const y = Math.min(8, logViewH - 10 - shown);
       setAttr(logList, 'style', `transform:translateY(${r2(y)}px)`);
+      let haut = y;
+      logEls.forEach((el, i) => {
+        const h = logH[i] || logLH, vu = haut + h > 0 && entre[i] > 0;
+        setAttr(el, 'opacity', vu ? String(r2(entre[i] * (y >= 8 ? 1 : 0.12 + 0.88 * smooth((haut + 6) / Math.min(96, logViewH * 0.24))))) : '0');
+        setAttr(el, 'now', i === now); setAttr(el, 'suivi', !!Night.k && LOG[i][1] === Night.k);
+        if (teinte && (vu || Aube.etat !== 'entre')) Aube.encre(el, Aube.cote + haut + 8, Aube.cote + haut + h - 8);
+        haut += h;
+      });
     }
 
     if (appCount) {
@@ -1389,16 +1368,16 @@
       // Volet court : la PR dépliée remonte au-dessus de la question, d'un seul mouvement avec les autres lignes.
       box.scrollTop = q('.pr__corps:not([hidden], .is-parti)', li) ? li.offsetTop + li.offsetHeight - box.clientHeight + this.ask.offsetHeight : 0;
       if (!move || RM.matches) return;
-      const ease = 'cubic-bezier(.22, .7, .18, 1)';
+      const ease = TRAIT, D = 260;
       // Le diff qu'on referme s'enroule sous les lignes qui montent : une copie, retirée à la fin.
       if (old && old.hidden) {
         const g = old.cloneNode(true); g.hidden = false; g.removeAttribute('id'); g.classList.add('is-parti'); g.setAttribute('aria-hidden', 'true');
         old.after(g);
-        g.animate([{ opacity: 1, clipPath: 'inset(0 -8px 0 -8px)' }, { opacity: 0, clipPath: 'inset(0 -8px 100% -8px)' }], { duration: 340, easing: ease }).finished.then(() => g.remove(), () => g.remove());
+        g.animate([{ opacity: 1, clipPath: 'inset(0 -8px 0 -8px)' }, { opacity: 0, clipPath: 'inset(0 -8px 100% -8px)' }], { duration: D, easing: ease }).finished.then(() => g.remove(), () => g.remove());
       }
-      rows.forEach((r, i) => { const d = y0[i] - at(r); if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 340, easing: ease }); });
+      rows.forEach((r, i) => { const d = y0[i] - at(r); if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: D, easing: ease }); });
       const c = q('.pr__corps:not([hidden], .is-parti)', this.list);
-      if (c) c.animate([{ opacity: 0, clipPath: 'inset(0 -8px 100% -8px)' }, { opacity: 1, clipPath: 'inset(0 -8px 0 -8px)' }], { duration: 340, easing: ease });
+      if (c) c.animate([{ opacity: 0, clipPath: 'inset(0 -8px 100% -8px)' }, { opacity: 1, clipPath: 'inset(0 -8px 0 -8px)' }], { duration: D, easing: ease });
     },
     answer() {
       if (Night.ans) return;
@@ -1409,7 +1388,7 @@
         if (!Night.ans) return;
         const li = this.row(3), y = this.ask.offsetTop;
         this.ask.hidden = true; this.list.append(li);
-        if (!RM.matches) li.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22, .7, .18, 1)' });
+        if (!RM.matches) li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: TRAIT });
         this.open(li); drawBill();
         if (had) q('.pr__tete', li).focus({ preventScroll: true });
       };
@@ -1434,17 +1413,23 @@
   };
 
   let clock, cout, say, input, logList, play, appCount;
-  // La phrase sort en remontant (220 ms), la suivante entre d'en dessous (520 ms). Une bascule en cours repart de l'état affiché.
+  // La phrase s'efface, la suivante s'écrit mot après mot, à vitesse constante. Seule l'opacité bouge : un masque en dégradé
+  // coûterait 350 à 450 ms de compilation à la carte graphique, la première fois. Une bascule en cours repart de l'état affiché.
   let sayAnim = null;
   function swapSay(text) {
-    const cs = getComputedStyle(say);
-    const from = { opacity: cs.opacity, transform: cs.transform === 'none' ? 'translateY(0px)' : cs.transform };
-    if (sayAnim) sayAnim.cancel();
-    sayAnim = say.animate([from, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 220, easing: 'cubic-bezier(.4, 0, .9, .6)', fill: 'forwards' });
+    const from = getComputedStyle(say).opacity;
+    if (sayAnim) { sayAnim.onfinish = null; sayAnim.cancel(); }
+    sayAnim = say.animate([{ opacity: from }, { opacity: 0 }], { duration: 130, easing: TRAIT, fill: 'forwards' });
     sayAnim.onfinish = () => {
-      say.textContent = text;
-      sayAnim = say.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0px)' }], { duration: 520, easing: 'cubic-bezier(.22, .7, .18, 1)', fill: 'forwards' });
-      sayAnim.onfinish = () => { sayAnim.cancel(); sayAnim = null; };
+      sayAnim.cancel(); sayAnim = null;
+      const ligne = document.createElement('span'), fs = parseFloat(getComputedStyle(say).fontSize), v = fs * 0.055; // la phrase tient en un bloc, .nuit__say est en flex
+      ligne.append(...text.split(' ').flatMap((m, i) => { const el = document.createElement('span'); el.textContent = m; return i ? [' ', el] : [el]; }));
+      say.replaceChildren(ligne);
+      let fait = 0;
+      for (const [el, w] of [...ligne.children].map((el) => [el, el.offsetWidth])) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { delay: fait / v, duration: 90 + w / v, easing: 'linear', fill: 'backwards' });
+        fait += w + fs * 0.25;
+      }
     };
   }
 
@@ -1468,7 +1453,8 @@
     logList.innerHTML = LOG.map(([t, m, x, c]) => {
       // « outil › action » reste d'un tenant ; les deux-points et le pour cent gardent leur espace insécable.
       // Les noms de fichiers et de branches ne se coupent jamais (passage à la ligne entre les mots seulement).
-      const txt = x[LANG].replace(' › ', NB + '›' + NB).replace(' : ', NB + ': ').replace(' %', NB + '%')
+      const txt = x[LANG].replace(/ › (?=\S{18})/, NB + '› ').replace(' › ', NB + '›' + NB) // un très long nom peut passer à la ligne, entier
+       .replace(' : ', NB + ': ').replace(' %', NB + '%')
         .replace(/(\S*[\/._-]\S*)/g, (w) => (/[a-z]/i.test(w) && w.length > 2 ? `<span class="nw">${w.replace(/\//g, '/</span><wbr><span class="nw">')}</span>` : w));
       return `<li${m ? ` data-k="${m}"` : ''}><span class="t">${hmLog(t)}</span><span class="m">${m}</span><span class="x${c ? ' ' + c : ''}">${txt}</span></li>`;
     }).join('');
@@ -1501,23 +1487,188 @@
   }
 
 
-  /* ---------- la note de la nuit : les minutes de TASKS, au tarif affiché ---------- */
+  /* ---------- la note : la nuit en quatre bandes, puis son addition ---------- */
 
-  function drawBill() {
-    const box = q('#note-liste');
-    if (!box) return;
-    let sum = 0;
-    const suite = Night.ans ? 1 : 0, rows = TASKS.map((T) => {
-      const min = minutes(T, 540, suite);
-      sum += min;
-      return `<div><dt>${T.name[LANG]}</dt><dd>${TXT.span(min)}</dd></div>`;
+  // Les minutes de TASKS, au tarif affiché. Une seule horloge pour tout : elle va de 22 h à 7 h, chaque bande avance tant que
+  // sa machine tourne et s'arrête à son heure ; les durées et le total se comptent avec elle. Une fois, à la première vue.
+  const Note = {
+    t: 540, suite: 0, rows: [], raf: 0,
+    init() {
+      const box = q('#note-liste');
+      box.innerHTML = TASKS.map((T, i) => `<div data-k="${i + 1}"><dt>${T.name[LANG]}</dt><dd class="note__bande" aria-hidden="true"><canvas></canvas><span class="note__mot">${T.pr != null ? 'PR' + NB + T.n : TXT.dort}</span></dd><dd class="note__duree"></dd></div>`).join('');
+      this.rows = [...box.children].map((el) => ({ el, cv: q('canvas', el), mot: q('.note__mot', el), duree: q('.note__duree', el) }));
+      this.somme = q('#somme-duree'); this.total = q('#somme-total');
+      this.ecrire(540);
+      const bande = this.rows[0].cv.parentNode;
+      const mesurer = () => {
+        // Les nombres de l'addition gardent la place de leur valeur finale pendant qu'ils se comptent. Elle est en em : les bandes
+        // se calent dessus (une seule grille) et suivent la fenêtre d'un trait.
+        const t = this.t, nb = [this.somme, this.total];
+        for (const b of nb) b.style.width = '';
+        this.ecrire(540);
+        const larg = nb.map((b) => b.getBoundingClientRect().width / parseFloat(getComputedStyle(b).fontSize));
+        nb.forEach((b, i) => { b.style.width = (Math.ceil(larg[i] * 200) / 200) + 'em'; });
+        this.ecrire(t);
+        this.w = bande.clientWidth; this.h = bande.clientHeight; if (!this.w || !this.h) return;
+        this.e = innerWidth <= 640 ? 22 : Math.round(Math.min(32, this.h * 0.46) / 2) * 2; // épaisseur d'une bande
+        this.mot = getComputedStyle(this.rows[3].mot).display === 'none' ? 0 : Math.ceil(sansW(TXT.dort)) + 24;
+        for (const r of this.rows) r.ctx = fitCanvas(r.cv, this.w + (this.suite ? Math.ceil(TASKS[3].reprise / 540 * this.w) + 84 : 0), this.h, 0, 0, true);
+        this.peindre();
+      };
+      this.mesurer = mesurer;
+      new ResizeObserver(mesurer).observe(bande);
+      if (RM.matches || TWIN || !('IntersectionObserver' in window)) return;
+      this.t = 0; this.ecrire(0);
+      // Le total compte aussi si l'on arrive droit sur le formulaire, sans passer par les bandes.
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); this.jouer(); } }, { threshold: 0.6 });
+      io.observe(q('#note')); io.observe(q('#somme'));
+    },
+    jouer() {
+      let last = 0, e = 0;
+      const step = (now) => {
+        if (last) e += Math.min(34, now - last); last = now;
+        const p = Math.min(1, e / 2200);
+        this.t = 540 * trait(p); this.ecrire(this.t); this.peindre();
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+    ecrire(t) {
+      let sum = 0; const suite = t >= 540 ? this.suite : 0;        // the minutes of the resumed ticket come with its block, once the night is over
+      TASKS.forEach((T, i) => { const m = Math.floor(minutes(T, t, suite) + 1e-6); sum += m; setAttr(this.rows[i].duree, 'text', TXT.span(m)); });
+      setAttr(this.somme, 'text', TXT.span(sum)); setAttr(this.total, 'text', TXT.money(centimes(t, suite)));
+    },
+    peindre() {
+      const { w, h, e } = this, X = (m) => m / 540 * w, y0 = Math.round((h - e) / 2) + 0.75, y1 = y0 + e - 1.5;
+      TASKS.forEach((T, i) => {
+        const { ctx, mot } = this.rows[i]; if (!ctx) return;
+        wipe(ctx);
+        const fin = T.pr != null ? T.pr : T.stop, x0 = 0.75, // les machines démarrent à deux ou trois minutes d'écart : moins d'un trait, les bandes partent ensemble
+           bout = (m) => Math.max(x0, Math.round(X(m)) - 0.75), x1 = bout(Math.min(this.t, fin));
+        const rect = (a, b) => [[a, y0], [b, y0], [b, y1], [a, y1]];
+        if (this.t <= T.on) { setAttr(mot, 'la', false); return; }
+        if (T.stop != null && this.t > fin) {
+          const x2 = bout(this.t), r = rect(x1, x2), L = this.mot, a = Math.round((x1 + bout(540) - L) / 2);
+          hatch(ctx, r, JOUR['f-t'], JOUR.hi, 6, 1);
+          if (L && x2 > a) area(ctx, rect(a, Math.min(x2, a + L)), JOUR['f-t']); // le mot se loge dans une réserve de la hachure
+          seg(ctx, r, 1.5, JOUR.ln, true);
+          mot.style.left = a + 'px'; mot.style.width = L + 'px';
+          setAttr(mot, 'la', x2 >= a + L);
+        }
+        area(ctx, rect(x0, x1), VIOLET[1]); seg(ctx, rect(x0, x1), 1.5, JOUR.ln, true);
+        if (this.suite && this.t >= 540) { const r = rect(bout(540), bout(540 + T.reprise)); if (T.reprise) { area(ctx, r, VIOLET[1]); seg(ctx, r, 1.5, JOUR.ln, true);
+          if (innerWidth >= 1360) { const c = getComputedStyle(mot); ctx.font = '400 15px ' + c.fontFamily; ctx.textBaseline = 'middle'; ctx.fillStyle = c.color; ctx.fillText('PR' + NB + T.n, r[1][0] + 12, this.h / 2); } } }
+        if (T.stop == null) { mot.style.left = Math.round(X(fin)) + 12 + 'px'; setAttr(mot, 'la', this.t >= fin); }
+        else if (this.t <= fin) setAttr(mot, 'la', false);
+      });
+    },
+  };
+  // La réponse du visiteur dans la démo ajoute les douze minutes de la reprise.
+  function drawBill() { Note.suite = Night.ans ? 1 : 0; q('#note').classList.toggle('is-suite', Night.ans); if (Note.mesurer) Note.mesurer(); }
+
+  /* ---------- la fin : la dalle au matin ---------- */
+
+  // La dalle du héros, au jour : les machines sont parties, leurs emplacements restent en pointillé, et les quatre PR de la nuit
+  // sont posées devant, chacune avec son vrai diff (TASKS). Le dessin grandit jusqu'au titre et au formulaire sans les toucher.
+  const Fin = { ctx: null, rec: null, e: Infinity, cle: '', T: 2100 };
+  function buildFin() {
+    const sec = q('#acces'), fig = q('#plan-fin'), W = fig.clientWidth, H = fig.clientHeight;
+    if (!W || !H) return;
+    const h2 = q('#fin-titre'), form = q('#demande'), cle = [W, H, innerWidth, window.devicePixelRatio, h2.offsetWidth, h2.offsetHeight, form.offsetTop].join();
+    if (cle === Fin.cle) return;
+    Fin.cle = cle;
+    const side = matchMedia('(min-width: 1024px)').matches, w = SLAB.w, d = SLAB.d, Z0 = SLAB.z;
+    const X1 = side ? W - parseFloat(getComputedStyle(sec).paddingRight) / 2 - 26 : W - 14, X0 = side ? 26 : 14;
+    const rects = [];
+    if (side) {
+      const r = document.createRange(), o = fig.getBoundingClientRect(); r.selectNodeContents(h2); const t = r.getBoundingClientRect();
+      rects.push({ x0: t.left - o.left, x1: t.right - o.left, y0: t.top - o.top, y1: t.bottom - o.top - 0.14 * t.height, m: 24 });
+      const f = q('.acces__row', form).getBoundingClientRect(), l = q('.champ__label', form).getBoundingClientRect();
+      rects.push({ x0: f.left - o.left, x1: f.right - o.left, y0: l.top - o.top, y1: H, m: 26 });
+    }
+    let P, s, k;
+    trouve: for (k = 90; k >= 12; k -= 2) {
+      s = k / C;
+      const wide = (w + d) * k, tall = (w + d) / 2 * s - Z0 * s;
+      if (wide > X1 - X0 || tall > H - (side ? 40 : 4)) continue;
+      const ox = Math.round(side ? X1 - w * k : (W - wide) / 2 + d * k) + 0.5;
+      for (let oy = side ? H - 24 - Math.ceil(tall) : Math.round(H - tall - 6); oy >= 0; oy -= 4) {
+        P = (x, y, z = 0) => [ox + (x - y) * k, oy + ((x + y) * 0.5 - z) * s];
+        const slab = [P(0, 0), P(w, 0), P(w, 0, Z0), P(w, d, Z0), P(0, d, Z0), P(0, d)];
+        if (!rects.some((r) => hitsConvex(slab, r, r.m))) break trouve;
+        if (!side) break trouve;
+      }
+    }
+    const sz = (v) => Math.round(v * k) / k, col = (x, y) => y + Math.round((x - y) * k) / k, M = sz(HM);
+    const S = new Rec(); S.fix = true;
+    const A = P(0, 0), B = P(w, 0), Cc = P(w, d), D = P(0, d), E = P(w, 0, Z0), F = P(w, d, Z0), G = P(0, d, Z0);
+    S.face([A, B, Cc, D], 'f-t'); S.face([D, Cc, F, G], 'hatch-l'); S.face([Cc, B, E, F], 'hatch-r');
+    for (let i = 1; i < w; i++) S.line(P(i, 0), P(i, d), 'ln ln-g');
+    for (let j = 1; j < d; j++) S.line(P(0, j), P(w, j), 'ln ln-g');
+    S.path([A, B, E, F, G, D], true, 'ln ln-o'); S.path([D, Cc, B], false, 'ln ln-i'); S.line(Cc, F, 'ln ln-i');
+    const vy = 0.45, vx = col(9.2, vy), vw = sz(1.7), vh = 1.3;
+    box(S, P, vx, vy, 0, vw, vw, vh); vaultDoor(S, P, vx, vy, vw, vw, vh, s); key(S, P, vx + 0.44, vy + 0.86, vh, 0.8);
+    const fw = sz(2.15), fd = sz(2.55), h = 0.06, r = fd / 7.6, xs = [0, 1, 2, 3].map((i) => col(0.65 + i * 2.85, 2.55));
+    for (const x of xs) S.path([P(x, 2.55), P(x + M, 2.55), P(x + M, 2.55 + M), P(x, 2.55 + M)], true, 'ln ln-h');
+    S.fix = false;
+    [1, 0, 2, 3].forEach((t, i) => {
+      const x = xs[i], y = 4.95, L = TASKS[t].diff, at = (u, v) => P(x + u, y + v, h), haut = (fd - r * L.length) / 2;
+      S.at(i * 260).call((ctx, pal, a, dt) => {
+        block(ctx, P, x, y, 0, fw, fd, h, pal.papier, pal.bord, s < 26 ? 1 : 1.5, s < 26 ? 0.75 : 1);
+        // Une ligne retirée sur gris, une ligne ajoutée sur violet pâle, comme dans la démo ; à l'arrivée, elles s'écrivent l'une après l'autre.
+        L.forEach((l, n) => {
+          const p = trait((dt - n * 110) / 420), y0 = haut + r * n, u0 = 0.045, u1 = fw - 0.045;
+          if (p <= 0) return;
+          if (l[0] !== ' ') { const u = u0 + (u1 - u0) * p; area(ctx, [at(u0, y0), at(u, y0), at(u, y0 + r), at(u0, y0 + r)], l[0] === '+' ? '#D9CFFC' : pal['f-r']); }
+          const txt = l.slice(1), re = txt.length - txt.trimStart().length, a0 = fw * (0.1 + re * 0.03), a1 = a0 + (fw * 0.88 - a0) * clamp(txt.trim().length / 42, 0.09, 1);
+          seg(ctx, [at(a0, y0 + r / 2), at(a0 + (a1 - a0) * p, y0 + r / 2)], s < 26 ? 0.75 : 1, pal.mots);
+        });
+      });
     });
-    box.innerHTML = rows.join('') + `<div><dt>${TXT.total(TXT.span(sum))}</dt><dd>${TXT.money(centimes(540, suite))}</dd></div>`;
+    // Une note à la plume, comme sur la dalle du héros : ce que veut dire le pointillé.
+    // Au téléphone, elle part de la colonne du texte et reste au-dessus du bord de la dalle.
+    const tip = P(xs[0] + 0.3, 2.55 + M * 0.5), tw = Math.ceil(Math.max(...TXT.noteGone.map(monoW)));
+    const tx = side ? Math.round(P(0, d * 0.62)[0]) : parseFloat(getComputedStyle(sec).paddingLeft) + tw, ty = Math.round(side ? A[1] + 0.9 * s : A[1] + Math.min(-2, (A[0] - tx - 8) * 0.577 - 31));
+    // En couleurs forcées, elle serait à l'encre sur un fond noir : la légende du dessin la dit déjà.
+    if (!matchMedia('(forced-colors: active)').matches) {
+      S.sols.push([A, B, Cc, D]); S.at(1350);
+      TXT.noteGone.forEach((ln, n) => S.text(tx, ty + n * 19, ln, 'right'));
+      S.ink(inkArrow(side ? [tx + 10, ty + 4] : [tx + 7, ty + 8], [tip[0] - 4, tip[1] - 3], -0.2, 23, 1.6, 0.9), 480);
+    }
+    const x = Math.min(Math.floor(D[0]) - 4, tx - tw - 4), y = Math.floor(Math.min(A[1] - 6, ty - 16));
+    Fin.rec = S; Fin.ctx = fitCanvas(q('#fin-dessin'), Math.ceil(B[0]) + 4 - x, Math.ceil(F[1]) + 6 - y, x, y);
+    paintFin(Fin.e);
   }
+  // Une fois, quand la dalle est à l'écran : les quatre PR s'écrivent. Avant, les fiches sont posées, blanches.
+  function initFin() {
+    const fig = q('#plan-fin');
+    if (!RM.matches && !TWIN && 'IntersectionObserver' in window) {
+      Fin.e = 0;
+      const io = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect(); let last = 0;
+        const step = (now) => { if (last) Fin.e += Math.min(34, now - last); last = now; if (Fin.e >= Fin.T) Fin.e = Infinity; paintFin(Fin.e); if (Fin.e !== Infinity) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, { threshold: 0.4 });
+      io.observe(fig);
+    }
+    new ResizeObserver(buildFin).observe(fig);
+  }
+  function paintFin(e) { if (Fin.ctx) { wipe(Fin.ctx); paintRec(Fin.ctx, Fin.rec, JOUR, e); } }
 
   /* ---------- boucle ---------- */
 
   const SPEED = 540 / 26000; // minutes de nuit par milliseconde
+  // Le pas de la lecture. Elle prend son temps quand les machines s'allument, quand l'une d'elles finit ou pose sa question, et
+  // quand le jour se lève ; les heures sans événement filent. Horloge, coût et journal se lisent toujours de l'heure atteinte.
+  const TEMPS = TASKS.map((T) => (T.pr != null ? T.pr : T.stop));
+  function allure(t) {
+    if (t < 20) return 0.45;
+    if (t > Aube.D && t < MATIN) return 0.6;
+    if (t < Math.min(...TEMPS) - 8) return 1;
+    const loin = Math.min(...TEMPS.map((m) => (t < m ? m - 8 - t : t - m - 22))); // minutes qui séparent du plus proche événement
+    return 0.75 + 1.85 * smooth(loin / 16);
+  }
   // Deux ressorts amortis au plus juste (jamais de rebond) : le curseur suit la cible (le doigt, le clavier, la lecture),
   // la scène suit le curseur. Solution exacte à chaque image : stable quel que soit l'écart entre deux images.
   // Pendant un glissé, le ressort du curseur se raidit (il colle au doigt sans reprendre ses à-coups).
@@ -1532,10 +1683,10 @@
     Night.last = now;
     if (Night.rewind) {
       const r = Night.rewind, p = clamp((now - r.t0) / r.d);
-      Night.target = r.from + (r.to - r.from) * (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      Night.target = r.from + (r.to - r.from) * trait(p);
       if (p >= 1) { Night.rewind = null; if (r.then) r.then(); }
     } else if (Night.playing) {
-      Night.target = Math.min(540, Night.target + dt * 1000 * SPEED);
+      Night.target = Math.min(540, Night.target + dt * 1000 * SPEED * allure(Night.target));
       if (Night.target >= 540) setPlaying(false);
     }
     if (RM.matches) { Night.u = Night.t = Night.target; Night.uv = Night.tv = 0; }
@@ -1708,9 +1859,8 @@
     const host = q('#plan-nuit');
 
     const fixed = params.get('t');
-    // La démo s'ouvre déjà en route (22 h 18 : machines allumées, premières lignes du journal) ; « Rejouer » repart de 22 h.
-    // 18,4 : aucune ligne du journal n'est à moitié entrée.
-    Night.t = Night.u = Night.target = 18.4;
+    // La démo attend à 22 h, les quatre emplacements en pointillé : les machines s'allument sous les yeux du visiteur.
+    Night.t = Night.u = Night.target = 0;
     if (RM.matches) { Night.t = Night.u = Night.target = 540; Night.interacted = true; }
     if (fixed != null) { Night.t = Night.u = Night.target = clamp(+fixed, 0, 540); Night.interacted = true; }
     buildNight(host);
@@ -1770,7 +1920,7 @@
   /* ---------- formulaire ---------- */
 
   function initForm() {
-    const f = q('#acces');
+    const f = q('#demande');
     const msg = q('#acces-msg');
     const email = q('#email');
     const btn = q('.btn--submit', f);
@@ -1872,9 +2022,9 @@
       const encre = (el, n, a, b) => { const p = nuitA(sy + a), r = nuitA(sy + b); Encre.mettre(el, n, n ? Math.min(p, r) : Math.max(p, r)); };
       encre(dessus, nuit, T0, l === null ? T1 : clamp(l, T0, T1));
       if (l !== null) encre(dessous, !nuit, clamp(l, T0, T1), T1);
-      // Section courante : la dernière dont le contenu a passé 40 % de la fenêtre.
+      // Section courante : la dernière dont le contenu a passé 40 % de la fenêtre ; aucune une fois la scène finale à cette hauteur.
       let cur = -1;
-      Page.tops.forEach(([a, b], i) => { if (a < sy + Page.vh * 0.4 && b > sy + Page.h) cur = i; });
+      Page.tops.forEach(([a, b], i) => { if (a < sy + Page.vh * 0.4 && b > sy + (i === secs.length - 1 ? Page.vh * 0.4 : Page.h)) cur = i; });
       links.forEach((a, i) => { if ((a.getAttribute('aria-current') === 'true') !== (i === cur)) for (const b of [a, bis[i]]) { if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } });
       wake(sy);
     };
@@ -1890,7 +2040,9 @@
       Hero.line = c[0] + dh / 2;
       const total = HTML.scrollHeight, n0 = c[0] + dh;
       fond.style.height = total + 'px';
-      fond.style.background = `linear-gradient(to bottom, var(--fondu)) 0 ${c[0]}px / 100% ${dh}px no-repeat, linear-gradient(var(--night), var(--night)) 0 ${n0 - 1}px / 100% ${m[0] - n0 + 2}px no-repeat, linear-gradient(to top, var(--fondu)) 0 ${m[0]}px / 100% ${mh}px no-repeat, var(--paper)`;
+      // Un bloc par fondu : empilés dans un seul arrière-plan, ils coûtent 150 à 300 ms de compilation à leur entrée dans l'en-tête.
+      if (!fond.firstChild) fond.append(...['var(--night)', 'linear-gradient(to bottom, var(--fondu))', 'linear-gradient(to top, var(--fondu))'].map((bg) => { const el = document.createElement('i'); el.style.background = bg; return el; }));
+      [[n0 - 1, m[0] - n0 + 2], [c[0], dh], [m[0], mh]].forEach(([y, h], i) => { Object.assign(fond.children[i].style, { top: y + 'px', height: h + 'px' }); });
       fond.style.setProperty('--course', Math.max(0, total - innerHeight) + 'px');
       update();
     };
@@ -1990,32 +2142,9 @@
     mount(host, S.toString(), W, H);
   }
 
-  /* ---------- pied de page : les liens qui ne mènent nulle part ---------- */
-
-  function initNowhere() {
-    const note = q('#cartouche-note');
-    let t = 0;
-    document.querySelectorAll('[data-nulle-part]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        note.textContent = TXT.nowhere(a.textContent.trim());
-        note.classList.add('is-on');
-        clearTimeout(t);
-        t = setTimeout(() => note.classList.remove('is-on'), 6000);
-      });
-    });
-  }
-
-  // Descente en 2,7 s : départ doux, la nuit traverse la dalle sans hâte, puis la démo arrive et se pose.
+  // Descente en 2,7 s, à vitesse constante : la nuit traverse la dalle sans hâte, puis la démo arrive et se pose.
   function glide(where, then, T = 2700) {
     const y0 = scrollY, y1 = where(), d = y1 - y0;
-    // Points de passage (temps, part du chemin, vitesse), reliés par une courbe monotone sans à-coup.
-    const X = [0, 0.13, 0.6, 1], Y = [0, 0.07, 0.52, 1], V = [0, 0.85, 1.3, 0];
-    const f = (x) => {
-      let i = 0; while (i < 2 && x > X[i + 1]) i++;
-      const h = X[i + 1] - X[i], t = (x - X[i]) / h, a = t * t * (3 - 2 * t), b = t * (1 - t) * (1 - t), c = t * t * (t - 1);
-      return Y[i] * (1 - a) + Y[i + 1] * a + h * (V[i] * b + V[i + 1] * c);
-    };
     const EV = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
     let on = true, last = 0, e = 0;
     const stop = () => { on = false; for (const n of EV) removeEventListener(n, stop); };
@@ -2026,7 +2155,7 @@
       if (last) e += Math.min(34, now - last);
       last = now;
       const p = Math.min(1, e / T);
-      scrollTo({ top: y0 + d * f(p), behavior: 'instant' });
+      scrollTo({ top: y0 + d * trait(p, 0.2), behavior: 'instant' });
       if (p < 1) requestAnimationFrame(step); else { stop(); then(); }
     };
     requestAnimationFrame(step);
@@ -2054,16 +2183,14 @@
   buildHero();
   initForm();
   initHead();
-  initNowhere();
-  drawBill();
+  Note.init();
   if (intro) cue.then(playHero);
   // Les notes à la plume se placent sur la largeur réelle de leur police : redessinées quand elle arrive.
-  if (document.fonts) Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(() => { buildHero(); if (Night.ctx) buildNight(q('#plan-nuit')); const ex = q('#plan-eclate'); if (ex.firstElementChild) drawExploded(ex); });
+  if (document.fonts) Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(() => { buildHero(); if (Night.ctx) buildNight(q('#plan-nuit')); if (Fin.ctx) { Fin.cle = ''; buildFin(); } if (Coupe.cle) { Coupe.cle = ''; drawCoupe(); } });
   // Le reste se monte une fois la première image partie, une planche par image : rien ne la retarde.
   const reste = [initNight,
-    () => { const ex = q('#plan-eclate'); new ResizeObserver(() => drawExploded(ex)).observe(ex); },
-    // Empilé (sous 1 024 px), la cote décale sa propre colonne : on redessine à l'image suivante (sinon « ResizeObserver loop »).
-    () => { const ct = q('#plan-cote'), side = matchMedia('(min-width: 1024px)'); new ResizeObserver(() => (side.matches ? drawCote(ct) : requestAnimationFrame(() => drawCote(ct)))).observe(q('.tarif__prix')); }];
+    () => new ResizeObserver(drawCoupe).observe(q('#coupe')),
+    initFin];
   const monter = () => requestAnimationFrame(() => setTimeout(() => { reste.shift()(); if (reste.length) monter(); }, 0));
   monter();
 })();

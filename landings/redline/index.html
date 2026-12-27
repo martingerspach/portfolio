@@ -16,9 +16,9 @@
 <link rel="preload" as="image" href="img/night-2000.webp" imagesrcset="img/night-1200.webp 1200w, img/night-2000.webp 2000w, img/night-2800.webp 2800w" imagesizes="(max-width: 999px) 190vw, 100vw">
 <script>document.documentElement.classList.replace('nojs','js')</script>
 <script src="../../lang.js"></script>
-<link rel="stylesheet" href="redline.css">
+<link rel="stylesheet" href="redline.css?v=aaa11">
 <script>(function(h){var go=function(){h.classList.add('fonts-in')};setTimeout(go,1200);if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 60px "Mona Sans"'),document.fonts.load('330 70px Fraunces')]).then(go,go)})(document.documentElement)</script>
-<script src="redline.js" defer onerror="document.documentElement.classList.replace('js','nojs')"></script>
+<script src="redline.js?v=aaa8" defer onerror="document.documentElement.classList.replace('js','nojs')"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -90,7 +90,7 @@
             <rect x="886" y="284" width="30" height="21" rx="3"/><rect x="924" y="284" width="30" height="21" rx="3"/>
           </g>
           <g fill="#8F90B6"><path d="M300 284h30v9.5h-30zM470 284h30v12h-30zM612 284h30v8h-30zM782 284h30v11h-30zM924 284h30v9h-30z"/></g>
-          <path d="M243 272v52M347 272v52M451 272v52M555 272v52M659 272v52M763 272v52M867 272v52M971 272v52" stroke="#3A3F6E" stroke-width="1.4"/>
+          <path d="M243 272v52M347 272v52M451 272v52M555 272v52M659 272v52M763 272v52M867 272v52" stroke="#3A3F6E" stroke-width="1.4"/>
           <g class="dr-type dr-display" fill="#1C2045" font-size="70">
             <text data-el="w-bad" x="44" y="132">Unleash</text>
             <text data-el="w-good" x="44" y="132" opacity="0">Start</text>
@@ -122,25 +122,25 @@
 
 <!-- 2. The brand book, imported as frames; the agents read it and keep the rules -->
 <section class="band band--grid rules" id="rules" aria-labelledby="rules-title">
-  <div class="zone zone--book" style="--c0:0;--span:8" aria-hidden="true"><div class="lg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <h2 id="rules-title" class="title">It reads your brand book first.</h2>
-  <div class="canvas" data-book>
-    <figure class="frame frame--a">
-      <figcaption class="frame-name" aria-hidden="true">Page 3, Logo</figcaption>
-      <svg viewBox="0 0 440 560" aria-hidden="true">
-        <rect width="440" height="560" fill="#F4EFE5"/>
-        <text class="dr-type dr-display" x="40" y="70" font-size="30" fill="#1C2045">Logo</text>
-        <g fill="none" stroke="#1C2045" stroke-opacity=".34"><rect x="78.5" y="209.5" width="284" height="98"/><rect x="108.5" y="239.5" width="224" height="38"/></g>
-        <use href="#dr-logo" x="108.5" y="239.5" width="224" height="38" style="--dr-sun:#F09A3A" color="#1C2045"/>
-        <g fill="#1C2045" fill-opacity=".34"><path d="M78 258h30v1H78zM332 258h30v1h-30zM220 209h1v30h-1zM220 278h1v30h-1z"/></g>
-        <circle cx="93.5" cy="258.5" r="15" fill="none" stroke="#F09A3A" stroke-width="1.5"/>
-        <text class="dr-type dr-text" x="40" y="480" font-size="17" fill="#3B3E62">Clear space: one sun on every side.</text>
-        <text class="dr-type dr-text" x="40" y="506" font-size="17" fill="#3B3E62">On posters, never under 300 mm wide.</text>
-        <g class="reads"><g class="read" style="--i:0"><rect x="66" y="197" width="308" height="123"/><path class="h" d="M63 194h6v6h-6zM371 194h6v6h-6zM63 317h6v6h-6zM371 317h6v6h-6z"/></g></g>
+  <div class="book" data-book>
+    <figure class="page page--a">
+      <svg viewBox="0 0 440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <!-- the light of the box falls on both sheets from above: it holds over the colours, then goes down with the page -->
+        <defs><linearGradient id="lamp-a" x2="0" y2="1"><stop offset="0" stop-color="#050F1A" stop-opacity="0.000"/><stop offset="0.1" stop-color="#050F1A" stop-opacity="0.000"/><stop offset="0.2" stop-color="#050F1A" stop-opacity="0.000"/><stop offset="0.3" stop-color="#050F1A" stop-opacity="0.000"/><stop offset="0.4" stop-color="#050F1A" stop-opacity="0.015"/><stop offset="0.5" stop-color="#050F1A" stop-opacity="0.056"/><stop offset="0.6" stop-color="#050F1A" stop-opacity="0.118"/><stop offset="0.7" stop-color="#050F1A" stop-opacity="0.191"/><stop offset="0.8" stop-color="#050F1A" stop-opacity="0.269"/><stop offset="0.9" stop-color="#050F1A" stop-opacity="0.345"/><stop offset="1" stop-color="#050F1A" stop-opacity="0.416"/></linearGradient><linearGradient id="lamp-b" x2="0" y2="1"><stop offset="0" stop-color="#082C48" stop-opacity="0.000"/><stop offset="0.1" stop-color="#082C48" stop-opacity="0.000"/><stop offset="0.2" stop-color="#082C48" stop-opacity="0.000"/><stop offset="0.3" stop-color="#082C48" stop-opacity="0.000"/><stop offset="0.4" stop-color="#082C48" stop-opacity="0.015"/><stop offset="0.5" stop-color="#082C48" stop-opacity="0.056"/><stop offset="0.6" stop-color="#082C48" stop-opacity="0.118"/><stop offset="0.7" stop-color="#082C48" stop-opacity="0.191"/><stop offset="0.8" stop-color="#082C48" stop-opacity="0.269"/><stop offset="0.9" stop-color="#082C48" stop-opacity="0.345"/><stop offset="1" stop-color="#082C48" stop-opacity="0.416"/></linearGradient></defs>
+        <rect width="440" height="560" fill="#1C2045"/>
+        <text class="dr-type dr-display" x="40" y="70" font-size="30" fill="#F4EFE5">Logo</text>
+        <g fill="none" stroke="#8F90B6" stroke-opacity=".62"><rect x="40.5" y="199.5" width="359" height="125"/><rect x="78.5" y="237.5" width="283" height="49"/></g>
+        <g fill="#8F90B6" fill-opacity=".62"><path d="M41 261.5h37v1H41zM362 261.5h37v1h-37zM219.5 200h1v37h-1zM219.5 287h1v37h-1z"/></g>
+        <circle cx="59.5" cy="262" r="19" fill="none" stroke="#F09A3A" stroke-width="1.5"/>
+        <use href="#dr-logo" x="78" y="238" width="284" height="48.2" style="--dr-sun:#F09A3A" color="#F4EFE5"/>
+        <text class="dr-type dr-text" x="40" y="480" font-size="17" fill="#C9C8D6">Clear space: one sun on every side.</text>
+        <text class="dr-type dr-text" x="40" y="506" font-size="17" fill="#C9C8D6">On posters, never under 300 mm wide.</text>
+        <rect width="440" height="560" fill="url(#lamp-a)"/>
+        <g class="reads"><g class="read" style="--i:0"><rect x="30" y="189" width="380" height="146"/><path class="h" d="M27 186h6v6h-6zM407 186h6v6h-6zM27 332h6v6h-6zM407 332h6v6h-6z"/></g></g>
       </svg>
     </figure>
-    <figure class="frame frame--b">
-      <figcaption class="frame-name" aria-hidden="true">Page 4, Color, type and voice</figcaption>
+    <figure class="page page--b">
       <svg viewBox="0 0 440 560" aria-hidden="true">
         <rect width="440" height="560" fill="#F4EFE5"/>
         <text class="dr-type dr-display" x="40" y="70" font-size="30" fill="#1C2045">Color, type, voice</text>
@@ -151,37 +151,40 @@
         <text class="dr-type dr-text" x="216" y="322" font-size="15" fill="#3B3E62">Fraunces Soft, 330</text>
         <text class="dr-type dr-text" x="216" y="346" font-size="15" fill="#3B3E62">Sentence case</text>
         <path d="M40 404H400" stroke="#1C2045" stroke-opacity=".18"/>
-        <g class="dr-type dr-text" font-size="15" fill="#1C2045"><text x="40" y="440" fill="#5B5E80">We say</text><text x="40" y="466">Start, arrive, rest</text><text x="226" y="440" fill="#5B5E80">We never say</text><text x="226" y="466">Unleash, epic, !</text></g>
+        <g class="dr-type dr-text" font-size="15" fill="#1C2045"><text x="40" y="440" fill="#3B3E62">We say</text><text x="40" y="466">Start, arrive, rest</text><text x="226" y="440" fill="#3B3E62">We never say</text><text x="226" y="466">Unleash, epic, !</text></g>
         <text class="dr-type dr-display" x="40" y="520" font-size="22" fill="#1C2045">Calm, plain and on time.</text>
+        <rect width="440" height="560" fill="url(#lamp-b)"/>
         <g class="reads">
-          <g class="read" style="--i:1"><rect x="152" y="100" width="136" height="142"/><path class="h" d="M149 97h6v6h-6zM285 97h6v6h-6zM149 239h6v6h-6zM285 239h6v6h-6z"/></g>
+          <g class="read" style="--i:1"><rect x="156" y="100" width="128" height="142"/><path class="h" d="M153 97h6v6h-6zM281 97h6v6h-6zM153 239h6v6h-6zM281 239h6v6h-6z"/></g>
           <g class="read" style="--i:2"><rect x="28" y="262" width="384" height="120"/><path class="h" d="M25 259h6v6h-6zM409 259h6v6h-6zM25 379h6v6h-6zM409 379h6v6h-6z"/></g>
           <g class="read" style="--i:3"><rect x="214" y="420" width="188" height="60"/><path class="h" d="M211 417h6v6h-6zM399 417h6v6h-6zM211 477h6v6h-6zM399 477h6v6h-6z"/></g>
         </g>
       </svg>
     </figure>
+    <i class="book-dim" aria-hidden="true"></i>
   </div>
   <aside class="panel rules-panel" aria-labelledby="rules-panel">
     <p class="panel-head" id="rules-panel">Rules found</p>
     <ol class="rule-list" data-rules>
-      <li><span class="idx">1</span><span class="rt">Keep one sun of space around the logo.</span><span class="rp">Page 3</span></li>
-      <li><span class="idx">2</span><span class="rt">Lamp orange is always flat.</span><span class="rp">Page 4</span></li>
-      <li><span class="idx">3</span><span class="rt">Headlines in Fraunces, sentence case.</span><span class="rp">Page 4</span></li>
-      <li><span class="idx">4</span><span class="rt">Never write “unleash,” “epic” or “!”.</span><span class="rp">Page 4</span></li>
+      <li>Keep one sun of space around the logo.</li>
+      <li>Lamp orange is always flat.</li>
+      <li>Headlines in Fraunces, sentence case.</li>
+      <li>Never write “unleash,” “epic” or “!”.</li>
     </ol>
   </aside>
 </section>
 
 <!-- 3. The demo: a file view. One control, the file; the agents fix it; the comments say what they did -->
 <section class="band band--grid demo" id="demo" aria-labelledby="demo-title">
-  <div class="zone zone--app" style="--c0:0;--span:12" aria-hidden="true"><div class="lg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-  <h2 id="demo-title" class="title">Pick a file. Watch the agents fix it.</h2>
   <div class="app" data-app>
+    <h2 id="demo-title" class="title">Pick a file. Watch the agents fix it.</h2>
     <fieldset class="files" data-picker>
-      <legend class="panel-head">Files</legend>
+      <legend class="sr">Files</legend>
+      <div class="strip">
       <label class="file sel"><input type="radio" name="file" value="poster" checked><span class="file-thumb" data-thumb="poster" style="--ar:400/586.667"></span><span class="file-name">Poster</span><i></i><i></i><i></i><i></i></label>
       <label class="file sel"><input type="radio" name="file" value="post"><span class="file-thumb" data-thumb="post" style="--ar:1/1"></span><span class="file-name">Post</span><i></i><i></i><i></i><i></i></label>
       <label class="file sel"><input type="radio" name="file" value="slide"><span class="file-thumb" data-thumb="slide" style="--ar:16/9"></span><span class="file-name">Slide</span><i></i><i></i><i></i><i></i></label>
+      </div>
     </fieldset>
     <div class="work" data-work>
       <div class="table" data-proof>
@@ -227,7 +230,7 @@
     <div class="sheet" data-sheet="slide" style="--ar:16/9">
       <svg viewBox="0 0 800 450" aria-hidden="true" data-visual="slide">
         <rect width="800" height="450" fill="#F4EFE5"/>
-        <g data-el="grid" opacity="0" fill="#E5372B" fill-opacity=".08"><rect x="48" width="44" height="450"/><rect x="108" width="44" height="450"/><rect x="168" width="44" height="450"/><rect x="228" width="44" height="450"/><rect x="288" width="44" height="450"/><rect x="348" width="44" height="450"/><rect x="408" width="44" height="450"/><rect x="468" width="44" height="450"/><rect x="528" width="44" height="450"/><rect x="588" width="44" height="450"/><rect x="648" width="44" height="450"/><rect x="708" width="44" height="450"/></g>
+        <g data-el="grid" opacity="0" fill="#8F90B6" fill-opacity=".2"><rect x="48" width="44" height="450"/><rect x="108" width="44" height="450"/><rect x="168" width="44" height="450"/><rect x="228" width="44" height="450"/><rect x="288" width="44" height="450"/><rect x="348" width="44" height="450"/><rect x="408" width="44" height="450"/><rect x="468" width="44" height="450"/><rect x="528" width="44" height="450"/><rect x="588" width="44" height="450"/><rect x="648" width="44" height="450"/><rect x="708" width="44" height="450"/></g>
         <text data-el="t-bad" x="48" y="86" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="38" fill="#1C2045">Night riders, July to September</text>
         <text data-el="t-good" class="dr-type dr-display" x="47" y="86" font-size="38" fill="#1C2045" opacity="0">Night riders, July to September</text>
         <g data-el="legend" class="dr-type dr-text" font-size="15" fill="#1C2045">
@@ -247,141 +250,52 @@
         <div class="agents" data-agents-demo aria-hidden="true"></div>
       </div>
     </div>
+    <div class="cite" data-cite aria-hidden="true"></div>
     <aside class="side">
-      <div class="inspect" aria-hidden="true" data-inspect>
-        <p class="panel-head">Inspector</p>
-        <div class="inspect-body" data-inspect-body></div>
-      </div>
+      <div class="measured" aria-hidden="true" data-inspect-body><b></b><span class="v"></span></div>
       <div class="comments">
-        <p class="panel-head" id="comments-head">Comments</p>
+        <p class="sr" id="comments-head">Comments</p>
         <ol class="comment-list" data-findings aria-live="polite" aria-labelledby="comments-head"></ol>
       </div>
-      <button class="ctl sel" type="button" data-ctl="demo"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span><i></i><i></i><i></i><i></i></button>
     </aside>
+    <button class="ctl sel" type="button" data-ctl="demo"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span><i></i><i></i><i></i><i></i></button>
   </div>
+  <p class="tools" id="tools">It checks each export in the tools you already use: Figma, Canva, Google Slides and Adobe Express.</p>
 </section>
 
-<!-- 4. Where it works: at the moment of export, in the tools the team already uses; the price -->
-<section class="band band--grid where" id="tools" aria-labelledby="where-title">
-  <div class="zone zone--export" style="--c0:6;--span:6" aria-hidden="true"><div class="lg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-  <h2 id="where-title" class="title">It checks each export in the tools you already use.</h2>
-  <ul class="tools">
-    <li><button class="tool sel" type="button" data-tool="figma" aria-pressed="true"><span style="--lsb:-.064em">Figma</span><i></i><i></i><i></i><i></i></button></li><li><button class="tool sel" type="button" data-tool="canva" aria-pressed="false"><span style="--lsb:-.037em">Canva</span><i></i><i></i><i></i><i></i></button></li><li><button class="tool sel" type="button" data-tool="slides" aria-pressed="false"><span style="--lsb:-.036em">Google Slides</span><i></i><i></i><i></i><i></i></button></li><li><button class="tool sel" type="button" data-tool="express" aria-pressed="false"><span style="--lsb:-.016em">Adobe Express</span><i></i><i></i><i></i><i></i></button></li>
-  </ul>
-  <figure class="export" aria-labelledby="export-cap">
-    <div class="export-win" aria-hidden="true">
-      <div class="export-bar"><span>Export</span><span class="export-file">duskrail-billboard.pdf</span></div>
-      <div class="export-body">
-        <svg class="export-thumb" viewBox="0 0 1197 330.4" aria-hidden="true">
-    <defs>
-    <clipPath id="sun-clip-t"><path d="M923 200a62 62 0 0 1 124 0z"/></clipPath>
-    <pattern id="tht-0" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#8F90B6"/></pattern>
-    <pattern id="tht-1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.35" fill="#8F90B6"/></pattern>
-    <pattern id="tht-2" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#8F90B6"/></pattern>
-    <pattern id="tht-3" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="0.85" fill="#8F90B6"/></pattern>
-    <pattern id="tht-4" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="0.62" fill="#8F90B6"/></pattern>
-    <pattern id="tht-5" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="0.42" fill="#8F90B6"/></pattern>
-    <pattern id="tht-6" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="0.26" fill="#8F90B6"/></pattern>
-    </defs>
-    <rect width="1197" height="330.4" fill="#F4EFE5"/>
-    <!-- the night: the line runs to the horizon, the sun sets where the rails meet; the sky is printed in Dusk dots -->
-    <rect x="760" y="-1.5" width="437" height="263.5" fill="#1C2045"/>
-    <g opacity=".55"><rect x="760" y="188" width="437" height="12" fill="url(#tht-0)"/><rect x="760" y="176" width="437" height="12" fill="url(#tht-1)"/><rect x="760" y="164" width="437" height="12" fill="url(#tht-2)"/><rect x="760" y="152" width="437" height="12" fill="url(#tht-3)"/><rect x="760" y="140" width="437" height="12" fill="url(#tht-4)"/><rect x="760" y="128" width="437" height="12" fill="url(#tht-5)"/><rect x="760" y="116" width="437" height="12" fill="url(#tht-6)"/></g>
-    <g data-te="sun-bad" clip-path="url(#sun-clip-t)"><path fill="#FFE35B" d="M923 138h124v4.6H923z"/><path fill="#FFDC56" d="M923 141h124v4.6H923z"/><path fill="#FFD651" d="M923 144h124v4.6H923z"/><path fill="#FFCF4B" d="M923 147h124v4.6H923z"/><path fill="#FFC946" d="M923 150h124v4.6H923z"/><path fill="#FFC241" d="M923 153h124v4.6H923z"/><path fill="#FFBC3C" d="M923 156h124v4.6H923z"/><path fill="#FFB637" d="M923 159h124v4.6H923z"/><path fill="#FFAF31" d="M923 162h124v4.6H923z"/><path fill="#FFA92C" d="M923 165h124v4.6H923z"/><path fill="#FFA227" d="M923 168h124v4.6H923z"/><path fill="#FF9A25" d="M923 171h124v4.6H923z"/><path fill="#FF9224" d="M923 174h124v4.6H923z"/><path fill="#FF8B23" d="M923 177h124v4.6H923z"/><path fill="#FF8322" d="M923 180h124v4.6H923z"/><path fill="#FF7B20" d="M923 183h124v4.6H923z"/><path fill="#FF731F" d="M923 186h124v4.6H923z"/><path fill="#FF6B1E" d="M923 189h124v4.6H923z"/><path fill="#FF631D" d="M923 192h124v4.6H923z"/><path fill="#FF5B1C" d="M923 195h124v4.6H923z"/><path fill="#FF531B" d="M923 198h124v4.6H923z"/></g>
-    <path data-te="sun-good" d="M923 200a62 62 0 0 1 124 0z" fill="#F09A3A" opacity="0"/>
-    <rect x="760" y="200" width="437" height="62" fill="#1C2045"/>
-    <path d="M760 199.4h437v1.2H760z" fill="#8F90B6"/>
-    <g fill="#8F90B6">
-    <path d="M979.8 201.6h10.4v.8h-10.4zM975.4 205.9h19.2v1.2h-19.2zM968.6 213.4h32.8v1.7h-32.8zM958.9 223.9h52.2v2.3h-52.2zM946.3 237.7h77.4v2.9h-77.4zM931 254.6h108v3.6H931z"/>
-    </g>
-    <g fill="#F4EFE5"><path d="M984.2 200.6 834 262h7.2l145.2-61.4zM985.8 200.6 1136 262h-7.2L983.6 200.6z"/></g>
-    <!-- the sleeper car runs along the bottom of the poster: its compartments are lit, some blinds are half down -->
-    <rect y="262" width="1197" height="68.4" fill="#1C2045"/>
-    <path d="M0 268.2h1197v1.6H0z" fill="#8F90B6"/>
-    <g fill="#F09A3A">
-    <rect x="262" y="284" width="30" height="21" rx="3"/><rect x="300" y="284" width="30" height="21" rx="3"/><rect x="366" y="284" width="30" height="21" rx="3"/><rect x="404" y="284" width="30" height="21" rx="3"/>
-    <rect x="470" y="284" width="30" height="21" rx="3"/><rect x="508" y="284" width="30" height="21" rx="3"/><rect x="574" y="284" width="30" height="21" rx="3"/><rect x="612" y="284" width="30" height="21" rx="3"/>
-    <rect x="678" y="284" width="30" height="21" rx="3"/><rect x="716" y="284" width="30" height="21" rx="3"/><rect x="782" y="284" width="30" height="21" rx="3"/><rect x="820" y="284" width="30" height="21" rx="3"/>
-    <rect x="886" y="284" width="30" height="21" rx="3"/><rect x="924" y="284" width="30" height="21" rx="3"/>
-    </g>
-    <g fill="#8F90B6"><path d="M300 284h30v9.5h-30zM470 284h30v12h-30zM612 284h30v8h-30zM782 284h30v11h-30zM924 284h30v9h-30z"/></g>
-    <path d="M243 272v52M347 272v52M451 272v52M555 272v52M659 272v52M763 272v52M867 272v52M971 272v52" stroke="#3A3F6E" stroke-width="1.4"/>
-    <g class="dr-type dr-display" fill="#1C2045" font-size="70">
-    <text data-te="w-bad" x="44" y="132">Unleash</text>
-    <text data-te="w-good" x="44" y="132" opacity="0">Start</text>
-    <text data-te="w-rest" x="300" y="132">the weekend</text>
-    <text data-te="w-2" x="44" y="206">in Vienna.</text>
-    </g>
-    <g class="dr-type dr-text" font-size="22" fill="#F4EFE5">
-    <text x="44" y="303">Fri 21:40, Paris</text>
-    <text x="1153" y="303" text-anchor="end">Sat 10:25, Vienna</text>
-    </g>
-    <use data-te="logo" href="#dr-logo" x="1032" y="9" width="152" height="25.8" style="--dr-sun:#F09A3A" color="#F4EFE5"/>
-    </svg>
-        <div class="export-meta"><div class="export-row"><span>Format</span><span>PDF, print</span></div><div class="export-row"><span>Size</span><span>400 × 110 cm</span></div></div>
+<!-- 4. The price and the close: the page ends in the street it started in. The walker has moved on, and the poster is Redline's own -->
+<section class="street" id="pricing" aria-labelledby="end-title">
+  <div class="street-view">
+    <div class="street-stage" data-street data-allow-overflow>
+      <picture>
+        <source media="(max-width: 699px)" srcset="img/street-tall-780.webp 780w, img/street-tall-1092.webp 1092w" sizes="100vw" width="1092" height="2541">
+        <img class="street-photo" src="img/street-2175.webp" srcset="img/street-1300.webp 1300w, img/street-2175.webp 2175w, img/street-3045.webp 3045w" sizes="109vw" width="3045" height="1575" loading="lazy" decoding="async"
+          alt="The same street, later that night. The man has walked on, and the lit billboard now shows Redline’s own poster.">
+      </picture>
+      <div class="bill" data-bill>
+        <h2 id="end-title" class="bill-title">Start with<br><span class="rl">one file.</span></h2>
+        <p class="bill-price"><span class="bill-n">$49</span> <span class="bill-per">a month per brand, every seat included.</span></p>
       </div>
-      <div class="export-check" data-export>
-        <div class="export-head"><svg class="export-mark" viewBox="0 0 48 48"><use href="#rl-mark"/></svg><b>Redline</b><span class="export-state" data-export-state><span>Checking against Duskrail’s brand book</span><span>Three fixes made. Ready to export.</span></span></div>
-        <ul class="export-log">
-          <li><b>Tone</b> <span class="tw">changed “Unleash” to “Start.”</span></li>
-          <li><b>Color</b> <span class="tw">set the sun to flat Lamp.</span></li>
-          <li><b>Layout</b> <span class="tw">moved the logo clear of the edges.</span></li>
-        </ul>
-      </div>
-      <div class="export-actions"><span class="export-btn">Export</span></div>
+      <i class="board-off" data-bill-off aria-hidden="true"></i><i class="street-dim" aria-hidden="true"></i>
+      <form class="signup" id="start" data-form novalidate onsubmit="event.preventDefault();if(document.documentElement.classList.contains('nojs'))this.querySelector('[data-out]').textContent='Thanks. This is a fictional product, so nothing was sent.'">
+        <div class="slip">
+          <span class="field"><label class="signup-label" for="mail">Work email</label><input class="signup-input" id="mail" name="mail" type="email" autocomplete="email" placeholder="you@studio.com" required></span>
+          <button class="btn btn--ink slip-btn sel" type="submit"><span>Request access</span><i></i><i></i><i></i><i></i></button>
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <p class="signup-out" data-out role="status"></p>
+      </form>
     </div>
-    <figcaption class="sr" id="export-cap">An export window for the billboard. Before the file leaves, Redline checks it against Duskrail’s brand book and lists what its agents fixed: Unleash became Start, the sun is flat, the logo is clear of the edge.</figcaption>
-  </figure>
-</section>
-
-<!-- 5. The price, on its own screen, inspected like any element of a file -->
-<section class="band band--grid cost" id="pricing" aria-label="Pricing">
-  <p class="price"><span class="price-n">$49</span><span class="price-t">a month per brand, every seat included.</span></p>
-  <a class="btn btn--ink sel cost-cta" href="#start"><span>Request access</span><i></i><i></i><i></i><i></i></a>
-</section>
-
-<!-- 6. The close: the red line under the words becomes the edge of the field -->
-<section class="band band--grid end" id="start" aria-labelledby="end-title">
-  <h2 id="end-title" class="title title--end"><span class="rl">Start with one file.</span></h2>
-  <form class="signup" data-form novalidate onsubmit="event.preventDefault();if(document.documentElement.classList.contains('nojs'))this.querySelector('[data-out]').textContent='Thanks. This is a fictional product, so nothing was sent.'">
-    <label class="signup-label" for="mail">Work email</label>
-    <div class="signup-row">
-      <span class="field"><input class="signup-input" id="mail" name="mail" type="email" autocomplete="email" placeholder="you@studio.com" required><i></i><i></i><i></i><i></i></span>
-      <button class="btn btn--ink sel" type="submit"><span>Request access</span><i></i><i></i><i></i><i></i></button>
-    </div>
-    <p class="signup-out" data-out role="status"></p>
-  </form>
+  </div>
 </section>
 
 </main>
 
-<!-- 7. The page's own styles, inspected the way Redline inspects a file -->
-<div class="foot-wrap">
-<footer class="foot" aria-labelledby="foot-title">
-  <div class="foot-grid" aria-hidden="true"><div class="lg lg--full"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-  <h2 class="sr" id="foot-title">This page’s styles</h2>
-  <figure class="foot-mark" aria-hidden="true">
-    <div class="mk">
-      <span class="mk-space"></span>
-      <svg class="mk-logo" viewBox="0.7596 1.5723 98.4804 23.7737" preserveAspectRatio="none"><use href="#rl-logo" width="100" height="26.106"/></svg>
-      <span class="mk-sel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="mk-cote mk-cote--l"><b>x</b></span><span class="mk-cote mk-cote--t"><b>x</b></span>
-      <span class="mk-size"></span>
-    </div>
-  </figure>
-  <a class="btn btn--paper sel foot-cta" href="#start"><span>Request access</span><i></i><i></i><i></i><i></i></a>
-  <dl class="foot-specs">
-    <div class="spec spec--type"><dt>Text</dt><dd><span class="spec-t">Mona Sans for text, Martian Mono for measured values.</span></dd></div>
-    <div class="spec spec--colour"><dt>Color, contrast on Paper</dt><dd><ul class="tiles">
-      <li style="--c:#F2F1EC"><i></i><b>Paper</b></li>
-      <li style="--c:#0B1622"><i></i><b>Ink</b><span>16.1:1</span></li>
-      <li style="--c:#2346FF"><i></i><b>Cobalt</b><span>5.5:1</span></li>
-      <li style="--c:#E5372B"><i></i><b>Red</b><span>3.8:1</span></li>
-    </ul></dd></div>
-    <div class="spec spec--grid"><dt>Grid</dt><dd><span class="spec-t">Twelve columns. On the page, each hairline is one device pixel.</span></dd></div>
-  </dl>
-  <p class="foot-line">A fictional product, designed by Martin&nbsp;Gerspach.</p>
+<footer class="foot-wrap" aria-label="Footer">
+  <div class="foot">
+    <p class="foot-line">A fictional product, designed by Martin&nbsp;Gerspach.</p>
+    <p class="foot-links"><a class="sel" href="#demo">Try it on a file<i></i><i></i><i></i><i></i></a> <a class="sel" href="#top">Back to top<i></i><i></i><i></i><i></i></a></p>
+  </div>
 </footer>
-</div>
 </body>
 </html>

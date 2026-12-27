@@ -1,4 +1,4 @@
-/* Glossa landing: plates, masthead, product demos, workflow walkthrough, dashboard. */
+/* Glossa landing: plates, masthead, product demos, workflow walkthrough, the wall of languages. */
 (function () {
   'use strict';
 
@@ -18,11 +18,7 @@
       draft: 'Draft', drafting: 'Drafting',
       draftingOf: function (n) { return 'Drafting ' + n + ' of 6'; },
       drafted: '6 of 6 drafted',
-      reviewer: 'Hana, German reviewer', approvedBy: 'Approved by Hana',
       terms: function (n) { return n + ' terms'; },
-      queued: 'Queued',
-      fits: 'Fits', tooLong: function (px) { return px + ' px too long'; }, applied: 'Applied',
-      before: ['Glossa reads pull request #482.', 'Drafting 96 translations.', 'Merging into main.'],
       after: [
         'Pull request #482 adds 3 strings and changes 1.',
         '21 of 24 languages approved. Korean, Thai and Hebrew are in review.',
@@ -31,29 +27,16 @@
       found: function (n) { return n + (n === 1 ? ' string found' : ' strings found'); },
       approved: function (n) { return n + ' of 24 approved'; },
       pause: 'Pause the walkthrough', play: 'Play the walkthrough',
-      months: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
-      week: function (n) { return 'Week ' + n; },
-      words: function (n) { return n.toLocaleString('en-US') + ' words'; },
-      percent: function (n) { return n + '%'; },
       emailWrong: 'Please enter a work email address, like name@company.com.',
       emailDone: 'Thanks. Glossa is a fictional product, so nothing was sent.',
-      merged: 'Merged', inMain: '96 translations in main',
-      names: { HE: 'Hebrew', KO: 'Korean', TH: 'Thai' },
-      complete: function (n) { return n + ' languages complete'; },
-      inReview: function (n) { return n + ' in review'; }, allIn: 'Complete', noneLeft: 'None for release 4.2', ready: 'Ready to ship',
-      strings: function (n) { return n + ' strings'; },
-      langsOk: function (n) { return n + ' of 24 languages approved'; }
+      files: ['src/checkout/Cart.tsx', 'Release 4.2', 'Release 4.2'], ready24: '24 languages approved', merged: 'Merged into main'
     },
     fr: {
       menu: 'Menu', close: 'Fermer',
       draft: 'Brouillon', drafting: 'En cours',
       draftingOf: function (n) { return 'Brouillon\u00a0' + n + ' sur\u00a06'; },
       drafted: '6\u00a0brouillons prêts',
-      reviewer: 'Hana relit l’allemand', approvedBy: 'Validé par Hana',
       terms: function (n) { return n + '\u00a0termes'; },
-      queued: 'En attente',
-      fits: 'Ça tient', tooLong: function (px) { return px + '\u00a0px de trop'; }, applied: 'Appliqué',
-      before: ['Glossa lit la pull request\u00a0#482.', 'Glossa prépare 96\u00a0traductions.', 'Glossa fusionne les traductions dans main.'],
       after: [
         'La pull request\u00a0#482 ajoute 3\u00a0chaînes et en modifie une.',
         '21\u00a0langues validées sur\u00a024. Le coréen, le thaï et l’hébreu sont en relecture.',
@@ -63,19 +46,9 @@
       found: function (n) { return n + (n < 2 ? '\u00a0chaîne trouvée' : '\u00a0chaînes trouvées'); },
       approved: function (n) { return n + (n < 2 ? '\u00a0validée sur\u00a024' : '\u00a0validées sur\u00a024'); },
       pause: 'Mettre la démonstration en pause', play: 'Reprendre la démonstration',
-      months: ['Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.'],
-      week: function (n) { return 'Semaine\u00a0' + n; },
-      /* the fonts have U+00A0, not the U+202F that fr-FR puts between thousands */
-      words: function (n) { return n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0') + '\u00a0mots'; },
-      percent: function (n) { return n + '\u00a0%'; },
       emailWrong: 'Saisissez une adresse e-mail professionnelle, par exemple prenom@entreprise.fr.',
       emailDone: 'Merci. Comme Glossa est un produit fictif, rien n’a été envoyé.',
-      merged: 'Fusionnée', inMain: '96\u00a0traductions dans main',
-      names: { HE: 'Hébreu', KO: 'Coréen', TH: 'Thaï' },
-      complete: function (n) { return n + '\u00a0langues à 100\u00a0%'; },
-      inReview: function (n) { return n + '\u00a0en relecture'; }, allIn: 'Terminée', noneLeft: 'Aucune pour la 4.2', ready: 'Prête à sortir',
-      strings: function (n) { return n + '\u00a0chaînes'; },
-      langsOk: function (n) { return n + '\u00a0langues validées sur\u00a024'; }
+      files: ['src/checkout/Cart.tsx', 'Version\u00a04.2', 'Version\u00a04.2'], ready24: '24\u00a0langues validées', merged: 'Fusionnée dans main'
     }
   }[root.lang === 'fr' ? 'fr' : 'en'];
 
@@ -118,6 +91,7 @@
   var twin = root.classList.contains('is-twin');
   mountPlate('hero', {
     tone: 'img/hero-tone.webp', bg: '#ce0f3d', ink: '#fffafb', reduced: reduced, developed: twin, gate: cue, seam: 120, reach: true,
+    from: [0.56, 0.6], seed: 0.085, wide: 0.5,   // the tower, already on the page (glossaSeed)
     /* the picture hangs from the right edge; its box is set by glossaHero, in the page */
     place: function (w, h, iw, ih) {
       var s = h / ih;
@@ -132,7 +106,7 @@
   (function () {
     var el = $('[data-screen="footer"]'), api = null;
     if (!el) return;
-    var opts = { tone: 'img/footer-tone.webp', bg: '#ce0f3d', ink: '#fffafb', reduced: reduced, developed: twin, fail: fallback, mend: mended };
+    var opts = { tone: 'img/footer-tone.webp', bg: '#ce0f3d', ink: '#fffafb', reduced: reduced, developed: twin, from: [0.42, 0.12], fail: fallback, mend: mended };
     /* the footer is one screen tall, so the plate's height varies: keep the orator's raised fist 28 px under the
        plate's top edge (it sits 6.6 % down the 2048 x 1232 tone), cropping sky first and city last */
     opts.place = function (w, h, iw, ih) {
@@ -142,7 +116,7 @@
     try { if (window.GlossaScreen && root.classList.contains('has-gl')) api = window.GlossaScreen.press.add(el, opts); } catch (e) { api = null; }
     if (!api) { fallback(el); return; }
     screens.push(api);
-    onView(el, function () { return api.develop(1800); }, 0.12);
+    onView(el, function () { return api.develop(1500); }, 0.12);
   })();
 
   /* the scenes: one engraving per card, each with its own framing. `top` is where the instrument starts, `copy` where the
@@ -152,7 +126,7 @@
     var el = document.querySelector('[data-plate="' + name + '"]'), api = null;
     if (!el) return null;
     var box = el.parentElement, ui = $('.ui', box), copy = $('.card__copy, .flow__live', box);
-    opts.tone = 'img/tone-' + name + '.webp';
+    opts.tone = 'img/tone-' + name + '.webp' + (opts.v || '');
     opts.bg = opts.bg || '#1e0a33';
     opts.ink = opts.ink || '#b9a7e6';
     opts.reduced = reduced;
@@ -173,42 +147,40 @@
   function printed(name) { return press[name] ? press[name].develop(1200) : Promise.resolve(); }
 
   /* Babel stands whole beside the drafts (above them on a phone): the tower is 344 px wide and 494 px tall in the tone */
-  scene('babel', { frame: function (w, h, top, copy) {
-    var side = w > 700, s = side ? Math.min(1.02, (w - 460) / 354) : (top - 34) / 470;
-    return { x: (side ? w - 24 - 172 * s : w * 0.55) - 786 * s, y: (side ? 40 : 18) - 31 * s, s: s, fade: side ? [copy - 110, copy - 16, 456, 560] : [copy - 90, copy - 14] };
+  scene('babel', { from: [0.68, 0.1], frame: function (w, h, top, copy) {
+    var side = window.innerWidth > 760, s = side ? Math.max(0.8, Math.min(1.02, (w - 460) / 354)) : Math.max((top - 34) / 470, w / 1150);
+    /* the plain always reaches both edges of the card */
+    var c = side ? w - 24 - 172 * s : Math.min(786 * s, Math.max(w * 0.55, w - 370 * s));
+    return { x: c - 786 * s, y: Math.max((side ? 40 : 18) - 31 * s, side ? h - 816 * s : -h), s: s, fade: side ? [copy - 110, copy - 16, 456, 560] : [copy - 90, copy - 14] };
   } });
-  /* the sage bends over the screen he is reading */
-  scene('sage', { frame: function (w, h, top, copy) {
-    var s = Math.max(w / 860, (top + 8) / 360);
-    return { x: w * 0.5 - 440 * s, y: top + 8 - 368 * s, s: s, fade: [copy - 80, copy - 14] };
+  /* the sage sits beside the screen he reads, whole down to the hand that writes; nothing is printed under the words */
+  scene('sage', { v: '?v=2', from: [0.36, 0.42], frame: function (w, h, top, copy) {
+    if (w > 660) {
+      var s = Math.min(0.85, Math.max(0.72, (w - 520) / 845)), end = 32 + $('.ui--screen').offsetWidth;
+      return { x: Math.max(w - 14 - 836 * s, end - 190 * s), y: 24, s: s, fade: [copy - 110, copy - 24, end - 4, end + 86] };
+    }
+    var k = Math.min(w / 850, (top + 16) / 660);
+    return { x: w * 0.5 - 430 * k, y: 16 - 15 * k, s: k, fade: [top, top + 90] };
   } });
-  /* the shaft of light and the ladder, above the glossary */
-  scene('library', { frame: function (w, h, top, copy) {
-    var s = w / 928;
-    return { x: 0, y: -40 * s, s: s, fade: [copy - 80, copy - 14] };
+  /* the stone and its name, whole. The glossary stands beside it, or on the lines that time has worn out */
+  scene('stele', { from: [0.48, 0.22], frame: function (w, h, top, copy) {
+    var side = w > 860, room = side ? $('.ui--glossary').offsetLeft + $('#card-glossary .card__stage').offsetLeft : w;
+    var s = side ? Math.min(1.12, (room - 72) / 640) : Math.min((w - 28) / 650, (top + 150) / 480);
+    return { x: (side ? room * 0.5 : w * 0.5) - 412 * s, y: (side ? 44 : 22) - 28 * s, s: s, fade: side ? [h - 96, h - 4, room - 30, room - 10] : [copy - 110, copy - 16] };
   } });
-  /* the instrument is set into the stone, which is wider than it */
-  scene('stele', { frame: function (w, h, top, copy) {
-    var s = Math.min((w - 14) / 672, (top - 34) / 300);   // the name stays above the instrument, however wide the card
-    return { x: w * 0.5 - 408 * s, y: 26 - 28 * s, s: s, fade: [copy - 80, copy - 14] };
+  /* the aqueduct crosses the window and comes out of the paper; the light goes further along it at each step */
+  scene('aqueduct', { light: reduced ? null : [0.34, 0.1, 0.4, 1], from: [0.0, 0.3], ratio: 0.2, frame: function (w, h) {
+    var phone = w < 700, up = -parseFloat(getComputedStyle($('.flow__plate')).top) || 0, words = $('.flow__title').getBoundingClientRect().top - $('.flow__plate').getBoundingClientRect().top;
+    var s = Math.max(w / 1408, (words + 30) / (phone ? 600 : 560));
+    return { x: phone ? -60 * s : 0, y: 0, s: s, top: up, fade: phone ? [words - 110, words - 8] : [words - 170, words + 40] };
   } });
-  /* the whole ship, sailing on the edge of the pull request; the sky clears when it is merged */
-  scene('galley', { light: reduced ? null : [2, 0.1, 0.72, 0.72], frame: function (w, h, top) {
-    /* from the prow to the lighthouse: 1060 px of the picture; the deck is level with the panel's edge */
-    var s = Math.max(w / 1060, (top + 14) / 592);
-    return { x: -190 * s, y: top + 14 - 594 * s, s: s, fade: [top + 24, top + 24 + 120 * s] };
-  } });
-  /* the aqueduct crosses the stage; the light goes further along it at each step */
-  scene('aqueduct', { light: reduced ? null : [0.3, 0.16, 0.42, 1], frame: function (w, h, top, copy) {
-    var s = Math.max(w / 1120, 0.5);
-    return { x: 0, y: 0, s: s, fade: [Math.min(copy - 120, 470 * s), Math.min(copy - 20, 750 * s)] };
-  } });
-  scene('scribe', { frame: function (w, h) {
-    var s = Math.min(w / 596, 0.92);   // the arm enters from the left edge, above the name; the scroll ends inside the column
-    return { x: w > 548 ? 0 : -122 * s, y: 0, s: s };
+  /* the scribe writes over the month: his sleeve comes out of the dark under the title, the scroll ends before the rail */
+  scene('scribe', { v: '?v=4', from: [0.8, 0.5], ratio: 0.2, frame: function (w, h) {
+    var c = $('.cal').offsetTop, s = w > 700 ? w / 848 : 0.8;
+    return { x: w > 700 ? 0 : w - 830 * s, y: w > 700 ? c - 292 * s : c - 330 * s, s: s, fade: [c - 72, c - 2] };
   } });
   /* Hermes looks at the bill, whole: his nose starts right of it, and the bust gets smaller before the bill reaches it */
-  scene('hermes', { bg: '#ce0f3d', ink: '#fffafb', frame: function (w, h) {
+  scene('hermes', { from: [0.45, 0.45], bg: '#ce0f3d', ink: '#fffafb', frame: function (w, h) {
     var bill = $('.bill'), beside = bill && getComputedStyle(bill).position === 'absolute', s = h / (w < 560 ? 900 : 1060);
     if (!beside) return { x: w < 560 ? w * 0.5 - 436 * s : w - 868 * s - Math.max(0, (w - 760) / 3), y: 14, s: s };
     var edge = bill.offsetLeft + bill.offsetWidth + 20;
@@ -217,18 +189,21 @@
   } });
 
   /* ---------------------------------------------------------------------------------------------------------- */
-  /* masthead: transparent at the top of the hero, a crimson band while the hero scrolls under it, paper after */
+  /* masthead: transparent at the top of the hero; then it takes the colour of the ground that passes under its middle */
   var mast = $('.mast'), hero = $('.hero');
   (function () {
     if (!mast || !hero) return;
-    var ticking = false;
+    var grounds = $$('[data-ground]'), ticking = false, now = '';
     function update() {
       ticking = false;
-      if (mast.classList.contains('is-open')) return;
-      var y = window.scrollY, mh = mast.offsetHeight;
-      var past = hero.getBoundingClientRect().bottom <= mh;
-      mast.classList.toggle('is-solid', past);
-      mast.classList.toggle('is-over', !past && y > 2);
+      var y = window.scrollY, line = mast.offsetHeight / 2, ground = 'crimson';
+      grounds.forEach(function (el) {
+        /* a seam before the ground (--lead) belongs half to it */
+        if (el.getBoundingClientRect().top - (parseFloat(el.dataset.lead) || 0) / 2 <= line) ground = el.dataset.ground;
+      });
+      var open = mast.classList.contains('is-open'), tone = open ? 'paper' : ground;
+      if (tone !== now) { now = tone; mast.dataset.on = tone; mast.classList.toggle('is-solid', tone === 'paper'); }
+      mast.classList.toggle('is-over', y > 2 || open);
     }
     window.glossaMast = update;
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
@@ -241,7 +216,7 @@
       es.forEach(function (e) { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); });
       mast.classList.toggle('is-quiet', on.size > 0);
     }, { rootMargin: '-72px 0px 0px' });
-    $$('[data-main]').forEach(function (el) { io.observe(el); });
+    $$('[data-main], #demo').forEach(function (el) { io.observe(el); });
   })();
   var menuBtn = $('.mast__menu'), sheet = $('#sheet');
   if (menuBtn && sheet) {
@@ -262,8 +237,7 @@
       /* the page behind the open sheet leaves the tab order */
       ['main', '.foot'].forEach(function (sel) { var el = $(sel); if (el) el.inert = open; });
       mast.classList.toggle('is-open', open);
-      if (open) mast.classList.add('is-solid');
-      else if (window.glossaMast) { mast.classList.remove('is-solid'); window.glossaMast(); }
+      window.glossaMast();
     };
     window.addEventListener('resize', function () {
       if (menuBtn.getAttribute('aria-expanded') === 'true' && getComputedStyle(menuBtn).display === 'none') setMenu(false);
@@ -281,17 +255,11 @@
     });
   }
 
-  /* run `fn` once when `el` is well in view; `again` replays on hover after it finished */
+  /* run `fn` once when `el` is well in view */
   function onView(el, fn, ratio) {
     if (!el) return;
-    var busy = false, done = false;
-    var run = function () {
-      if (busy) return;
-      busy = true;
-      Promise.resolve(fn()).then(function () { busy = false; done = true; });
-    };
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); run(); } });
+    var ran = false, io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting && !ran) { ran = true; io.disconnect(); fn(); } });
     }, { threshold: ratio || 0.45 });
     io.observe(el);
   }
@@ -361,12 +329,12 @@
     inRow('a', ui, 'babel', play);
   })();
 
-  /* card 2: a reviewer selects the cut button on the live screen and approves a shorter label */
+  /* the review: a native speaker selects the cut button on the live screen, then approves a shorter label with one click */
   (function () {
     var ui = $('[data-demo="review"]');
     if (!ui) return;
-    var cur = $('[data-cursor]', ui), target = $('[data-target]', ui), note = $('[data-note]', ui);
-    var longL = $('[data-long]', target), shortL = $('[data-short]', target), who = $('[data-who]', note);
+    var cur = $('[data-cursor]', ui), target = $('[data-target]', ui), note = $('[data-note]', ui), ok = $('[data-do]', note);
+    var longL = $('[data-long]', target), shortL = $('[data-short]', target);
     function label(isShort) { longL.classList.toggle('is-on', !isShort); shortL.classList.toggle('is-on', isShort); }
     var pos = { x: 0, y: 0 };
     function place(x, y) { pos.x = x; pos.y = y; cur.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)'; }
@@ -382,25 +350,27 @@
         })(t0);
       });
     }
+    /* the arrow itself shrinks, towards its tip: scaled, its box would take the whole way back with it */
+    function tap() { cur.firstElementChild.animate([{ scale: 1 }, { scale: .86 }, { scale: 1 }], { duration: 260, easing: 'ease-out' }); }
     function spots() {
-      var u = ui.getBoundingClientRect(), b = target.getBoundingClientRect();
+      var u = ui.getBoundingClientRect(), b = target.getBoundingClientRect(), k = ok.getBoundingClientRect();
       var bx = b.left - u.left, by = b.top - u.top;
       return {
         /* inside the screen, top right, where nothing is written */
         rest: [u.width - 66, 24],
-        /* the tip on the button's lower edge, left of the label, so the name tag hangs below and covers nothing */
+        /* the tip on the button's lower edge, left of the label, so it covers nothing */
         btn: [bx + 10, by + b.height + 1],
-        /* then out of the way, over the order details, while the note opens below */
-        away: [bx + b.width * 0.45, by - 48]
+        /* on the approval, under its word */
+        ok: [k.left - u.left + k.width * 0.62, k.top - u.top + k.height - 7]
       };
     }
     function finalState() {
       label(true); target.classList.remove('is-marked'); note.classList.remove('is-hidden');
-      who.textContent = T.approvedBy; who.classList.add('is-ok'); cur.classList.remove('is-on');
+      ok.classList.add('is-done'); cur.classList.remove('is-on');
     }
     function startState() {
       label(false); note.classList.add('is-hidden'); target.classList.remove('is-marked');
-      who.textContent = T.reviewer; who.classList.remove('is-ok'); cur.classList.remove('is-on');
+      ok.classList.remove('is-done'); cur.classList.remove('is-on');
     }
     async function play() {
       if (reduced) { finalState(); return; }
@@ -410,27 +380,31 @@
       await wait(300);
       await glide(s.btn[0], s.btn[1], 1050);
       await wait(150);
-      cur.animate([{ scale: 1 }, { scale: .86 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
+      tap();
       target.classList.add('is-marked');
       await wait(450);
-      s = spots();
-      glide(s.away[0], s.away[1], 800);
-      await wait(350);
       note.classList.remove('is-hidden');
-      await wait(1100);
+      /* the time to read her note */
+      await wait(1300);
+      s = spots();
+      await glide(s.ok[0], s.ok[1], 500);
+      await wait(120);
+      tap();
+      ok.classList.add('is-down');
+      await wait(160);
+      ok.classList.remove('is-down');
+      ok.classList.add('is-done');
+      await wait(80);
       label(true);
-      await wait(800);
-      target.classList.remove('is-marked');
-      who.textContent = T.approvedBy;
-      who.classList.add('is-ok');
-      await wait(500);
+      await wait(900);
       cur.classList.remove('is-on');
+      target.classList.remove('is-marked');
     }
     if (reduced) finalState(); else startState();
-    inRow('a', ui, 'sage', play);
+    inRow('b', ui, 'sage', play);
   })();
 
-  /* card 3: a reviewer adds a term to the glossary */
+  /* the glossary: one more term */
   (function () {
     var ui = $('[data-demo="glossary"]');
     if (!ui) return;
@@ -457,245 +431,112 @@
       await wait(500);
       row.classList.remove('is-lit');
     }
-    inRow('b', ui, 'library', play);
-  })();
-
-  /* measured buttons (fit card, compare): the width the label needs, so the overflow is drawn to the pixel */
-  function measureFit(b) {
-    var lab = $('[data-long]', b);
-    if (!lab) return 0;
-    var r = document.createRange();
-    r.selectNodeContents(lab);
-    var text = r.getBoundingClientRect().width;
-    var bw = parseFloat(getComputedStyle(b).getPropertyValue('--bw')) || 164;
-    var need = Math.ceil(text + 28);
-    b.style.setProperty('--need', need + 'px');
-    var em = $('[data-over]', b);
-    if (em) em.textContent = '+' + (need - bw) + '\u00a0px';
-    var rule = $('.bfit__rule em', b);
-    if (rule) rule.textContent = bw + '\u00a0px';
-    b.setAttribute('data-over-px', need - bw);
-    return need - bw;
-  }
-  function measureAll() { $$('[data-bfit]').forEach(measureFit); }
-  measureAll();
-  window.addEventListener('resize', measureAll);
-
-  /* card 4: a German string measured in its button; Glossa offers a shorter one, then applies it */
-  (function () {
-    var ui = $('[data-demo="fit"]');
-    if (!ui) return;
-    var b = $('[data-bfit]', ui), verdict = $('[data-verdict]', ui), alt = $('.fit__alt', ui), tag = $('.fit__now em', ui);
-    function verdictOver(on) {
-      verdict.classList.toggle('is-bad', on);
-      verdict.textContent = on ? T.tooLong(b.getAttribute('data-over-px') || '') : T.fits;
-    }
-    if (reduced) { b.classList.remove('is-over'); verdictOver(false); alt.classList.add('is-struck', 'is-on'); tag.textContent = T.applied; }
-    else { b.classList.add('is-over'); verdictOver(true); }
-    if (document.fonts) document.fonts.ready.then(function () { measureAll(); if (b.classList.contains('is-over')) verdictOver(true); });
-    window.addEventListener('resize', function () { if (b.classList.contains('is-over')) verdictOver(true); });
-    async function play() {
-      if (reduced) return;
-      await wait(400);
-      alt.classList.add('is-struck');
-      await wait(600);
-      alt.classList.add('is-on');
-      await wait(1000);
-      b.classList.remove('is-over');
-      await wait(380);
-      verdictOver(false);
-      tag.textContent = T.applied;
-    }
-    inRow('b', ui, 'stele', play);
-  })();
-
-  /* card 5: the pull request's checks pass, the button is pressed, the translations are in main */
-  (function () {
-    var ui = $('[data-demo="pr"]');
-    if (!ui) return;
-    var checks = $$('[data-check]', ui), merge = $('[data-merge]', ui), tag = $('[data-pr]', ui), sum = $('[data-pr-sum]', ui);
-    function merged() {
-      merge.textContent = T.merged;
-      merge.classList.remove('is-off', 'is-down');
-      merge.classList.add('is-done');
-      tag.textContent = T.merged;
-      tag.classList.add('is-merged');
-      sum.textContent = T.inMain;
-      if (press.galley) press.galley.light([2, 0.1, 1, 1], 1800);
-    }
-    if (reduced) { merged(); return; }
-    merge.classList.add('is-off');
-    checks.forEach(function (li) { li.classList.add('is-queued'); $('em', li).textContent = T.queued; });
-    async function play() {
-      if (reduced) return merged();
-      checks.forEach(function (li) { li.classList.remove('is-queued'); li.classList.add('is-run'); $('em', li).textContent = '0 s'; });
-      await wait(200);
-      var t0 = performance.now();
-      await new Promise(function (res) {
-        (function step(now) {
-          /* one CI second every 140 ms */
-          var s = (now - t0) / 140, left = 0;
-          checks.forEach(function (li) {
-            var end = +li.getAttribute('data-check'), em = $('em', li), v = Math.max(0, Math.min(end, Math.floor(s))) + ' s';
-            if (em.textContent !== v) em.textContent = v;
-            if (s >= end) li.classList.remove('is-run'); else left++;
-          });
-          if (left) requestAnimationFrame(step); else res();
-        })(t0);
-      });
-      await wait(300);
-      merge.classList.remove('is-off');
-      await wait(700);
-      merge.classList.add('is-down');
-      await wait(160);
-      merged();
-    }
-    inRow('b', ui, 'galley', play);
-  })();
-
-  /* compare: each column plays once when its drawing is in view (both together when they sit side by side) */
-  (function () {
-    var cells = $$('.versus td');
-    if (!cells.length) return;
-    if (reduced) { cells.forEach(function (c) { c.classList.add('is-played'); }); return; }
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var td = e.target.closest('td');
-        td.classList.add('is-played');
-        io.unobserve(e.target);
-      });
-    }, { threshold: 0.6 });
-    cells.forEach(function (c) { var d = $('.inst', c); if (d) io.observe(d); });
+    inRow('a', ui, 'stele', play);
   })();
 
   /* ---------------------------------------------------------------------------------------------------------- */
-  /* workflow: three scenes, played in turn; tabs, arrows and a pause button */
+  /* workflow: three scenes in one panel, played in turn; tabs, arrows and a pause button */
   (function () {
-    var tabs = $$('.step'), list = $('.steps'), stage = $('.flow__stage');
+    var tabs = $$('.step'), list = $('.steps'), stage = $('#workflow');
     if (!tabs.length || !stage) return;
-    var scenes = $$('[data-scene]', stage), live = $('[data-live]', stage), pauseBtn = $('[data-pause]', stage);
-    var pauseLabel = $('[data-pause-label]', stage);
-    var box = document.createElement('span');
-    box.className = 'steps__box';
-    box.setAttribute('aria-hidden', 'true');
-    list.prepend(box);
-    var idx = 0, timer = 0, paused = false, inView = false, run = 0;
-    var DWELL = 7000;
+    var scenes = $$('[data-scene]', stage), live = $('[data-live]', stage), panel = $('#flow-panel');
+    var pauseBtn = $('[data-pause]', stage), pauseLabel = $('[data-pause-label]', stage), file = $('[data-file]', stage), result = $('[data-result]', stage), key = $('[data-key]', stage), ui = $('.flow__ui', stage);
+    var idx = 0, timer = 0, paused = false, inView = false, run = 0, over = false;
+    var READ = 2600, SWAP = 240;   // a scene stays READ after its last change; it leaves in 180 ms, 60 ms of white, then the next one
 
-    /* grid of 24 languages x 4 strings */
+    /* 24 languages x 4 strings */
     var codes = ['FR', 'DE', 'ES', 'IT', 'PT', 'NL', 'PL', 'SV', 'DA', 'FI', 'NO', 'CS', 'TR', 'EL', 'RO', 'HU', 'UK', 'AR', 'HE', 'HI', 'JA', 'KO', 'ZH', 'TH'];
-    /* the four strings of the pull request: these four translations are the review queue of the dashboard */
     var waiting = { KO: 2, TH: 1, HE: 1 };
     var grid = $('[data-grid]', stage), cells = [];
-    grid.innerHTML = '';
     codes.forEach(function (c) {
       var b = document.createElement('div');
       b.className = 'grid__lang';
-      b.innerHTML = '<span class="grid__code">' + c + '</span>';
-      var row = document.createElement('span');
-      row.className = 'grid__sq';
-      for (var i = 0; i < 4; i++) {
-        var q = document.createElement('i');
-        q.className = 'sq sq--empty';
-        row.appendChild(q);
-        cells.push({ q: q, code: c, i: i });
-      }
-      b.appendChild(row);
+      b.innerHTML = '<span class="grid__code">' + c + '</span><span class="grid__sq">' + '<i class="sq sq--empty"></i>'.repeat(4) + '</span>';
+      $$('i', b).forEach(function (q, i) { cells.push({ q: q, code: c, i: i }); });
       grid.appendChild(b);
     });
-    var approvedEl = $('[data-approved]', stage);
-    var lit = $$('[data-hl]', stage), countEl = $('[data-count]', stage), logs = $$('.ship__log li', stage), chips = $$('.ship__langs span', stage);
+    var lit = $$('[data-hl]', stage), logs = $$('.ship__log li', stage);
 
     function finalOf(cell) {
       var w = waiting[cell.code];
-      if (w && cell.i >= 4 - w) return 'sq sq--draft';
-      return 'sq sq--ok';
+      return w && cell.i >= 4 - w ? 'sq sq--draft' : 'sq sq--ok';
+    }
+    /* scene n before it plays, and after */
+    function open(n) {
+      file.textContent = T.files[n];
+      if (n === 0) { lit.forEach(function (b) { b.classList.remove('is-lit'); }); result.textContent = T.found(0); }
+      /* the first languages are drafted when the scene opens: never an empty grid */
+      if (n === 1) { cells.forEach(function (c, i) { c.q.className = i < 32 ? 'sq sq--draft' : 'sq sq--empty'; }); result.textContent = T.approved(0); }
+      if (n === 2) { logs.forEach(function (l) { l.classList.add('is-next'); }); result.textContent = T.ready24; }
     }
     function settle(n) {
-      /* the end state of scene n, shown at once (reduced motion, tab jumps) */
-      if (n === 0) { lit.forEach(function (b) { b.classList.add('is-lit'); }); countEl.textContent = T.found(4); }
-      if (n === 1) { cells.forEach(function (c) { c.q.className = finalOf(c); }); approvedEl.textContent = T.approved(21); }
-      if (n === 2) { logs.forEach(function (l) { l.style.opacity = 1; }); chips.forEach(function (c) { c.style.opacity = 1; }); }
+      file.textContent = T.files[n];
+      if (n === 0) { lit.forEach(function (b) { b.classList.add('is-lit'); }); result.textContent = T.found(4); }
+      if (n === 1) { cells.forEach(function (c) { c.q.className = finalOf(c); }); result.textContent = T.approved(21); }
+      if (n === 2) { logs.forEach(function (l) { l.classList.remove('is-next'); }); result.textContent = T.merged; }
     }
     async function animate(n, token) {
       var alive = function () { return token === run; };
+      await wait(620);
       if (n === 0) {
-        lit.forEach(function (b) { b.classList.remove('is-lit'); });
-        countEl.textContent = T.found(0);
-        await wait(500);
         for (var i = 0; i < lit.length && alive(); i++) {
+          if (i) await wait(520);
+          if (!alive()) return;
           lit[i].classList.add('is-lit');
-          countEl.textContent = T.found(i + 1);
-          await wait(520);
+          result.textContent = T.found(i + 1);
         }
       }
       if (n === 1) {
-        /* the first languages are drafted when the scene opens: never an empty grid */
-        var FIRST = 32;
-        cells.forEach(function (c, i) { c.q.className = i < FIRST ? 'sq sq--draft' : 'sq sq--empty'; });
-        approvedEl.textContent = T.approved(0);
-        await wait(300);
-        for (var k = FIRST; k < cells.length && alive(); k += 4) {
+        for (var k = 32; k < cells.length && alive(); k += 4) {
           for (var j = 0; j < 4; j++) cells[k + j].q.className = 'sq sq--draft';
           await wait(28);
         }
         await wait(420);
         var done = 0;
         for (var L = 0; L < codes.length && alive(); L++) {
-          var full = true;
-          for (var m = 0; m < 4; m++) {
-            var c = cells[L * 4 + m];
-            c.q.className = finalOf(c);
-            if (c.q.className !== 'sq sq--ok') full = false;
-          }
-          if (full) done++;
-          approvedEl.textContent = T.approved(done);
+          for (var m = 0; m < 4; m++) cells[L * 4 + m].q.className = finalOf(cells[L * 4 + m]);
+          if (!waiting[codes[L]]) done++;
+          result.textContent = T.approved(done);
           await wait(90);
         }
       }
       if (n === 2) {
-        logs.forEach(function (l) { l.style.opacity = .18; });
-        chips.forEach(function (c) { c.style.opacity = .25; });
-        await wait(60);
         for (var a = 0; a < logs.length && alive(); a++) {
-          logs[a].animate([{ opacity: .18 }, { opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.22,.7,.18,1)' });
-          logs[a].style.opacity = 1;
-          if (a === 1) chips.forEach(function (c, ci) { setTimeout(function () { if (alive()) c.style.opacity = 1; }, ci * 22); });
-          await wait(560);
+          if (a) await wait(620);
+          if (!alive()) return;
+          logs[a].classList.remove('is-next');
+        }
+        result.textContent = T.merged;
+      }
+      if (alive()) { over = true; schedule(); }
+    }
+    function show(n, user) {
+      var from = idx;
+      idx = n;
+      var token = ++run;
+      over = false;
+      clearTimeout(timer);
+      tabs.forEach(function (t, i) {
+        t.setAttribute('aria-selected', i === n ? 'true' : 'false');
+        t.tabIndex = i === n ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', tabs[n].id);
+      if (press.aqueduct) press.aqueduct.light([[0.34, 0.66, 1.3][n], 0.1, 0.4, 1], 1600);
+      function turn() { scenes.forEach(function (s, i) { s.classList.toggle('is-on', i === n); }); key.classList.toggle('is-on', n === 1); ui.classList.remove('is-turning'); }
+      if (reduced) { turn(); settle(n); live.textContent = T.after[n]; }
+      else {
+        if (user) live.textContent = T.after[n];
+        if (n === from) { turn(); open(n); animate(n, token); }
+        else {
+          ui.classList.add('is-turning');
+          setTimeout(function () { if (token !== run) return; open(n); turn(); animate(n, token); }, SWAP);
         }
       }
     }
-    function moveBox() {
-      var t = tabs[idx], r = t.getBoundingClientRect(), lr = list.getBoundingClientRect();
-      box.style.transform = 'translateY(' + (r.top - lr.top) + 'px)';
-      box.style.height = r.height + 'px';
-    }
-    function show(n, user) {
-      idx = n;
-      run++;
-      tabs.forEach(function (t, i) {
-        var on = i === n;
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-      });
-      stage.setAttribute('aria-labelledby', tabs[n].id);
-      scenes.forEach(function (s, i) { s.classList.toggle('is-on', i === n); });
-      if (user) live.setAttribute('aria-live', 'polite');
-      if (press.aqueduct) press.aqueduct.light([[0.3, 0.62, 1.3][n], 0.16, 0.42, 1], user === 'jump' ? 0 : 1600);
-      moveBox();
-      if (reduced || user === 'jump') { live.textContent = T.after[n]; if (reduced || n !== 0) settle(n); }
-      else {
-        live.textContent = T.before[n];
-        var token = run;
-        animate(n, token).then(function () { if (token === run) live.textContent = T.after[n]; });
-      }
-      schedule();
-    }
     function schedule() {
       clearTimeout(timer);
-      if (paused || reduced || !inView) return;
-      timer = setTimeout(function () { show((idx + 1) % tabs.length); }, DWELL);
+      if (!over || paused || reduced || !inView) return;
+      timer = setTimeout(function () { show((idx + 1) % tabs.length); }, READ);
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { show(i, true); });
@@ -711,106 +552,88 @@
         tabs[n].focus();
       });
     });
-    function setPaused(p) {
-      paused = p;
-      pauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
-      pauseLabel.textContent = p ? T.play : T.pause;
+    pauseBtn.addEventListener('click', function () {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseLabel.textContent = paused ? T.play : T.pause;
       schedule();
-    }
-    pauseBtn.addEventListener('click', function () { setPaused(!paused); });
-    if (reduced) { pauseBtn.hidden = true; }
+    });
+    if (reduced) { pauseBtn.hidden = true; settle(0); return; }
+    open(0);
     new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var was = inView;
-        inView = e.isIntersecting;
-        if (inView && !was && !reduced && !stage.dataset.started) { stage.dataset.started = '1'; show(0); }
-        else schedule();
-      });
-    }, { threshold: 0.4 }).observe(stage);
-    new ResizeObserver(moveBox).observe(list);
-    show(0, 'jump');
-    if (reduced) settle(0);
-    else { lit.forEach(function (b) { b.classList.remove('is-lit'); }); countEl.textContent = T.found(0); live.textContent = T.before[0]; }
+      var was = inView;
+      inView = es[es.length - 1].isIntersecting;
+      if (inView && !was && !stage.dataset.started) { stage.dataset.started = '1'; printed('aqueduct').then(function () { if (idx === 0) show(0); }); }
+      else schedule();
+    }, { threshold: 0.5 }).observe(panel);
   })();
 
   /* ---------------------------------------------------------------------------------------------------------- */
-  /* dashboard: the last three languages of release 4.2 get approved once, then it rests */
-  (function () {
-    var fit = $('[data-fit]');
-    if (!fit) return;
-    var cover = $('[data-cover]', fit);
-    var LAST = [{ code: 'TH', at: 95, n: 5, li: 2 }, { code: 'HE', at: 90, n: 9, li: 3 }, { code: 'KO', at: 85, n: 14, li: 0 }];
-    /* coverage: a square for every 5 % */
-    cover.innerHTML = LAST.map(function (l) {
-      var sq = '';
-      for (var i = 0; i < 20; i++) sq += '<i' + (i * 5 >= l.at ? ' class="is-off"' : '') + '></i>';
-      return '<div class="cover__row" data-lang="' + l.code + '"><span class="cover__name">' + T.names[l.code] + '</span><span class="cover__sq">' + sq +
-        '</span><span class="cover__pc">' + T.percent(l.at) + '</span></div>';
-    }).join('') + '<div class="cover__done"><svg viewBox="0 0 7 6"><use href="#yes"/></svg><span data-done>' + T.complete(21) + '</span></div>';
-    var queue = $$('.queue li', fit);
-    queue.forEach(function (li) { li.insertAdjacentHTML('beforeend', '<svg class="queue__ok" viewBox="0 0 7 6"><use href="#yes"/></svg>'); });
-
-    /* words shipped: a module for every 500 words */
-    var chart = $('[data-chart]', fit), tip = $('[data-tip]', fit);
-    var weeks = [3.1, 3.4, 2.9, 3.8, 4.2, 3.6, 4.4, 4.9, 4.1, 5.2, 4.8, 5.6, 5.1, 4.6, 5.9, 6.4, 5.5, 6.1, 6.8, 6.2, 7.1, 6.6, 7.4, 8.0];
-    /* x 1530 words: 10,800 a week over the last five weeks, the pace of the 48,210 words billed for October, in Pricing */
-    var WORDS = 1530;
-    chart.insertAdjacentHTML('beforeend', weeks.map(function (v, i) {
-      return '<span class="chart__col' + (i === weeks.length - 1 ? ' is-last' : '') + '" data-i="' + i + '" style="--n:' + Math.round(v * WORDS / 500) + '"></span>';
-    }).join(''));
-    var cols = $$('.chart__col', chart), last = cols.length - 1, hidden = 0;
-    /* from week 18 to week 41 of 2026, the week release 4.2 ships (Thursday 8 October, as in the compare calendar); the weeks
-       that hold the first day of each month */
-    var months = [0, 5, 9, 13, 18, 22];
-    $('[data-months]', chart).innerHTML = months.map(function (at, i) {
-      return '<span style="left:' + (at / weeks.length * 100).toFixed(2) + '%">' + T.months[i] + '</span>';
-    }).join('');
-    var at = -1;
-    function point(i, force) {
-      if (i === at && !force) return;
-      at = i;
-      cols.forEach(function (c, k) { c.classList.toggle('is-hot', k === i); });
-      $('[data-tip-week]', tip).textContent = T.week(18 + i);
-      $('[data-tip-val]', tip).textContent = T.words(Math.round(weeks[i] * WORDS) - (i === last ? hidden * 500 : 0));
-      var w = chart.offsetWidth, x = cols[i].offsetLeft + cols[i].offsetWidth / 2 - tip.offsetWidth / 2;
-      tip.style.transform = 'translateX(' + Math.round(Math.max(0, Math.min(w - tip.offsetWidth, x))) + 'px)';
-    }
-    chart.addEventListener('pointermove', function (e) {
-      var t = e.target.closest('.chart__col');
-      if (t) point(+t.getAttribute('data-i'));
+  /* a cell turns to paper: the front is a strip of the page's own dots that moves by whole cells of the screen (6 px), so each
+     dot grows where it stands; it follows the way the language is read (`back`: from right to left). The style sheet hangs
+     the strip on the edge of the cell, so it moves exactly like the paper behind it, whatever the width of the cell */
+  function toPaper(li, name, ms, back) {
+    var ok = document.createElement('span'), inside = document.createElement('span'), copy = name.cloneNode(true), front = document.createElement('i');
+    ok.className = 'tongue__ok'; inside.className = 'tongue__in'; front.className = 'tongue__front' + (back ? ' is-back' : '');
+    inside.appendChild(copy); ok.appendChild(inside); li.append(front, ok);
+    var way = back ? -1 : 1, go = Math.ceil((li.offsetWidth + 72) / 6) * 6, opts = { duration: ms, easing: 'steps(' + go / 6 + ')', fill: 'both' };
+    ok.animate([{ transform: 'translateX(' + -way * go + 'px)' }, { transform: 'none' }], opts);
+    inside.animate([{ transform: 'translateX(' + way * go + 'px)' }, { transform: 'none' }], opts);
+    return front.animate([{ transform: 'translateX(' + -way * go + 'px)' }, { transform: 'none' }], opts).finished.then(function () {
+      li.classList.add('is-ok');
+      ok.remove(); front.remove();
     });
-    chart.addEventListener('pointerleave', function () { point(last); });
-    new ResizeObserver(function () { point(at < 0 ? last : at, true); }).observe(chart);
+  }
 
-    var waits = $$('[data-wait]', fit), left = 37, done = 21;
-    function approve(l) {
-      var row = $('[data-lang="' + l.code + '"]', cover);
-      $$('i', row).forEach(function (q) { q.classList.remove('is-off'); });
-      $('.cover__pc', row).textContent = T.percent(100);
-      row.classList.add('is-ok');
-      queue.forEach(function (li, i) { if (i === l.li || (l.code === 'KO' && i === 1)) li.classList.add('is-ok'); });
-      $$('.next__left span', fit).forEach(function (s) { if ($('b', s) && $('b', s).textContent === l.code) s.classList.add('is-ok'); });
-      left -= l.n; done++;
-      waits.forEach(function (b) { b.textContent = left; });
-      $('[data-queue-state]', fit).textContent = T.strings(left);
-      $('[data-done]', cover).textContent = T.complete(done);
-      $('[data-next-langs]', fit).textContent = T.langsOk(done);
-      hidden = Math.max(0, hidden - 2);
-      cols[last].style.setProperty('--hide', hidden);
-      if (at === last) point(last, true);
-      $('[data-cover-state]', fit).textContent = done === 24 ? T.allIn : T.inReview(24 - done);
-      if (done === 24) {
-        $('[data-wait-ko]', fit).textContent = T.noneLeft;
-        $('[data-next-state]', fit).textContent = T.ready;
+  /* the wall: every language waits in crimson, then turns to paper as it is approved. Three languages still wait when the
+     wall comes to rest */
+  (function () {
+    var wall = $('[data-wall]'), count = $('[data-count-wall]');
+    if (!wall || reduced || twin || !wall.animate) return;
+    var tongues = $$('.tongue.is-ok', wall), total = tongues.length;
+    tongues.forEach(function (li) { li.classList.remove('is-ok'); });
+    count.textContent = '0';
+    function approve(li) { return toPaper(li, $('.tongue__name', li), 620, /^(ar|he)$/.test(li.dataset.code)); }
+    /* not in reading order: approvals come in as reviewers answer */
+    var order = tongues.map(function (li, i) { return { li: li, k: (i * 0.618034) % 1 + i / total * 0.9 }; }).sort(function (a, b) { return a.k - b.k; });
+    onView(wall, async function () {
+      var n = 0;
+      await wait(200);
+      for (var i = 0; i < order.length; i++) {
+        approve(order[i].li).then(function () { count.textContent = ++n; });
+        await wait(i < 3 ? 260 : 110);
       }
+    }, window.innerWidth < 700 ? 0.22 : 0.45);
+  })();
+
+  /* the month: the 8th turns to paper, then the days go by in crimson, one every 95 ms, until the translations come back */
+  (function () {
+    var cal = $('[data-cal]');
+    if (!cal || reduced || twin || !cal.animate) return;
+    var ends = $$('.cal__d.is-ok', cal), says = $$('.cal__say', cal), weeks = $$('.cal__bars i', cal), DAY = 95;
+    cal.classList.add('is-ready');
+    ends.forEach(function (d) { d.classList.remove('is-ok'); });
+    function merge(i) { says[i].classList.add('is-said'); return toPaper(ends[i], $('b', ends[i]), 380); }
+    /* one week of waiting, at the pace of the days it holds */
+    function passes(bar) {
+      var w = bar.offsetWidth, run = document.createElement('b'), go = Math.ceil((w + 72) / 6) * 6;
+      run.className = 'cal__run';
+      bar.appendChild(run);
+      return run.animate([{ transform: 'translateX(' + -go + 'px)' }, { transform: 'none' }], { duration: go / (cal.offsetWidth / 7) * DAY, easing: 'steps(' + go / 6 + ')', fill: 'both' }).finished;
     }
-    if (reduced) { LAST.forEach(approve); return; }
-    hidden = LAST.length * 2;
-    cols[last].style.setProperty('--hide', hidden);
-    onView($('.dash__row', fit), async function () {
-      await wait(900);
-      for (var i = 0; i < LAST.length; i++) { approve(LAST[i]); await wait(1500); }
-    }, 0.6);
+    onView($('.cal__grid', cal), async function () {
+      await wait(350);
+      await merge(0);
+      await wait(500);
+      for (var i = 0; i < weeks.length; i++) {
+        var gone = passes(weeks[i]);
+        /* the next week starts when the front reaches the end of the line, while its last dots leave */
+        if (i < weeks.length - 1) await wait(weeks[i].offsetWidth / (cal.offsetWidth / 7) * DAY); else await gone;
+      }
+      await merge(1);
+      cal.classList.remove('is-ready');
+      $$('.cal__run', cal).forEach(function (b) { b.remove(); });
+    }, 0.4);
   })();
 
   /* ---------------------------------------------------------------------------------------------------------- */
@@ -836,7 +659,7 @@
   (function () {
     var form = $('#demo');
     if (!form) return;
-    var input = $('#demo-email'), msg = $('#demo-msg');
+    var input = $('#demo-email'), msg = $('#demo-msg'), first = msg.textContent, MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     /* the buttons of the page lead here: the field takes the focus on arrival, and the action that was asked for leads */
     $$('a[href="#demo"]').forEach(function (a) {
       a.addEventListener('click', function () {
@@ -850,7 +673,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = input.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      if (!MAIL.test(v)) {
         input.setAttribute('aria-invalid', 'true');
         msg.textContent = T.emailWrong;
         input.focus();
@@ -858,6 +681,12 @@
       }
       input.removeAttribute('aria-invalid');
       msg.textContent = T.emailDone;
+    });
+    /* the error leaves as soon as the address is right */
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') !== 'true' || !MAIL.test(input.value.trim())) return;
+      input.removeAttribute('aria-invalid');
+      msg.textContent = first;
     });
   })();
 

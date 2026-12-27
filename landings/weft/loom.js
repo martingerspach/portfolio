@@ -137,7 +137,7 @@ uniform vec3 uDeep, uSage, uCream, uApri, uBg;
 uniform vec4 uTone;     // ambient, sheen of the floats, sheen across, how much a figure outshines its ground
 uniform vec4 uDark;     // the calm side, where text lies: from, to (css px), the light left there, 1 to run down instead of across
 uniform vec4 uFade;     // css px over which the cloth leaves the page colour, top and bottom; what shows of it at the very top
-uniform float uFig;
+uniform vec2 uFig;      // 1 with a figure; how far its weft has come (css px)
 uniform vec4 uPull;     // where two yarns were drawn out of the cloth: x, y (css px), how far it puckers, how much
 out vec4 o;
 vec3 lin2srgb(vec3 c){ c = clamp(c, 0., 1.); return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
@@ -157,12 +157,14 @@ void main(){
   // yarns lie in the cloth: seen a little from the side, a fold carries them along
   vec2 st = vec2(dot(q, eu) + h * uYarn.z * .4, dot(q, ev) + h * uYarn.z) * uYarn.y / 1024.;
   vec2 dx = dFdx(st), dy = dFdy(st);
-  float fig = 0.;
-  if (uFig > .5) {
+  float fig = 0., laid = 0.;
+  if (uFig.x > .5) {
     vec2 px = 1.5 / uRes;
-    fig = texture(uM, uv).r;
+    // woven from left to right, one pick at a time: some run ahead of the others
+    float lead = uFig.y - q.x - hash(vec2(floor(dot(q, ev) / 3.), 5.3)) * 150., in_ = smoothstep(0., 30., lead);
+    fig = texture(uM, uv).r * in_; laid = fig * exp(-lead * lead / 9000.);
     // a figure stands a hair above its ground
-    g += vec2(texture(uM, uv + vec2(px.x, 0.)).r - texture(uM, uv - vec2(px.x, 0.)).r, texture(uM, uv - vec2(0., px.y)).r - texture(uM, uv + vec2(0., px.y)).r) * .16;
+    g += vec2(texture(uM, uv + vec2(px.x, 0.)).r - texture(uM, uv - vec2(px.x, 0.)).r, texture(uM, uv - vec2(0., px.y)).r - texture(uM, uv + vec2(0., px.y)).r) * .16 * in_;
   }
   float gone = 0.;
   if (uPull.w > .001) {
@@ -172,7 +174,7 @@ void main(){
     g += ev * dot(c, k) * .85; gone = k.x + k.y;
   }
   vec3 W = yarns(st, dx, dy);
-  if (uFig > .5) W = mix(W, yarns(st.yx + .37, dx.yx, dy.yx), fig);
+  if (uFig.x > .5) W = mix(W, yarns(st.yx + .37, dx.yx, dy.yx), fig);
   vec3 L = normalize(uLamp - vec3(q, h));
   vec3 H = normalize(L + vec3(0., 0., 1.));
   vec3 n = normalize(vec3(-g, 1.));
@@ -182,15 +184,16 @@ void main(){
   float su = .6 * lobe(a, .1) + .4 * lobe(a, .3), sv = .6 * lobe(b, .12) + .4 * lobe(b, .34);
   // the other set of yarns takes the lamp a little later in the turn of the fold: one flank of every sheen is apricot
   float wu = lobe(a + .2, .1), wv = lobe(b + .2, .12);
-  if (uFig > .5) { float x = mix(su, sv, fig); sv = mix(sv, su, fig); su = x; wu = mix(wu, wv, fig); }
+  if (uFig.x > .5) { float x = mix(su, sv, fig); sv = mix(sv, su, fig); su = x; wu = mix(wu, wv, fig); }
   float diff = clamp(dot(n, L), 0., 1.);
   float calm = mix(uDark.z, 1., smoothstep(uDark.x, uDark.y, uDark.w > .5 ? q.y : q.x));
-  float light = F.w * calm * (1. + uTone.w * (fig * .42 - .22)) * (1. - .38 * gone);
+  float light = mix(F.w, max(F.w, .55), fig) * calm * (1. + uTone.w * (fig * .42 - .22)) * (1. - .38 * gone) * (1. + .5 * laid);
   float S = su * (.72 + .28 * sv) * uTone.y * light, X = wu * (.6 + .4 * sv) * uTone.z * light;
   vec3 col = uDeep * (.42 + .75 * diff * F.w) * mix(1., .7 + .3 * calm, .8)
            + uSage * (uTone.x * diff * light + S * .58)
            + uCream * S * S * 1.05
-           + uApri * X * .8;
+           + uApri * X * .8
+           + (uApri * .055 + uCream * .022) * fig * calm;      // a letter keeps some light of its own in the deepest fold
   float weave = (W.r - .6) * uYarn.w;
   col *= 1. + weave * (.5 + .5 * smoothstep(.02, .4, S + X));
   col += (uCream * S + uApri * X) * max(0., glint) * .34;
@@ -198,6 +201,90 @@ void main(){
   float foot = smoothstep(0., 1., (uCss.y - q.y) / uFade.y);
   float edge = mix(uFade.z, 1., smoothstep(0., 1., q.y / uFade.x)) * foot * foot;
   col = mix(uBg, col, edge);
+  vec3 c = lin2srgb(col);
+  c += (hash(gl_FragCoord.xy + fract(uT) * 61.) + hash(gl_FragCoord.yx + 17.3 + fract(uT) * 37.) - 1.) / 255.;
+  o = vec4(c, 1.);
+}`;
+
+  /* The bolts of the pricing: one drape and one lamp for the three, cut in bands, each with its own weave. The picks are
+     drawn one by one while they are wide enough to be seen, then the satin of the hero takes over. */
+  const FS_BOLT = `#version 300 es
+precision highp float;
+uniform sampler2D uF;
+uniform sampler2D uY;
+uniform vec2 uRes;
+uniform vec2 uCss;
+uniform float uDpr;
+uniform float uT;
+uniform vec3 uLamp;
+uniform vec4 uYarn;
+uniform vec3 uDeep, uSage, uCream, uApri, uBg;
+uniform vec4 uTone;     // ambient, sheen along the picks, sheen across, how far the edges follow the cloth
+uniform vec4 uBand[3];  // top and bottom (css px), pitch of the picks, how much of the pitch a pick fills
+uniform float uSolid;   // 1: the cloth keeps its body in the dark part too, as a band across the page
+uniform vec4 uCalm[3];  // where the cloth comes out of the dark: from, to (css px), the light left before, extra light (hover)
+out vec4 o;
+vec3 lin2srgb(vec3 c){ c = clamp(c, 0., 1.); return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float noise(float x, float row){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(hash(vec2(i, row)), hash(vec2(i + 1., row)), f); }
+float lobe(float t, float s){ return exp(-t * t / (2. * s * s)); }
+vec3 yarns(vec2 uv, vec2 dx, vec2 dy){
+  return (textureGrad(uY, uv + dx * .125 + dy * .375, dx * .5, dy * .5).rgb + textureGrad(uY, uv - dx * .125 - dy * .375, dx * .5, dy * .5).rgb
+        + textureGrad(uY, uv + dx * .375 - dy * .125, dx * .5, dy * .5).rgb + textureGrad(uY, uv - dx * .375 + dy * .125, dx * .5, dy * .5).rgb) * .25;
+}
+void main(){
+  vec2 q = gl_FragCoord.xy / uDpr; q.y = uCss.y - q.y;
+  vec4 F = texture(uF, gl_FragCoord.xy / uRes);
+  vec2 g = F.xy; float h = F.z, px = 1. / uDpr;
+  vec4 B = uBand[0], C = uCalm[0]; float id = 0.;
+  if (q.y > (uBand[0].y + uBand[1].x) * .5) { B = uBand[1]; C = uCalm[1]; id = 1.; }
+  if (q.y > (uBand[1].y + uBand[2].x) * .5) { B = uBand[2]; C = uCalm[2]; id = 2.; }
+  // a cut edge is not a ruler: it rides on the folds
+  float rise = h * uTone.w, up = q.y - B.x - rise, dn = B.y + rise - q.y, din = min(up, dn);
+  float inside = clamp(din / px + .5, 0., 1.);
+  // the hem turns away from the lamp
+  float roll = exp(-din * din / 18.); g.y += (up < dn ? -1. : 1.) * roll * .5;
+  vec2 eu = vec2(cos(uYarn.x), sin(uYarn.x)), ev = vec2(-eu.y, eu.x);
+  float s = dot(q, eu) + h * uYarn.z * .4, v = dot(q, ev) + h * uYarn.z;
+  vec3 L = normalize(uLamp - vec3(q, h)), H = normalize(L + vec3(0., 0., 1.)), n = normalize(vec3(-g, 1.));
+  float tu = dot(normalize(vec3(eu, dot(g, eu))), H), tv = dot(normalize(vec3(ev, dot(g, ev))), H);
+  float calm = mix(C.z, 1., smoothstep(C.x, C.y, q.x)) * (1. + C.w);
+  float cover = 1., lum = .6, glint = 0., warp = 0., big = smoothstep(3.2, 4.4, B.z);
+  vec2 st = vec2(s, v) * uYarn.y / 1024.;
+  vec3 W = yarns(st, dFdx(st), dFdy(st));
+  lum = W.r; glint = W.g - .5;
+  if (big > 0.) {
+    float r = v / B.z, aa = max(length(vec2(dFdx(r), dFdy(r))), .002) * 1.1, row = floor(r), y = (fract(r) - .5) * 2.;
+    float rnd = hash(vec2(row, 7.1 + id)), rn2 = hash(vec2(row, 3.3 + id));
+    float along = noise(s / 46. + rnd * 90., row) * .6 + noise(s / 13. + rn2 * 70., row + 31.) * .4;
+    y -= (rn2 - .5) * (1. - B.w) * .5;
+    float half_ = B.w * (.86 + .2 * rnd + .12 * (along - .5));
+    float cx = floor(s / (B.z * 1.15)), xf = fract(s / (B.z * 1.15)) * 2. - 1.;
+    // the picks float over seven warp ends and dive under the eighth
+    float tie = mod(cx + 3. * row, 8.) < .5 ? 1. : 0., dive = tie * smoothstep(1., .35, abs(xf));
+    float a = clamp((half_ - abs(y)) / (aa * 2.) + .5, 0., 1.), ny = clamp(y / max(half_, .01), -1., 1.);
+    float round_ = sqrt(max(0., 1. - ny * ny * .96));
+    float ply = .5 + .5 * sin((s / (B.z * 1.5) - ny * .42) * 6.2832);
+    float fine = smoothstep(.36, .12, aa);
+    float lumB = (.34 + .66 * round_) * (.8 + .2 * rnd) * (.86 + .28 * along) * mix(1., .8 + .28 * ply, .75 * fine) * (1. - .16 * ny) * (1. - .5 * dive);
+    float wa = clamp((.2 - abs(xf)) * B.z * .575 / px + .5, 0., 1.) * (.2 + .45 * hash(vec2(cx, 5.)));
+    lum = mix(lum, lumB, big); glint = mix(glint, clamp((rnd - .5) * .62 + (along - .5) * .72, -.5, .5), big);
+    cover = mix(1., a, big); warp = big * (1. - a) * wa;
+    tv += ny * .1 * big;
+  }
+  float a = tu + glint * .095, b = tv + glint * .08;
+  float su = .6 * lobe(a, .1) + .4 * lobe(a, .3), sv = .6 * lobe(b, .12) + .4 * lobe(b, .34), wu = lobe(a + .2, .1);
+  float diff = clamp(dot(n, L), 0., 1.), light = F.w * calm;
+  float S = su * (.72 + .28 * sv) * uTone.y * light, X = wu * (.6 + .4 * sv) * uTone.z * light;
+  vec3 col = uDeep * (.42 + .75 * diff * F.w) * mix(1., .7 + .3 * calm, .8) + uSage * (uTone.x * diff * light + S * .58) + uCream * S * S * 1.05 + uApri * X * .8;
+  col *= 1. + (lum - .6) * mix(uYarn.w * (.5 + .5 * smoothstep(.02, .4, S + X)), 1.25, big);
+  col += (uCream * S + uApri * X) * max(0., glint) * .34;
+  // between two picks: the ground, and the warp waiting in it
+  vec3 ground = uBg * .72 + uDeep * warp * (.5 + .9 * light);
+  col = mix(ground, col, cover);
+  col *= 1. - .3 * roll;
+  col = col / (1. + max(max(col.r, col.g), col.b) * .3) * 1.1;
+  col = mix(uBg, col, inside * max(uSolid, smoothstep(C.x - uCss.x * .14, C.x + uCss.x * .02, q.x)));
   vec3 c = lin2srgb(col);
   c += (hash(gl_FragCoord.xy + fract(uT) * 61.) + hash(gl_FragCoord.yx + 17.3 + fract(uT) * 37.) - 1.) / 255.;
   o = vec4(c, 1.);
@@ -234,7 +321,7 @@ void main(){
   class Silk {
     /* opts: hold [x, y, angle, fan], fold [width, height, wander, detail], lamp [x, y, z], yarn [angle, texels per px, carry, contrast],
        tone [ambient, sheen, cross sheen, -], dark [x0, x1, left, -], fade [top, bottom, offsets], all in css px;
-       mask(ctx, w, h) draws the figure; pointer moves the lamp, hover adds the finger; t0 the starting time. */
+       mask(ctx, w, h) draws the figure, weave 0 keeps it for later, span [x0, x1] is where it goes; pointer moves the lamp, hover adds the finger; t0 the starting time. */
     constructor(canvas, opts) {
       this.c = canvas;
       this.o = Object.assign({ hold: [1200, -400, 2, 1400], fold: [250, 46, 26, 1], lamp: [900, -200, 620], yarn: [-.24, 1.6, .3, .9],
@@ -246,7 +333,7 @@ void main(){
       this.gl = gl;
       this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
       this.pext = gl.getExtension('KHR_parallel_shader_compile');
-      this.py = program(gl, FS_YARN); this.pd = program(gl, FS_DRAPE); this.pe = program(gl, FS_SHADE); this.ps = program(gl, FS_SILK);
+      this.py = program(gl, FS_YARN); this.pd = program(gl, FS_DRAPE); this.pe = program(gl, FS_SHADE); this.ps = program(gl, this.o.bands ? FS_BOLT : FS_SILK);
       gl.bindVertexArray(gl.createVertexArray());
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -255,7 +342,7 @@ void main(){
       gl.bindTexture(gl.TEXTURE_2D, this.tm);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
       this.rects = []; this.fs = 0; this.fTarget = 0; this.pk = 0;
-      this.RB = new Float32Array(24); this.RW = new Float32Array(6);
+      this.RB = new Float32Array(24); this.BA = new Float32Array(12); this.BC = new Float32Array(12); this.RW = new Float32Array(6);
       this.ok = true;
       this.size();
     }
@@ -315,6 +402,14 @@ void main(){
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       this.param(this.tm, gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE);
     }
+    // the figure's progress: none, on its way for 1.6 s, or done
+    weft(now) {
+      if (this.o.weave === 1 || !this.o.mask) return 1e5;
+      if (!this.wt) return -1e5;
+      const p = Math.min(1, (now - this.wt) / 1600), e = 1 - (1 - p) ** 2.6;
+      if (p === 1) this.o.weave = 1;
+      return this.o.span[0] + (this.o.span[1] - this.o.span[0] + 180) * e;
+    }
     draw(t) {
       if (!this.ok || !this.W) return;
       if (!this.isReady()) { if (!this.retry && this.ok) this.retry = setTimeout(() => { this.retry = 0; this.draw(t); }, 24); return; }
@@ -358,9 +453,11 @@ void main(){
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform2f(u.uRes, this.W, this.H); gl.uniform2f(u.uCss, this.cssW, this.cssH); gl.uniform1f(u.uDpr, this.dpr); gl.uniform1f(u.uT, t);
       gl.uniform3f(u.uLamp, lx, ly, lz); gl.uniform4fv(u.uYarn, o.yarn); gl.uniform4fv(u.uTone, o.tone);
-      gl.uniform4fv(u.uDark, o.dark); gl.uniform4fv(u.uFade, o.fade); gl.uniform4fv(u.uPull, o.pull); gl.uniform1f(u.uFig, o.mask ? 1 : 0);
-      gl.uniform3fv(u.uDeep, PALETTE.deep); gl.uniform3fv(u.uSage, PALETTE.sage); gl.uniform3fv(u.uCream, PALETTE.cream);
-      gl.uniform3fv(u.uApri, PALETTE.apri); gl.uniform3fv(u.uBg, PALETTE.bg);
+      if (o.bands) o.bands.forEach((k, i) => { this.BA.set(k.at, i * 4); this.BC.set(k.calm, i * 4); });
+      if (o.bands) { gl.uniform1f(u.uSolid, o.solid ? 1 : 0); gl.uniform4fv(u.uBand, this.BA); gl.uniform4fv(u.uCalm, this.BC); } else { gl.uniform4fv(u.uDark, o.dark); gl.uniform4fv(u.uFade, o.fade); gl.uniform4fv(u.uPull, o.pull); gl.uniform2f(u.uFig, o.mask ? 1 : 0, this.weft(now)); }
+      const c = o.dye || PALETTE;
+      gl.uniform3fv(u.uDeep, c.deep); gl.uniform3fv(u.uSage, c.sage); gl.uniform3fv(u.uCream, c.cream);
+      gl.uniform3fv(u.uApri, c.apri); gl.uniform3fv(u.uBg, c.bg);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!this.shown) { this.shown = true; requestAnimationFrame(() => { this.c.classList.add('is-on'); this.c.dispatchEvent(new Event('loom:shown')); }); }
     }
@@ -381,14 +478,14 @@ void main(){
   function wake() { if (!raf && !paused && !reduce.matches && live.size && !document.hidden) raf = requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', wake);
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { const l = e.target.__loom; if (!l) return; if (e.isIntersecting) { live.add(l); l.draw(clock + l.o.t0); } else live.delete(l); });
+    entries.forEach((e) => { const l = e.target.__loom; if (!l) return; if (e.isIntersecting) { if (!l.o.still) live.add(l); if (!l.o.still || !l.shown) l.draw(clock + l.o.t0); } else live.delete(l); });
     wake();
   }, { rootMargin: '80px 0px' });
 
   function mount(canvas, opts) {
     const l = new Silk(canvas, Object.assign({ t0: 0 }, opts));
     if (!l.ok) return null;
-    canvas.__loom = l; all.push(l);
+    canvas.__loom = l; all.push(l); if (canvas.dataset.weave) l.wt = performance.now() + 500;
     if (l.W) opts.layout?.(l);
     new ResizeObserver(() => { if (l.size()) { opts.layout?.(l); l.draw(clock + l.o.t0); } }).observe(canvas);
     io.observe(canvas);
@@ -408,10 +505,13 @@ void main(){
 
   window.Loom = {
     mount,
+    dye: (o) => Object.fromEntries(Object.entries(PALETTE).map(([k, v]) => [k, o[k] ? lin(o[k]) : v])),
     pause(v) { paused = v; if (!v) wake(); },
     pulse(canvas, x, y, s) { const l = canvas && canvas.__loom; if (!l || reduce.matches) return; l.pulse = { x, y, t: performance.now(), s: s || 1 }; },
     // how deep the finger presses while it is over a hover loom (1 = resting touch)
     press(canvas, k) { const l = canvas && canvas.__loom; if (!l) return; l.pressK = k; if (l.fTarget > 0) l.fTarget = k; },
+    // starts the weft of the figure, once
+    weave(canvas) { const l = canvas && canvas.__loom; if (l) { if (!l.wt) l.wt = performance.now(); } else if (canvas) canvas.dataset.weave = '1'; },
     get paused() { return paused; },
   };
 })();

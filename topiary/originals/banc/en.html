@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/manrope-250.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="banc.css">
+<link rel="stylesheet" href="banc.css?v=7">
 <script>/* the split film is set up before the first paint (nothing shows, then vanishes); without the page script, everything shows */document.documentElement.classList.add('js');setTimeout(function(){if(!window.__bancSplit)document.documentElement.classList.remove('js')},4000);</script>
 </head>
 <body>
@@ -24,13 +24,12 @@
 <a class="skip" href="#q">Skip to the question</a>
 
 <header class="top" id="top">
-  <div class="bar" data-verre="bord:18 force:1 flou:3">
+  <div class="bar">
     <a class="logo" href="#demo" aria-label="Banc, back to the question">
       <svg class="logo-mark" viewBox="0 0 44 24" aria-hidden="true"><g class="s"><rect x="0" y="5" width="4" height="4"/><rect x="0" y="10" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="0" y="15" width="4" height="4"/></g><g class="l"><rect x="20" y="0" width="4" height="4"/><rect x="25" y="0" width="4" height="4"/><rect x="25" y="20" width="4" height="4"/></g><g class="d"><rect x="15" y="5" width="4" height="4"/><rect x="20" y="5" width="4" height="4"/><rect x="25" y="5" width="4" height="4"/><rect x="30" y="5" width="4" height="4"/><rect x="35" y="5" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="15" y="10" width="4" height="4"/><rect x="20" y="10" width="4" height="4"/><rect x="25" y="10" width="4" height="4"/><rect x="30" y="10" width="4" height="4"/><rect x="40" y="10" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/><rect x="20" y="15" width="4" height="4"/><rect x="25" y="15" width="4" height="4"/><rect x="30" y="15" width="4" height="4"/><rect x="35" y="15" width="4" height="4"/></g></svg>
       <span class="logo-word">banc</span>
     </a>
     <nav class="nav" aria-label="Page sections">
-      <span class="nav-plate" aria-hidden="true"></span>
       <a href="#demo" data-sec="demo" aria-current="true"><span class="ref" aria-hidden="true">1</span><span class="lbl">Demo</span></a>
       <a href="#sources" data-sec="sources"><span class="ref" aria-hidden="true">2</span><span class="lbl">Sources</span></a>
       <a href="#tarif" data-sec="tarif"><span class="ref" aria-hidden="true">3</span><span class="lbl">Pricing</span></a>
@@ -89,44 +88,32 @@
 </section>
 
 <section class="proof" id="sources" aria-labelledby="t-sources">
-  <div class="proof-head">
-    <h2 id="t-sources">Every citation opens the source text</h2>
-    <p class="plate-note">Banc discards outdated or anonymous pages.</p>
-  </div>
+  <h2 id="t-sources">Every citation opens the source text</h2>
   <div class="plate">
-    <div class="plate-a">
-      <p class="plate-q">How long do you have to keep invoices in France?</p>
-      <p class="plate-answer" id="plate-answer">Keep your invoices for <span class="nw">ten&nbsp;years<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, read the passage">1</button><button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, read the passage">2</button>.</span> The French Commercial Code requires it for supporting <span class="nw">documents<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, read the passage">1</button>.</span> Starting January&nbsp;1,&nbsp;2027, French tax law requires ten years <span class="nw">too<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, read the passage">2</button>.</span></p>
-      <p class="plate-h">Three pages read, two kept.</p>
-      <ol class="src-list">
-        <li data-src="0" class="is-on"><button class="src-btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait"><span class="ref" aria-hidden="true">1</span><span class="src-path">legifrance.gouv.fr › Commercial Code › article&nbsp;L123‑22</span></button></li>
-        <li data-src="1"><button class="src-btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait"><span class="ref" aria-hidden="true">2</span><span class="src-path">legifrance.gouv.fr › Tax Procedure Code › article&nbsp;L102&nbsp;B</span></button></li>
-        <li class="is-off"><span class="ref ref--off" aria-hidden="true">×</span><span class="src-path">A 2014 page on an advice site: it gives the six-year tax rule, since raised to&nbsp;ten.</span></li>
-      </ol>
-    </div>
-    <figure class="leaf" id="extrait">
-      <blockquote class="leaf-window"><div class="leaf-view"><div class="leaf-strip" id="extrait-text"></div></div></blockquote>
-      <figcaption id="extrait-from" aria-live="polite"></figcaption>
-    </figure>
+    <p class="plate-q">How long do you have to keep invoices in France?</p>
+    <p class="plate-answer" id="plate-answer"><span class="plate-s">Keep your invoices for <span class="nw">ten&nbsp;years<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, read the passage">1</button><button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, read the passage">2</button>.</span></span> <span class="plate-s">The French Commercial Code requires it for supporting <span class="nw">documents<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, read the passage">1</button>.</span></span> <span class="plate-s">Starting January&nbsp;1,&nbsp;2027, French tax law requires ten years <span class="nw">too<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, read the passage">2</button>.</span></span></p>
   </div>
+  <figure class="leaf" id="extrait">
+    <blockquote class="leaf-page" id="extrait-text"></blockquote>
+    <figcaption class="sr" id="extrait-from" aria-live="polite"></figcaption>
+  </figure>
+  <canvas class="proof-school" aria-hidden="true"></canvas>
 </section>
 
 <section class="split" id="recoupement" aria-labelledby="t-recoupement">
   <canvas class="split-school" aria-hidden="true"></canvas>
-  <div class="split-head">
-    <h2 id="t-recoupement">When sources disagree</h2>
-    <p class="split-note">Banc checks the date on every page. It answers from current law and shows you what it discarded.</p>
-  </div>
+  <h2 id="t-recoupement">When sources disagree</h2>
+  <p class="split-rule">Banc answers from current law and shows you what it discarded.</p>
   <div class="split-stage">
     <p class="split-q">How many paid vacation days do you earn per month of sick leave in&nbsp;France if the illness isn’t work&#8209;related?</p>
     <div class="claims">
       <div class="claim claim--off">
         <p class="claim-fig"><span class="claim-n">0</span> <span class="claim-u">days per month</span></p>
-        <p class="claim-cap"><span class="ref ref--off" aria-hidden="true">×</span><span class="claim-t"><span class="sr">Discarded: 9&nbsp;pages that predate the April&nbsp;22,&nbsp;2024&nbsp;law.</span><span class="claim-v" aria-hidden="true">Discarded</span><span class="claim-f" aria-hidden="true">9&nbsp;pages that predate the April&nbsp;22,&nbsp;2024&nbsp;law.</span></span></p>
+        <p class="claim-cap"><span class="sr">Discarded: 9&nbsp;pages that predate the April&nbsp;22,&nbsp;2024&nbsp;law.</span><span class="claim-v" aria-hidden="true"><span class="ref ref--off" aria-hidden="true">×</span><span class="claim-z">0</span>&nbsp;days, discarded</span><span class="claim-f" aria-hidden="true">9&nbsp;pages that predate the April&nbsp;22,&nbsp;2024&nbsp;law.</span></p>
       </div>
       <div class="claim claim--on">
         <p class="claim-fig"><span class="claim-n">2</span> <span class="claim-u">days per month (six&#8209;day&nbsp;week)</span></p>
-        <p class="claim-cap"><span class="ref" aria-hidden="true">1</span><span class="claim-t"><span class="sr">Kept: French Labor Code, article&nbsp;L3141‑5‑1, and 4&nbsp;up‑to‑date&nbsp;pages.</span><span class="claim-v" aria-hidden="true">Kept</span><span class="claim-f" aria-hidden="true">French Labor Code, article&nbsp;L3141‑5‑1, and 4&nbsp;up‑to‑date&nbsp;pages.</span></span></p>
+        <p class="claim-cap"><span class="sr">Kept: French Labor Code, article&nbsp;L3141‑5‑1, and 4&nbsp;up‑to‑date&nbsp;pages.</span><span class="claim-v" aria-hidden="true"><span class="ref" aria-hidden="true">1</span>Kept</span><span class="claim-f" aria-hidden="true">French Labor Code, article&nbsp;L3141‑5‑1, and 4&nbsp;up‑to‑date&nbsp;pages.</span></p>
       </div>
     </div>
   </div>
@@ -134,11 +121,13 @@
 
 <section class="end" id="tarif" aria-labelledby="t-tarif">
   <h2 id="t-tarif">How much does Banc&nbsp;cost?</h2>
-  <p class="price">$29 per person per month. The first month is <span class="nw">free<a class="ref ref--link" href="#conditions" aria-label="Note 1">1</a>.</span></p>
-  <form class="field field--mail" id="signup" novalidate data-verre="bord:16 lentille:0">
-    <label class="sr" for="mail">Your work email</label>
-    <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Your work email" aria-describedby="signup-msg">
-    <button class="btn btn--ink btn--field" id="signup-btn" type="submit"><span class="btn-txt">Get access</span><span class="send-spin" aria-hidden="true"></span></button>
+  <p class="price"><span class="price-n">$<span class="fig">29</span></span> <span class="price-s">per person per month.</span> <span class="price-s">The first month is <span class="nw">free<a class="ref ref--link" href="#conditions" aria-label="Note 1">1</a>.</span></span></p>
+  <form class="console console--mail" id="signup" novalidate data-verre="bord:16 force:1">
+    <div class="field field--ask">
+      <label class="sr" for="mail">Your work email</label>
+      <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Your work email" aria-describedby="signup-msg">
+      <button class="send send--word" id="signup-btn" type="submit" data-empty="true"><span class="btn-txt">Get access</span><svg class="send-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"/></svg><span class="send-spin" aria-hidden="true"></span></button>
+    </div>
   </form>
   <p class="signup-msg" id="signup-msg" role="status"></p>
   <p class="cond" id="conditions"><span class="ref" aria-hidden="true">1</span>No credit card required. Cancel&nbsp;anytime.</p>
@@ -147,47 +136,18 @@
 
 <footer class="foot" aria-labelledby="t-foot">
   <h2 class="sr" id="t-foot">Footer</h2>
-  <div class="foot-grid">
-    <div class="foot-col">
-      <p class="foot-h">Banc</p>
-      <ul>
-        <li><a href="#demo">Demo</a></li>
-        <li><a href="#sources">Sources</a></li>
-        <li><a href="#tarif">Pricing</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Help</p>
-      <ul>
-        <li><a href="#aide" data-nowhere>Help center</a></li>
-        <li><a href="#etat" data-nowhere>System status</a></li>
-        <li><a href="#ecrire" data-nowhere>Contact us</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Legal</p>
-      <ul>
-        <li><a href="#confidentialite" data-nowhere>Privacy</a></li>
-        <li><a href="#mentions" data-nowhere>Cookie policy</a></li>
-        <li><a href="#conditions-utilisation" data-nowhere>Terms of service</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Social</p>
-      <ul>
-        <li><a href="#linkedin" data-nowhere>LinkedIn</a></li>
-        <li><a href="#bluesky" data-nowhere>Bluesky</a></li>
-      </ul>
-    </div>
+  <div class="foot-word" aria-hidden="true"></div>
+  <div class="foot-row">
+    <ul class="foot-links">
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#tarif">Pricing</a></li>
+      <li><a href="#demo">Back to top</a></li>
+    </ul>
+    <p class="foot-by">Fictional brand, designed by Topiary.</p>
   </div>
-  <div class="foot-line">
-    <p>Fictional brand, designed by Topiary.</p>
-    <p class="foot-note" id="foot-note" role="status"></p>
-    <a class="link" href="#demo">Back to top</a>
-  </div>
-  <canvas class="foot-word" aria-hidden="true"></canvas>
+  <canvas class="foot-sea" aria-hidden="true"></canvas>
 </footer>
 
-<script type="module" src="banc.js"></script>
+<script type="module" src="banc.js?v=7"></script>
 </body>
 </html>

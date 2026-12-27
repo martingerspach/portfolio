@@ -4,7 +4,8 @@
    A route is a list of legs; the parts that pass under a card are simply not drawn. One number drives everything, P,
    the length pulled so far: every leg shows what the thread has reached, and because the twist belongs to the thread
    and not to the page, it slides along with it. P follows its goal on a critically damped spring, so a pull can be
-   changed or stopped at any time and never bounces. */
+   changed or stopped at any time and never bounces.
+   A leg can also be sewn (only the stitches on this side of the cloth show) or run under the cloth (a lump that travels). */
 (() => {
   'use strict';
   const STEP = 3;
@@ -12,23 +13,36 @@
   const VS = `#version 300 es
 in vec2 aP; in vec2 aN; in float aS; in float aV;
 uniform vec2 uSize; uniform vec2 uOff; uniform float uR; uniform vec2 uLeg;   // length, how far it hangs now
-out float s; out float v; out vec2 n;
+out float s; out float v; out vec2 n; out float y;
 void main(){
-  float e = aS / uLeg.x; vec2 p = aP - uOff + aN * aV * uR; p.y += uLeg.y * 4. * e * (1. - e);
+  float e = aS / uLeg.x; vec2 p = aP - uOff + aN * aV * uR; p.y += uLeg.y * 4. * e * (1. - e); y = p.y;
   s = aS; v = aV * uR; n = aN; vec2 c = p / uSize * 2. - 1.; gl_Position = vec4(c.x, -c.y, 0., 1.);
 }`;
   const FS = `#version 300 es
 precision highp float;
-in float s; in float v; in vec2 n;
+in float s; in float v; in vec2 n; in float y;
+uniform vec4 uDay;      // where it crosses the light cloth (px): comes in from, to, goes out from, to; its dyes are deeper there
 uniform float uGot, uOwn, uK, uA, uW, uPx;
-uniform vec2 uFray;     // px over which it comes out of the cloth, how far apart the yarns start
+uniform vec3 uFray;     // px over which it comes out of the cloth, how far apart the yarns start, px over which it goes back in
+uniform vec3 uSew;      // a running stitch: its pitch, what shows of it; 1 when the thread is under the cloth
+uniform float uLen;
 out vec4 o;
-const vec3 SAGE = vec3(.663, .776, .651), APRI = vec3(.925, .749, .604);
 void main(){
+  float day = uDay.w > 0. ? smoothstep(uDay.x, uDay.y, y) * (1. - smoothstep(uDay.z, uDay.w, y)) : 0.;
+  vec3 SAGE = mix(vec3(.663, .776, .651), vec3(.36, .52, .4), day), APRI = mix(vec3(.925, .749, .604), vec3(.88, .57, .36), day);
   float end = clamp((uGot - s) / uPx + .5, 0., 1.);
   if (end <= 0.) discard;
+  if (uSew.z > .5) {
+    // under the cloth: a crest lit from above and its shade, only where the thread is passing
+    float far = uOwn - s, k = exp(-far * far / 5200.) * smoothstep(0., 46., uGot - s) * smoothstep(0., 18., s) * smoothstep(0., 18., uLen - s);
+    float up = exp(-(v + 2.) * (v + 2.) / 7.), dn = exp(-(v - 3.) * (v - 3.) / 9.);
+    o = vec4(SAGE * .3 * up, .3 * up + .55 * dn * (1. - .3 * up)) * k; return;
+  }
   float f = uFray.x > 0. ? 1. - smoothstep(0., uFray.x, s) : 0., r = uW * .5;
-  float th = (s - uOwn) * uK, sn = sin(th), cs = cos(th), amp = uA * (1. - f), off = sn * amp + f * f * uFray.y;
+  if (uFray.z > 0.) f = max(f, smoothstep(uLen - uFray.z, uLen, s));
+  float dive = 1.;
+  if (uSew.x > 0.) { float m = mod(s, uSew.x); if (m > uSew.y) discard; float e = min(m, uSew.y - m); dive = smoothstep(-.6, 3.2, e); r *= .35 + .65 * dive; }
+  float th = (uSew.x > 0. ? s : s - uOwn) * uK, sn = sin(th), cs = cos(th), amp = uA * (1. - f) * dive, off = sn * amp + f * f * uFray.y;
   float g = inversesqrt(1. + cs * cs * amp * amp * uK * uK);
   float up = cs > 0. ? 1. : -1.;                       // which yarn is on top here
   float dt = (v - up * off) * g, db = (v + up * off) * g, dep = abs(cs) * (1. - f);
@@ -44,7 +58,7 @@ void main(){
   c = vec4(cb, 1.) * kb + c * (1. - kb);
   c = vec4(vec3(.04, .055, .05), 1.) * gap + c * (1. - gap);
   c = vec4(ct, 1.) * kt + c * (1. - kt);
-  o = c * end * (uFray.x > 0. ? smoothstep(0., uFray.x * .4, s) : 1.);
+  o = c * end * (uFray.x > 0. ? smoothstep(0., uFray.x * .4, s) : 1.) * (uFray.z > 0. ? smoothstep(0., uFray.z * .4, uLen - s) : 1.);
 }`;
   // the end is tied: a small knot, three turns of the same yarns
   const VK = `#version 300 es
@@ -122,7 +136,7 @@ void main(){
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       this.legs = []; this.P = 0; this.V = 0; this.goal = 0; this.max = 900; this.cap = 80; this.w = 9;
       this.slack = 0; this.sv = 0; this.slackGoal = 0;
-      this.waits = []; this.raf = 0; this.t = 0;
+      this.waits = []; this.raf = 0; this.t = 0; this.held = false;
     }
     // the canvas covers x0..x0 + w of the page only: the thread never leaves the panel's width
     size(x0, w, h) {
@@ -134,46 +148,52 @@ void main(){
       this.c.style.width = `${w}px`; this.c.style.height = `${h}px`;
       gl.viewport(0, 0, this.c.width, this.c.height);
     }
-    /* legs: {id, pts (raw points), gap (length hidden before it), thin, sag (px it hangs when slack), fray (px over which
-       it comes out of the cloth), with (id: runs beside that leg instead of after it)} */
+    /* legs: {id, pts (raw points), gap (length hidden before it), sag (px it hangs when slack), fray (px over which it
+       comes out of the cloth), open (how far apart its yarns are there), back (px over which it goes back in),
+       sew ([pitch, shown]), under (true: below the cloth), stop (tied at its end until it goes on)} */
     route(legs) {
-      const where = this.legs.length ? this.locate(this.P) : null, goal = this.legs.length ? this.locate(this.goal) : null;
+      const where = this.legs.length ? this.locate(this.P) : null, goal = this.legs.length ? this.locate(this.goal) : null, waits = this.legs.length ? this.waits.map(([P]) => this.locate(P)) : [];
       let s = 0;
       this.legs = legs.map((l) => {
         const r = Object.assign({}, l, resample(l.pts));
-        const mate = l.with && this.tmp && this.tmp.find((m) => m.id === l.with);
-        if (mate) { r.from = mate.from; r.to = mate.to; } else { r.from = s + (l.gap || 0); r.to = r.from + r.len; s = r.to; }
-        (this.tmp = this.tmp || []).push(r);
+        r.from = s + (l.gap || 0); r.to = s = r.from + r.len;
         return r;
       });
-      this.tmp = null;
-      // strands that run side by side arrive together
-      this.legs.forEach((l) => { l.rate = l.with ? l.len / (l.to - l.from) : 1; });
       this.mesh();
-      if (where) { this.P = this.at(where[0], where[1]); this.goal = this.at(goal[0], goal[1]); }
+      if (where) { this.P = this.at(where[0], where[1]); this.goal = this.at(goal[0], goal[1]); waits.forEach((w, i) => { this.waits[i][0] = this.at(w[0], w[1]); }); }
       this.draw();
     }
     leg(id) { return this.legs.find((l) => l.id === id); }
     at(id, f = 1) { const l = this.leg(id) || this.legs[this.legs.length - 1]; return l ? l.from + (l.to - l.from) * f : 0; }
+    // how much thread it takes to get down to this height of the canvas on a leg that only goes down
+    down(id, y) {
+      const l = this.leg(id); let i = 0;
+      while (i < l.n && l.xy[i * 4 + 1] < y) i++;
+      return l.from + l.len * i / l.n;
+    }
     locate(P) {
       let k = this.legs[0];
-      for (const l of this.legs) if (!l.with && l.from <= P + .01) k = l;
+      for (const l of this.legs) if (l.from <= P + .01) k = l;
       return [k.id, Math.max(0, Math.min(1, (P - k.from) / (k.to - k.from)))];
     }
     /* the goal can move ahead while the thread runs: it only slows down where it has to stop */
     pull(P, max = 900) {
-      this.goal = P; this.max = max;
+      this.goal = P; this.max = max; if (this.w > 9) { this.w = 9; this.cap = 80; }
       if (this.still) { this.P = P; this.V = 0; this.draw(); return Promise.resolve(); }
       this.wake();
       return this.reach(P - 6);
     }
     reach(P) { return this.still || this.P >= P ? Promise.resolve() : new Promise((go) => { this.waits.push([P, go]); }); }
     skip(P) { if (P > this.P) { this.P = P; this.goal = Math.max(this.goal, P); this.draw(); } }
+    // wound back in one go, however long it is
+    back(P) { if (P < this.P) { this.V = 0; this.waits = []; this.w = 15; this.goal = P; this.max = this.cap = 1e4; this.wake(); } }
     loosen(v) { this.slackGoal = v; if (this.still) { this.slack = v; this.draw(); } else this.wake(); }
     set(P, slack = 0) { this.P = this.goal = P; this.V = 0; this.slack = this.slackGoal = slack; this.sv = 0; this.waits = []; this.draw(); }
-    wake() { if (!this.raf) { this.t = 0; this.raf = requestAnimationFrame((n) => this.frame(n)); } }
+    hold(v) { this.held = v; if (!v) this.wake(); }
+    wake() { if (!this.raf && !this.held) { this.t = 0; this.raf = requestAnimationFrame((n) => this.frame(n)); } }
     frame(now) {
       this.raf = 0;
+      if (this.held) return;
       const dt = this.t ? Math.min(.034, (now - this.t) / 1000) : 1 / 120; this.t = now;
       this.cap += (this.max - this.cap) * (1 - Math.exp(-dt / .14));       // the speed limit rises gently: no jerk at the start
       for (let i = 0; i < 2; i++) {      // two half steps: stiff enough to stay exact at 60 Hz
@@ -208,17 +228,18 @@ void main(){
       gl.clear(gl.COLOR_BUFFER_BIT);
       const taut = 1 - this.slack, { p, u } = this.yarn(), ends = [];
       gl.useProgram(p);
-      gl.uniform2f(u.uSize, this.w_, this.h_); gl.uniform2f(u.uOff, this.x0, 0); gl.uniform1f(u.uPx, 1 / d);
+      gl.uniform2f(u.uSize, this.w_, this.h_); gl.uniform2f(u.uOff, this.x0, 0); gl.uniform1f(u.uPx, 1 / d); gl.uniform4fv(u.uDay, this.day || [0, 0, 0, 0]);
       for (const l of this.legs) {
-        const own = (this.P - l.from) * l.rate, got = Math.min(l.len, own);
-        if (got <= .5) continue;
+        const own = this.P - l.from, got = Math.min(l.len, own);
+        if (got <= .5 || (l.under && own > l.len + 320)) continue;
         gl.uniform1f(u.uGot, got); gl.uniform1f(u.uOwn, own);
-        gl.uniform1f(u.uK, Math.PI * 2 / ((l.thin ? 15 : 19) * (1 + .1 * taut)));      // tight, the turns stretch and close up
-        gl.uniform1f(u.uA, (l.thin ? 1.7 : 2.45) * (1 - .22 * taut)); gl.uniform1f(u.uW, l.thin ? 1.7 : 2.2);
-        gl.uniform1f(u.uR, l.fray ? l.open + 8 : 9); gl.uniform2f(u.uFray, l.fray || 0, l.open || 0);
+        gl.uniform1f(u.uK, Math.PI * 2 / (l.sew ? l.sew[0] / 2 : 19 * (1 + .1 * taut)));      // tight, the turns stretch and close up
+        gl.uniform1f(u.uA, (l.sew ? 1.5 : 2.45) * (1 - .22 * taut)); gl.uniform1f(u.uW, 2.2);
+        gl.uniform1f(u.uR, (l.open || 1) + 8); gl.uniform3f(u.uFray, l.fray || 0, l.open || 0, l.back || 0);
+        gl.uniform3f(u.uSew, l.sew ? l.sew[0] : 0, l.sew ? l.sew[1] : 0, l.under ? 1 : 0); gl.uniform1f(u.uLen, l.len);
         gl.uniform2f(u.uLeg, l.len, (l.sag || 0) * this.slack);
         gl.bindVertexArray(l.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, (l.n + 1) * 2);
-        if (got < l.len || (l.stop && this.P <= l.to + .3)) ends.push([l, got]);
+        if (!l.sew && !l.under && (got < l.len - (l.back || 0) * .6 || (l.stop && this.P <= l.to + .3))) ends.push([l, got]);
       }
       if (!ends.length) return;
       const t = this.tie();
@@ -227,7 +248,7 @@ void main(){
         const at = got / l.len * l.n, j = Math.min(l.n - 1, Math.floor(at)), f = at - j, o = j * 4, e = got / l.len, a = l.xy;
         const hang = (l.sag || 0) * this.slack;
         gl.uniform3f(t.u.uAt, a[o] + (a[o + 4] - a[o]) * f - this.x0, a[o + 1] + (a[o + 5] - a[o + 1]) * f + hang * 4 * e * (1 - e), Math.atan2(a[o + 5] - a[o + 1], a[o + 4] - a[o]));
-        gl.uniform1f(t.u.uZ, (l.thin ? .8 : 1.08) * (l.fray ? Math.min(1, got / 60) : 1));
+        gl.uniform1f(t.u.uZ, 1.08 * (l.fray ? Math.min(1, got / 60) : 1));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     }

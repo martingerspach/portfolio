@@ -6,9 +6,8 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => RM.matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const EASE = 'cubic-bezier(.22,.8,.24,1)';
+  const EASE = 'cubic-bezier(.22,.8,.24,1)', PULL = 'cubic-bezier(.35,.2,.6,.95)';       // --ease and --pull in weft.css
   // arrived from the page in the other language: the entrances have been seen already
-  const TWIN = document.documentElement.classList.contains('is-twin');
 
   /* ---------- Texts: the page's language picks its table, and every line this file writes comes from it ---------- */
   const two = (n) => String(n).padStart(2, '0');
@@ -20,10 +19,11 @@
       rowTime: hourEn,
       step: (i, n) => `Step ${i} of ${n}`,
       asked: (who, m) => `Asked ${who} at ${hourEn(m)}`,
+      running: 'Now running', over: 'Just finished',
       waiting: 'Waiting', working: 'Working', done: 'Done',
-      approve: 'Approve', approved: 'Approved', review: 'Review',
-      planning: 'Planning the job…',
+      approve: 'Approve', approved: 'Approved',
       pause: 'Pause the animation', play: 'Play the animation',
+      demo: ['Pause the demo', 'Play the demo', 'Watch the demo again'],
       jobs: [
         { title: 'Weekly churn review', steps: ['Listing cancellations in Stripe', 'Reading the last chats in Intercom', 'Drafting 4 win-back offers', 'Waiting for your approval'],
           ask: { q: 'Send 4 win-\u2060back offers?', who: 'Jo' }, result: '4 offers sent, review in #revenue', skill: 'Weekly churn review, version\u00a04' },
@@ -33,51 +33,43 @@
           ask: { q: 'Refund $64 on order #4463?', who: 'Sam' }, result: '9 tickets closed in Zendesk', skill: 'Refund requests, version\u00a05' },
         { title: 'Lead routing', steps: ['Reading 7 new sign-ups', 'Looking each one up in HubSpot', 'Assigning owners'],
           result: '7 sign-\u2060ups assigned in HubSpot' },
-        { title: 'Invoice matching', steps: ['Reading 12 invoices in Gmail', 'Finding purchase orders in QuickBooks', 'Comparing the totals', 'Waiting for your approval'],
-          ask: { q: 'Release $6,240 to 3\u00a0vendors?', who: 'Dana' }, result: '11 matched, 1 flagged', skill: 'Invoice matching, version\u00a08' },
       ],
       teams: {
         finance: {
           who: 'Dana', ask: 'Match this week’s invoices to their purchase orders. Flag anything off by more than 2%.',
-          plan: 'Plan ready: 3 agents, 1 approval',
           a1: 'Reads 41 invoices', a2: 'Finds each purchase order', a3: 'Compares the totals',
-          out: 'Payment batch for 38\u00a0invoices',
-          atime: 'Dana at 7:04\u00a0AM', act: 'Release a payment batch of $18,420', to: '6 vendors, 38 invoices', why: 'Above your $5,000 limit', done: 'Approved by Dana at 9:14\u00a0AM, with one correction.',
+          atime: 'Dana at 7:02\u00a0AM', act: 'Release a payment batch of $18,420', to: '6 vendors, 38 invoices', why: 'Above your $5,000 limit', done: 'Approved by Dana at 7:03\u00a0AM, with one correction.',
           skill: 'invoice-matching', ver: '7', s1: 'Read new invoices sent to finance@', s2: 'Find each purchase order in QuickBooks', s3: 'Skip card payments under $50',
-          s4: 'Compare totals with a 2% tolerance', s5: 'Post exceptions in #finance', note: 'Added at 9:14\u00a0AM, after Dana’s correction.',
-          when: 'every weekday at 7:00 and 10:00\u00a0AM', rtime: '9:15\u00a0AM', chan: '#finance', r1: 'Matched 38 of 41 invoices. Three need a look.',
-          l1a: 'Northwind Supply', l1b: '4.1% over', l2a: 'Halden & Co', l2b: 'No purchase order', l3a: 'Brightline', l3b: '2.6% over',
+          s4: 'Compare totals with a 2% tolerance', s5: 'Post exceptions in #finance', note: 'Added at 7:03\u00a0AM, by\u00a0Dana.',
+          when: 'Every Monday at 7:00\u00a0AM', l1a: 'Alder Supply', l1b: '4.1% over', l2a: 'Halden & Co', l2b: 'No purchase order', l3a: 'Brightline', l3b: '2.6% over',
+          rtime: '7:04\u00a0AM', chan: '#finance', r1: 'Matched 38 of 41 invoices. Three need a look.',
         },
         support: {
           who: 'Sam', ask: 'Handle refund requests under $200 the way our policy says, and send me anything unusual.',
-          plan: 'Plan ready: 3 agents, 1 approval',
           a1: 'Reads 23 refund tickets', a2: 'Checks each order', a3: 'Prepares the refunds',
-          out: 'Refund for order #4471',
-          atime: 'Sam at 10:01\u00a0AM', act: 'Refund $86 on order #4471', to: 'Maya Lin, item arrived damaged', why: 'Above your $50 limit for refunds', done: 'Approved by Sam at 10:02\u00a0AM, with one correction.',
+          atime: 'Sam at 10:01\u00a0AM', act: 'Refund $86 on order #4471', to: 'Maya Lin, item arrived damaged', why: 'Above your $50 limit', done: 'Approved by Sam at 10:02\u00a0AM, with one correction.',
           skill: 'refund-requests', ver: '6', s1: 'Read new refund tickets in Zendesk', s2: 'Check the order and delivery in Shopify', s3: 'Ask for a photo when the package shows as delivered',
-          s4: 'Refund in Stripe up to your limit', s5: 'Reply in the customer’s language', note: 'Added at 10:02\u00a0AM, after Sam’s correction.',
-          when: 'every hour from 8:00\u00a0AM to 8:00\u00a0PM', rtime: '10:04\u00a0AM', chan: '#support', r1: 'Closed 20 of 23 refund requests. Three are still open.',
-          l1a: 'Order #4502', l1b: '$240, over the limit', l2a: 'Order #4517', l2b: 'Waiting for a photo', l3a: 'Order #4498', l3b: 'Second refund this month',
+          s4: 'Refund in Stripe up to your limit', s5: 'Reply in the customer’s language', note: 'Added at 10:02\u00a0AM, by\u00a0Sam.',
+          when: 'Every hour from 8:00\u00a0AM to 8:00\u00a0PM', l1a: 'Order #4502', l1b: '$240, over the limit', l2a: 'Order #4517', l2b: 'Waiting for a photo', l3a: 'Order #4498', l3b: 'Second refund this month',
+          rtime: '10:04\u00a0AM', chan: '#support', r1: 'Closed 20 of 23 refund requests. Three are still open.',
         },
         revenue: {
           who: 'Jo', ask: 'List last week’s cancellations, find out why they left, and draft win-\u2060back offers for the best accounts.',
-          plan: 'Plan ready: 3 agents, 1 approval',
           a1: 'Lists 12 cancellations', a2: 'Reads their last chats', a3: 'Drafts win-\u2060back offers',
-          out: 'Win-back offers for 4 accounts',
           atime: 'Jo at 8:40\u00a0AM', act: 'Send win-\u2060back offers to 4 accounts', to: '$2,940 in annual revenue', why: 'Emails go out under your name', done: 'Approved by Jo at 8:41\u00a0AM, with one correction.',
           skill: 'churn-review', ver: '4', s1: 'List last week’s cancellations in Stripe', s2: 'Read the last conversations in Intercom', s3: 'Leave out accounts with an open ticket',
-          s4: 'Group the reasons and draft offers', s5: 'Post the review in #revenue', note: 'Added at 8:41\u00a0AM, after Jo’s correction.',
-          when: 'every Monday at 8:00\u00a0AM', rtime: '8:44\u00a0AM', chan: '#revenue', r1: '12 cancellations last week. Price came up most.',
-          l1a: 'Price', l1b: '5 accounts', l2a: 'Missing integration', l2b: '4 accounts', l3a: 'Team changes', l3b: '3 accounts',
+          s4: 'Group the reasons and draft offers', s5: 'Post the review in #revenue', note: 'Added at 8:41\u00a0AM, by\u00a0Jo.',
+          when: 'Every Monday at 8:00\u00a0AM', l1a: 'Price', l1b: '5 accounts', l2a: 'Missing integration', l2b: '4 accounts', l3a: 'Team changes', l3b: '3 accounts',
+          rtime: '8:44\u00a0AM', chan: '#revenue', r1: '12 cancellations last week. Price came up most.',
         },
       },
-      // the story the thread tells: what waits for a person, the limit they can move, the run behind the report
+      // the story the thread tells: what waits for a person, the limit they can move
       story: {
-        ask: 'To approve', within: 'Within your limit', draft: 'Draft. It posts as soon as you approve.', limit: 'Ask me above', back: 'Back to the report',
+        within: 'Within your limit', draft: ['Draft', 'It posts when the run is done.'], limit: 'Ask me above',
         lifted: (l) => `Limit raised to ${l}. No approval needed.`, above: (l) => `Above your ${l} limit`,
-        finance: { limits: ['$5,000', '$10,000', '$20,000'], covers: 2, used: 'Used 212 times.', log: [['7:00\u00a0AM', '41 invoices read in Gmail'], ['7:04\u00a0AM', '$18,420 waiting for Dana'], ['9:15\u00a0AM', 'Report posted in #finance']] },
-        support: { limits: ['$50', '$100', '$200'], covers: 1, used: 'Used 640 times.', log: [['10:00\u00a0AM', '23 tickets read in Zendesk'], ['10:01\u00a0AM', '$86 waiting for Sam'], ['10:04\u00a0AM', 'Report posted in #support']] },
-        revenue: { limits: ['0 emails', '5 emails', '20 emails'], unit: ' (emails)', covers: 1, used: 'Used 31 times.', log: [['8:00\u00a0AM', '12 cancellations read in Stripe'], ['8:40\u00a0AM', '4 offers waiting for Jo'], ['8:44\u00a0AM', 'Review posted in #revenue']] },
+        finance: { limits: ['$5,000', '$10,000', '$20,000'], covers: 2, used: 'Used 26 times.' },
+        support: { limits: ['$50', '$100', '$200'], covers: 1, used: 'Used 640 times.' },
+        revenue: { limits: ['0 emails', '5 emails', '20 emails'], unit: ' (emails)', covers: 1, used: 'Used 31 times.' },
       },
       booked: { demo: 'Demo booked', trial: 'Trial started', sales: 'Call booked' },
       // the dialog says what the button that opened it promised
@@ -90,18 +82,18 @@
           when: 'Pick a time for the first call', go: 'Book the call', done: (n, m, s) => `Thanks, ${n}. If Weft were real, ${m} would now get an email confirming the call on ${s}.` },
       },
       next: 'Next step', close: 'Close', slot: 'Tuesday at 10:00\u00a0AM',
-      errName: 'Enter your name.', errMail: 'Enter a work email, like dana@northwind.com.', errCompany: 'Enter your company name.', errTools: 'Pick at least one tool.',
-      newsErr: 'Enter a valid email address, like you@company.com.', newsDone: 'Thanks. This is a fictional product, so nothing was sent.',
+      errName: 'Enter your name.', errMail: 'Enter a work email, like dana@northmill.com.', errCompany: 'Enter your company name.', errTools: 'Pick at least one tool.',
     },
     fr: {
       orders: 'airtable',                  // QuickBooks is no longer sold in France
       rowTime: hourFr,
       step: (i, n) => `Étape ${i} sur\u00a0${n}`,
       asked: (who, m) => `Demandé à ${who} à ${hourFr(m)}`,
+      running: 'En cours', over: 'Vient de finir',
       waiting: 'En attente', working: 'En cours', done: 'Fait',
-      approve: 'Valider', approved: 'Validé', review: 'Voir',
-      planning: 'Préparation du plan…',
+      approve: 'Valider', approved: 'Validé',
       pause: 'Mettre l’animation en pause', play: 'Relancer l’animation',
+      demo: ['Mettre la démo en pause', 'Reprendre la démo', 'Revoir la démo'],
       jobs: [
         { title: 'Bilan des résiliations', steps: ['Relevé des résiliations dans Stripe', 'Lecture des échanges Intercom', 'Rédaction de 4\u00a0offres', 'Attend votre accord'],
           ask: { q: 'Envoyer 4\u00a0offres de reconquête\u00a0?', who: 'Jo' }, result: '4\u00a0offres envoyées, bilan publié', skill: 'Bilan des résiliations, version\u00a04' },
@@ -111,50 +103,42 @@
           ask: { q: 'Rembourser 64\u00a0€ à\u00a0Léa\u00a0Morin\u00a0?', who: 'Sam' }, result: '9\u00a0tickets clos dans Zendesk', skill: 'Remboursements, version\u00a05' },
         { title: 'Nouveaux prospects', steps: ['Lecture de 7\u00a0inscriptions', 'Recherche dans HubSpot', 'Attribution aux commerciaux'],
           result: '7\u00a0contacts attribués dans HubSpot' },
-        { title: 'Rapprochement des factures', steps: ['Lecture de 12\u00a0factures', 'Lecture des commandes', 'Comparaison des totaux', 'Attend votre accord'],
-          ask: { q: 'Payer 6\u00a0240\u00a0€ à 3\u00a0fournisseurs\u00a0?', who: 'Dana' }, result: '12\u00a0factures, 1\u00a0à\u00a0vérifier', skill: 'Rapprochement des factures, version\u00a08' },
       ],
       teams: {
         finance: {
-          who: 'Dana', ask: 'Peux-\u2060tu rapprocher les factures de la semaine et leurs bons de commande\u00a0? Signale-\u2060moi les écarts de plus de\u00a02\u00a0%.',
-          plan: 'Plan prêt\u00a0: 3\u00a0agents, 1\u00a0validation',
-          a1: 'Lit 41\u00a0factures', a2: 'Retrouve chaque bon de commande', a3: 'Compare les totaux',
-          out: 'Virement groupé pour 38\u00a0factures',
-          atime: 'à Dana, 7\u00a0h\u00a004', act: 'Lancer un virement groupé de\u00a018\u00a0420\u00a0€', to: '6\u00a0fournisseurs, 38\u00a0factures', why: 'Limite de 5\u00a0000\u00a0€ dépassée', done: 'Validé par Dana à 9\u00a0h\u00a014, avec une correction.',
+          who: 'Dana', ask: 'Peux-\u2060tu rapprocher les factures de la semaine et leurs bons\u00a0de\u00a0commande\u00a0? Signale-\u2060moi les écarts de plus de\u00a02\u00a0%.',
+          a1: 'Lit 41\u00a0factures', a2: 'Retrouve les commandes', a3: 'Compare les totaux',
+          atime: 'à Dana, 7\u00a0h\u00a002', act: 'Lancer un virement groupé de\u00a018\u00a0420\u00a0€', to: '6\u00a0fournisseurs, 38\u00a0factures', why: 'Limite de 5\u00a0000\u00a0€ dépassée', done: 'Validé par Dana à 7\u00a0h\u00a003, avec une correction.',
           skill: 'rapprochement', ver: '7', s1: 'Lire les nouvelles factures reçues sur compta@', s2: 'Retrouver les commandes dans Airtable', s3: 'Ignorer les achats par carte de moins de 50\u00a0€',
-          s4: 'Comparer les totaux, à\u00a02\u00a0%\u00a0près', s5: 'Signaler les écarts dans #finance', note: 'Étape ajoutée à 9\u00a0h\u00a014, après une correction de\u00a0Dana.',
-          when: 'du lundi au vendredi, à\u00a07\u00a0h et à\u00a010\u00a0h', rtime: '9\u00a0h\u00a015', chan: '#finance', r1: '38\u00a0factures rapprochées sur\u00a041. Trois sont à vérifier.',
-          l1a: 'Northwind Fournitures', l1b: '4,1\u00a0% de trop', l2a: 'Halden et Cie', l2b: 'Sans bon de commande', l3a: 'Brightline', l3b: '2,6\u00a0% de trop',
+          s4: 'Comparer les totaux, à\u00a02\u00a0%\u00a0près', s5: 'Signaler les écarts dans #finance', note: 'Étape ajoutée à 7\u00a0h\u00a003, par\u00a0Dana.',
+          when: 'Chaque lundi, à\u00a07\u00a0h', l1a: 'Alder Fournitures', l1b: '4,1\u00a0% de trop', l2a: 'Halden et Cie', l2b: 'Sans bon de commande', l3a: 'Brightline', l3b: '2,6\u00a0% de trop',
+          rtime: '7\u00a0h\u00a004', chan: '#finance', r1: '38\u00a0factures rapprochées sur\u00a041. Trois sont à vérifier.',
         },
         support: {
           who: 'Sam', ask: 'Traite les demandes de remboursement de moins de 200\u00a0€ selon nos règles, et envoie-\u2060moi ce qui sort de l’ordinaire.',
-          plan: 'Plan prêt\u00a0: 3\u00a0agents, 1\u00a0validation',
-          a1: 'Lit 23\u00a0demandes de remboursement', a2: 'Contrôle chaque commande', a3: 'Prépare les remboursements',
-          out: 'Remboursement de la commande\u00a04471',
-          atime: 'à Sam, 10\u00a0h\u00a001', act: 'Rembourser 86\u00a0€ sur la commande\u00a04471', to: 'Maya Lin, colis arrivé abîmé', why: 'Limite de 50\u00a0€ par remboursement dépassée', done: 'Validé par Sam à 10\u00a0h\u00a002, avec une correction.',
+          a1: 'Lit 23\u00a0demandes', a2: 'Contrôle chaque commande', a3: 'Prépare les remboursements',
+          atime: 'à Sam, 10\u00a0h\u00a001', act: 'Rembourser 86\u00a0€ sur la commande\u00a04471', to: 'Maya Lin, colis arrivé abîmé', why: 'Limite de 50\u00a0€ dépassée', done: 'Validé par Sam à 10\u00a0h\u00a002, avec une correction.',
           skill: 'remboursements', ver: '6', s1: 'Lire les nouvelles demandes dans Zendesk', s2: 'Contrôler commande et livraison dans Shopify', s3: 'Demander une photo si le colis a été livré',
-          s4: 'Rembourser dans Stripe jusqu’à votre limite', s5: 'Répondre dans la langue du client', note: 'Étape ajoutée à 10\u00a0h\u00a002, après une correction de\u00a0Sam.',
-          when: 'toutes les heures, de\u00a08\u00a0h à\u00a020\u00a0h', rtime: '10\u00a0h\u00a004', chan: '#support', r1: '20\u00a0demandes closes sur\u00a023. Trois restent ouvertes.',
-          l1a: 'Commande\u00a04502', l1b: '240\u00a0€, hors limite', l2a: 'Commande\u00a04517', l2b: 'Attend une photo', l3a: 'Commande\u00a04498', l3b: 'Deuxième demande du\u00a0mois',
+          s4: 'Rembourser dans Stripe jusqu’à votre limite', s5: 'Répondre dans la langue du client', note: 'Étape ajoutée à 10\u00a0h\u00a002, par\u00a0Sam.',
+          when: 'Toutes les heures, de\u00a08\u00a0h à\u00a020\u00a0h', l1a: 'Commande\u00a04502', l1b: '240\u00a0€, hors limite', l2a: 'Commande\u00a04517', l2b: 'Attend une photo', l3a: 'Commande\u00a04498', l3b: 'Deuxième demande du\u00a0mois',
+          rtime: '10\u00a0h\u00a004', chan: '#support', r1: '20\u00a0demandes closes sur\u00a023. Trois restent ouvertes.',
         },
         revenue: {
-          who: 'Jo', ask: 'Liste-\u2060moi les résiliations de la semaine passée, cherche pourquoi ces clients sont partis et rédige une offre de reconquête pour les meilleurs.',
-          plan: 'Plan prêt\u00a0: 3\u00a0agents, 1\u00a0validation',
-          a1: 'Liste 12\u00a0résiliations', a2: 'Lit les derniers échanges', a3: 'Rédige les offres de reconquête',
-          out: 'Offres de reconquête pour 4\u00a0clients',
+          who: 'Jo', ask: 'Liste-\u2060moi les résiliations de la semaine passée avec leurs motifs, et rédige une offre de reconquête pour les meilleurs clients.',
+          a1: 'Liste 12\u00a0résiliations', a2: 'Lit les derniers échanges', a3: 'Rédige les offres',
           atime: 'à Jo, 8\u00a0h\u00a040', act: 'Envoyer une offre de reconquête à\u00a04\u00a0clients', to: '2\u00a0940\u00a0€ de CA par an', why: 'E-mails envoyés à votre nom', done: 'Validé par Jo à 8\u00a0h\u00a041, avec une correction.',
           skill: 'bilan-resiliations', ver: '4', s1: 'Lister les résiliations de la semaine dans Stripe', s2: 'Lire les derniers échanges dans Intercom', s3: 'Écarter les clients qui ont un ticket ouvert',
-          s4: 'Regrouper les motifs et rédiger les offres', s5: 'Publier le bilan dans #commercial', note: 'Étape ajoutée à 8\u00a0h\u00a041, après une correction de\u00a0Jo.',
-          when: 'chaque lundi, à\u00a08\u00a0h', rtime: '8\u00a0h\u00a044', chan: '#commercial', r1: '12\u00a0résiliations la semaine passée. Le prix revient le plus souvent.',
-          l1a: 'Prix', l1b: '5\u00a0clients', l2a: 'Intégration manquante', l2b: '4\u00a0clients', l3a: 'Changement d’équipe', l3b: '3\u00a0clients',
+          s4: 'Regrouper les motifs et rédiger les offres', s5: 'Publier le bilan dans #commercial', note: 'Étape ajoutée à 8\u00a0h\u00a041, par\u00a0Jo.',
+          when: 'Chaque lundi, à\u00a08\u00a0h', l1a: 'Prix', l1b: '5\u00a0clients', l2a: 'Intégration manquante', l2b: '4\u00a0clients', l3a: 'Changement d’équipe', l3b: '3\u00a0clients',
+          rtime: '8\u00a0h\u00a044', chan: '#commercial', r1: '12\u00a0résiliations. Premier motif\u00a0: le\u00a0prix.',
         },
       },
       story: {
-        ask: 'À\u00a0valider', within: 'Sous votre limite', draft: 'Brouillon, publié dès votre accord.', limit: 'Votre limite', back: 'Revenir au compte rendu',
+        within: 'Sous votre limite', draft: ['Brouillon', 'Publié à la fin de la tâche.'], limit: 'Votre limite',
         lifted: (l) => `Limite relevée à ${l}. Votre accord n’est plus nécessaire.`, above: (l) => `Limite de ${l} dépassée`,
-        finance: { limits: ['5\u00a0000\u00a0€', '10\u00a0000\u00a0€', '20\u00a0000\u00a0€'], unit: ', en\u00a0€', covers: 2, used: 'Utilisée 212\u00a0fois.', log: [['7\u00a0h', '41\u00a0factures lues dans Gmail'], ['7\u00a0h\u00a004', '18\u00a0420\u00a0€ à\u00a0valider par Dana'], ['9\u00a0h\u00a015', 'Compte rendu publié dans #finance']] },
-        support: { limits: ['50\u00a0€', '100\u00a0€', '200\u00a0€'], unit: ', en\u00a0€', covers: 1, used: 'Utilisée 640\u00a0fois.', log: [['10\u00a0h', '23\u00a0tickets lus dans Zendesk'], ['10\u00a0h\u00a001', '86\u00a0€ à\u00a0valider par Sam'], ['10\u00a0h\u00a004', 'Compte rendu publié dans #support']] },
-        revenue: { limits: ['0\u00a0e-mail', '5\u00a0e-mails', '20\u00a0e-mails'], unit: ', en\u00a0e-mails', covers: 1, used: 'Utilisée 31\u00a0fois.', log: [['8\u00a0h', '12\u00a0résiliations lues dans Stripe'], ['8\u00a0h\u00a040', '4\u00a0offres à\u00a0valider par Jo'], ['8\u00a0h\u00a044', 'Bilan publié dans #commercial']] },
+        finance: { limits: ['5\u00a0000\u00a0€', '10\u00a0000\u00a0€', '20\u00a0000\u00a0€'], unit: ', en\u00a0€', covers: 2, used: 'Utilisée 26\u00a0fois.' },
+        support: { limits: ['50\u00a0€', '100\u00a0€', '200\u00a0€'], unit: ', en\u00a0€', covers: 1, used: 'Utilisée 640\u00a0fois.' },
+        revenue: { limits: ['0\u00a0e-mail', '5\u00a0e-mails', '20\u00a0e-mails'], unit: ', en\u00a0e-mails', covers: 1, used: 'Utilisée 31\u00a0fois.' },
       },
       booked: { demo: 'Démo réservée', trial: 'Votre essai commence', sales: 'Appel réservé' },
       modes: {
@@ -166,8 +150,7 @@
           when: 'Choisissez un créneau pour le premier appel', go: 'Réserver l’appel', done: (n, m, s) => `Merci, ${n}. Si Weft existait vraiment, vous recevriez un e-\u2060mail à ${m} pour confirmer l’appel de ${s}.` },
       },
       next: 'Étape suivante', close: 'Fermer', slot: 'mardi à 10\u00a0h',
-      errName: 'Indiquez votre prénom et votre nom.', errMail: 'Indiquez un e-mail professionnel, par exemple dana@northwind.fr.', errCompany: 'Indiquez le nom de votre entreprise.', errTools: 'Choisissez au moins un outil.',
-      newsErr: 'Indiquez une adresse e-mail valide, par exemple prenom@entreprise.fr.', newsDone: 'Merci. Weft est un produit fictif\u00a0: rien n’a été envoyé.',
+      errName: 'Indiquez votre prénom et votre nom.', errMail: 'Indiquez un e-mail professionnel, par exemple dana@atelier-morin.fr.', errCompany: 'Indiquez le nom de votre entreprise.', errTools: 'Choisissez au moins un outil.',
     },
   };
   const T = TEXTS[document.documentElement.lang === 'fr' ? 'fr' : 'en'];
@@ -212,6 +195,13 @@
     for (let n = el; n && n !== host; n = n.offsetParent) { x += n.offsetLeft + (n === el ? 0 : n.clientLeft); y += n.offsetTop + (n === el ? 0 : n.clientTop); }
     return { x, y, w: el.offsetWidth, h: el.offsetHeight };
   }
+  // the canvas a thread runs on, shown once it has its place, so it never counts as a move
+  function threadCanvas(host) {
+    const c = document.createElement('canvas');
+    c.className = 'thread'; c.setAttribute('aria-hidden', 'true'); c.hidden = true;
+    host.append(c);
+    return c;
+  }
   let birth = null;            // where the thread leaves the hero's cloth, once it has: the silk keeps its mark there
   function looms() {
     if (!window.Loom) return;
@@ -229,7 +219,7 @@
       const bodies = $$('.stack .card, .sheet', host);
       let boxes = [];
       const layout = (l) => {
-        const o = l.o, W = l.cssW, H = l.cssH;
+        const o = l.o, W = l.cssW;
         const s = restBox(stack, host), wide = W > 900;
         boxes = bodies.map((el) => Object.assign(restBox(el, host), { el, wt: el.classList.contains('is-out') ? 0 : 1 })).filter((b) => b.w);
         o.hold = [s.x + s.w + 700, -620, 2.18, 1500];
@@ -240,7 +230,7 @@
         const says = document.createRange(); says.selectNodeContents($('h1', host));
         const end = Math.max(...[...says.getClientRects()].map((b) => b.right)) - host.getBoundingClientRect().left;
         const from = Math.max(end, s.x - 71);
-        o.dark = wide ? [from, from + 300, .06, 0] : [s.y - 150, s.y + 90, .06, 1];
+        o.dark = wide ? [from, from + W * .16, .06, 0] : [s.y - 150, s.y + 90, .06, 1];
         o.fade = [290, 250, .04, 0];
       };
       Loom.mount(hero, { t0: 6, area: host, layout, frame(l, dt) {
@@ -249,7 +239,80 @@
         l.rects = boxes;
         if (birth) l.o.pull = [birth[0], birth[1], 110, l.o.pull[3] + (1 - l.o.pull[3]) * k * .6];
       } });
-    }, 260)));
+    }, 1150)));
+
+    // the pricing: three bolts on one drape. The light starts after the longest line of text; the bolt under the pointer takes more
+    const cloth = $('canvas[data-loom="bolts"]'), roll = cloth && cloth.closest('.bolts'), bolts = roll ? $$('[data-bolt]', roll) : [];
+    if (cloth) {
+      const warm = [0, 0, 0];
+      let aim = -1;
+      bolts.forEach((b, i) => { b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') aim = i; }); b.addEventListener('pointerleave', () => { if (aim === i) aim = -1; }); });
+      const make = () => Loom.mount(cloth, {
+        t0: 3, area: roll, reach: [360, 120],
+        bands: [0, 1, 2].map(() => ({ at: [0, 1, 1, 1], calm: [0, 1, 0, 0] })),
+        layout(l) {
+          const o = l.o, W = l.cssW, x0 = roll.getBoundingClientRect().left, one = W <= 900;
+          const right = (el) => { const g = document.createRange(); g.selectNodeContents(el); return Math.max(0, ...[...g.getClientRects()].map((q) => q.right - x0)); };
+          const end = Math.max(...bolts.map((b) => right($(one ? '.bolt__price' : '.bolt__in', b))));
+          bolts.forEach((b, i) => {
+            const q = restBox(one ? $('.bolt__price', b) : b, roll);
+            o.bands[i].at = [q.y + 10, q.y + q.h + 10, one ? [10, 4.4, 2.4][i] : [13, 5, 2.4][i], [.36, .92, 1][i]];
+            o.bands[i].calm = [end + W * .02, end + W * .02 + Math.max(110, W * .17), .05, o.bands[i].calm[3]];
+          });
+          o.hold = one ? [W * 1.7, -420, 2.32, 1100] : [W * 1.3, -500, 2.5, 1500];
+          o.fold = one ? [150, 34, 30, 1.1] : [330, 60, 46, 1.1];
+          o.lamp = [W * .84, -240, 640];
+          o.yarn = [-.12, 1.6, .42, .9];
+          o.tone = [.4, .92, 1, .07];
+        },
+        frame(l, dt) { const k = 1 - Math.exp(-dt / .3); l.o.bands.forEach((b, i) => { warm[i] += ((aim === i ? .3 : 0) - warm[i]) * k; b.calm[3] = warm[i]; }); },
+      });
+      new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); make(); } }, { rootMargin: '1100px 0px' }).observe(roll);
+    }
+
+    // the hem of the product scene: one band of the same cloth, the light starting after its longest line
+    const fold = $('canvas[data-loom="hem"]'), hem = fold && fold.closest('.hem');
+    if (fold) {
+      const make = () => Loom.mount(fold, {
+        t0: 9, area: hem, reach: [360, 60], solid: true, bands: [0, 1, 2].map(() => ({ at: [1e5, 1e5 + 1, 2.4, 1], calm: [0, 1, 0, 0] })),
+        layout(l) {
+          const o = l.o, W = l.cssW, x0 = fold.getBoundingClientRect().left, one = W <= 900;
+          const g = document.createRange(); g.selectNodeContents($('.hem__msg', hem));
+          const end = one ? W * 2 : Math.max(...[...g.getClientRects()].map((q) => q.right - x0)) + W * .01;
+          o.bands[0].at = [10, l.cssH - 10, 2.4, 1];
+          o.bands[0].calm = [end, end + Math.max(110, W * .15), one ? .12 : .11, 0];
+          o.hold = one ? [W * 1.7, -420, 2.32, 1100] : [W * 1.3, -640, 2.5, 1500];
+          o.fold = one ? [150, 34, 30, 1.1] : [330, 60, 46, 1.1];
+          o.lamp = [W * .84, -240, 640];
+          o.yarn = [-.12, 1.6, .42, .9];
+          o.tone = [.4, .92, 1, .07];
+        },
+      });
+      // on a tall window the hem is near from the start: it waits for the first cloth, or its context is made while the page opens
+      let armed = false;
+      const arm = () => { if (armed) return; armed = true; new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); make(); } }, { rootMargin: '900px 0px' }).observe(hem); };
+      // a visitor who already moves (a reload further down, a link to a section) gets it at once
+      if (hero) { hero.addEventListener('loom:shown', () => setTimeout(arm, 400), { once: true }); setTimeout(arm, 3200); addEventListener('scroll', arm, { once: true, passive: true }); if (scrollY > 40) arm(); } else arm();
+    }
+
+    // the questions: the cloth from behind, lit flat and drawn once
+    const back = $('canvas[data-loom="reverse"]'), qa = back && back.closest('.qa');
+    if (back) {
+      const make = () => Loom.mount(back, {
+        t0: 14, area: qa, still: true, dye: Loom.dye({ deep: '#87927f', sage: '#c6cdb9', cream: '#f0ead9', apri: '#e4c3a2' }),
+        layout(l) {
+          const o = l.o, W = l.cssW, H = l.cssH, one = W <= 900, cs = getComputedStyle(qa);
+          o.hold = one ? [W * 1.7, -420, 2.32, 1300] : [W * 1.25, -700, 2.42, 2200];
+          o.fold = one ? [280, 24, 40, .6] : [560, 40, 70, .6];
+          o.lamp = [W * .6, H * .3, 1200];
+          o.yarn = [1.33, 1.6, .3, .34];
+          o.tone = [.78, .2, .22, 0];
+          o.dark = [0, 1, 1, 0];
+          o.fade = [parseFloat(cs.paddingTop) * .98, parseFloat(cs.paddingBottom) * 1.02, 0, 0];
+        },
+      });
+      new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); make(); } }, { rootMargin: '1200px 0px' }).observe(qa);
+    }
 
     // the closing: the same cloth, the word woven the other way round, so it lights when its ground goes dark
     const last = $('canvas[data-loom="label"]'), host = last && last.closest('.closing'), box = $('.label', host);
@@ -258,20 +321,21 @@
       const b = restBox(box, host);
       ctx.font = '600 400px "Host Grotesk"'; ctx.letterSpacing = '-18px'; ctx.textBaseline = 'alphabetic';
       const m = ctx.measureText('weft'), w = m.actualBoundingBoxRight + m.actualBoundingBoxLeft, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(b.w / w, b.h / h);
-      ctx.translate(b.x + (b.w - w * k) / 2 + m.actualBoundingBoxLeft * k, b.y + (b.h - h * k) / 2 + m.actualBoundingBoxAscent * k); ctx.scale(k, k);
+      ctx.translate(b.x + m.actualBoundingBoxLeft * k, b.y + (b.h - h * k) / 2 + m.actualBoundingBoxAscent * k); ctx.scale(k, k);
       ctx.fillText('weft', 0, 0);
     };
     const start = () => document.fonts.load('600 400px "Host Grotesk"').catch(() => {}).then(() => Loom.mount(last, {
-      t0: 21, area: host, mask: word, fingerR: 98, reach: [420, 170],
+      t0: 21, area: host, mask: word, weave: reduced() ? 1 : 0, fingerR: 98, reach: [420, 170],
       hover: (x, y) => { const b = start.box; return !!b && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h; },
       layout(l) {
         const o = l.o, W = l.cssW, b = start.box = restBox(box, host), c = restBox($('.close', host), host);
+        o.span = [b.x, b.x + b.w];
         o.hold = [W * .5 + 900, -760, 2.36, 1700];
-        o.fold = [330, 46, 40, 1.1];
+        o.fold = W < 621 ? [170, 34, 30, 1.1] : [330, 46, 40, 1.1];
         o.lamp = [W * .5 + 120, b.y - 420, 640];
         o.tone = [.36, 1.1, .95, 1];
         o.dark = [c.y + c.h - 40, b.y + b.h * .5, .1, 1];
-        o.fade = [240, 150, 0, 0];
+        o.fade = W < 621 ? [240, 34, 0, 0] : [200, 90, 0, 0];
       },
     }));
     // made ready while the reader is still on the first screen, or on the way down at the latest
@@ -285,7 +349,6 @@
   /* ---------- Segmented tabs ---------- */
   function segmented(list, onSelect) {
     const tabs = $$('[role="tab"]', list);
-    const vertical = list.getAttribute('aria-orientation') === 'vertical';
     list.style.setProperty('--n', tabs.length);
     const select = (i, focus) => {
       tabs.forEach((t, k) => {
@@ -302,37 +365,28 @@
       t.addEventListener('keydown', (e) => {
         const n = tabs.length;
         let j = null;
-        const fwd = vertical ? 'ArrowDown' : 'ArrowRight', back = vertical ? 'ArrowUp' : 'ArrowLeft';
-        if (e.key === fwd) j = (i + 1) % n;
-        else if (e.key === back) j = (i - 1 + n) % n;
+        if (e.key === 'ArrowRight') j = (i + 1) % n;
+        else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
         else if (e.key === 'Home') j = 0;
         else if (e.key === 'End') j = n - 1;
         if (j !== null) { e.preventDefault(); select(j, true); }
       });
     });
-    return select;
   }
 
   /* ---------- Hero: a live run board ---------- */
   const JOBS = T.jobs;
   // minutes past midnight: when each run asks or starts, and how long after that its row is written
-  const CLOCK = [520, 532, 541, 561, 602], LASTS = [4, 3, 3, 2, 3];
-  // the corrections told further down the page reach the hero's « Skills » at the same hours: 9:14 and 10:02
-  const FIXES = [[554, JOBS[4].title, 7], [602, JOBS[2].title, 6]];
+  const CLOCK = [520, 532, 541, 561], LASTS = [4, 3, 3, 2];
 
   function hero() {
     const root = $('#run');
     if (!root) return;
-    const board = $('.board .seg', root);
-    const panels = $$('.board__panel', root);
-    segmented(board, (i) => panels.forEach((p, k) => { p.hidden = k !== i; }));
-
     const list = $('[data-runs]', root);
-    const stepEl = $('[data-step]', root), jobEl = $('[data-job]', root), doingEl = $('[data-doing]', root);
+    const labelEl = $('[data-label]', root), stepEl = $('[data-step]', root), jobEl = $('[data-job]', root), doingEl = $('[data-doing]', root);
     const track_ = $('.track', root), bar = $('[data-bar]', root), cloth = bar.firstElementChild;
     const ask = $('[data-ask]', root), askQ = $('[data-ask-q]', root), askWho = $('[data-ask-who]', root), askBtn = $('[data-ask-btn]', root);
     const skill = $('[data-skill]', root), skillName = $('[data-skill-name]', root);
-    const book = $('[data-book]', root), morningBook = book.innerHTML, saved = $('[data-saved]', root), morningSaved = saved.innerHTML;
     const stage = $('.stage', root);
     const ptr = $('.stage > [data-pointer]', root);
     const pauseBtn = $('[data-pause]', root);
@@ -342,20 +396,7 @@
     // the visitor can answer the request; the demo hand only steps in when nobody does
     let answer = null;
     askBtn.addEventListener('click', () => { if (askBtn.classList.contains('is-ok')) return; if (answer) answer(true); else if (reduced()) approved(); });
-    function approved() { askBtn.classList.add('is-ok'); askBtn.textContent = T.approved; settled(book.firstElementChild); }
-
-    // « Needs you » keeps the same hours: the request on the table comes first, and an answer given at 9:14 shows from 9:14 on
-    function settled(li) { const em = $('em', li); em.classList.remove('warm'); em.textContent = T.approved; }
-    function version(name, v) { const li = $$('.run', saved).find((r) => $('b', r).textContent === name); if (li) $('time', li).textContent = `v${v}`; }
-    function note(job, clock) {
-      $$('[data-until]', book).forEach((li) => { if (clock > +li.dataset.until) settled(li); });
-      FIXES.forEach(([m, name, v]) => { if (clock >= m) version(name, v); });
-      if (!job.ask) return;
-      const li = book.firstElementChild.cloneNode(true), em = $('em', li);
-      $('time', li).textContent = T.rowTime(clock); $('b', li).textContent = job.ask.q.replace(/\s*\?$/, ''); $('span', li).textContent = job.title;
-      em.className = 'warm'; em.textContent = T.review;
-      book.firstElementChild.replaceWith(li);
-    }
+    function approved() { askBtn.classList.add('is-ok'); askBtn.textContent = T.approved; }
 
     // the selvedge: the window slides, the cloth inside stays where it is, so rows are laid rather than stretched
     let barV = .875;
@@ -365,15 +406,15 @@
     if (reduced()) { pauseBtn.hidden = true; tuck(ask, false); tuck(skill, false); return; }
     [ask, skill].forEach((s) => { s.inert = true; });
 
-    let paused = false, onscreen = false, started = false;
+    let paused = false, onscreen = false, started = false, aside = false;      // aside: the product scene is playing, one demo at a time
     const anims = new Set();
     const track = (a) => {
       anims.add(a);
       a.finished.then(() => anims.delete(a), () => anims.delete(a));
-      if (paused || !onscreen || document.hidden) a.pause();
+      if (blocked()) a.pause();
       return a;
     };
-    const blocked = () => paused || !onscreen || document.hidden;
+    const blocked = () => paused || aside || !onscreen || document.hidden;
     const wait = (ms, stop) => new Promise((res) => {
       let left = ms, last = performance.now();
       const step = (now) => {
@@ -388,7 +429,7 @@
     const sync = () => anims.forEach((a) => (blocked() ? a.pause() : a.play()));
 
     const barTo = (v, ms) => {
-      const o = { duration: ms, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' }, a = at(barV), b = at(v);
+      const o = { duration: ms, easing: PULL, fill: 'forwards' }, a = at(barV), b = at(v);
       barV = v;
       return Promise.all([settle(track(bar.animate([{ transform: a[0] }, { transform: b[0] }], o))), settle(track(cloth.animate([{ transform: a[1] }, { transform: b[1] }], o)))]);
     };
@@ -406,7 +447,7 @@
         { transform: `translate(${x0}px, ${y0}px)`, opacity: 0 },
         { transform: `translate(${x0 - 18}px, ${y0 - 22}px)`, opacity: 1, offset: .18 },
         { transform: `translate(${x1}px, ${y1}px)`, opacity: 1 },
-      ], { duration: 1100, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'forwards' }));
+      ], { duration: 1100, easing: EASE, fill: 'forwards' }));
       await Promise.race([go.finished.catch(() => {}), wait(4000, stop)]);
       const seen = getComputedStyle(ptr), from = { transform: seen.transform, opacity: seen.opacity };
       if (!stop()) {
@@ -436,9 +477,9 @@
       const old = list.cloneNode(true);
       old.removeAttribute('data-runs'); old.setAttribute('aria-hidden', 'true'); old.classList.add('runs--gone');
       list.after(old);
-      list.innerHTML = html; book.innerHTML = morningBook; saved.innerHTML = morningSaved;
-      track(list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 280, easing: 'cubic-bezier(.3, 0, .3, 1)', fill: 'backwards' }));
-      await settle(track(old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'cubic-bezier(.3, 0, .6, 1)', fill: 'forwards' })));
+      list.innerHTML = html;
+      track(list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 280, easing: EASE, fill: 'backwards' }));
+      await settle(track(old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: EASE, fill: 'forwards' })));
       old.remove();
       await wait(700);
     }
@@ -454,8 +495,8 @@
       const job = JOBS[k], N = job.steps.length, clock = CLOCK[k];
       if (!resume) {
         await barReset();
+        swapText(labelEl, T.running);
         swapText(jobEl, job.title);
-        if (!job.ask) note(job, clock);
       }
       for (let i = resume ? N - 1 : 0; i < N; i++) {
         swapText(stepEl, T.step(i + 1, N));
@@ -467,7 +508,6 @@
             await barTo((i + .5) / N, 900);
             askQ.textContent = job.ask.q;
             askWho.textContent = T.asked(job.ask.who, clock);
-            note(job, clock);
             askBtn.textContent = T.approve;
             askBtn.classList.remove('is-ok');
           } else await wait(900);
@@ -480,6 +520,7 @@
           ripple(1);
           barTo(1, 900);
           await wait(950);
+          swapText(labelEl, T.over);
           swapText(stepEl, T.done);
           swapText(doingEl, job.result);
           await wait(700);
@@ -490,6 +531,7 @@
           await wait(260);
         }
       }
+      swapText(labelEl, T.over);
       swapText(stepEl, T.done);
       swapText(doingEl, job.result);
       await wait(520);
@@ -497,7 +539,6 @@
       if (!job.ask) ripple(.55);
       if (job.skill) {
         skillName.textContent = job.skill;
-        version(job.title, job.skill.match(/\d+$/)[0]);
         tuck(skill, false);
         await wait(2800);
         tuck(skill, true);
@@ -521,6 +562,7 @@
       if (onscreen && !started) { started = true; cue.then(loop); }
     }, { threshold: .25 });
     io.observe(root);
+    new IntersectionObserver(([e]) => { aside = e.isIntersecting; sync(); }, { rootMargin: '0px 0px -35% 0px' }).observe($('#scene'));
     document.addEventListener('visibilitychange', sync);
 
     pauseBtn.addEventListener('click', () => {
@@ -541,20 +583,49 @@
     revenue: { i1: 'stripe', i2: 'intercom', i3: 'hubspot' },
   };
 
-  let selectTeam = () => {};
-  function bento() {
-    const tabs = $('[data-teams]'), grid = $('#bento');
+  let handed = () => true;       // whether the first thread has gone under the first bolt: only then does the second come out
+  function scene() {
+    const tabs = $('[data-teams]'), grid = $('#scene');
     if (!tabs || !grid) return;
-    const main = $('#main'), section = grid.closest('.product'), tools = $('.tools');
-    const flow = $('[data-flow]', grid), agents = $('.flow__agents', flow);
-    const node = (n) => $(`[data-node="${n}"]`, flow);
-    const states = $$('[data-state]', flow), outState = $('[data-out]', flow), planEl = $('[data-k="plan"]', flow);
+    const main = $('#main'), section = grid.closest('.product');
+    handed = () => !cord || cord.still || !tail || cord.P >= cord.at('tail') - 2;
+    const flow = $('[data-flow]', grid), said = $('.said', flow), row = $('.ranks', flow), ranks = $$('.rank', flow), states = $$('[data-state]', flow);
     const approve = $('[data-approve]', grid), approveBtn = $('[data-approve-btn]', grid), changeBtn = $('[data-change]', grid);
     const headEl = $('[data-head]', approve), HEAD = headEl.textContent, doneEl = $('[data-k="done"]', approve), whyRow = $('[data-why]', approve), whyEl = $('[data-k="why"]', approve), whyName = $('dt', whyRow), WHY = whyName.textContent;
     const eye = $('[data-eye="ask"]', approve), ptr = $('[data-pointer]', approve);
     const skillCard = $('[data-skillcard]', grid), noteEl = $('[data-k="note"]', skillCard), added = $('[data-new]', skillCard), ver = $('[data-k="ver"]', skillCard);
-    const report = $('.msg', grid), lines = $$('.msg__list li', report), first = $('[data-k="r1"]', report), logBtn = $('[data-log]', report);
+    const hem = $('[data-hem]', grid), printed = $('[data-k="r1"]', hem), when = $('[data-k="rtime"]', hem);
+    const replay = $('[data-replay]', grid);
     let team = 'finance', token = 0;
+
+    /* one place lit at a time, the one the thread is working at; none when that place is off the screen */
+    let lit = null, held = false, wait = 0;
+    const sweep = { y: 0, t: 0, fast: -1e4 };
+    addEventListener('scroll', (e) => {
+      const y = scrollY, dt = e.timeStamp - sweep.t;
+      if (dt > 40) { if (dt < 200 && Math.abs(y - sweep.y) > dt * .9) sweep.fast = e.timeStamp; sweep.y = y; sweep.t = e.timeStamp; }
+    }, { passive: true });
+    function focus(el) { lit = el; light(); }
+    function light() {
+      const on = !!lit && seen.get(lit).vis, rest = sweep.fast + 180 - performance.now();
+      clearTimeout(wait);
+      // nothing steps back under a reader who is only passing: the lights change once the page slows down
+      if (on && rest > 0) { wait = setTimeout(light, rest); return; }
+      grid.classList.toggle('is-told', on);
+      if (on) [...grid.children].forEach((c) => c.classList.toggle('is-on', c.contains(lit)));
+    }
+    /* pause, play, and once it has been told, see it again */
+    function control() {
+      const k = phase === 'end' ? 2 : held ? 1 : 0;
+      replay.hidden = reduced() || !cord || phase === 'wait';
+      replay.setAttribute('aria-label', T.demo[k]); $('use', replay).setAttribute('href', ['#pause', '#play', '#again'][k]);
+    }
+    function hold(v) {
+      if (held === v) return;
+      held = v; if (cord) cord.hold(v);
+      ptr.getAnimations().forEach((a) => (v ? a.pause() : a.play()));
+      control();
+    }
 
     /* the limit, opened by « Change » */
     const limit = document.createElement('div');
@@ -581,115 +652,94 @@
     changeBtn.addEventListener('click', () => { touched = true; const v = limit.hidden; showLimit(v); if (v) set.children[0].focus({ preventScroll: true }); });
 
     /* the thread */
-    const canvas = document.createElement('canvas');
-    canvas.className = 'thread'; canvas.setAttribute('aria-hidden', 'true');
-    canvas.hidden = true;                              // shown once it has its place, so it never counts as a move
-    section.append(canvas);
-    let cord = null;
-    // the thread is made once the silk is on screen, so the two never wait for each other on the graphics card
+    const canvas = threadCanvas(section);
+    let cord = null, off = false;
+    // made once the silk is on screen, so the two never wait for each other on the graphics card
     const begin = () => {
-      if (cord || begin.off) return;
-      try { cord = new Thread.Thread(canvas); cord.still = reduced(); } catch (e) { begin.off = true; canvas.remove(); return; }
+      if (cord || off) return;
+      try { cord = new Thread.Thread(canvas); cord.still = reduced(); } catch (e) { off = true; canvas.remove(); return; }
       setTimeout(() => { layout(); canvas.hidden = false; if (reduced()) return; play(); setTimeout(follow, 500); }, 80);
     };
-    let lead = null;                                   // where the thread leaves the silk, and how far down it runs before the first card
+    let lead = false, tail = false, first = 0;                    // whether the margins are wide enough to come down one and leave by the other
 
     function layout() {
       if (!cord || !grid.offsetWidth) return;
       const { curve, line } = Thread;
-      const W = main.offsetWidth, hero = $('.hero'), S = restBox(section, main), oy = main.offsetTop;
-      const narrow = innerWidth <= 900, stacked = getComputedStyle(agents).gridTemplateColumns.split(' ').length < 2;
+      const W = main.offsetWidth, silk = $('.hero'), S = restBox(section, main), now = restBox($('.now', silk), main);
+      const P0 = restBox(grid, main), narrow = innerWidth <= 900, side = narrow ? 0 : Math.min(40, P0.x - 12);
+      lead = side >= 26; tail = lead;
       // the canvas goes up over the silk, to the fold the thread is drawn from, beside the card of the running job
-      const at0 = main.getBoundingClientRect(), nowBox = $('.now', hero).getBoundingClientRect(), now = { r: nowBox.right - at0.left, y: nowBox.top - at0.top, b: nowBox.bottom - at0.top };
-      const born = !narrow ? now.b - 40 : now.y - (W < 621 ? 150 : 20), up = Math.ceil(S.y - born + 40);
-      const X = (el) => { const b = restBox(el, main); b.y -= S.y - up; b.x -= S.x; b.r = b.x + b.w; b.b = b.y + b.h; b.cx = b.x + b.w / 2; b.cy = b.y + b.h / 2; return b; };
-      const panel = X(grid), cell = X($('.cell--plan', grid)), msg = X(node('msg')), plan = X(node('plan')), out = X(node('out')), A = ['a1', 'a2', 'a3'].map((n) => X(node(n)));
-      const card = X(approve), hole = X(eye), sk = X(added), row = sk, rep = X($('.msg__list', report)), top = rep.y + .5;
-      const x0 = Math.max(0, Math.floor(panel.x) - 12), top0 = S.y - up;
+      const born = lead ? now.y + now.h - 40 : P0.y - 20, up = Math.ceil(S.y - born + 40);
+      const X = (el) => { const b = restBox(el, main); b.y -= S.y - up; b.r = b.x + b.w; b.b = b.y + b.h; b.cx = b.x + b.w / 2; b.cy = b.y + b.h / 2; return b; };
+      const panel = X(grid), F = X(flow), A = ranks.map(X), card = X(approve), hole = X(eye), sk = X(added), hm = X(hem), next = X($('.bolts')), top0 = S.y - up;
+      const x0 = narrow ? 0 : Math.max(0, Math.floor(panel.x - side - 24)), x1 = narrow ? W : Math.min(W, Math.ceil(panel.r + (lead ? 170 : side + 24)));
       canvas.style.top = `${-up}px`; canvas.style.left = `${x0}px`;
-      cord.size(x0, Math.min(W - x0, Math.ceil(panel.w) + 130), Math.ceil(panel.b + 4));
+      cord.size(x0, x1 - x0, Math.ceil(tail ? next.y + 8 : hm.b + 4));
 
-      // from the silk: along a fold, between two of the tools, past the title, into the panel's margin
-      const inX = narrow ? panel.r - 10 : cell.r - 15;
-      let head = [], fray = 60, open = 6;
-      const say = X($('.tools__lead', tools)), names = $$('.marquee__row li', tools).map(X), oneRow = names.every((n) => Math.abs(n.y - names[0].y) < 4);
-      let gx = 0;
-      const margin = (panel.r + W) / 2;
-      if (!narrow && oneRow) {
-        const range = document.createRange(); range.selectNodeContents($('.tools__lead', tools));
-        const sayR = range.getBoundingClientRect().right - at0.left;
-        for (let i = 1; i < names.length; i++) { const c = (names[i - 1].r + names[i].x) / 2; if (c > sayR + 8 && c < now.r - 120) gx = c; }
-      }
-      if (gx) {
-        // drawn out of the lit fold beside the cards, first along the yarns of the cloth, then down by its own weight,
-        // clear of the request that slides out under them
-        const sx = Math.min(W - 4, now.r + 96), y0 = born - top0, yb = now.b - top0 + $('.sheet--ask').offsetHeight - 8, yt = say.y - 6, yl = names[0].b + 26, tab = X(tabs);
-        const ys = Math.max(yl + 90, tab.y - 26), dx = Math.min(now.r + 14, W - 14);
-        head = [...curve([sx, y0], [sx - (sx - dx) * .62, y0 + (sx - dx) * .15], [dx, y0 + 30], [dx, y0 + 84]), ...line([dx, y0 + 84], [dx, yb - 16]).slice(1),
-          ...curve([dx, yb - 16], [dx, yb + (yt - yb) * .62], [gx, yb + (yt - yb) * .3], [gx, yt + 10]).slice(1), ...line([gx, yt + 10], [gx, yl]).slice(1),
-          ...curve([gx, yl], [gx, yl + (ys - yl) * .62], [inX, yl + (ys - yl) * .38], [inX, ys]).slice(1), ...line([inX, ys], [inX, msg.cy - 74]).slice(1)];
-        fray = 124; open = 7; birth = [sx, y0 + top0 - hero.offsetTop];
-        lead = { top: oy + top0, y0, y1: msg.cy, hang: names[0].y - 10 };   // at rest it already hangs down to the tools, twisted
-      } else if (narrow && W - panel.r >= 14) {
-        // one column: it runs down the margin, from the silk to the panel, and goes in at the corner
-        const y0 = born - top0, ye = panel.y - 34;
-        head = [...line([margin, y0], [margin, ye]), ...curve([margin, ye], [margin, ye + 40], [inX, ye + 34], [inX, ye + 84]).slice(1)];
-        if (msg.cy - 74 > ye + 84) head = [...head, ...line([inX, ye + 84], [inX, msg.cy - 74]).slice(1)];
-        fray = 120; open = 5;
-        lead = { top: oy + top0, y0, y1: msg.cy, hang: say.y };
-      } else if (!narrow && W - panel.r >= 14) {
-        // two columns, but the tools on two rows: down the margin, then along the top of the panel like a hem
-        const y0 = born - top0, ye = panel.y - 15;
-        head = [...line([margin, y0], [margin, ye - 34]), ...curve([margin, ye - 34], [margin, ye - 12], [margin - 12, ye], [margin - 34, ye]).slice(1), ...line([margin - 34, ye], [inX + 34, ye]).slice(1),
-          ...curve([inX + 34, ye], [inX + 12, ye], [inX, ye + 12], [inX, ye + 34]).slice(1), ...line([inX, ye + 34], [inX, msg.cy - 74]).slice(1)];
-        fray = 120; open = 6;
-        lead = { top: oy + top0, y0, y1: msg.cy, hang: say.y };
-      } else { head = line([inX, panel.y + 1], [inX, msg.cy - 74]); lead = null; if (msg.cy - 74 < panel.y + 20) head = [[inX, panel.y + 1]]; }
-      const h = head[head.length - 1];
-      head = [...head, ...curve(h, [inX, h[1] + 46], [Math.min(inX, msg.r + 30), msg.cy], [msg.r, msg.cy]).slice(1)];
-
-      const legs = [{ id: 'lead', pts: head, fray, open },
-        { id: 'plan', gap: 40, pts: line([msg.cx, msg.b], [plan.cx, plan.y]) }];
-      if (stacked) {
-        legs.push({ id: 'a1', gap: 30, pts: line([plan.cx, plan.b], [A[0].cx, A[0].y]) });
-        legs.push({ id: 'a2', gap: 30, pts: line([A[0].cx, A[0].b], [A[1].cx, A[1].y]) });
-        legs.push({ id: 'a3', gap: 30, pts: line([A[1].cx, A[1].b], [A[2].cx, A[2].y]) });
-        legs.push({ id: 'out', gap: 30, pts: line([A[2].cx, A[2].b], [out.cx, out.y]) });
-      } else {
-        const g = A[0].y - plan.b, eyeY = A[0].y + 16, k = out.y - A[0].b, eyes = $$('.flow__agent .eyelet', grid).map((e) => X(e).cx);
-        A.forEach((a, i) => legs.push({ id: `a${i + 1}`, thin: true, gap: 34, with: i ? 'a1' : null, pts: curve([plan.cx + (i - 1) * 9, plan.b], [plan.cx + (i - 1) * 22, plan.b + g * .75], [eyes[i], a.y - g * .75], [eyes[i], eyeY]) }));
-        A.forEach((a, i) => legs.push({ id: `b${i + 1}`, thin: true, gap: 70, with: i ? 'b1' : null, pts: curve([a.cx, a.b], [a.cx, a.b + k * .78], [out.cx + (i - 1) * 22, out.y - k * .78], [out.cx + (i - 1) * 9, out.y]) }));
-      }
-      const hx = hole.cx, hy = hole.cy, rx = panel.r - (narrow ? 5 : 9), lx = panel.x + (narrow ? 4 : 9);
+      // three picks: across under the agents, back through the card and the skill, across again along the hem. On a phone each
+      // agent has its own line, and the thread turns outside the screen
+      const xl = narrow ? -14 : panel.x, xr = narrow ? W + 14 : panel.r, y = narrow ? A.map((a) => a.b - .5) : [0, 1, 2].map(() => F.b - .5);
+      const lx = panel.x - side, dx = panel.r + side, R = 52, hx = hole.cx, hy = hole.cy, yh = hm.y + (narrow ? 13 : 15);
+      const round = (x, a, b, d) => curve([x, a], [x + d * 24, a], [x + d * 24, b], [x, b]);
+      const legs = [];
+      if (lead) {
+        // drawn out of the lit fold beside the cards, first along the yarns of the cloth, then down by its own weight; under
+        // the tools it crosses the whole page, and goes down the other margin
+        const out = X($('.marquee', main)), h2 = X($('.h2', section)), born0 = born - top0, nb = now.y + now.h - top0;
+        const sx = Math.min(W - 4, now.x + now.w + 96), yl = out.b + 6, ys = Math.max(yl + 60, h2.y + 6);
+        const pts = [...curve([sx, born0], [sx - (sx - dx) * .62, born0 + (sx - dx) * .15], [dx, born0 + 30], [dx, born0 + 84]), ...line([dx, born0 + 84], [dx, yl]).slice(1),
+          ...curve([dx, yl], [dx, yl + (ys - yl) * .8], [lx, yl + (ys - yl) * .2], [lx, ys]).slice(1), ...line([lx, ys], [lx, y[0] - R]).slice(1),
+          ...curve([lx, y[0] - R], [lx, y[0] - 14], [lx + 14, y[0]], [xl, y[0]]).slice(1)];
+        legs.push({ id: 'lead', pts, fray: 124, open: 7 });
+        birth = [sx, born0 + top0 - silk.offsetTop];
+        lead = { y0: born0, hang: out.y + 10, end: nb };
+      } else legs.push({ id: 'lead', pts: line([xl, y[0]], [xl + 2, y[0]]) });
       if (narrow) {
-        legs.push({ id: 'ask', gap: 60, stop: true, pts: [...curve([out.x, out.cy], [lx + 14, out.cy], [lx + 3, out.cy + 14], [lx + 3, out.cy + 70]), ...line([lx + 3, out.cy + 70], [lx + 3, hy - 46]).slice(1), ...curve([lx + 3, hy - 46], [lx + 3, hy - 14], [lx + 14, hy], [hx, hy]).slice(1)] });
-        // down the margin, clear of the text, and in again at the line it brings something to
-        const side = (x0, y0, x, x1, y1) => [...curve([x0, y0], [x0 + (x - x0) * .8, y0], [x, y0 + 12], [x, y0 + 44]), ...line([x, y0 + 44], [x, y1 - 34]).slice(1), ...curve([x, y1 - 34], [x, y1 - 10], [x + (x1 - x) * .4, y1], [x1, y1]).slice(1)];
-        legs.push({ id: 'skill', gap: 120, pts: side(card.r, card.b - 38, panel.r - 8, sk.r, row.cy) });
-        legs.push({ id: 'report', gap: Math.round(sk.w * 1.25), pts: [...side(sk.x, row.cy, lx + 3, rep.x + 16, top), ...line([rep.x + 16, top], [rep.r, top]).slice(1)] });
+        first = 0;
+        legs.push({ id: 'a1', pts: line([xl, y[0]], [xr, y[0]]) });
+        legs.push({ id: 'a2', pts: [...round(xr, y[0], y[1], 1), ...line([xr, y[1]], [xl, y[1]]).slice(1)] });
+        legs.push({ id: 'a3', pts: [...round(xl, y[1], y[2], -1), ...line([xl, y[2]], [xr, y[2]]).slice(1)] });
+        legs.push({ id: 'ask', gap: 90, stop: true, pts: line([xr, hy], [hx, hy]) });
+        legs.push({ id: 'skill', gap: hx + 90, pts: line([xr, sk.cy], [sk.r, sk.cy]) });
+        legs.push({ id: 'turn', gap: sk.w, pts: line([sk.x, sk.cy], [xl, sk.cy]) });
       } else {
-        legs.push({ id: 'ask', gap: 60, stop: true, sag: 15, pts: line([out.r, out.cy], [hx, hy]) });
-        // down the panel's edge, then square into the side of the pocket
-        const yk = row.cy, y1 = card.b - 40, yt = yk - 26;
-        legs.push({ id: 'skill', gap: 120, pts: [...curve([card.r, y1], [rx, y1 + 18], [rx, y1 + 40], [rx, y1 + 92]), ...line([rx, y1 + 92], [rx, yt]).slice(1), ...curve([rx, yt], [rx, yk - 8], [sk.r + 9, yk], [sk.r, yk]).slice(1)] });
-        // it changes height between the two columns only, never over the figures of the report
-        const g = sk.x - rep.r;
-        legs.push({ id: 'report', gap: Math.round(sk.w * 1.25), pts: [...curve([sk.x, row.cy], [sk.x - g * .7, row.cy], [rep.r + g * .66, top], [rep.r - 4, top]), ...line([rep.r - 4, top], [rep.x, top]).slice(1)] });
+        const xs = [xl, A[1].x - 12, A[2].x - 12, xr];
+        first = (A[0].x - xl) / (xs[1] - xl);
+        [0, 1, 2].forEach((i) => legs.push({ id: `a${i + 1}`, pts: line([xs[i], y[0]], [xs[i + 1], y[0]]) }));
+        const r = Math.min(R, (hy - y[0]) / 2.2), q = Math.min(R, (yh - sk.cy) / 2.2);
+        legs.push({ id: 'ask', stop: true, pts: [...curve([xr, y[0]], [dx - 14, y[0]], [dx, y[0] + 14], [dx, y[0] + r]), ...line([dx, y[0] + r], [dx, hy - r]).slice(1), ...curve([dx, hy - r], [dx, hy - 14], [dx - 14, hy], [Math.min(card.r + 2, dx - 20), hy]).slice(1), ...line([Math.min(card.r + 2, dx - 20), hy], [hx, hy]).slice(1)] });
+        legs.push({ id: 'skill', gap: hx - card.x, pts: line([card.x, sk.cy], [sk.r, sk.cy]) });
+        legs.push({ id: 'turn', gap: sk.w, pts: [...curve([sk.x, sk.cy], [lx + 12, sk.cy], [lx, sk.cy + 12], [lx, sk.cy + q]), ...line([lx, sk.cy + q], [lx, yh - q]).slice(1), ...curve([lx, yh - q], [lx, yh - 14], [lx + 12, yh], [panel.x, yh]).slice(1)] });
       }
+      // and the hem, sewn from one end to the other
+      const xa = narrow ? 0 : panel.x, xb = narrow ? W : panel.r, xh = narrow ? xb : xa + Math.floor((xb - xa + 9) / 28) * 28 - 9;      // whole stitches only
+      legs.push({ id: 'hem', gap: narrow ? 30 : 9, sew: [28, 19], pts: line([xa, yh], [xh, yh]) });
+      // then down the margin, and under the first bolt
+      if (tail) legs.push({ id: 'tail', gap: 9, pts: [...curve([xh + 9, yh], [dx - 14, yh], [dx, yh + 14], [dx, yh + R + 8]), ...line([dx, yh + R + 8], [dx, next.y + 5]).slice(1)] });
       cord.route(legs);
-      if (cord.still) cord.set(cord.at(answered ? 'report' : 'ask'), answered ? 1 : 0);
+      if (cord.still) cord.set(answered ? cord.at(tail ? 'tail' : 'hem') : cord.at('ask'), answered ? 1 : 0);
       follow();
     }
 
-    // before the first card the thread keeps pace with the reader; it never goes back up
-    let storyOn = false;
-    const down = (part) => cord.at('lead', Math.max(0, Math.min(1, (scrollY + innerHeight * part - lead.top - lead.y0) / (lead.y1 - lead.y0))));
+    // the thread keeps pace with the reader down to the scene, and again after it; it never goes back up
+    const down = (leg, part) => cord.down(leg, innerHeight * part - canvas.getBoundingClientRect().top);
     function follow() {
-      if (!cord || cord.still || storyOn || !lead) return;
-      const P = Math.max(down(.74), cord.at('lead', (lead.hang - lead.y0) / (lead.y1 - lead.y0)));
-      if (P > cord.goal + 1) { const first = !cord.goal; cord.skip(down(0)); cord.pull(P, first ? 640 : 2600); }
+      if (!cord || cord.still || phase === 'on') return;
+      const leg = phase === 'end' ? tail && 'tail' : lead && 'lead';
+      if (!leg) return;
+      // it never stops in the middle of the hem: the job told, it goes on past the bottom of the window
+      const box = hem.getBoundingClientRect(), far = box.bottom + 40 > innerHeight * .8 && box.top < innerHeight * .8 ? 1.05 : .8;
+      const P = leg === 'lead' ? Math.max(Math.min(down(leg, .7), cord.at('lead')), cord.down('lead', lead.hang)) : Math.min(down(leg, far), cord.at('tail'));
+      if (P > cord.goal + 1) { const first = !cord.goal; if (leg === 'tail') cord.skip(cord.at('hem')); cord.skip(down(leg, 0)); cord.pull(P, first ? 640 : 2600); if (leg === 'tail') cord.reach(cord.at('tail') - 2).then(() => dispatchEvent(new Event('weft:handed'))); }
     }
 
+    // the report, word by word: each one is printed as the needle passes over it
+    function draft() { hem.classList.add('is-draft'); printed.classList.remove('is-blank'); [when.textContent, printed.textContent] = STORY.draft; }
+    function print(text, blank) {
+      when.textContent = TEAMS[team].rtime;
+      printed.innerHTML = text.split(' ').map((w) => `<i>${w}</i>`).join(' ');
+      printed.classList.toggle('is-blank', !!blank);
+    }
     function fill(name) {
       const t = TEAMS[name];
       $$('[data-k]', grid).forEach((el) => { const v = t[el.dataset.k]; if (v != null) el.textContent = v; });
@@ -699,52 +749,41 @@
       mark(0);
     }
 
-    // each team's copy has its own length: every cell keeps the height of its longest version,
-    // so switching teams never moves the page below
-    let reservedW = 0;
+    // each team's copy has its own length: every part keeps the height of its longest version, so switching teams never
+    // moves the page below
+    let reserved = '';
     function reserve() {
-      const w = grid.clientWidth;
-      if (!w || w === reservedW) return;
-      reservedW = w;
-      const cells = $$('.cell', grid);
-      cells.forEach((c) => { c.style.minHeight = ''; });
-      grid.style.alignItems = 'start';
-      const max = cells.map(() => 0);
-      // one column: the card takes its own height, an empty reserve would open a hole in it
-      const own = w <= 868;
+      const size = `${grid.clientWidth} ${innerHeight <= 760}`;      // a short window has its own spacing
+      if (!grid.clientWidth || size === reserved) return;
+      reserved = size;
+      const parts = [said, row, approve, skillCard, hem], max = parts.map(() => 0), own = innerWidth <= 900;    // one column: an empty reserve would open a hole
+      parts.forEach((c) => { c.style.minHeight = ''; c.style.alignSelf = 'start'; });
       Object.keys(TEAMS).forEach((name) => {
         if (own && name !== team) return;
         fill(name);
-        (own ? [false] : [true, false]).forEach((v) => { limit.hidden = !v; whyRow.hidden = v; cells.forEach((c, i) => { max[i] = Math.max(max[i], c.offsetHeight); }); });
+        (own ? [false] : [true, false]).forEach((v) => { limit.hidden = !v; whyRow.hidden = v; parts.forEach((c, i) => { max[i] = Math.max(max[i], c.offsetHeight); }); });
       });
       fill(team);
-      grid.style.alignItems = '';
-      cells.forEach((c, i) => { c.style.minHeight = `${max[i]}px`; });
-      stage();
+      parts.forEach((c, i) => { c.style.alignSelf = ''; c.style.minHeight = `${max[i]}px`; });
       // measuring wrote the final texts: put back what the story shows right now
       if (phase === 'on') {
-        if (report.classList.contains('is-draft')) keep(first, TEAMS[team].r1, STORY.draft);
+        if (hem.classList.contains('is-draft')) draft();
         if (!skillCard.classList.contains('is-added')) { ver.textContent = String(+TEAMS[team].ver - 1); keep(noteEl, TEAMS[team].note, STORY[team].used); }
-      }
-      if (logOn) showLog(true);
+      } else stage();
       layout();
     }
-    document.fonts.ready.then(() => { reserve(); new ResizeObserver(() => { reserve(); }).observe(grid); addEventListener('resize', layout); });
 
     /* the state everything starts from: all of it readable, nothing done yet */
-    let answered = false, touched = false, say = null, phase = 'wait', logOn = false;
+    let answered = false, touched = false, say = null, phase = 'wait';
     function stage() {
       if (phase !== 'wait' || answered) return;
-      keep(planEl, TEAMS[team].plan, reduced() ? TEAMS[team].plan : T.planning);
-      states.forEach((s) => { s.textContent = reduced() ? T.done : T.waiting; s.classList.toggle('is-work', !reduced()); });
-      outState.textContent = reduced() ? STORY.ask : T.waiting; outState.className = reduced() ? 'warm' : 'is-work';
+      states.forEach((s) => { s.textContent = reduced() ? T.done : T.waiting; s.classList.toggle('is-work', !reduced()); s.classList.toggle('is-idle', !reduced()); });
       approve.classList.remove('is-done');
       headEl.textContent = HEAD; whyName.textContent = WHY; doneEl.style.minHeight = '';
       skillCard.classList.add('is-before'); skillCard.classList.remove('is-added', 'is-in');
       ver.textContent = String(+TEAMS[team].ver - 1);
       keep(noteEl, TEAMS[team].note, STORY[team].used);
-      report.classList.add('is-draft');
-      keep(first, TEAMS[team].r1, STORY.draft);
+      draft();
     }
     // a line keeps the room of the one that will replace it, so nothing moves under the thread
     function keep(el, then, now) {
@@ -752,27 +791,11 @@
       el.textContent = then; const h = el.offsetHeight;
       el.textContent = now; el.style.minHeight = `${Math.max(h, el.offsetHeight)}px`;
     }
-    function showLog(v) {
-      const t = TEAMS[team];
-      report.classList.toggle('is-log', v);
-      lines.forEach((li, i) => { const [a, b] = $$('span', li); [a.textContent, b.textContent] = v ? [STORY[team].log[i][1], STORY[team].log[i][0]] : [t[`l${i + 1}a`], t[`l${i + 1}b`]]; });
-      logBtn.textContent = v ? STORY.back : openLabel;
-    }
-    function toggleLog(v) {
-      logOn = v;
-      logBtn.setAttribute('aria-pressed', v);
-      const put = () => showLog(v);
-      if (reduced()) { put(); return; }
-      const el = $('.msg__list', report), out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
-      out.finished.then(() => { put(); out.cancel(); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: EASE }); }, () => {});
-    }
-    const openLabel = logBtn.textContent;
-    logBtn.addEventListener('click', () => toggleLog(!logOn));
 
     /* the answer: the visitor's, or the demo hand's when nobody presses */
     function accept(text) {
       if (answered) return;
-      answered = true;
+      answered = true; hold(false);
       if (text) { doneEl.style.minHeight = `${doneEl.offsetHeight}px`; doneEl.textContent = text; }
       const held = approve.contains(document.activeElement);
       showLimit(false);
@@ -780,16 +803,21 @@
       approve.classList.remove('is-asking');
       approve.classList.add('is-done');
       if (held) { doneEl.tabIndex = -1; doneEl.focus({ preventScroll: true }); }     // the buttons are gone: the keyboard stays with the answer
-      if (cord && storyOn) cord.max = 2400;
+      if (cord && phase === 'on') cord.max = 2400;
       if (say) say();
-      if (reduced() || begin.off) finish();
+      if (reduced() || off) finish();
     }
     function finish() {
-      if (outState.textContent !== T.done) { swapText(outState, T.done); outState.className = ''; }
-      if (cord) cord.set(cord.at('report'), 1);
-      skillCard.classList.remove('is-before'); ver.textContent = TEAMS[team].ver; noteEl.textContent = TEAMS[team].note;
-      report.classList.remove('is-draft'); first.textContent = TEAMS[team].r1;
-      phase = 'end';
+      token++; answered = true; phase = 'end'; hold(false); focus(null); control();
+      // a word on its way out would write itself after this one
+      [...states, ver, noteEl].forEach((s) => s.getAnimations().forEach((a) => a.cancel()));
+      states.forEach((s) => { s.textContent = T.done; s.classList.remove('is-work', 'is-idle'); });
+      approve.classList.remove('is-asking');
+      if (!approve.classList.contains('is-done')) { approve.classList.add('is-done'); headEl.textContent = T.approved; }
+      skillCard.classList.remove('is-before', 'is-in', 'is-added'); ver.textContent = TEAMS[team].ver; noteEl.textContent = TEAMS[team].note;
+      hem.classList.remove('is-draft'); print(TEAMS[team].r1);
+      if (cord) cord.set(cord.at(cord.still && tail ? 'tail' : 'hem'), 1);
+      follow();
     }
     approveBtn.addEventListener('click', () => { touched = true; accept(); });
     function pick(i) {
@@ -799,14 +827,22 @@
       else if (team !== 'revenue') whyEl.textContent = i ? STORY.above(s.limits[i]) : TEAMS[team].why;
     }
 
-    /* who is on screen: each part of the story waits for its card */
+    /* who is on screen: each part of the story waits for its place, and never holds back a reader who is already past it */
     const seen = new Map();
     const watch = new IntersectionObserver((es) => es.forEach((e) => {
-      const s = seen.get(e.target); s.on = e.isIntersecting && (e.intersectionRatio >= .54 || e.intersectionRect.height > innerHeight * .5);
+      const s = seen.get(e.target); s.vis = e.isIntersecting; s.on = e.boundingClientRect.top < 60 || e.isIntersecting && (e.intersectionRatio >= .54 || e.intersectionRect.height > innerHeight * .5);
       if (s.on) s.q.splice(0).forEach((f) => f());
+      if (lit) light();
     }), { threshold: [0, .25, .4, .55, .7], rootMargin: '-60px 0px 0px 0px' });
-    [flow, approve, skillCard, report].forEach((el) => { seen.set(el, { on: false, q: [] }); watch.observe(el); });
-    const inView = (el) => new Promise((go) => { const s = seen.get(el); if (s.on) go(); else s.q.push(go); });
+    [flow, approve, skillCard, hem].forEach((el) => { seen.set(el, { on: false, vis: false, q: [] }); watch.observe(el); });
+    // a jump right over a place never makes it cross the window: while the story waits for one, the scroll looks too
+    addEventListener('scroll', () => seen.forEach((s, el) => { if (s.q.length && el.getBoundingClientRect().top < 60) { s.on = true; s.q.splice(0).forEach((f) => f()); } }), { passive: true });
+    // the story waits for its next place with everything lit
+    const inView = (el) => new Promise((go) => { const s = seen.get(el); if (s.on) go(); else { focus(null); s.q.push(go); } });
+    // a rest in the story, for the eye: it stops with the rest when the demo is paused
+    async function beat(ms, live) { for (let left = ms; left > 0 && live() && phase === 'on';) { await sleep(50); if (!held) left -= 50; } }
+    // read past before its end, the story is told: nobody comes back to a job left hanging
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && e.boundingClientRect.bottom < 170 && phase !== 'end' && cord && !cord.still) finish(); }, { rootMargin: '-160px 0px 0px 0px' }).observe(grid);
 
     async function play() {
       const tok = ++token, live = () => tok === token;
@@ -814,62 +850,66 @@
       const answer = new Promise((go) => { say = go; });
       stage();
       if (!cord || reduced()) return;
-      const nap = (ms) => sleep(answered ? Math.min(ms, 80) : ms), quick = (v) => (answered ? Math.max(v, 2400) : v);
+      const quick = (v) => (answered ? Math.max(v, 2400) : v);
       await inView(flow); if (!live()) return;
-      storyOn = true; phase = 'on';
-      if (lead) cord.skip(down(0));
-      // the request, the plan, then one strand for each agent
-      cord.pull(cord.at('a1'), quick(1500));
-      await cord.reach(cord.at('lead')); cord.max = quick(520);
-      await cord.reach(cord.at('plan') - 4); if (!live()) return;
-      swapText(planEl, TEAMS[team].plan);
-      const serial = !cord.leg('b1');
+      phase = 'on'; focus(flow); control();
+      if (lead) cord.skip(down('lead', 0));
+      // under one agent after the other, three quarters of a second each: it starts as the thread turns towards it, and is done
+      // once it has passed
+      const pace = cord.leg('a2').len / .75;
+      cord.pull(cord.at('a3'), quick(first ? 1900 : pace));
+      if (first) { await cord.reach(cord.at('a1', .06)); if (!live()) return; cord.max = quick(pace); }
       for (let i = 0; i < 3; i++) {
-        if (serial || !i) await cord.pull(cord.at(`a${i + 1}`), quick(560));
-        if (!live()) return;
-        swapText(states[i], T.working);
-        if (serial) { await nap(360); if (!live()) return; states[i].classList.remove('is-work'); swapText(states[i], T.done); }
-      }
-      if (!serial) for (let i = 0; i < 3; i++) {
-        await nap([420, 240, 320][i]); if (!live()) return;
+        await cord.reach(cord.at(`a${i + 1}`, i ? .06 : first)); if (!live()) return;
+        swapText(states[i], T.working); states[i].classList.remove('is-idle'); cord.max = quick(pace);
+        await cord.reach(cord.at(`a${i + 1}`, .9)); if (!live()) return;
         states[i].classList.remove('is-work'); swapText(states[i], T.done);
       }
       // it stops at the request, tight, until someone answers
-      cord.pull(cord.at('ask'), quick(640));
-      await cord.reach(cord.at(serial ? 'out' : 'b1') - 4); if (!live()) return;
-      if (!answered) { outState.className = 'warm'; swapText(outState, STORY.ask); }
+      cord.pull(cord.at('ask'), quick(1100));
+      await cord.reach(cord.at('a3') + 90); if (!live()) return;      // the last agent is read as done first
+      focus(approve);
       await cord.reach(cord.at('ask') - 6); if (!live()) return;
       if (!answered) {
         approve.classList.add('is-asking');
-        let left = 6000;
+        let left = 2600;
         (async () => {
-          while (left > 0) { await sleep(200); if (!live() || answered) return; if (seen.get(approve).on && !document.hidden) left -= 200; if (touched) { left = 9000; touched = false; } }
+          while (left > 0) { await sleep(200); if (!live() || answered) return; if (!document.hidden && !held && seen.get(approve).on) left -= 200; if (touched) { left = 9000; touched = false; } }
           await press(live);
         })();
         await answer; if (!live()) return;
       }
-      swapText(outState, T.done); outState.className = '';
-      // let go: the thread gives, slides through the eyelet and sews the fix, then the report
+      // let go: the thread gives, slides through the eyelet, brings the correction to its pocket and sews it down
       cord.loosen(1);
-      cord.pull(cord.at(seen.get(skillCard).on ? 'skill' : 'ask') + (seen.get(skillCard).on ? 0 : 60), 760);
       await inView(skillCard); if (!live()) return;
-      cord.pull(seen.get(report).on ? cord.at('report') : cord.at('report', .06), 860);
-      // the thread brings the correction to its pocket, then sews it in on its way through
-      await cord.reach(cord.at('skill') - 170); if (!live()) return;
+      cord.pull(cord.at('turn', .02), 980);
+      await cord.reach(cord.at('skill', 0) - 120); if (!live()) return;
+      focus(skillCard);
+      await cord.reach(cord.at('skill') - 90); if (!live()) return;
       skillCard.classList.add('is-in');
-      await cord.reach(cord.at('skill') - 4); if (!live()) return;
+      await cord.reach(cord.at('skill') + 40); if (!live()) return;
       skillCard.classList.add('is-added'); swapText(ver, TEAMS[team].ver); swapText(noteEl, TEAMS[team].note);
-      await inView(report); if (!live()) return;
-      cord.pull(cord.at('report'), 860);
-      await cord.reach(cord.at('report', .3)); if (!live()) return;
-      if (logOn) toggleLog(false);
-      report.classList.add('is-posting'); report.classList.remove('is-draft');
-      swapText(first, TEAMS[team].r1);
-      await sleep(1600); if (!live()) return;
-      report.classList.remove('is-posting');
+      await cord.reach(cord.at('turn', .01)); if (!live()) return;
+      await beat(700, live); if (!live()) return;
+      await inView(hem); if (!live()) return;
+      // out on the other side, down the margin, and the hem
+      cord.pull(cord.at('hem'), 2600); focus(hem);
+      swapOut(printed);
+      await cord.reach(cord.at('hem', 0) - 60); if (!live()) return;
+      print(TEAMS[team].r1, true); hem.classList.remove('is-draft'); cord.max = 1180;
+      const words = $$('i', printed), at0 = grid.getBoundingClientRect(), hemLeg = cord.leg('hem');
+      const marks = words.map((w) => (w.getBoundingClientRect().left - at0.left + 30) / at0.width);
+      printed.classList.remove('is-blank'); words.forEach((w) => { w.style.opacity = 0; });
+      for (let i = 0; i < words.length; i++) {
+        await cord.reach(hemLeg.from + hemLeg.len * Math.min(.97, marks[i])); if (!live()) return;
+        words[i].style.opacity = '';
+      }
+      await cord.reach(cord.at('hem') - 8); if (!live()) return;
       skillCard.classList.remove('is-before', 'is-in', 'is-added');
-      phase = 'end';
+      phase = 'end'; focus(null); control();
+      follow();
     }
+    function swapOut(el) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: EASE }); }
     async function press(live) {
       const c = approve.getBoundingClientRect(), b = approveBtn.getBoundingClientRect();
       const x1 = b.left - c.left + b.width * .55, y1 = b.top - c.top + b.height * .5;
@@ -877,12 +917,12 @@
         { transform: `translate(${x1 + 80}px, ${y1 + 70}px)`, opacity: 0 },
         { transform: `translate(${x1 + 64}px, ${y1 + 54}px)`, opacity: 1, offset: .2 },
         { transform: `translate(${x1}px, ${y1}px)`, opacity: 1 },
-      ], { duration: 1000, easing: 'cubic-bezier(.35,.1,.15,1)', fill: 'forwards' });
+      ], { duration: 1000, easing: EASE, fill: 'forwards' });
       await a.finished.catch(() => {});
       if (live() && !answered) {
         approveBtn.classList.add('is-press');
         await sleep(170); approveBtn.classList.remove('is-press');
-        accept();
+        if (live()) accept();
       }
       const o = ptr.animate([{ transform: `translate(${x1}px, ${y1}px)`, opacity: 1 }, { transform: `translate(${x1 + 24}px, ${y1 + 30}px)`, opacity: 0 }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' });
       a.cancel();
@@ -890,30 +930,85 @@
     }
 
     stage();
+    document.fonts.ready.then(() => { reserve(); new ResizeObserver(reserve).observe(grid); addEventListener('resize', layout); });
     addEventListener('scroll', follow, { passive: true });
     const silk = $('canvas[data-loom="hero"]');
-    cue.then(() => { silk?.addEventListener('loom:shown', () => setTimeout(begin, 700), { once: true }); setTimeout(begin, reduced() ? 0 : 1800); });
+    cue.then(() => { silk?.addEventListener('loom:shown', () => setTimeout(begin, 700), { once: true }); setTimeout(begin, reduced() ? 0 : 2400); });
 
-    const tabsSelect = segmented(tabs, async (i, tab) => {
-      const name = tab.dataset.team;
-      if (name === team) return;
-      team = name; token++;
-      grid.setAttribute('aria-labelledby', tab.id);
-      const swap = () => { showLimit(false); if (logOn) { logOn = false; logBtn.setAttribute('aria-pressed', 'false'); logBtn.textContent = openLabel; report.classList.remove('is-log'); } fill(name); answered = false; phase = 'wait'; approve.classList.remove('is-asking'); report.classList.remove('is-posting'); stage(); if (grid.clientWidth <= 868) { reservedW = 0; reserve(); } if (cord) { layout(); cord.set(cord.at(cord.still ? 'ask' : 'lead'), 0); } };
-      if (reduced()) { swap(); return; }
-      section.classList.add('is-swap');
+    async function tell(name) {
+      const told = phase !== 'wait';
+      team = name; token++; phase = 'swap'; hold(false); focus(cord && !reduced() ? flow : null);
       const tok = token;
-      await sleep(230); if (tok !== token) return;
+      const swap = () => {
+        showLimit(false); fill(name); answered = false; phase = 'wait'; approve.classList.remove('is-asking'); stage();
+        if (innerWidth <= 900) { reserved = ''; reserve(); } else layout();
+      };
+      if (reduced()) { swap(); return; }
+      // the lines leave while the thread winds back to the first agent; what is above it stays drawn
+      section.classList.add('is-swap');
+      if (cord && told) { cord.loosen(0); cord.back(cord.at('lead')); }
+      await sleep(280); if (tok !== token) return;
       swap();
       section.classList.remove('is-swap');
-      await sleep(240); if (tok !== token) return;
+      await sleep(260); if (tok !== token) return;
       play();
-    });
-    const tabList = $$('[role="tab"]', tabs);
-    selectTeam = (name) => { const i = tabList.findIndex((t) => t.dataset.team === name); if (i >= 0) tabsSelect(i); };
+    }
+    segmented(tabs, (i, tab) => { if (tab.dataset.team === team) return; grid.setAttribute('aria-labelledby', tab.id); tell(tab.dataset.team); });
+    replay.addEventListener('click', () => { if (phase === 'end') tell(team); else hold(!held); });
   }
 
-  /* ---------- Pointer light: panel edges and the silk sheen on woven buttons ---------- */
+  /* ---------- The way back: out from under the first bolt, over the second, under the third, down the questions, across
+     the page, and into the silk, where it frays and weaves the name ---------- */
+  function home() {
+    const bolts = $$('[data-bolt]'), host = $('.closing'), word = $('.label', host), faq = $('.faq__list');
+    if (!bolts.length || !host) return;
+    let cord = null, over = false;
+    const weave = () => { if (!over) { over = true; Loom.weave?.($('canvas[data-loom="label"]')); } };
+    // the word never waits for the thread: read for a second and a half, it is woven all the same
+    let timer = 0, near = false;
+    new IntersectionObserver(([e], o) => {
+      clearTimeout(timer); near = e.isIntersecting; if (near) follow();
+      if (e.isIntersecting) timer = setTimeout(() => { weave(); o.disconnect(); }, reduced() ? 0 : cord && cord.side ? 1500 : 250);
+    }, { threshold: .45 }).observe(word);
+    const canvas = threadCanvas(document.body);
+    const pos = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, r: r.right, b: r.bottom + scrollY }; };
+    function layout() {
+      const { curve, line } = Thread, W = document.documentElement.clientWidth, B = bolts.map(pos), F = pos(faq), L = pos(word), side = Math.min(40, F.x - 12);
+      const on = innerWidth > 900 && side >= 26;
+      canvas.hidden = !on;
+      if (!on) { if (cord) cord.side = 0; return; }
+      if (!cord) { try { cord = new Thread.Thread(canvas); } catch (e) { canvas.remove(); removeEventListener('resize', layout); return; } cord.still = reduced(); }
+      cord.side = side;
+      const top = Math.floor(B[0].b) - 10, dx = F.r + side, lx = F.x - side, x0 = Math.max(0, Math.floor(lx - 24)), H = pos(host);
+      canvas.style.top = `${top}px`; canvas.style.left = `${x0}px`;
+      const ye = L.y + (L.b - L.y) * .52, end = [L.x + (L.r - L.x) * .035, ye];
+      cord.size(x0, Math.min(W, Math.ceil(dx + 24)) - x0, Math.ceil(ye - top + 30));
+      const y = (v) => v - top, ya = y(F.b) - 6, yb = Math.max(ya + 90, y(H.y) + 20);
+      const Q = $('.qa'), q = pos(Q), cs = getComputedStyle(Q), qi = parseFloat(cs.paddingTop), qo = parseFloat(cs.paddingBottom);
+      cord.day = [y(q.y) + qi * .3, y(q.y) + qi * .9, y(q.b) - qo * .9, y(q.b) - qo * .3];
+      cord.route([
+        { id: 'over', pts: line([dx, y(B[0].b) - 3], [dx, y(B[2].y) + 4]) },
+        { id: 'faq', gap: B[2].b - B[2].y - 8, back: 150, open: 7, pts: [...line([dx, y(B[2].b) - 3], [dx, ya]), ...curve([dx, ya], [dx, ya + (yb - ya) * .8], [lx, ya + (yb - ya) * .2], [lx, yb]).slice(1),
+          ...line([lx, yb], [lx, y(ye) - 150]).slice(1), ...curve([lx, y(ye) - 150], [lx, y(ye) - 50], [lx + 8, y(ye) - 8], [end[0], y(ye)]).slice(1)] },
+      ]);
+      if (cord.still) cord.set(cord.at('faq'), 1);
+      follow();
+    }
+    function follow() {
+      if (!cord || !cord.side || cord.still || !handed()) return;
+      const r = canvas.getBoundingClientRect();
+      if (r.top > innerHeight) return;
+      const leg = innerHeight * .8 - r.top < cord.leg('over').xy[cord.leg('over').n * 4 + 1] ? 'over' : 'faq', at = (part) => cord.down(leg, innerHeight * part - r.top);
+      // once the word is on screen, the thread runs to it
+      const last = scrollY + innerHeight > document.documentElement.scrollHeight - 160 || near;
+      const P = last ? cord.at('faq') : at(.78);
+      if (P > cord.goal + 1) { cord.skip(at(0)); cord.pull(P, 2600); if (last) cord.reach(cord.at('faq') - 40).then(weave); }
+    }
+    const go = () => { layout(); addEventListener('weft:handed', follow); addEventListener('resize', layout); addEventListener('scroll', follow, { passive: true }); new ResizeObserver(() => layout()).observe($('#main')); };
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); document.fonts.ready.then(go); } }, { rootMargin: '900px 0px' }).observe($('.pricing'));
+  }
+
+  /* ---------- Pointer light: the silk sheen on woven buttons ---------- */
   function pointerLight() {
     if (!matchMedia('(hover: hover)').matches) return;
     let raf = 0, ev = null;
@@ -921,12 +1016,6 @@
       raf = 0;
       const e = ev;
       if (!e || !(e.target instanceof Element)) return;
-      const lit = e.target.closest('[data-lit]');
-      if (lit) {
-        const r = lit.getBoundingClientRect();
-        lit.style.setProperty('--lx', `${Math.round(e.clientX - r.left)}px`);
-        lit.style.setProperty('--ly', `${Math.round(e.clientY - r.top)}px`);
-      }
       const w = e.target.closest('.weave');
       if (w) {
         const r = w.getBoundingClientRect();
@@ -952,7 +1041,7 @@
         if (reduced()) return;
         if (busy) { queued = true; return; }
         busy = true;
-        const o = { duration: 640, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' };
+        const o = { duration: 640, easing: PULL, fill: 'forwards' };
         const out = a.animate([{ transform: 'translateX(0px)' }, { transform: 'translateX(30px)' }], o);
         const inn = b.animate([{ transform: 'translateX(-30px)' }, { transform: 'translateX(0px)' }], o);
         Promise.all([out.finished, inn.finished]).then(() => {
@@ -1057,11 +1146,12 @@
     let k = 0, finished = false, opener = null, mode = MODES.demo, kind = 'demo';
     const steps = $('.stepper', form), intro = $('[data-intro]', form);
     // the window takes the height of what it shows: it glides there from where it stood
-    function morph(change) {
+    function morph(change, still) {
       if (!dlg.open || reduced()) { change(); return; }
       const a = dlg.offsetHeight; change();
       const b = dlg.offsetHeight, o = { duration: 460, easing: EASE };
       if (Math.abs(a - b) > 1) { dlg.style.overflow = 'hidden'; dlg.animate([{ height: `${a}px` }, { height: `${b}px` }], o).finished.catch(() => {}).then(() => { dlg.style.overflow = ''; }); }
+      if (still) return;
       const now = finished ? doneBox : sets[k];
       now.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE });
     }
@@ -1093,18 +1183,18 @@
     function err(input, msg) {
       const box = $(`#${input.id}-err`);
       if (msg) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', box.id); box.textContent = msg; }
-      else { input.removeAttribute('aria-invalid'); box.textContent = ''; }
+      else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); box.textContent = ''; }
       return !msg;
     }
+    const FIELDS = [[$('#d-name'), (v) => !!v, T.errName], [$('#d-mail'), (v) => MAIL.test(v), T.errMail], [$('#d-co'), (v) => !!v, T.errCompany]];
+    const check = ([el, right, msg]) => err(el, right(el.value.trim()) ? '' : msg);
+    // a mistake goes away as soon as it is put right, never before the first try
+    FIELDS.forEach((f) => f[0].addEventListener('input', () => { if (f[0].hasAttribute('aria-invalid') && f[1](f[0].value.trim())) morph(() => check(f), true); }));
+    $('.picks', form).addEventListener('change', () => { const box = $('.picks-err', form); if (box && $('input[name="tools"]:checked', form)) morph(() => box.remove(), true); });
     function valid(i) {
       if (i === 0) {
-        const name = $('#d-name'), mail = $('#d-mail'), co = $('#d-co');
-        const ok = [
-          err(name, name.value.trim() ? '' : T.errName),
-          err(mail, MAIL.test(mail.value.trim()) ? '' : T.errMail),
-          err(co, co.value.trim() ? '' : T.errCompany),
-        ];
-        const first = [name, mail, co][ok.indexOf(false)];
+        const ok = FIELDS.map(check);
+        const first = FIELDS.map((f) => f[0])[ok.indexOf(false)];
         if (first) first.focus();
         return ok.every(Boolean);
       }
@@ -1153,28 +1243,6 @@
     show(0);
   }
 
-  /* ---------- Newsletter ---------- */
-  function news() {
-    const form = $('#news');
-    if (!form) return;
-    const input = $('#news-mail'), msg = $('#news-msg');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const v = input.value.trim();
-      if (!MAIL.test(v)) {
-        input.setAttribute('aria-invalid', 'true');
-        msg.classList.add('is-err');
-        msg.textContent = T.newsErr;
-        input.focus();
-        return;
-      }
-      input.removeAttribute('aria-invalid');
-      msg.classList.remove('is-err');
-      msg.textContent = T.newsDone;
-      form.reset();
-    });
-  }
-
   /* ---------- Header ---------- */
   function header() {
     const top = $('#top');
@@ -1182,11 +1250,10 @@
     const on = () => top.classList.toggle('is-stuck', window.scrollY > 24);
     on();
     addEventListener('scroll', on, { passive: true });
-    $$('[data-goteam]').forEach((a) => a.addEventListener('click', () => selectTeam(a.dataset.goteam)));
     // one demo button per screen: the header's steps aside while the hero's, the Business plan's or the closing one
     // is in view below the bar, and comes back as soon as none is
     const cta = $('.top__cta', top);
-    const mains = $$('.hero__cta, .plan--pick [data-demo], .close [data-demo]');
+    const mains = $$('.hero__cta, .bolt--pick [data-demo], .close [data-demo]');
     if (!cta || !mains.length || !('IntersectionObserver' in window)) return;
     const seen = new Set();
     const quiet = () => top.classList.toggle('is-quiet', seen.size > 0 && !cta.matches(':focus-visible'));
@@ -1203,11 +1270,11 @@
 
   looms();
   hero();
-  bento();
+  scene();
+  home();
   pointerLight();
   eyelets();
   thimble();
   demo();
-  news();
   header();
 })();

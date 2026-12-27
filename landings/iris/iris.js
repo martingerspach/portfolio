@@ -4,8 +4,8 @@
 // Références : planche de Fraunhofer (raies lettrées), spectres de plaques photographiques, films produit d'Apple et Linear.
 
 import { mount as mountGlass, warm as warmGlass } from './glass.js';
-import lumiere, { AHEAD } from './fonds/lumiere.js';
-import horizon from './fonds/f-horizon.js';
+import lumiere, { AHEAD } from './fonds/lumiere.js?v=aaa7';
+import horizon from './fonds/f-horizon.js?v=aaa3';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -39,14 +39,14 @@ const seg = (t, a, b, f = (x) => x) => f(clamp((t - a) / (b - a)));
    HTTP) ne se traduisent pas. Un troisième terme 'f' dans `steps` met la valeur à la teinte de l'échec. */
 const TEXTS = {
   en: {
-    dec: '.', money: (n) => '$' + n, wait: 'wait ',
+    dec: '.', money: (n) => '$' + n, cost: 'cost',
     type: { model: 'model', read: 'read', write: 'write' },
     run: {
       '8f2c': {
         state: 'failed', words: ['refund sent', 'timed out', 'refunded again'],
         fact: 'The refund run failed after 40.4\u00a0s.', verdict: 'The retry refunded the order a second time.', fix: 'Make <code>refund_order</code> idempotent.', go: 'Replay the run with the fix',
         steps: [
-          [['input', '“Refund order 4471”'], ['output', '3 tools to call'], ['cost', '$0.004']],
+          [['input', '“Refund order 4471”'], ['output', '2 tools to call'], ['cost', '$0.004']],
           [['input', 'order 4471'], ['output', 'paid, $49.00'], ['cost', 'none']],
           [['input', 'paid 12 days ago'], ['output', 'refund allowed'], ['cost', '$0.006']],
           [['amount', '$49.00'], ['refund', 'sent at 10.3\u00a0s'], ['response', 'none after 30.0\u00a0s', 'f']],
@@ -74,7 +74,7 @@ const TEXTS = {
         state: 'clean', words: [],
         fact: 'The address change took 7.4\u00a0s.', verdict: 'All six steps went through.', fix: 'Nothing needs fixing.',
         steps: [
-          [['input', '“I’ve moved.”'], ['output', '4 tools to call'], ['cost', '$0.003']],
+          [['input', '“I’ve moved.”'], ['output', '3 tools to call'], ['cost', '$0.003']],
           [['input', 'customer 2093'], ['output', 'record found'], ['cost', 'none']],
           [['input', 'new address'], ['output', 'valid'], ['cost', '$0.005']],
           [['input', 'customer 2093'], ['output', 'address saved'], ['response', '200 OK']],
@@ -88,7 +88,6 @@ const TEXTS = {
     slab: { before: '$49.00 sent again', beforeKey: ['no idempotency key'], after: 'Nothing sent', afterKey: ['same key,', 'first result reused'] },
     light: { play: 'Play the background animation', pause: 'Pause the background animation' },
     demo: { play: 'Play the demo', pause: 'Pause the demo', again: 'Play the demo again' },
-    ownLoop: 'your own loop',
     form: {
       empty: 'Enter your work email to start tracing.',
       partial: 'This address is incomplete. Write it as you@company.com.',
@@ -97,14 +96,14 @@ const TEXTS = {
     copy: { idle: 'Copy', ok: 'Copied', ko: 'Select', okLive: 'Code copied.', koLive: 'Copy failed. Select the code instead.' },
   },
   fr: {
-    dec: ',', money: (n) => n + '\u00a0€', wait: 'attente ',
+    dec: ',', money: (n) => n + '\u00a0€', cost: 'coût',
     type: { model: 'modèle', read: 'lecture', write: 'écriture' },
     run: {
       '8f2c': {
         state: 'échec', words: ['remboursé', 'timeout', 'remboursé à nouveau'],
         fact: 'L’exécution a échoué après 40,4\u00a0s.', verdict: 'La nouvelle tentative a remboursé la commande une seconde fois.', fix: 'Rendez <code>refund_order</code> idempotent.', go: 'Rejouer avec le correctif',
         steps: [
-          [['entrée', '«\u00a0Remboursez la commande 4471\u00a0»'], ['sortie', '3 outils à appeler'], ['coût', '0,004\u00a0€']],
+          [['entrée', '«\u00a0Remboursez la commande 4471\u00a0»'], ['sortie', '2 outils à appeler'], ['coût', '0,004\u00a0€']],
           [['entrée', 'commande 4471'], ['sortie', 'payée, 49,00\u00a0€'], ['coût', 'aucun']],
           [['entrée', 'payée il y a 12 jours'], ['sortie', 'remboursable'], ['coût', '0,006\u00a0€']],
           [['montant', '49,00\u00a0€'], ['remboursé', 'à 10,3\u00a0s'], ['réponse', 'aucune après 30,0\u00a0s', 'f']],
@@ -132,7 +131,7 @@ const TEXTS = {
         state: 'sans erreur', words: [],
         fact: 'Le changement d’adresse a pris 7,4\u00a0s.', verdict: 'Les six étapes se sont bien déroulées.', fix: 'Il n’y a rien à corriger.',
         steps: [
-          [['entrée', '«\u00a0J’ai déménagé.\u00a0»'], ['sortie', '4 outils à appeler'], ['coût', '0,003\u00a0€']],
+          [['entrée', '«\u00a0J’ai déménagé.\u00a0»'], ['sortie', '3 outils à appeler'], ['coût', '0,003\u00a0€']],
           [['entrée', 'client 2093'], ['sortie', 'fiche trouvée'], ['coût', 'aucun']],
           [['entrée', 'nouvelle adresse'], ['sortie', 'valide'], ['coût', '0,005\u00a0€']],
           [['entrée', 'client 2093'], ['sortie', 'adresse enregistrée'], ['réponse', '200 OK']],
@@ -146,7 +145,6 @@ const TEXTS = {
     slab: { before: '49,00\u00a0€ en double', beforeKey: ['sans clé d’idempotence'], after: 'Aucun doublon', afterKey: ['même clé,', 'réponse du premier appel'] },
     light: { play: 'Relancer l’animation du fond', pause: 'Mettre l’animation du fond en pause' },
     demo: { play: 'Lancer la démo', pause: 'Mettre la démo en pause', again: 'Revoir la démo' },
-    ownLoop: 'votre boucle maison',
     form: {
       empty: 'Indiquez votre e-mail professionnel pour tracer un agent.',
       partial: 'Cette adresse est incomplète. Exemple\u00a0:\u00a0vous@entreprise.fr.',
@@ -297,25 +295,25 @@ function lightBg(gate) {
   const tFix = Q.has('t') ? Number(Q.get('t')) / 1000 : null;
   const inst = surface(lumiere, host, { dpr: DPR }, () => { size(); once(); });
   if (!inst.open()) return;
-  const hero = $('.hero'), h1 = $('.hero .h1'), paper = $('.paper'), film = $('.film');
+  const hero = $('.hero'), h1 = $('.hero .h1'), paper = $('.paper'), tool = $('.tool'), scenic = $('.replay');
   // 2026-12-26 : la même nappe continue sur la planche, en positif, dans un second canevas, collé à la vue lui aussi et
   // découpé par la planche (iris.css, .paper-light)
   const leaf = $('.paper-light'), rail = document.createElement('div');
   leaf.append(rail);
   const onPaper = surface(lumiere, rail, { dpr: DPR, paper: true }, () => { size(); early(); });
   onPaper.open();
-  // [élément, force, fondu (px), fixe]
+  // [élément, force, fondu (px), fixe : 1, l'en-tête ; 2, la section de lecture, qui se fige avant la scène]
   // 2026-12-26 : l'en-tête ne protège plus que ses mots (logo, liens) et le bouton qu'une partie de sa lumière : les
   // filets passent sous le verre, qui a enfin quelque chose à réfracter
-  const marks = [[$('.top .brand'), 0.8, 40, true], [$('.top .nav'), 0.86, 40, true], [$('.top .lang'), 0.8, 30, true], [h1, 0.86, 150], [$('.hero-foot p'), 0.96, 130], [$('.hero .cta'), 0.45, 70],
-    ...$$('.sec-head .h2').map((e) => [e, 0.96, 170]), ...$$('.sec-head .lead').map((e) => [e, 0.98, 170]), [$('.ft .h2'), 0.94, 120], [$('.ft .lead'), 0.98, 100]];
+  const marks = [[$('.top .brand'), 0.8, 40, 1], [$('.top .nav'), 0.86, 40, 1], [$('.top .lang'), 0.8, 30, 1], [h1, 0.9, 150], [$('.hero-foot p'), 0.96, 130], [$('.hero .cta'), 0.45, 70],
+    [$('.sec-head .h2'), 0.96, 170, 2], [$('.sec-head .lead'), 0.98, 170, 2], [$('.ft .h2'), 0.96, 140], [$('.ft .lead'), 0.98, 100]];
   // sur la planche, la lumière baisse derrière les textes, sans s'éteindre
-  const leafMarks = [[$('.paper .h2'), 0.6, 90], [$('.paper .lead'), 0.8, 90], [$('.code-plate'), 0.66, 70], [$('.flow'), 0.72, 110]];
+  const leafMarks = [[$('.paper .h2'), 0.6, 120], [$('.poster .code'), 0.55, 160], [$('.works'), 0.8, 110]];
   const textBox = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect(); };
-  let doc = [], leafDoc = [], title = { x: 0, y: 0, w: 1, h: 1 }, heroH = 1, cutY = Infinity, cut2 = Infinity, col = 600, paperY = 0, paperH = 0, sag = 0;
+  let doc = [], leafDoc = [], title = { x: 0, y: 0, w: 1, h: 1 }, heroH = 1, cutY = Infinity, cut2 = Infinity, col = 600, sceneY = 0, paperY = 0, paperH = 0, sag = 0;
   const measure = () => {
-    const y0 = scrollY;
-    doc = marks.map(([el, s, f, fixed]) => { const r = el.matches('.h1, .h2, p') ? textBox(el) : el.getBoundingClientRect(); return [r.left, r.top + (fixed ? 0 : y0), r.width, r.height, s, f, !!fixed]; });
+    const y0 = scrollY, stuck = readTops().h0 - $('.sec-head').getBoundingClientRect().top;
+    doc = marks.map(([el, s, f, fixed]) => { const r = el.matches('.h1, .h2, p') ? textBox(el) : el.getBoundingClientRect(); return [r.left, r.top + (fixed === 1 ? 0 : fixed ? stuck : y0), r.width, r.height, s, f, fixed]; });
     const r = textBox(h1); title = { x: r.left, y: r.top + y0, w: r.width, h: r.height };
     heroH = hero.offsetHeight;
     // la planche est opaque entre ses deux arcs ; sous elle, la nappe reprend et descend dans le pied
@@ -323,18 +321,30 @@ function lightBg(gate) {
     sag = parseFloat(getComputedStyle(paper).getPropertyValue('--fade')) || 0;
     paperY = pr.top + y0; paperH = pr.height; cutY = paperY + sag; cut2 = paperY + paperH - sag;
     put(paper, '--ph', paperH.toFixed(2) + 'px');
-    col = film.getBoundingClientRect().width / 2;
+    col = tool.getBoundingClientRect().width / 2; sceneY = scenic.getBoundingClientRect().top + y0;
     leafDoc = leafMarks.map(([el, s, f]) => { const r = el.matches('.h2, p') ? textBox(el) : el.getBoundingClientRect(); return [r.left, r.top - pr.top, r.width, r.height, s, f]; });
   };
+  // La lumière suit la position, jamais le temps : pleine au héros, à 0,4 dans les gouttières pendant la lecture, éteinte
+  // quand la scène du rejeu tient la vue (son trait est alors la seule lumière), et de retour sous la planche.
+  // Quand les deux démos s'enchaînent (LINK), elle s'éteint pendant que le panneau de lecture s'en va.
+  const levelAt = (sy) => { const P = LINK.P, v = P ? clamp((sy - P.s) / P.trig) : clamp(((sy - sceneY) / innerHeight + 0.8) / 0.4); return 0.4 * (1 - v * v * (3 - 2 * v)); };
   const scene = () => {
     // les fondus des boîtes suivent la largeur de la vue (au téléphone, 150 px de fondu mangeraient toute la largeur)
-    const sy = scrollY, u = clamp(sy / (heroH * 0.9)), fk = clamp(innerWidth / 1100, 0.45, 1);
+    const sy = scrollY, u = clamp(sy / (heroH * 0.9)), fk = clamp(innerWidth / 1100, 0.45, 1), P = LINK.P, held = P && sy < P.s + P.trig ? Math.min(sy, P.s) : sy;
     return {
-      sy, lead, still: reduced(), col, level: 0.95, cut: cutY - sy, cut2: cut2 - sy, foot: sag + innerHeight * 0.5,
+      sy, lead, still: reduced(), col, level: levelAt(sy), cut: cutY - sy, cut2: cut2 - sy, foot: sag + innerHeight * 0.12, under: 120,
       heroW: 1 - u * u * (3 - 2 * u),
       title: { x: title.x, y: title.y - sy, w: title.w, h: title.h },
-      boxes: doc.map((b) => [b[0], b[6] ? b[1] : b[1] - sy, b[2], b[3], b[4], b[5] * fk]),
+      row: passAt(),
+      boxes: doc.map((b) => [b[0], b[1] - (b[6] === 1 ? 0 : b[6] ? held : sy), b[2], b[3], b[4], b[5] * fk]),
     };
+  };
+  const passAt = () => {
+    if (!passing()) return null;
+    // le fil occupe de 20 à 76,5 % de sa vue : elle est posée pour qu'il parte de la piste et finisse sur la barre
+    const r = PASS.el.getBoundingClientRect(), x0 = r.left + PASS.x0, run = PASS.x1 - PASS.x0, vw = run / 0.565, soft = run * 0.35;
+    return { x: r.left, y: r.top + PASS.y, w: r.width, h: PASS.h, vx: x0 - 0.2 * vw, vw, drift: 0.06 * (PASS.a + PASS.b - 1),
+      go: [x0 + PASS.a * (run + soft), x0 + PASS.b * (run + soft), soft], ends: [x0, r.left + PASS.x2], face: [0.058, 0.058, 0.068] };
   };
   // arrivé de l'autre langue (lang.js, html.is-twin) : la lumière est déjà exposée, seule sa dérive part
   const twin = document.documentElement.classList.contains('is-twin');
@@ -360,22 +370,23 @@ function lightBg(gate) {
   const live = () => armed && !HUSH.on && !document.hidden && tFix === null && !reduced() && !covered();
   // v12 : sa propre boucle. Plafonnée comme la boucle partagée (12,5 ms), la lumière suivait le défilement une image
   // sur deux à 144 Hz (le contenu à chaque image) : sa parallaxe et ses boîtes saccadaient. Elle dessine maintenant à
-  // chaque image tant que scrollY change et pendant l'entrée ; en dérive seule, toutes les 12,5 ms (la dérive est lente).
+  // chaque image tant que scrollY change, pendant l'entrée et quand elle traverse la ligne ; en dérive seule, toutes les 12,5 ms (la dérive est lente).
   let lastD = -1e9, lastY = NaN;
   const loop = (ts) => {
     raf = requestAnimationFrame(loop);
     const sy = scrollY;
-    if (sy !== lastY || ts - lastD >= 12.5 || now() < 1.7) { lastD = ts; lastY = sy; draw(); }
+    if (sy !== lastY || ts - lastD >= 12.5 || now() < 1.7 || passing()) { lastD = ts; lastY = sy; draw(); }
   };
-  const run = () => { if (stop || !live()) return; if (t0 === null) t0 = lightNow() - from; raf = requestAnimationFrame(loop); stop = () => cancelAnimationFrame(raf); };
+  const run = () => { if (stop || !live()) return; if (t0 === null) t0 = lightNow() - from; raf = requestAnimationFrame(loop); stop = () => cancelAnimationFrame(raf); PASS.still(); };
   const halt = () => { if (stop) { stop(); stop = null; } };
+  PASS.on = () => !!stop;
   const once = () => { if (!stop && !pend) pend = requestAnimationFrame(() => { pend = 0; if (!stop && !covered()) draw(); }); };
   const size = () => { const r = host.getBoundingClientRect(); if (r.width && r.height) { inst.resize(r.width, r.height); onPaper.resize(r.width, r.height); } };
   // mise en pause pendant l'entrée : la lumière s'arrête exposée, pas à mi-course
   HUSH.subs.push(() => { if (HUSH.on) { halt(); if (t0 === null) from = 1700; else if (now() < 1.7) t0 = lightNow() - 1700; once(); } else run(); });
   size(); measure(); draw();
   // la première image attend la préparation (warmPaint) : un fondu du compositeur couvre cette attente, page occupée ou non
-  if (!twin && !reduced() && tFix === null) $('canvas', host).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1700, easing: 'cubic-bezier(.3, .3, .6, 1)' });
+  if (!twin && !reduced() && tFix === null) $('canvas', host).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.22, .7, .18, 1)' });
   // la planche se peint une fois dès que ses programmes sont prêts, hors de la vue : rien ne reste à faire à son arrivée
   const early = () => { if (!rail.firstElementChild) return; if (!onPaper.ready()) setTimeout(early, 60); else if (leafOn()) once(); else onPaper.frame(8, leafScene(innerHeight * 0.5)); };
   early();
@@ -415,6 +426,12 @@ function footBg() {
    en veilleuse) ; le film allume les barres dans l'ordre du temps, il ne remplit pas un panneau vide. Un film est un état,
    fonction pure du temps, et une peinture de cet état : on passe d'un état à un autre sans repasser par le noir. */
 const DRAW = bez(0.45, 0, 0.15, 1);
+/* La lumière du héros traverse la ligne fautive pendant que le verdict s'écrit : le panneau s'ouvre sur elle, et un fil de la
+   nappe se tend du début de la piste jusqu'à la barre, puis se retire. `a`, `b` : son front et sa queue, de 0 à 1 ; `el` : la
+   ligne ; `y`, `h` : la hauteur ouverte dans la ligne ; `x0` : le début de la piste ; `x1`, `x2` : la barre. Lu par lightBg à chaque image. `on` : la lumière
+   tourne (ni en pause, ni absente, ni figée) ; sinon le panneau reste fermé. Au retour en arrière, `a` = `b` : rien ne passe. `still` : repeint un film figé
+   (`?ft=`) quand la lumière démarre après lui. */
+const PASS = { a: 0, b: 0, el: null, y: 0, h: 0, x0: 0, x1: 0, x2: 0, mob: false, on: () => false, still: () => {} }, passing = () => PASS.a > PASS.b && PASS.a > 0 && PASS.b < 1 && PASS.on();
 const STEPS_OF = (run) => {
   let t = 0, gap = 0; const out = [];
   for (const [name, type, d, cost = 0] of run.steps) {
@@ -426,9 +443,11 @@ const STEPS_OF = (run) => {
 const costOf = (run) => run.steps.reduce((a, s) => a + (s[3] || 0), 0);
 const money = (c) => TXT.money(num(c, 3));
 const MONO = '"Atkinson Mono Iris", ui-monospace, monospace', SANS = '"Archivo Iris", "Arial Narrow", Arial, sans-serif';
+// la mono des démos : 15 px, 16 sur un grand écran, 18 au-delà de 2200 px, 13 sous 350 px
+const MP = () => (innerWidth >= 2200 ? 18 : innerWidth >= 1400 ? 16 : innerWidth < 350 ? 13 : 15);
 const textW = (() => {
   const c = document.createElement('canvas').getContext('2d');
-  return (s, px = 15, w = 400, fam = MONO) => { c.font = `${w} ${px}px ${fam}`; c.fontStretch = fam === SANS ? 'condensed' : 'normal'; return Math.ceil(c.measureText(s).width); };
+  return (s, px = MP(), w = 400, fam = MONO) => { c.font = `${w} ${px}px ${fam}`; c.fontStretch = fam === SANS ? 'condensed' : 'normal'; return Math.ceil(c.measureText(s).width); };
 })();
 // écrit une propriété seulement si elle change
 const put = (el, k, val) => { if (el['_' + k] !== val) { el['_' + k] = val; el.style.setProperty(k, val); } };
@@ -438,12 +457,12 @@ const mix = (a, b, k) => (typeof a === 'number' ? lerp(a, b, k) : Array.isArray(
 /* La place des colonnes, la même dans les deux scènes : noms, types, puis le temps. Le bord droit du temps laisse à chaque
    étape la place de ses mots, écrits après sa barre (`words` : une chaîne par étape). */
 const padOf = (w) => (w < 330 ? 14 : w < 720 ? 18 : clamp(Math.round(w * 0.034), 24, 44));
-function geom(run, w, words) {
+function geom(run, w, words, pad = padOf(w), ox = 0) {
   const all = Object.values(RUNS).flatMap(STEPS_OF), nw = Math.max(...all.map((s) => textW(s.name))), tw = Math.max(...all.map((s) => textW(TXT.type[s.type])));
-  const mob = w < 720, pad = padOf(w), sp = STEPS_OF(run), typeX = pad + nw + 20, x0 = mob ? pad : typeX + tw + 26, full = w - pad;
+  const mob = w < 860, sp = STEPS_OF(run), typeX = ox + pad + nw + 24, x0 = mob ? ox + pad : typeX + tw + 30, full = ox + w - pad;
   let x1 = full;
   if (!mob) sp.forEach((s, i) => { const f = s.b / run.total; if (f > 0.02) x1 = Math.min(x1, x0 + (full - 14 - textW(words[i]) - x0) / f); });
-  return { mob, pad, typeX, x0, x1, sp, X: (t) => x0 + (t / run.total) * (x1 - x0) };
+  return { mob, pad: ox + pad, typeX, x0, x1, sp, X: (t) => x0 + (t / run.total) * (x1 - x0) };
 }
 // le dernier événement d'une étape se lit après sa durée ; un événement en cours d'étape, dans sa barre
 const wordsOf = (id) => {
@@ -452,23 +471,92 @@ const wordsOf = (id) => {
   return sp.map((s, i) => { const last = ev[i][ev[i].length - 1]; return { after: last ? last[1] : '', inside: ev[i].length > 1 ? ev[i][0] : null }; });
 };
 const tailsOf = (id) => { const w = wordsOf(id); return STEPS_OF(RUNS[id]).map((s, i) => secs(s.d) + (w[i].after ? '  ' + w[i].after : '')); };
-// la hauteur d'une ligne : ce que la vue laisse, entre 38 et 50 px ; `above` : ce qui précède la cascade dans son cadre
-const rowsH = (sec, above, below) => clamp(Math.floor((innerHeight - 96 - 32 - $('.sec-head', sec).offsetHeight - 36 - above - below) / 7), 38, 50);
+/* La place de chaque chose dans une cascade de `w` px de large et `H` px de haut : barres au pixel, mots posés un par un. Le
+   panneau de lecture et le plan large du rejeu lisent la même table : la trace passe de l'un à l'autre sans bouger. */
+function rowsOf(id, w, H) {
+  const G = geom(RUNS[id], w, tailsOf(id)), words = wordsOf(id), n = G.sp.length, h = H / n, wide = G.mob && w >= 600;
+  const bh = !G.mob ? 24 : wide ? 20 : Math.min(18, Math.floor(h) - 25), by = G.mob ? (wide ? 26 : 24) : Math.round((h - bh) / 2), ty = G.mob ? 2 : by + 2, right = w - G.pad;
+  const rows = G.sp.map((s, i) => {
+    const bx = Math.round(G.X(s.a)), bw = Math.max(4, Math.round(G.X(s.b)) - bx), W = words[i], tag = TXT.type[s.type], dur = secs(s.d);
+    const nw = textW(s.name), kw = textW(tag), dw = textW(dur), ww = W.after ? textW(W.after) : 0;
+    const r = { s, y: Math.round(i * h), h: Math.round((i + 1) * h) - Math.round(i * h), bx, bw, bh, by, ls: 0, name: [G.pad, ty], type: [G.typeX, ty], dur: [bx + bw + 14, ty], word: [bx + bw + 14 + dw + 18, ty], tag, durText: dur, after: W.after, inside: null };
+    if (G.mob) {
+      // au téléphone : nom, type, mot et durée sur la première ligne si elle les tient ; sinon le mot descend à côté de sa
+      // barre ; sinon la ligne se resserre
+      const parts = ww ? 3 : 2, gap = (k = 0) => (right - G.pad - nw - kw - ww - dw + k * (s.name + tag + W.after + dur).length) / parts;
+      const set = (g, k) => { r.ls = -k; r.dur[0] = right - dw + k * dur.length; r.type[0] = G.pad + nw - k * s.name.length + Math.min(12, g); r.word[0] = r.dur[0] - Math.min(14, g) - ww + k * W.after.length; };
+      if (gap() >= 9) set(gap(), 0);
+      else if (ww && bx + bw + 8 + ww <= right) { set(14, 0); r.word = [bx + bw + 8, 22]; }
+      else if (ww && bx - 10 - ww >= G.pad) { set(14, 0); r.word = [bx - 10 - ww, 22]; }
+      else if (gap(0.9) >= 3) set(gap(0.9), 0.9);
+      else { set(14, 0); r.type = bx + bw + 8 + kw <= right ? [bx + bw + 8, 22] : bx - 8 - kw >= G.pad ? [bx - 8 - kw, 22] : [G.pad + nw + 8, ty]; }
+    }
+    if (W.inside) { const m = Math.round(((W.inside[0] - s.a) / s.d) * bw); if (textW(W.inside[1]) + 20 <= bw - m) r.inside = [m, W.inside[1]]; else r.inside = [m, '']; }
+    return r;
+  });
+  // l'attente avant une étape s'arrête avant le mot posé à gauche de sa barre
+  rows.forEach((r, i) => { if (i && r.s.wait > 0.05) { const a = rows[i - 1].bx + rows[i - 1].bw, b = r.word[1] > ty && r.word[0] < r.bx && r.after ? r.word[0] - 8 : r.bx; r.wait = [a, Math.max(0, b - a)]; } });
+  const T = { G, h, bh, by, rows };
+  if (id === '8f2c') T.open = openOf(T, w, H);
+  return T;
+}
+/* La cascade une fois le verdict rendu : les étapes se serrent en retrait, celles qui expliquent la panne restent franches, et
+   la barre fautive, toujours longue de sa durée, s'ouvre dessous en une plaque large comme le panneau. `openOf` donne cette
+   place, `rowsAt` tout instant entre les deux ; la lecture (HTML) et le rejeu (canevas) lisent la même. */
+const FAULT = 5, FACE = 10, radOf = (h) => Math.min(4, h / 3);   // l'étape qui s'ouvre, l'arrondi de la plaque, celui d'une barre
+function openOf(T, w, H) {
+  const { G, h } = T, mob = G.mob, c = mob ? Math.max(28, Math.round(h * 0.64)) : h < 40 ? 20 : clamp(Math.round(h * 0.5), 24, 32), out = [];   // fenêtre basse : serré au plus, pour la plaque
+  let y = 0;
+  T.rows.forEach((q, i) => {
+    const lit = LIT['8f2c'].includes(i), bh = mob ? (lit ? q.bh : 6) : i === FAULT ? 24 : lit ? 20 : 14, dy = mob ? (lit ? 1 : 2) : 0;
+    const l = !lit ? c : mob ? q.by - dy + q.bh + 5 : c + (h < 40 ? 4 : 6), by = mob ? (lit ? q.by - dy : 21) : i === FAULT ? l - bh : Math.round((l - bh) / 2);
+    out.push({ y, h: l, by, bh, ty: mob ? q.name[1] - dy : by + (bh - 20) / 2 }); y += l;
+  });
+  const f = out[FAULT], gap = mob ? 8 : 9, hp = H - y - (mob ? 0 : 2) + (mob ? 5 : 0) - gap;
+  f.h = f.by + f.bh + hp + gap; out[FAULT + 1].y = f.y + f.h;
+  const q = T.rows[FAULT], big = TXT.slab.before, inn = mob ? 14 : Math.round(hp * 0.2), k = textW(big, 100, 400, SANS) / 100, px = Math.min(hp * (mob ? 0.62 : 0.74), (w - 2 * G.pad - 2 * inn) / k);
+  // x : la barre au départ, le panneau à l'arrivée ; px, in, base : la phrase, posée au milieu de la plaque par ses capitales
+  return { rows: out, slab: { x0: q.bx, r0: q.bx + q.bw, x1: G.pad, r1: w - G.pad, h: hp, px, in: G.pad + inn, base: Math.round(hp / 2 + px * 0.343) } };
+}
+const rowsAt = (T, o) => {
+  const rows = T.rows.map((q, i) => { const b = T.open && T.open.rows[i], a = { y: q.y, h: q.h, by: q.by, bh: q.bh, ty: q.name[1] }; return b && o > 0 ? mix(a, b, o) : a; }), S = T.open && T.open.slab;
+  return { rows, slab: S && o > 0 ? { x: lerp(S.x0, S.x1, o), r: lerp(S.r0, S.r1, o), y: rows[FAULT].y + rows[FAULT].by + rows[FAULT].bh, h: S.h * o } : null };
+};
+/* La prise entre les deux démos. `P` : { s, trig, dist, y } en px de page, ou null quand elles restent deux sections
+   empilées (pas la hauteur, mouvement réduit). `s` : le défilement où la section de lecture se fige, sa cascade à `y` px du
+   haut de la vue ; `trig` : la distance où la scène prend la main ; `dist` : la distance que la scène reste figée. */
+const LINK = { P: null, open: 0, from: 1, H: 0, wide: null, on: false, room: () => null };
+/* les hauts du titre, de l'outil et de la cascade dans la page, comme si rien n'était figé */
+const readTops = () => {
+  const sec = $('#read'), tool = $('.tool'), h0 = sec.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(sec).paddingTop);
+  const t0 = h0 + $('.sec-head').getBoundingClientRect().height + parseFloat(getComputedStyle(tool).marginTop);
+  return { h0, t0, l0: t0 + $('.film-stage', tool).getBoundingClientRect().top - tool.getBoundingClientRect().top };
+};
+// la hauteur d'une ligne : ce que la vue laisse, entre 32 et 52 px (60 sur un très grand écran)
+const rowsH = (rest) => clamp(Math.floor((innerHeight - rest) / 7), 32, innerHeight > 1200 ? 60 : 52);
 
 /* Le moteur : lecture à l'arrivée, pause hors de l'écran, reprise ; « revoir » mêle l'état présent à celui du départ, puis
    relance ; `jump` change de contenu en 350 ms et montre tout de suite son état final. */
-function demoEngine(fig, { duration, state, paint, layout, stage, rewind = 420, onPlay }) {
+// `rest(t)` : l'instant composé où la pause se pose (jamais au milieu d'une plongée) ; `share` : la part visible qui lance le film
+// `back` : le retour au départ, { ms(a), at(a, ms) }, un état composé à chaque instant ; `gate` : la scène a le droit de partir
+// au téléphone, la part de la cascade qui lance la lecture : au plus 20 %, au moins ce que la vue laisse quand le titre est en haut
+const PHONE_TOP = 68;
+const phoneShare = () => { const { h0, l0 } = readTops(); return clamp(Math.floor((20 * (innerHeight - (l0 - h0 + PHONE_TOP) - 4)) / $('.tool .film-stage').offsetHeight), 0, 4) / 20; };
+function demoEngine(fig, { duration, state, paint, layout, stage, rewind = 420, share, rest = (t) => t, onPlay, away, back, gate = () => true }) {
   const btn = $('.ctl', fig);
   const st = { t: 0, playing: false, ended: false, started: false, autoPaused: false, stop: null };
   const tFrozen = Q.has('ft') ? Number(Q.get('ft')) : null;
   let lastW = 0;
-  const draw = () => paint(state(st.t));
+  // `live` : le dernier état peint ; un clic au milieu d'un retour repart de ce que l'on voit, pas de l'instant du film
+  let live = null, undoing = false, held = false;
+  const show = (s) => { live = s; paint(s); }, draw = () => show(state(st.t));
   const label = () => {
+    fig.classList.toggle('is-idle', st.ended);
+    if (!btn) return;
     btn.querySelector('use').setAttribute('href', '#' + (st.ended ? 'i-replay' : st.playing ? 'i-pause' : 'i-play'));
     btn.setAttribute('aria-label', st.ended ? TXT.demo.again : st.playing ? TXT.demo.pause : TXT.demo.play);
-    fig.classList.toggle('is-idle', st.ended);
   };
-  const halt = () => { st.playing = false; if (st.stop) { st.stop(); st.stop = null; } };
+  const halt = () => { st.playing = false; undoing = held = false; if (st.stop) { st.stop(); st.stop = null; } };
   const end = () => { halt(); st.t = duration(); st.ended = true; st.started = true; draw(); label(); };
   function play(from = null) {
     if (reduced()) { end(); return; }
@@ -481,10 +569,22 @@ function demoEngine(fig, { duration, state, paint, layout, stage, rewind = 420, 
   }
   function again() {
     halt();
-    const a = state(st.t); if (onPlay) onPlay();
-    const b = state(0), t0 = NOW();
+    const a = live || state(st.t); if (onPlay) onPlay();
     st.playing = true; st.ended = false; label();
-    st.stop = onFrame((now) => { const k = clamp((now - t0) / rewind); paint(mix(a, b, PUSH(k))); if (k >= 1) play(0); }, true);
+    if (back) { undo(a, 1, () => { if (!held) play(0); else { halt(); label(); } }); return; }
+    const b = state(0), t0 = NOW();
+    st.stop = onFrame((now) => { const k = clamp((now - t0) / rewind); show(mix(a, b, PUSH(k))); if (k >= 1) play(0); }, true);
+  }
+  function undo(a, rate, then) {
+    const t0 = NOW(), ms = back.ms(a); undoing = true;
+    st.stop = onFrame((now) => { const e = (now - t0) * rate; if (e < ms) { show(back.at(a, e)); return; } const h = held; halt(); held = h; st.t = 0; draw(); then(); }, true);
+  }
+  // la scène se retire : retour au départ, puis `then`
+  function leave(rate, then) {
+    if (!st.started) { then(); return; }
+    halt(); const a = live || state(st.t); if (onPlay) onPlay(true);
+    st.started = st.ended = st.autoPaused = false; label();
+    undo(a, rate, then);
   }
   function jump(change) {
     if (reduced()) { change(); end(); return; }
@@ -499,15 +599,24 @@ function demoEngine(fig, { duration, state, paint, layout, stage, rewind = 420, 
   }
   // va droit à l'état final, en un seul mouvement depuis l'état présent
   function settle(ms, change) {
-    const a = state(st.t); halt(); st.started = true; st.autoPaused = false; change();
+    const a = live || state(st.t); halt(); st.started = true; st.autoPaused = false; change();
     if (reduced()) { end(); return; }
     st.t = duration();
     const b = state(st.t), t0 = NOW();
-    st.stop = onFrame((now) => { const k = clamp((now - t0) / ms); paint(mix(a, b, PUSH(k))); if (k >= 1) end(); }, true);
+    st.stop = onFrame((now) => { const k = clamp((now - t0) / ms); show(mix(a, b, PUSH(k))); if (k >= 1) end(); }, true);
   }
-  btn.addEventListener('click', () => {
+  // la pause tombe sur une image composée : au milieu de la plongée, elle la termine en 450 ms
+  function hold() {
+    // pendant le retour, la pause attend le départ du film et l'y arrête
+    if (undoing) { held = !held; st.playing = !held; label(); return; }
+    const a = live || state(st.t), to = rest(st.t); halt(); label();
+    if (to === st.t) { draw(); return; }
+    st.t = to; const b = state(to), t0 = NOW();
+    st.stop = onFrame((now) => { const k = clamp((now - t0) / 450); show(mix(a, b, OUT(k))); if (k >= 1) { halt(); draw(); } }, true);
+  }
+  if (btn) btn.addEventListener('click', () => {
     st.autoPaused = false;
-    if (st.ended) { if (reduced()) end(); else again(); } else if (st.playing) { halt(); label(); } else play();
+    if (st.ended) { if (reduced()) end(); else again(); } else if (st.playing || undoing) hold(); else play();
   });
   const relayout = () => { layout(stage.clientWidth); draw(); };
   new ResizeObserver(() => { const w = stage.clientWidth; if (w === lastW) return; lastW = w; relayout(); }).observe(stage);
@@ -515,29 +624,34 @@ function demoEngine(fig, { duration, state, paint, layout, stage, rewind = 420, 
   if (document.fonts) document.fonts.ready.then(relayout);
   new IntersectionObserver((es) => {
     const e = es[es.length - 1];
-    if (tFrozen !== null || reduced()) return;
-    // le film part dès qu'un tiers de la scène est à l'écran
-    const need = Math.min(0.35, (innerHeight * 0.35) / Math.max(1, e.boundingClientRect.height));
+    if (tFrozen !== null || reduced() || !gate()) return;
+    // le film part dès que sa part de la scène est à l'écran
+    const s = share(), need = Math.min(s, (innerHeight * s) / Math.max(1, e.boundingClientRect.height));
     if (e.intersectionRatio >= need) {
       if (!st.started) play(0); else if (st.autoPaused && !st.ended) { st.autoPaused = false; play(); }
-    } else if (e.intersectionRatio < 0.1 && st.playing) { st.autoPaused = true; halt(); label(); }
+    } else if (e.intersectionRatio < 0.1 && st.playing) { st.autoPaused = true; halt(); label(); if (away) { away(); draw(); } }
   }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(stage);
   lastW = stage.clientWidth; layout(lastW);
-  if (reduced()) { btn.hidden = true; end(); } else draw();
+  if (reduced()) { if (btn) btn.hidden = true; end(); } else draw();
   if (tFrozen !== null) setTimeout(() => { st.t = Math.min(tFrozen, duration()); st.started = true; st.ended = st.t >= duration(); relayout(); label(); }, 0);
-  return { draw, play, again, jump, settle, end, relayout, st };
+  return { draw, play, again, leave, jump, settle, end, relayout, st, frozen: tFrozen !== null };
 }
 
 /* ---- La lecture. On choisit une exécution ; une grande phrase dit d'abord le fait, puis sa cause ; la cascade est la preuve.
    Le film (4 s) : les barres s'allument, le mot de chaque événement avec elles ; vers 2,4 s la cause a remplacé le fait et ce
    qui ne l'explique pas passe en retrait ; l'action suit. Chaque étape se survole, se touche et se parcourt au clavier : son
-   détail s'écrit toujours à la même place, en haut à droite, là où une cascade n'a jamais de barre. */
+   détail s'écrit toujours à la même place, sur la dernière ligne de l'outil. */
 const LIT = { '8f2c': [3, 5], c05e: [1, 2, 3, 4], '31a7': null };   // les étapes qui expliquent la phrase
+const FADE = 0.3;   // le retrait des mots d'une étape serrée
 const PICK = { '8f2c': 5, c05e: 4, '31a7': 2 };                     // l'étape ouverte à la fin du film
 function readFilm() {
-  const fig = $('.film[data-film="read"]'), stage = $('.film-stage', fig);
-  const big = $('.v-big', fig), fix = $('.v-fix', fig), facts = $('.facts', fig), answer = $('.answer', fig);
+  const fig = $('.tool'), stage = $('.film-stage', fig);
+  const big = $('.v-big', fig), fix = $('.v-fix', fig), answer = $('.answer', fig);
   const mk = (cls, parent, tag = 'span', html = '') => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; parent.appendChild(e); return e; };
+  // l'en-tête du tableau : l'état, la durée et le coût des trois exécutions
+  $$('.runs label', fig).forEach((l) => { const id = $('input', l).value, R = RUNS[id]; $('.r-facts', l).innerHTML = `<span class="r-state${id === '8f2c' ? ' is-f' : ''}">${TXT.run[id].state}</span><span>${secs(R.total)}</span><span class="r-cost">${money(costOf(R))}</span>`; });
+  // au téléphone, l'état et le coût de l'exécution ouverte passent au-dessus du verdict
+  const facts = document.createElement('p'); facts.className = 'v-facts'; facts.setAttribute('aria-hidden', 'true'); big.before(facts);
   let run = '8f2c', rows = [], sel = PICK[run], over = -1, userOpen = false, eng = null, back = false, gauged = '';
   const list = mk('steps', stage, 'div');
   list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', TXT.steps); list.tabIndex = 0;
@@ -550,26 +664,27 @@ function readFilm() {
     plate._k = run + i;
     plate.innerHTML = `<b>${rows[i].s.name}</b>` + TXT.run[run].steps[i].map(([k, v, f]) => `<span><i>${k}</i><em${f ? ' class="is-f"' : ''}>${v}</em></span>`).join('');
   };
-  const refresh = () => { show(); if (!eng) return; if (eng.st.playing) put(plate, 'opacity', '1.000'); else eng.draw(); };
+  const refresh = () => { show(); if (!eng) return; if (eng.st.playing) put(plate, '--op', '1.000'); else eng.draw(); };
   const pick = (i) => { sel = clamp(i, 0, rows.length - 1); over = -1; userOpen = true; refresh(); };
   const build = () => {
     const W = TXT.run[run], words = wordsOf(run), R = RUNS[run];
     list.textContent = ''; sel = PICK[run]; over = -1; userOpen = false; plate._k = '';
     rows = STEPS_OF(R).map((s, i) => {
       const el = mk('st', list, 'div'); el.id = 'step-' + i; el.setAttribute('role', 'option');
-      const r = { s, el, w: words[i], name: mk('st-name', el, 'span', s.name), type: mk('st-type k-' + s.type, el, 'span', TXT.type[s.type]) };
+      const r = { s, el, name: mk('st-name', el, 'span', s.name), type: mk('st-type k-' + s.type, el, 'span', TXT.type[s.type]) };
       r.wait = s.wait > 0.05 ? mk('st-wait', el, 'i') : null;
       r.bar = mk('st-bar tb-' + s.type, el, 'i');
       r.fill = mk('st-fill', mk('st-clip', r.bar, 'i'), 'i');
-      r.mark = r.w.inside ? mk('st-mark', r.bar, 'i') : null;
-      r.inside = r.w.inside ? mk('st-in', r.bar, 'b', r.w.inside[1]) : null;
+      r.mark = words[i].inside ? mk('st-mark', r.bar, 'i') : null;
+      r.inside = words[i].inside ? mk('st-in', r.bar, 'b', words[i].inside[1]) : null;
       r.dur = mk('st-dur', el, 'span', secs(s.d));
-      r.word = r.w.after ? mk('st-word', el, 'span', r.w.after) : null;
+      r.word = words[i].after ? mk('st-word', el, 'span', words[i].after) : null;
+      if (run === '8f2c' && i === FAULT) { r.slab = mk('st-slab', el, 'span'); r.slab.setAttribute('aria-hidden', 'true'); r.big = mk('', mk('', r.slab, 'i'), 'b', TXT.slab.before); }
       return r;
     });
+    facts.innerHTML = `<span${run === '8f2c' ? ' class="is-f"' : ''}>${W.state}</span><span>${TXT.cost} ${money(costOf(R))}</span>`;
     big.innerHTML = `<span class="v-fact">${W.fact}</span><span class="v-cause">${W.verdict}</span>`;
     fix.innerHTML = `<span>${W.fix}</span>` + (W.go ? ` <a class="go" href="#replay">${W.go}</a>` : '');
-    facts.innerHTML = `<span${run === '8f2c' ? ' class="is-f"' : ''}>${W.state}</span><span>${secs(R.total)}</span><span>${money(costOf(R))}</span>`;
     answer.innerHTML = W.answer.join(' ');
     show();
   };
@@ -585,79 +700,103 @@ function readFilm() {
   };
   const layout = (w) => {
     const G = geom(RUNS[run], w, tailsOf(run));
-    fig.classList.toggle('is-mob', G.mob); fig.style.setProperty('--pad', G.pad + 'px');
-    gauge(w);
-    // six étapes remplissent la même hauteur que sept
-    const above = stage.getBoundingClientRect().top - fig.getBoundingClientRect().top;
-    const H = 7 * (G.mob ? 47 : rowsH($('.read'), above, 26)), h = H / rows.length;
-    list.style.height = H + 'px';
-    rows.forEach((r, i) => {
-      const { s } = r, bx = G.X(s.a), bw = Math.max(4, G.X(s.b) - bx), bh = G.mob ? 12 : 22, by = G.mob ? 26 : Math.round((h - bh) / 2), ty = G.mob ? 2 : by + 1;
-      Object.assign(r.el.style, { height: h + 'px', top: Math.round(i * h) + 'px' });
-      Object.assign(r.name.style, { left: G.pad + 'px', top: ty + 'px' });
-      Object.assign(r.bar.style, { left: bx.toFixed(2) + 'px', width: bw.toFixed(2) + 'px', height: bh + 'px', top: by + 'px' });
-      // le filet qui descend d'une étape à la suivante, et l'attente entre deux appels
-      r.bar.style.setProperty('--drop', (i && !r.wait && !G.mob ? h - bh : 0).toFixed(1) + 'px');
-      const dw = textW(r.dur.textContent), ww = r.word ? textW(r.w.after) : 0, nw = textW(s.name);
-      let durX = bx + bw + 12, wordX = durX + dw + 16, wordY = ty, typeY = ty;
-      r.type.hidden = false; r.type.style.left = G.typeX + 'px';
-      if (G.mob) {
-        const q = w < 330 ? 7 : 14; durX = w - G.pad - dw; wordX = durX - q - ww;
-        // le type suit le nom ; s'il toucherait la durée, il descend sur la ligne de la barre, à sa droite ou à sa gauche
-        const kw = textW(r.type.textContent), low = G.pad + nw + 12 + kw > durX - 10; if (low) typeY = 22;
-        r.type.hidden = !!r.word; r.type.style.left = (!low ? G.pad + nw + 12 : bx + bw + 8 + kw <= w - G.pad ? bx + bw + 8 : bx - 8 - kw) + 'px';
-        // au téléphone, un mot trop long pour la première ligne se pose à droite de sa barre, sinon à gauche, sinon la ligne
-        // se resserre
-        r.el.classList.remove('is-tight');
-        if (r.word && wordX < G.pad + nw + q) {
-          if (bx + bw + 8 + ww <= w - G.pad) { wordY = 22; wordX = bx + bw + 8; }
-          else if (bx - 10 - ww >= G.pad) { wordY = 22; wordX = bx - 10 - ww; }
-          else { const k = 0.9; r.el.classList.add('is-tight'); durX = w - G.pad - dw + k * r.dur.textContent.length; wordX = durX - 9 - ww + k * r.w.after.length; }
-        }
-      }
-      // l'attente avant l'étape s'arrête avant le mot posé à gauche de la barre
-      if (r.wait) { const a = G.X(rows[i - 1].s.b), b = wordY > ty && wordX < bx ? wordX - 8 : bx; Object.assign(r.wait.style, { left: a.toFixed(1) + 'px', width: Math.max(0, b - a).toFixed(1) + 'px', top: by + bh / 2 - 1 + 'px' }); }
-      r.type.style.top = typeY + 'px';
-      Object.assign(r.dur.style, { left: durX.toFixed(1) + 'px', top: ty + 'px' });
-      if (r.word) Object.assign(r.word.style, { left: wordX.toFixed(1) + 'px', top: wordY + 'px' });
-      if (r.mark) { const m = ((r.w.inside[0] - s.a) / s.d) * bw; r.mark.style.left = Math.round(m) + 'px'; r.inside.style.left = Math.round(m) + 10 + 'px'; r.inside.hidden = G.mob || textW(r.w.inside[1]) + 20 > bw - m; }
-    });
-    // le détail : dans les trois premières lignes, en haut à droite ; sous la cascade quand la largeur manque
-    const need = Math.max(...rows.slice(0, 3).map((r) => parseFloat(r.dur.style.left) + textW(r.dur.textContent) + (r.word ? 16 + textW(r.w.after) : 0)));
-    const inset = !G.mob && w - G.pad - 336 > need + 20;
-    fig.classList.toggle('is-under', !inset);
-    const room = w - 2 * G.pad - 32, lines = (s, max) => { let n = 1, l = ''; for (const m of s.split(' ')) { const u = l ? l + ' ' + m : m; if (l && textW(u) > max) { n++; l = m; } else l = u; } return n; },
+    fig.classList.toggle('is-mob', G.mob); fig.style.setProperty('--pad', G.pad + 'px'); fig.style.setProperty('--mono', MP() + 'px');
+    // le détail : une ligne sous la cascade, ses valeurs à l'aplomb du temps, sinon à celui des types, sur deux lignes si
+    // la largeur manque ; au téléphone, une valeur par ligne
+    const wide = (g) => Math.max(...Object.values(TXT.run).flatMap((r) => r.steps.map((s) => s.reduce((a, [k, v]) => a + textW(k) + 12 + textW(v) + g, -g))));
+    const at = [G.x0, G.typeX].find((x) => x + wide(44) <= w - G.pad), one = !G.mob && !!at;
+    fig.classList.toggle('is-under', G.mob); fig.classList.toggle('is-wrap', !G.mob && !at); fig.style.setProperty('--dx', (at || G.typeX) + 'px');
+    const room = w - 2 * G.pad, lines = (s, max) => { let n = 1, l = ''; for (const m of s.split(' ')) { const u = l ? l + ' ' + m : m; if (l && textW(u) > max) { n++; l = m; } else l = u; } return n; },
       tall = (s) => s.reduce((a, [k, v]) => a + Math.max(lines(k, room * 0.62), lines(v, room - 16 - Math.min(textW(k), room * 0.62))), 1);
-    plate.style.minHeight = inset ? '' : 26 + Math.max(...Object.values(TXT.run).flatMap((r) => r.steps.map(tall))) * 24 - 2 + 'px';
-    // la bande et l'anneau d'une étape s'arrêtent avant la plaque quand elle est posée à côté
-    rows.forEach((r, i) => r.el.style.setProperty('--cut', inset && i * h < Math.max(2, Math.round((H / 7) * 3 - 116) / 2) + 118 ? 336 + G.pad + 'px' : '0px'));
-    Object.assign(plate.style, { top: inset ? Math.max(2, Math.round((H / 7) * 3 - 116) / 2) + 'px' : '', right: inset ? G.pad + 'px' : '', margin: inset ? '' : `14px ${G.pad}px 0` });
+    const turns = (s) => { let n = 1, x = 0; for (const [k, v] of s) { const m = textW(k) + 12 + textW(v); if (x && x + m > w - G.pad - G.typeX) { n++; x = 0; } x += m + 44; } return n; };
+    const strip = one ? 55 : !G.mob ? 33 + 22 * Math.max(...Object.values(TXT.run).flatMap((r) => r.steps.map(turns))) : 33 + Math.max(...Object.values(TXT.run).flatMap((r) => r.steps.map(tall))) * 24 - 2;
+    plate.style.minHeight = strip + 'px';
+    gauge(w);
+    // tout l'outil tient dans la vue, sous son titre : la cascade prend la hauteur qui reste
+    const tops = readTops(), above = tops.l0 - tops.h0, space = LINK.room();
+    const H = 7 * (G.mob ? (w >= 600 ? 54 : space && space.ok ? clamp(Math.floor((space.low - space.T - 10) / 7), 42, 47) : 47) : rowsH(88 + above + 14 + strip + 36));   // six étapes remplissent la même hauteur que sept
+    list.style.height = H + 'px'; stage.style.paddingTop = H + 14 + 'px';
+    LINK.H = H; LINK.strip = strip; LINK.wide = { ...rowsOf('8f2c', w, H), w };
+    T = rowsOf(run, w, H); const at0 = (e, [x]) => { e.style.left = x.toFixed(1) + 'px'; };
+    // la lumière prend toute la ligne ; au téléphone, seulement celle de la barre, sous le nom
+    { const q = T.rows[PICK[run]], h = Math.round((PICK[run] + 1) * T.h) - q.y, y = G.mob ? q.by - 3 : 0; Object.assign(PASS, { y, h: G.mob ? q.bh + 6 : h, mob: G.mob, x0: G.x0, x1: q.bx, x2: q.bx + q.bw });
+      PASS.lb = H + 14 + strip - y; fig.style.setProperty('--lh', PASS.h + 'px'); fig.style.setProperty('--l0', PASS.x0 + 'px'); fig.style.setProperty('--l1', PASS.x1 + 'px'); fig.style.setProperty('--l2', PASS.x2 + 'px'); }
+    T.rows.forEach((q, i) => {
+      const r = rows[i];
+      r.el.style.letterSpacing = q.ls ? q.ls + 'px' : '';
+      Object.assign(r.bar.style, { left: q.bx + 'px', width: q.bw + 'px' });
+      at0(r.name, q.name); at0(r.type, q.type); at0(r.dur, q.dur); if (r.word) at0(r.word, q.word);
+      if (r.wait) Object.assign(r.wait.style, { left: q.wait[0] + 'px', width: q.wait[1] + 'px', top: q.by + q.bh / 2 - 1 + 'px' });
+      if (r.mark) { r.mark.style.left = q.inside[0] + 'px'; r.inside.hidden = !q.inside[1]; r.inside.style.left = q.inside[0] + 10 + 'px'; }
+      if (r.big) {
+        // la phrase de la plaque, sa ligne de base au pixel : le canevas du rejeu la reprend au même endroit
+        const S = T.open.slab, c = document.createElement('canvas').getContext('2d'); c.font = `400 ${S.px}px ${SANS}`;
+        const m = c.measureText('H'), up = Math.round(m.fontBoundingBoxAscent), dn = Math.round(m.fontBoundingBoxDescent);
+        Object.assign(r.big.style, { fontSize: S.px + 'px', lineHeight: up + dn + 'px', top: S.base - up + 'px' });
+      }
+    });
+    set(0);
+    LINK.place();
   };
+  // pose les étapes pour une ouverture `o` : hauteurs, barres, mots, plaque
+  let T = null, shown = -1;
+  const set = (o) => {
+    shown = o; const A = rowsAt(T, o), P = A.slab, px = (v) => +v.toFixed(2) + 'px';
+    A.rows.forEach((a, i) => {
+      const r = rows[i], q = T.rows[i], ty0 = q.name[1], y = (e) => (e[1] === ty0 ? a.ty : a.by + e[1] - q.by);
+      put(r.el, 'top', px(a.y)); put(r.el, 'height', px(a.h)); put(r.bar, 'top', px(a.by)); put(r.bar, 'height', px(a.bh)); put(r.bar, '--rt', px(radOf(a.bh)));
+      for (const [e, at] of [[r.name, q.name], [r.type, q.type], [r.dur, q.dur], [r.word, q.word]]) if (e) put(e, 'top', px(y(at)));
+      if (r.inside) put(r.inside, 'top', px((a.bh - 20) / 2));
+      // le filet qui descend d'une étape à la suivante (de la plaque, pour celle qui la suit)
+      if (i && !r.wait && !T.G.mob) { const u = A.rows[i - 1]; put(r.bar, '--drop', px(a.y + a.by - (P && i === FAULT + 1 ? P.y + P.h : u.y + u.by + u.bh))); } else put(r.bar, '--drop', '0px');
+      if (r.slab) {
+        r.slab.hidden = !P; put(r.bar, '--rb', P ? '0px' : ''); put(r.el, '--band', (1 - Math.min(1, o * 4)).toFixed(2)); if (!P) return;
+        put(r.slab, 'left', px(P.x)); put(r.slab, 'width', px(P.r - P.x)); put(r.slab, 'top', px(a.by + a.bh)); put(r.slab, 'height', px(P.h));
+        put(r.slab, '--r', px(Math.min(FACE, P.h / 2))); put(r.slab, '--t0', px(q.bx - P.x)); put(r.slab, '--t1', px(q.bx + q.bw - P.x)); put(r.big, 'left', px(T.open.slab.in - T.open.slab.x1));
+      }
+    });
+  };
+  /* Le film a deux temps. Les barres et la phrase jouent dès l'arrivée ; la lumière et l'ouverture de la barre fautive attendent
+     que sa plaque soit à l'écran (`lag` : le temps passé à l'attendre). Au téléphone, le titre reste ainsi en haut de la vue quand on arrive
+     par un lien, et rien ne s'ouvre sous le bas de l'écran. */
+  const TURN = 1.75; let lag = 0;
+  const seen = () => { const a = run === '8f2c' && T.open.rows[FAULT]; return !a || list.getBoundingClientRect().top + a.y + a.h * 0.7 < innerHeight; };
+  const length = () => { if (eng && eng.st.playing) { if (eng.st.t < TURN) lag = 0; else if (eng.st.t - lag < TURN + 0.1 && !seen()) lag = eng.st.t - TURN; } return 4.1 + lag; };
   const state = (t) => {
-    const lit = LIT[run], T0 = 0.35, step = 1.7 / rows.length, back = lit ? seg(t, 2.1, 2.7, OUT) : 0;
+    const lit = LIT[run], T0 = 0.35, u = t > TURN ? Math.max(TURN, t - lag) : t, step = 1.7 / rows.length, back = lit ? seg(t, 2.1, 2.7, OUT) : 0;
     return {
-      rows: rows.map((r, i) => { const a = T0 + i * step; return { p: seg(t, a, a + 0.5, DRAW), o: 1 - 0.62 * back * (lit && !lit.includes(i) ? 1 : 0), w: seg(t, a + 0.3, a + 0.65, OUT) }; }),
-      cause: seg(t, 1.95, 2.7, DRAW), fix: seg(t, 2.75, 3.2, OUT), plate: seg(t, 3.15, 3.6, OUT),
+      open: run === '8f2c' ? seg(u, 2.7, 3.6, PUSH) : 0, big: seg(u, 3.32, 3.65, OUT),
+      rows: rows.map((r, i) => { const a = T0 + i * step; return { p: seg(t, a, a + 0.5, DRAW), o: 1 - 0.62 * back * (lit && !lit.includes(i) ? 1 : 0), k: 1 - FADE * (run === '8f2c' && !lit.includes(i) ? seg(u, 2.7, 3.4, OUT) : 0), w: run === '8f2c' && i === PICK[run] ? (PASS.mob ? seg(u, 2.95, 3.25, OUT) : seg(u, 2.4, 2.75, OUT)) : seg(t, a + 0.3, a + 0.65, OUT) }; }),
+      // la lumière touche la barre au moment où la phrase dit « une seconde fois », et le mot de la panne s'écrit derrière elle (au téléphone, une fois le fil retiré : ils
+      // partagent la même ligne)
+      ray: run === '8f2c' ? [seg(u, 1.75, 2.6, bez(0.4, 0, 0.3, 1)), seg(u, 2.4, 3, bez(0.5, 0, 0.3, 1))] : [0, 0],
+      cause: seg(t, 1.95, 2.7, DRAW), fix: seg(t, 2.75, 3.2, OUT), plate: seg(u, 3.4, 3.8, OUT),
     };
   };
   const paint = (S) => {
+    if (S.open !== shown) set(S.open);
+    LINK.open = run === '8f2c' ? S.open : 1;
     S.rows.forEach((q, i) => {
       const r = rows[i]; if (!r) return;
+      put(r.el, '--dim', q.k.toFixed(3)); if (r.big) put(r.big, 'opacity', S.big.toFixed(3));
       put(r.fill, 'transform', `scaleX(${q.p.toFixed(4)})`); put(r.bar, '--o', q.o.toFixed(3));
       if (r.word) put(r.word, 'opacity', q.w.toFixed(3));
       if (r.mark) { put(r.mark, 'opacity', q.w.toFixed(3)); put(r.inside, 'opacity', q.w.toFixed(3)); }
     });
     put(big, '--k', S.cause.toFixed(4)); big.classList.toggle('is-fact', S.cause <= 0); big.classList.toggle('is-cause', S.cause >= 1);
     put(fix, 'opacity', S.fix.toFixed(3)); put(fix, 'visibility', S.fix > 0.01 ? 'visible' : 'hidden');
+    [PASS.a, PASS.b] = S.ray; PASS.el = rows[PICK[run]].el;
+    fig.classList.toggle('is-lit', passing()); if (passing()) { PASS.top = parseFloat(rows[PICK[run]].el._top); put(fig, '--lb', (PASS.lb - PASS.top).toFixed(2) + 'px'); } if (passing()) put(fig, '--lo', (1 - Math.min(1, PASS.a * 5, (1 - PASS.b) * 5)).toFixed(2));
     const k = userOpen || over >= 0 ? 1 : S.plate;
-    put(plate, 'opacity', k.toFixed(3));
+    put(plate, '--op', k.toFixed(3));
     // le détail change une fois la plaque éteinte
     if (back && k < 0.02) { back = false; show(); }
     list.classList.toggle('is-open', k > 0.5);
   };
   build();
   // revoir la démo : elle finit sur son étape à elle, même si une autre avait été choisie
-  eng = demoEngine(fig, { duration: () => 4, state, paint, layout, stage, onPlay: () => { sel = PICK[run]; over = -1; userOpen = false; back = true; } });
+  eng = demoEngine(fig, { duration: length, share: () => (innerWidth <= 700 ? Math.max(0.001, phoneShare() - 0.005) : 0.6), state, paint, layout, stage, onPlay: () => { sel = PICK[run]; over = -1; userOpen = false; back = true; } });
+  PASS.still = () => { if (eng.frozen) eng.draw(); };
   const at = (e) => { const el = e.target.closest('.st'); return rows.findIndex((r) => r.el === el); };
   // la page qui défile sous un pointeur immobile n'ouvre rien (le navigateur rejoue alors l'entrée du pointeur) : il faut
   // un vrai geste, 8 px depuis le dernier défilement. La main qui vient de cliquer tremble de moins que cela.
@@ -679,6 +818,8 @@ function readFilm() {
     e.preventDefault();
   });
   const setRun = (id) => { run = id; build(); layout(stage.clientWidth); };
+  // la scène du rejeu peut-elle reprendre cette cascade telle quelle ? (la bonne exécution, son film fini, son étape ouverte)
+  LINK.same = () => run === '8f2c' && eng.st.ended && sel === PICK[run] && over < 0;
   $$('input[name="run"]', fig).forEach((inp) => inp.addEventListener('change', () => { if (inp.checked) eng.jump(() => setRun(inp.value)); }));
   if (RUNS[Q.get('run')]) { const i = $(`input[value="${Q.get('run')}"]`, fig); if (i) { i.checked = true; setRun(i.value); eng.draw(); } }
   return eng;
@@ -693,42 +834,67 @@ function readFilm() {
    la main : l'exécution à sa droite, son rejeu à sa gauche. */
 const INK = '#17110a', TONE = { model: [123, 150, 255], read: [79, 199, 125], write: [238, 170, 78] };
 function replayFilm() {
-  const fig = $('.film[data-film="replay"]'), stage = $('.film-stage', fig), sides = $$('input[name="side"]', fig);
+  const fig = $('.scene'), head = $('.scene-head', fig), dock = $('.dock', fig), stage = $('.film-stage', fig), sides = $$('input[name="side"]', fig);
   const [one, two] = $$('.tally p', fig).map((p) => ({ n: $('.n', p), t: $('.t', p) }));
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv);
   const g = cv.getContext('2d');
   const R = RUNS['8f2c'], words = wordsOf('8f2c'), W8 = TXT.run['8f2c'], F = 36.3, MARK = 36.4;
-  let G = null, W = 0, H = 0, d = 1, L = null, prev = { cam: 0, at: 0 };
+  // tel : le plan serré du téléphone, commandes en bas. Sur tablette le plan large s'empile (G.mob), le plan serré est celui du bureau
+  let tel = false, G = null, W = 0, H = 0, d = 1, L = null, beam = null, prev = { cam: 0, at: 0 };
   const sans = (px, w = 300) => { g.font = `${w} ${px}px ${SANS}`; g.fontStretch = 'condensed'; g.letterSpacing = (-0.012 * px).toFixed(2) + 'px'; };
-  const mono = (w = 400) => { g.font = `${w} 15px ${MONO}`; g.fontStretch = 'normal'; g.letterSpacing = '0px'; };
+  const mono = (w = 400) => { g.font = `${w} ${MP()}px ${MONO}`; g.fontStretch = 'normal'; g.letterSpacing = '0px'; };
   const layout = (w) => {
-    W = w; d = DPR(); G = geom(R, w, tailsOf('8f2c'));
-    fig.classList.toggle('is-mob', G.mob); fig.style.setProperty('--pad', G.pad + 'px');
-    const rh = G.mob ? 47 : rowsH($('.read'), 170, 26);
-    // le canevas occupe tout le cadre : les commandes sont posées dessus, et leur verre voit passer la lumière
-    const T = $('.film-bar', fig).offsetHeight + (G.mob ? 12 : 18);
-    H = T + (G.mob ? 440 : clamp(innerHeight - 96 - 32 - $('.replay .sec-head').offsetHeight - 36 - T, 340, 450));
-    stage.style.height = H + 'px';
+    W = w; H = stage.clientHeight; d = Math.min(DPR(), W > 1600 ? 1.5 : 2);
+    const sr = stage.getBoundingClientRect(), hr = $('.scene-in', fig).getBoundingClientRect(), x0 = hr.left - sr.left, cw = hr.width;
+    // le plan large est la cascade du panneau, à sa place : même table, même hauteur de page
+    const O = LINK.wide, tr = $('.tool').getBoundingClientRect(), ox = tr.left - sr.left;
+    G = geom(R, tr.width, tailsOf('8f2c'), undefined, ox); tel = W <= 700; const tall = !tel && W < 1100 && H > W * 1.1; fig.classList.toggle('is-mob', G.mob);
     cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-    const bh = G.mob ? 12 : 22, y0 = Math.round(T + (H - T - 7 * rh) / 2), by = G.mob ? 26 : Math.round((rh - bh) / 2);
-    // le plan serré : la fin du délai, la décision, puis la plaque
-    const sw = G.mob ? W - 2 * G.pad - 46 : ((W - 2 * G.pad - 46) / 2.8) * 1.2, s1 = sw / 1.2, sx = W - G.pad - sw - (G.mob ? 6 : 10);
-    const A = G.mob ? -60 : T + 46, B = T + (G.mob ? 34 : 98), top = T + (G.mob ? 70 : 142), bot = G.mob ? T + 226 : H - 40, C = (top + bot) / 2;
+    // T : sous le titre et sa phrase ; tout se cale entre T et le bas de la fenêtre
+    const T = head.getBoundingClientRect().bottom - sr.top, dy = dock.getBoundingClientRect().top - sr.top, low = dy > T ? dy : H;   // au téléphone, les commandes sont sous la scène
+    const thin = tel ? 28 : 34, gap = tel ? 14 : 18, foot = tel ? 0 : clamp(H * 0.055, 34, 64);
+    // le plan serré : la fin du délai, la décision, la plaque sur le bord droit de la colonne, la réponse qui sort par la droite
+    const sw = tel ? Math.min(W - 2 * x0 - 24, 420) : tall ? cw * 0.74 : Math.min(Math.max(W * 0.344, 340), cw * 0.536), s1 = sw / 1.2, sx = tel ? x0 : x0 + cw - sw;
+    const bot0 = H - foot - thin - gap, high = tel ? Math.round(Math.max(154, sw * (low - T < 380 ? 0.48 : 0.545))) : Math.min(Math.round(sw * 0.667), bot0 - T - 2 * (thin + gap) - 40), topT = T + 2 * (thin + gap) + Math.max(40, (H - T - high - 480) * 0.4);
+    const top = tel ? T + 24 + thin + gap : tall ? topT : bot0 - high, bot = top + high, B = top - gap - thin / 2, A = tel ? -60 : B - thin - gap, Z = bot + gap + thin / 2;
     const s0 = (G.x1 - G.x0) / R.total;
-    L = { T, rh, bh, y0, by, s0, s1, sw, sx, top, bot, B, A,
-      rows: G.sp.map((s, i) => ({ s, y0: y0 + i * rh + by + bh / 2, y1: [A - 200, A - 130, A - 65, A, B, C, bot + 90][i], h1: i === 5 ? bot - top : G.mob ? 28 : 30, lit: i === 3 || i === 5 })) };
+    // y0 : la cascade telle qu'on la reçoit ; `down` : la place à faire au titre quand la vue est basse
+    const y0 = LINK.P ? LINK.P.y : Math.round(T + (low - T - LINK.H) / 2), down = LINK.P ? Math.max(0, Math.min(T + 10, low - LINK.H) - y0) : 0;
+    L = { T, low, O, y0, down, ox, s0, s1, sw, sx, top, bot, B, A, thin,
+      rows: O.rows.map((q, i) => ({ s: q.s, q, y1: [A - 200, A - 130, A - 65, A, B, (top + bot) / 2, Z][i], h1: i === 5 ? high : thin, lit: i === 3 || i === 5 })) };
     // la taille du grand mot : la plus longue des deux phrases tient dans la plaque
     sans(100, 400);
     const m = Math.max(g.measureText(TXT.slab.before).width, g.measureText(TXT.slab.after).width) / 100;
-    L.px = Math.min(G.mob ? 40 : 64, (sw - (G.mob ? 32 : 52)) / m);
+    L.in = tel ? 16 : Math.round(sw * 0.042);
+    L.px = Math.min(sw * 0.146, (sw - 2 * L.in) / m);
     mono();
     // les mots sous la phrase : une ligne si elle tient, sinon la coupe choisie, sinon (320 px) au mot
-    const fits = (s) => g.measureText(s).width <= sw - (G.mob ? 30 : 40);
+    const fits = (s) => g.measureText(s).width <= sw - 2 * L.in;
     L.keys = [TXT.slab.beforeKey, TXT.slab.afterKey].map((k) => (fits(k.join(' ')) ? [k.join(' ')]
       : k.flatMap((s) => s.split(' ').reduce((o, w) => { const a = o[o.length - 1]; if (a !== undefined && fits(a + ' ' + w)) o[o.length - 1] = a + ' ' + w; else o.push(w); return o; }, []))));
-    L.park = W - Math.max(8, (W - sx - sw) / 2 - 2); L.from = -30;
-    stage.style.setProperty('--num', Math.round(G.mob ? 176 : clamp((bot - B - 30) * 1.06, 150, 260)) + 'px');
-    stage.style.setProperty('--num-b', (G.mob ? 26 : H - bot) + 'px');
+    // le trait se gare au milieu de la marge de droite : la plaque entière est à sa gauche
+    L.park = tel ? (sx + sw + W) / 2 : x0 + cw + (W - x0 - cw) / 2; L.from = -30;
+    const cap = tel ? clamp(low - bot - 48, 60, 150) : tall ? clamp(H - bot - 150, 120, 270) : high * 0.727, num = cap / 0.6871;
+    fig.style.setProperty('--num', num.toFixed(1) + 'px'); fig.style.setProperty('--num-x', x0 + 'px');
+    fig.style.setProperty('--num-b', (H - (tel || tall ? (bot + low + cap) / 2 : bot)).toFixed(1) + 'px');
+    beam = glowOf();
+  };
+  /* Le trait : la seule lumière de l'écran. Un coeur blanc, ses deux franges, et un halo qui tombe comme une vraie lumière (en
+     1/d²), bleu en arrière, ambre en avant ; en haut et en bas, il s'éteint avant le bord ; au
+     téléphone, entre la phrase et les commandes : il ne passe sur aucun mot. Peint une fois, posé à chaque image. */
+  const glowOf = () => {
+    const R0 = Math.round(tel ? 90 : clamp(W * 0.14, 130, 300)), c = document.createElement('canvas'), q = c.getContext('2d'), end = tel ? 44 : 120, y0 = tel ? L.T + 10 : 0, y1 = tel ? L.low - 8 : H;
+    c.width = 2 * R0 * d; c.height = Math.round(H * d); q.setTransform(d, 0, 0, d, 0, 0);
+    const h = q.createLinearGradient(0, 0, 2 * R0, 0);
+    for (let k = -24; k <= 24; k++) { const u = k / 24, e = Math.abs(u), f = (1 / (1 + (e * 11) ** 2) - 1 / 122) * (1 - e) * 0.16; h.addColorStop((u + 1) / 2, `rgb(${u < 0 ? '124 150 255' : '255 166 84'} / ${Math.max(0, f).toFixed(4)})`); }
+    q.fillStyle = h; q.fillRect(0, 0, 2 * R0, H);
+    q.fillStyle = 'rgb(124 150 255 / 0.85)'; q.fillRect(R0 - 2, 0, 1, H); q.fillStyle = 'rgb(255 166 84 / 0.85)'; q.fillRect(R0 + 1, 0, 1, H);
+    q.fillStyle = '#f6f6f2'; q.fillRect(R0 - 1, 0, 2, H);
+    q.globalCompositeOperation = 'destination-in';
+    const v = q.createLinearGradient(0, y0, 0, y1), S = (x) => x * x * (3 - 2 * x);
+    for (let k = 0; k <= 8; k++) { const a = (k / 8) * (end / (y1 - y0)); v.addColorStop(a, `rgb(0 0 0 / ${S(k / 8).toFixed(3)})`); v.addColorStop(1 - a, `rgb(0 0 0 / ${S(k / 8).toFixed(3)})`); }
+    q.fillStyle = v; q.fillRect(0, 0, 2 * R0, H);
+    return { c, R0 };
   };
   // le trait : sa course (0 à 1), sa place, et l'instant où il franchit le second envoi
   const xOf = (l) => lerp(L.from, L.park, l), SW = bez(0.42, 0, 0.3, 1);
@@ -739,41 +905,77 @@ function replayFilm() {
   const T_T = [5.95, 6.4, 7.25], tug = (t) => seg(t, T_T[0], T_T[1], bez(0.5, 0, 0.2, 1)) - seg(t, T_T[1], T_T[2], bez(0.4, 0, 0.15, 1));
   const user = { on: false, l: 1, v: 0, to: 1, r: 1, rv: 0, stop: null, drag: false };
   // le sélecteur dit de quel côté du trait se trouve la plaque ; son pouce part quand le trait la franchit
-  let side = 0;
+  let side = 0, dn = 0, settled = false;   // settled : revoir garde la place du titre
   const sayside = (k) => { if (k === side) return; side = k; sides[k].checked = true; const s = $('.seg', fig); if (s._go) s._go(); };
   const state = (t) => {
     const tm = tMark();
-    return { txt: 1 - seg(t, 0.8, 1.1, OUT), cam: seg(t, 0.98, 2.28, PUSH), lab: seg(t, 1.86, 2.3, OUT), num: seg(t, 1.8, 2.5, OUT),
-      line: user.on ? user.l : seg(t, T_L[0], T_L[1], SW) - (tug(t) * (G.mob ? 34 : 56)) / (L.park - L.from), roll: user.on ? user.r : seg(t, tm - 0.06, tm + 0.6, PUSH) };
+    // arrivé avant la fin de la lecture, le rejeu finit d'abord d'ouvrir la plaque, de là où elle en était
+    return { open: lerp(LINK.from, 1, seg(t, 0, 0.75, PUSH)), big: LINK.from < 1 ? seg(t, 0.52, 0.8, OUT) : 1, txt: 1 - seg(t, 0.8, 1.1, OUT), cam: seg(t, 0.98, 2.28, PUSH), down: settled ? 1 : seg(t, 0, 0.7, PUSH), lab: seg(t, 1.86, 2.3, OUT), num: seg(t, 1.8, 2.5, OUT),
+      line: user.on ? user.l : seg(t, T_L[0], T_L[1], SW) - (tug(t) * (tel ? 34 : 72)) / (L.park - L.from), roll: user.on ? user.r : seg(t, tm - 0.06, tm + 0.6, PUSH) };
+  };
+  /* Revenir au départ, chaque image composée : le trait repasse et rend l'exécution (le 1 redevient 2), les mots du plan
+     serré sortent, la caméra recule, les mots du plan large reviennent une fois qu'elle est posée. */
+  const back = {
+    ms: (a) => (a.line > 0.01 ? 1620 : a.cam > 0 ? 1220 : 260),
+    at: (a, ms) => {
+      const sweep = a.line > 0.01, e = sweep ? ms : ms + 400, line = a.line * (1 - seg(e, 0, 430, SW)), gone = 1 - seg(e, 400, 520), end = seg(e, 1440, 1620, OUT);
+      if (a.cam <= 0) return { ...a, line: 0, txt: Math.max(a.txt, seg(ms, 0, 260, OUT)), down: settled ? 1 : a.down * (1 - seg(ms, 0, 260, OUT)) };
+      return { open: 1, big: 1, txt: Math.max(a.txt * (1 - seg(e, 400, 460)), end), cam: a.cam * (1 - seg(e, 460, 1500, PUSH)), down: settled ? 1 : a.down * (1 - seg(e, 700, 1500, PUSH)), lab: a.lab * gone, num: a.num * gone, line, roll: a.roll * (1 - seg(e, 140, 430, PUSH)) };
+    },
   };
   const cam = (p) => {
     const s = L.s0 * Math.pow(L.s1 / L.s0, p), xf = lerp(G.X(F), L.sx + (F - 35.7) * L.s1, p);
-    return { X: (t) => xf + (t - F) * s, Y: (r) => lerp(r.y0, r.y1, p), Hh: (r) => L.bh * Math.pow(r.h1 / L.bh, p), rad: lerp(G.mob ? 3 : 4, 10, p) };
+    return { X: (t) => xf + (t - F) * s, Y: (r) => lerp(r.y0 + L.down * dn, r.y1, p), Hh: (r) => r.h0 * Math.pow(r.h1 / r.h0, p), rad: (r) => lerp(radOf(r.h0), G.mob ? 8 : 10, p) };
+  };
+  // la cascade telle que la lecture la laisse (rowsAt), dans le repère de la scène
+  const pose = (o) => {
+    const A = rowsAt(L.O, o), P = A.slab;
+    L.rows.forEach((r, i) => { const a = r.a = A.rows[i]; r.h0 = a.bh; r.y0 = L.y0 + a.y + a.by + a.bh / 2; });
+    L.slab = P && { x: L.ox + P.x, y: L.y0 + P.y, w: P.r - P.x, h: P.h };
+  };
+  // la plaque : du panneau à sa place dans le plan serré, d'un seul mouvement avec la caméra
+  const slabAt = (p) => {
+    if (!L.slab) return null;
+    const a = L.slab, r = L.rows[FAULT], h = r.h1, y = r.y1 - h / 2;
+    return { x: lerp(a.x, L.sx, p), y: lerp(a.y + L.down * dn, y, p), w: lerp(a.w, L.sw, p), h: lerp(a.h, h, p), r: Math.min(FACE, a.h / 2) };
+  };
+  // le bloc fautif, d'un seul tenant : la barre à sa durée, la plaque dessous, leurs deux congés
+  const block = (b, z, p) => {
+    g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, z ? [b.r, b.r, 0, 0] : b.r); if (!z) return;
+    g.roundRect(z.x, z.y, z.w, z.h, z.r);
+    const c = 7 * (1 - p * 8); if (c > 0.5) for (const [x, k] of [[b.x, -1], [b.x + b.w, 1]]) { g.moveTo(x, z.y - c); g.arc(x + k * c, z.y - c, c, k < 0 ? 0 : Math.PI, Math.PI / 2, k > 0); g.lineTo(x, z.y); g.closePath(); }
+  };
+  // sa phrase : à sa place dans la lecture, puis dans le plan serré
+  const headline = (z, p, a) => {
+    const S = L.O.open.slab, px = lerp(S.px, L.px, p), end = L.rows[FAULT].y1 + L.rows[FAULT].h1 / 2 - (tel ? 18 : L.in) - L.keys[0].length * (MP() + 6) - L.px * 0.2;
+    g.save(); g.beginPath(); g.rect(z.x, z.y, z.w, z.h); g.clip(); sans(px, 400);
+    say(TXT.slab.before, lerp(L.slab.x + S.in - S.x1, L.sx + L.in - 0.035 * L.px, p), lerp(L.slab.y + L.down * dn + S.base, end, p), INK, a); g.restore(); mono();
   };
   const box = (r, p, snap) => {
     const c = cam(p); let x = c.X(r.s.a), w = Math.max(4, c.X(r.s.b) - x), h = c.Hh(r), y = c.Y(r) - h / 2;
     // hors du cadre, la barre s'arrête un peu plus loin : inutile de peindre 12 000 px
     if (x < -60) { w += x + 60; x = -60; } if (x + w > W + 60) w = W + 60 - x;
     if (snap) { const a = Math.round(x * d) / d, b = Math.round((x + w) * d) / d; x = a; w = b - a; y = Math.round(y * d) / d; h = Math.round(h * d) / d; }
-    return w > 0 ? { x, y, w, h, r: Math.min(c.rad, h / 2, w / 2) } : null;
+    return w > 0 ? { x, y, w, h, r: Math.min(c.rad(r), h / 2, w / 2) } : null;
   };
   const rgb = (c, a = 1) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
-  const plate = (b, c, a = 1, base = true) => {
+  const plate = (b, c, a = 1, base = true, sheen = 1) => {
     g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); if (base) { g.fillStyle = rgb(c, a); g.fill(); }
-    const l = g.createLinearGradient(0, b.y, 0, b.y + b.h); l.addColorStop(0, `rgb(255 255 255 / ${0.12 * a})`); l.addColorStop(0.55, 'rgb(255 255 255 / 0)'); g.fillStyle = l; g.fill();
+    const l = g.createLinearGradient(0, b.y, 0, b.y + b.h); l.addColorStop(0, `rgb(255 255 255 / ${0.12 * a * sheen})`); l.addColorStop(0.55, 'rgb(255 255 255 / 0)'); g.fillStyle = l; g.fill();
   };
   const say = (s, x, y, color, a = 1, align = 'left') => { if (a <= 0.004) return; g.globalAlpha = a; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); g.globalAlpha = 1; };
-  const DIM = 0.38;
-  const copy = (b, big, keys, ink, soft, a) => {
-    const px = G.mob ? 16 : 26, bx = b.x + px, base = b.y + b.h - (G.mob ? 18 : 26), info = b.y + (G.mob ? 28 : 36), s5 = L.rows[5].s;
+  const DIM = 0.38, WIDE = 1 - 0.8 * 0.62;   // le retrait d'une barre dans le plan serré, et dans le panneau (sa veilleuse dessous)
+  const copy = (b, big, keys, ink, soft, a, said = a) => {
+    const px = L.in, bx = b.x + px, base = b.y + b.h - (tel ? 18 : px), info = b.y + (tel ? 28 : px + 11), s5 = L.rows[5].s, lh = MP() + 6;
     mono(500); say(s5.name, bx, info, ink, a); mono(); say(secs(s5.d), b.x + b.w - px, info, soft, a, 'right');
-    keys.forEach((s, q) => say(s, bx, base - (keys.length - 1 - q) * 21, soft, a));
-    sans(L.px * Math.min(1, b.w / L.sw), 400); say(big, bx - 2, base - keys.length * 21 - (G.mob ? 8 : 12), ink, a); mono();
+    keys.forEach((s, q) => say(s, bx, base - (keys.length - 1 - q) * lh, soft, a));
+    sans(L.px * Math.min(1, b.w / L.sw), 400); say(big, bx - 0.035 * L.px, base - keys.length * lh - L.px * 0.2, ink, said); mono();
   };
   const paint = (S) => {
     if (!L) return;
     const now = NOW(), dt = now - prev.at, v = dt > 0 && dt < 60 ? (S.cam - prev.cam) / dt : 0;
-    prev = { cam: S.cam, at: now };
+    prev = { cam: S.cam, at: now }; dn = S.down; pose(S.open);
+    const dim = lerp(WIDE, DIM, S.cam), sheen = Math.min(1, S.cam * 4);
     g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.textBaseline = 'alphabetic';
     const still = S.cam <= 0 || S.cam >= 1, x = xOf(S.line);
     // 1. les barres. En mouvement : des sous-images additionnées sur 10 ms d'obturateur
@@ -783,14 +985,16 @@ function replayFilm() {
       const p = clamp(S.cam - (n > 1 ? v * 10 * (k / (n - 1)) : 0));
       L.rows.forEach((r, i) => {
         const b = box(r, p, still); if (!b || b.y > H + 40 || b.y + b.h < -40) return;
-        // le filet qui descend d'une étape à la suivante
-        if (i) { const q = cam(p), up = q.Y(L.rows[i - 1]) + q.Hh(L.rows[i - 1]) / 2, lx = still ? Math.round(q.X(r.s.a) * d) / d : q.X(r.s.a); if (lx > 0 && lx < W) { g.fillStyle = `rgb(255 255 255 / ${0.15 / n})`; g.fillRect(lx, up, 1 / d, b.y - up); } }
-        const a = r.lit && !(i === 3 && S.cam > 0) ? 1 : i === 3 ? lerp(1, DIM + 0.14, S.cam) : DIM, c = TONE[r.s.type];
-        if (n > 1) { g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); g.fillStyle = rgb(c, a / n); g.fill(); return; }
-        if (i !== 5 || S.lab <= 0) { plate(b, c, a); return; }
+        // le filet qui descend d'une étape à la suivante (au téléphone, le panneau n'en a pas : il vient avec la plongée)
+        if (i) { const q = cam(p), z = i === FAULT + 1 && slabAt(p), up = z ? z.y + z.h : q.Y(L.rows[i - 1]) + q.Hh(L.rows[i - 1]) / 2, lx = still ? Math.round(q.X(r.s.a) * d) / d : q.X(r.s.a); if (lx > 0 && lx < W) { g.fillStyle = `rgb(255 255 255 / ${(0.15 * (G.mob ? sheen : 1)) / n})`; g.fillRect(lx, up, 1 / d, (i === FAULT && L.slab && p < 1 ? Math.min(b.y, slabAt(p).y) : b.y) - up); } }
+        const a = r.lit && !(i === 3 && S.cam > 0) ? 1 : i === 3 ? lerp(1, DIM + 0.14, S.cam) : dim, c = TONE[r.s.type];
+        const z = i === FAULT && S.cam < 1 ? slabAt(p) : null;
+        if (n > 1) { block(b, z, p); g.fillStyle = rgb(c, a / n); g.fill(); return; }
+        if (z) { block(b, z, p); g.fillStyle = rgb(c, a); g.fill(); if (S.cam > 0) plate(z, c, 1, false, sheen); headline(z, p, S.big); if (S.lab > 0) copy(z, '', L.keys[0], INK, INK, S.lab); return; }
+        if (i !== 5 || S.cam < 1) { plate(b, c, a, true, sheen); return; }
         // la plaque : l'exécution à droite du trait, son rejeu à gauche
         const side = (x0, w, f) => { if (w <= 0) return; g.save(); g.beginPath(); g.rect(x0, 0, w, H); g.clip(); f(); g.restore(); };
-        side(Math.max(0, x), W, () => { plate(b, c, 1); copy(b, TXT.slab.before, L.keys[0], INK, INK, S.lab); });
+        side(Math.max(0, x), W, () => { plate(b, c, 1); copy(b, TXT.slab.before, L.keys[0], INK, INK, S.lab, S.big); });
         side(0, x, () => {
           g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); g.fillStyle = rgb(c, 0.055); g.fill();
           g.beginPath(); g.roundRect(b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5, b.r - 0.75); g.strokeStyle = rgb(c, 0.9); g.lineWidth = 1.5; g.stroke();
@@ -801,40 +1005,43 @@ function replayFilm() {
     g.globalCompositeOperation = 'source-over';
     if (n > 1) {
       // en mouvement aussi, la lumière du dessus des barres et les mots de la plaque
-      L.rows.forEach((r, i) => { const b = box(r, S.cam, false); if (b && b.y < H && b.y + b.h > 0) plate(b, TONE[r.s.type], i === 5 ? 1 : DIM, false); });
-      if (S.lab > 0) copy(box(L.rows[5], S.cam, false), TXT.slab.before, L.keys[0], INK, INK, S.lab);
+      L.rows.forEach((r, i) => { const b = (i === FAULT && slabAt(S.cam)) || box(r, S.cam, false); if (b && b.y < H && b.y + b.h > 0) plate(b, TONE[r.s.type], i === 5 ? 1 : dim, false, sheen); });
+      const z = slabAt(S.cam); if (z) { headline(z, S.cam, S.big); if (S.lab > 0) copy(z, '', L.keys[0], INK, INK, S.lab); }
     }
+    // au téléphone les barres montent hors du cadre : elles s'effacent avant la phrase
+    if (tel && !still) {
+      const m = g.createLinearGradient(0, L.T - 10, 0, L.T + 6); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgb(0 0 0 / 0)');
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, W, L.T + 6); g.globalCompositeOperation = 'source-over';
+    }
+    const base = MP() > 16 ? 16 : 15;   // la ligne de base des mots du panneau
     // 2. les mots du plan large : les mêmes, aux mêmes places que dans la lecture
     if (S.txt > 0) L.rows.forEach((r, i) => {
-      const yy = L.y0 + i * L.rh + (G.mob ? 16 : L.by + L.bh / 2 + 5), dw = textW(secs(r.s.d)), wd = words[i].after, b = box(r, 0, true);
-      mono(); say(r.s.name, G.pad, yy, '#f2f2ee', S.txt);
-      if (!G.mob) say(TXT.type[r.s.type], G.typeX, yy, { model: '#9db6ff', read: '#8fdca4', write: '#f1b765' }[r.s.type], S.txt);
-      if (words[i].inside && !G.mob) { const mx = Math.round(b.x + ((words[i].inside[0] - r.s.a) / r.s.d) * b.w); g.globalAlpha = S.txt; g.fillStyle = INK; g.fillRect(mx, b.y, 2, b.h); g.globalAlpha = 1; mono(500); say(words[i].inside[1], mx + 10, yy, INK, S.txt); mono(); }
-      const dx = G.mob ? W - G.pad - dw : b.x + b.w + 12;
-      say(secs(r.s.d), dx, yy, '#b6b6ba', S.txt); if (wd && !G.mob) say(wd, dx + dw + 16, yy, '#ff8b78', S.txt);
+      const q = r.q, a = r.a, y = L.y0 + L.down * dn + a.y, fade = r.lit ? 1 : 1 - FADE * S.open, put = (s, [px, py], c) => say(s, L.ox + px, y + (py === q.name[1] ? a.ty : a.by + py - q.by) + base, c, S.txt * fade), b = box(r, 0, true);
+      mono(); if (q.ls) g.letterSpacing = q.ls + 'px';
+      put(r.s.name, q.name, '#f2f2ee'); put(q.tag, q.type, { model: '#9db6ff', read: '#8fdca4', write: '#f1b765' }[r.s.type]); put(q.durText, q.dur, '#b6b6ba'); if (q.after) put(q.after, q.word, '#ff8b78');
+      if (q.inside) { const mx = L.ox + q.bx + q.inside[0]; g.globalAlpha = S.txt; g.fillStyle = INK; g.fillRect(mx, b.y, 2, b.h); g.globalAlpha = 1; if (q.inside[1]) { mono(500); say(q.inside[1], mx + 10, b.y + (a.bh - 20) / 2 + base, INK, S.txt); } }
     });
+    mono();
     // 3. les mots du plan serré
     if (S.lab > 0) {
       const a = box(L.rows[3], S.cam, still), b = box(L.rows[4], S.cam, still); mono();
-      if (a && !G.mob) { let ex = a.x + a.w + 14; const yy = a.y + a.h / 2 + 5; for (const [s, c] of [['refund_order', '#f2f2ee'], [secs(30), '#b6b6ba'], [W8.words[1], '#ff8b78']]) { say(s, ex, yy, c, S.lab); ex += textW(s) + 16; } }
-      if (b) { const vis = G.mob ? b.x + b.w + 12 : Math.max(b.x, 0) + 14; say('decide_retry', vis, b.y + b.h / 2 + 5, '#f2f2ee', S.lab); if (!G.mob) say(secs(1.6), vis + textW('decide_retry') + 16, b.y + b.h / 2 + 5, '#d3d6e6', S.lab); }
+      if (a && !tel) { let ex = Math.max(a.x + a.w + 14, 20); const yy = a.y + a.h / 2 + 5; for (const [s, c] of [['refund_order', '#f2f2ee'], [secs(30), '#b6b6ba'], [W8.words[1], '#ff8b78']]) { say(s, ex, yy, c, S.lab); ex += textW(s) + 16; } }
+      if (b) { const z = box(L.rows[6], S.cam, still); if (z && L.park - z.x > 28 + textW('reply')) { say('reply', z.x + 14, z.y + z.h / 2 + 5, '#f2f2ee', S.lab); }
+        const vis = tel ? b.x + b.w + 12 : Math.max(b.x, 0) + 14; say('decide_retry', vis, b.y + b.h / 2 + 5, '#f2f2ee', S.lab); if (!tel) say(secs(1.6), vis + textW('decide_retry') + 16, b.y + b.h / 2 + 5, '#d3d6e6', S.lab); }
     }
     // 4. le trait de lumière : un coeur blanc, ses franges, comme la ligne du pied
     if (S.line > 0 && S.cam >= 1) {
-      // le halo tombe comme une vraie lumière (en 1/d²), bleu en arrière, ambre en avant : aucune bande, aucun bord
-      const lx = Math.round(x * d) / d, R0 = 110, q = g.createLinearGradient(lx - R0, 0, lx + R0, 0);
-      for (let k = -12; k <= 12; k++) { const u = k / 12, e = Math.abs(u), f = (1 / (1 + (e * 9) ** 2) - 1 / 82) * (1 - e) * 0.13; q.addColorStop((u + 1) / 2, `rgb(${u < 0 ? '124 150 255' : '255 166 84'} / ${Math.max(0, f).toFixed(4)})`); }
-      g.fillStyle = q; g.fillRect(lx - R0, 0, 2 * R0, H);
-      g.fillStyle = 'rgb(124 150 255 / 0.85)'; g.fillRect(lx - 2, 0, 1, H); g.fillStyle = 'rgb(255 166 84 / 0.85)'; g.fillRect(lx + 1, 0, 1, H);
-      g.fillStyle = '#f6f6f2'; g.fillRect(lx - 1, 0, 2, H);
+      const lx = Math.round(x * d) / d; g.drawImage(beam.c, lx - beam.R0, 0, 2 * beam.R0, H);
     }
     // 5. le compte : deux chiffres qui roulent dans la même fenêtre
     const y1 = (1 - S.num) - S.roll, y2 = y1 + 1;
     put(one.n, 'transform', `translateY(${(y1 * 112).toFixed(2)}%)`); put(two.n, 'transform', `translateY(${(y2 * 112).toFixed(2)}%)`);
+    put(one.n, 'visibility', Math.abs(y1) >= 0.999 ? 'hidden' : 'visible'); put(two.n, 'visibility', Math.abs(y2) >= 0.999 ? 'hidden' : 'visible');
     put(one.t, 'opacity', (S.num * (1 - seg(S.roll, 0.15, 0.5))).toFixed(3)); put(two.t, 'opacity', (S.num * seg(S.roll, 0.5, 0.85)).toFixed(3));
     sayside((user.on ? user.to : S.line) > markL() ? 1 : 0);
   };
-  const eng = demoEngine(fig, { duration: () => 7.3, state, paint, layout, stage, rewind: 1100, onPlay: () => { user.on = false; } });
+  const eng = demoEngine(fig, { duration: () => 7.3, state, paint, layout, stage, rewind: 1100, share: () => 0.62, rest: (t) => (t > 0.8 && t < 2.5 ? 2.5 : t > 5.5 ? 7.3 : t), back, gate: () => !LINK.P || LINK.on, away: () => { LINK.from = 1; },
+    onPlay: (leaving) => { settled = !leaving; LINK.from = 1; user.on = false; if (user.stop) { user.stop(); user.stop = null; } } });
   // le verdict, la plaque et le trait se peignent une fois au démarrage, page immobile : leurs grands glyphes sont prêts
   const early = (k) => { if (eng.st.started || reduced() || Q.has('ft')) return; paint(state([7.3, 4.7, 1.6, 0][k])); if (k < 3) requestAnimationFrame(() => early(k + 1)); };
   if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(() => early(0)));
@@ -881,150 +1088,66 @@ function replayFilm() {
   return eng;
 }
 
-/* ---------- 3. Les intégrations : un schéma de flux à l'encre ----------
-   Les frameworks émettent des spans OpenTelemetry ; leurs traits convergent, entrent dans Iris, puis l'exécution se
-   décompose en ses étapes, aux couleurs des types. Au bureau le flux va de gauche à droite ; sous 1000 px il descend le
-   long d'une tige. 2026-12-26 : le schéma est entier dès l'arrivée, et il vit. Toutes les six secondes une exécution part
-   d'un des quatre frameworks, suit son trait, traverse Iris et ressort par l'éventail : ses barres remplacent les
-   précédentes. En pause hors de l'écran ou au bouton ; mouvement réduit : l'image finale. Encres ≥ 3:1 sur le papier. */
-const FLOW_SRC = ['LangGraph', 'Claude Agent SDK', 'OpenAI Agents SDK', TXT.ownLoop];
-const FLOW_INK = { model: [53, 87, 214], read: [31, 138, 74], write: [168, 101, 10] };
-const FLOW_RUNS = ['8f2c', '31a7', 'c05e'];
-function flowPlate() {
-  const fig = $('.flow'), btn = $('.flow-ctl');
-  const cv = document.createElement('canvas');
-  cv.setAttribute('aria-hidden', 'true');
-  $('svg', fig).replaceWith(cv);
-  const g = cv.getContext('2d');
-  // le symbole #logo : ses tracés et leurs transformations (les lettres sont posées par translate / scale)
-  const logo = [...document.querySelectorAll('#logo path')].map((p) => { const m = p.transform.baseVal.consolidate(); return [new Path2D(p.getAttribute('d')), m && m.matrix]; });
-  const BEAT = 6;
-  let P = null, lastW = 0, ink = {}, beat = 0, t = BEAT, held = false, seen = false, stop = null, drawn = false;
-  // une polyligne (les courbes échantillonnées tous les 2,5 px environ) et sa longueur, pour en tracer une partie
-  const pl = (x, y) => {
-    const pts = [[x, y]], at = () => pts[pts.length - 1];
-    const o = {
-      H(x2) { pts.push([x2, at()[1]]); return o; },
-      V(y2) { pts.push([at()[0], y2]); return o; },
-      C(x1, y1, x2, y2, x3, y3) {
-        const [x0, y0] = at(), n = Math.max(4, Math.ceil(Math.hypot(x3 - x0, y3 - y0) / 2.5));
-        for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; pts.push([u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]); }
-        return o;
-      },
-      Q(x1, y1, x2, y2) {
-        const [x0, y0] = at(), n = 8;
-        for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; pts.push([u * u * x0 + 2 * u * t * x1 + t * t * x2, u * u * y0 + 2 * u * t * y1 + t * t * y2]); }
-        return o;
-      },
-      to(l) { for (const p of l.pts) pts.push(p); return o; },
-      done: () => { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, cum, L: cum[cum.length - 1] }; },
-    };
-    return o;
+/* ---- De la lecture au rejeu, un seul plan. Une fois l'outil entier dans la vue, toute la section de lecture se fige
+   (position: sticky, iris.css) : 90 px plus loin, le titre, les onglets, le verdict et le panneau s'éteignent d'un coup, la
+   scène reprend la même cascade au pixel près, son titre s'écrit et la caméra plonge. Le panneau ne s'étire jamais, rien
+   n'est coupé, et tout arrêt du défilement tombe sur une image entière : la lecture, ou la scène. En remontant, la caméra
+   recule d'abord, puis la cascade retrouve son panneau. Le défilement reste celui du navigateur ; ici, on ne pose que des
+   mesures et on lance la scène. */
+const HOLD = 260;
+function link(read, film) {
+  const main = $('main'), scene = $('.scene'), tool = $('.tool'), head = $('.scene-head'), dock = $('.dock');
+  LINK.room = () => {
+    const s = scene.getBoundingClientRect(), T = head.getBoundingClientRect().bottom - s.top, dy = dock.getBoundingClientRect().top - s.top;
+    return { H: s.height, T, low: innerWidth <= 700 ? dy - 6 : s.height, ok: !reduced() && innerWidth > 0 };
   };
-  // les barres d'une exécution, toujours au nombre de sept : une étape de moins est une barre de largeur nulle
-  const barsOf = (id) => { const sp = STEPS_OF(RUNS[id]), T = RUNS[id].total; return Array.from({ length: 7 }, (_, i) => (sp[i] ? [sp[i].a / T, sp[i].b / T, sp[i].type, 1] : [1, 1, 'model', 0])); };
-  function build() {
-    const W = fig.clientWidth;
-    if (!W || W === lastW) return;
-    lastW = W;
-    const cs = getComputedStyle(fig);
-    ink = { t: cs.getPropertyValue('--ink-2').trim(), o: cs.getPropertyValue('--ink').trim(), font: `400 15px ${MONO}` };
-    const wide = W >= 860, Q0 = { src: [], conv: [], fan: [], W, wide }, lw = 66, lh = 24;
-    const tw = (s) => textW(s), n = FLOW_SRC.length;
-    if (wide) {
-      // gauche → droite : sources, convergence, OpenTelemetry sur le tronc, Iris, éventail, cascade
-      const H = 280, rowS = 46, mid = 118, rowC = 34;
-      const sx = Math.max(...FLOW_SRC.map(tw)) + 18, cx = Math.round(W * 0.31), lx = Math.round(W * 0.49), fx = lx + lw + 16;
-      const x0 = Math.max(Math.round(W * 0.64), fx + 100);
-      const trunk = pl(cx, mid).H(lx - 14).done();
-      FLOW_SRC.forEach((s, i) => {
-        const y = mid + (i - (n - 1) / 2) * rowS, a = tw(s) + 12, k = (cx - sx) * 0.55;
-        Q0.src.push({ x: 0, y: y + 5, s });
-        Q0.conv.push(pl(a, y).H(sx).C(sx + k, y, cx - k, mid, cx, mid).to(trunk).done());
-      });
-      Q0.otel = { x: (cx + lx - 14) / 2, y: mid - 13, a: 'center' };
-      Q0.logo = { x: lx, y: mid - lh / 2 };
-      Q0.x0 = x0; Q0.x1 = W - 2; Q0.bh = 14; Q0.by = Array.from({ length: 7 }, (_, i) => mid + (i - 3) * rowC); Q0.H = H - 20 + rowC / 2;
-      Q0.fanTo = (bx, i) => { const y = Q0.by[i], k = (x0 - 10 - fx) * 0.5; return pl(fx, mid).C(fx + k, mid, x0 - 10 - k, y, x0 - 10, y).H(Math.max(x0 - 9, bx - 6)).done(); };
-    } else {
-      // une tige descend à gauche ; les sources s'y branchent, puis OpenTelemetry, Iris, l'éventail, la cascade
-      const sx = 12, ind = 32, rowS = 36, rowC = 28; let y = 14;
-      const y1 = y + n * rowS + 8, stem = pl(sx, y1).V(y1 + 48).done();
-      FLOW_SRC.forEach((s, i) => { const yy = y + i * rowS; Q0.src.push({ x: ind, y: yy + 5, s }); Q0.conv.push(pl(ind - 8, yy).H(sx + 10).Q(sx, yy, sx, yy + 10).V(y1).to(stem).done()); });
-      Q0.otel = { x: ind, y: y1 + 22, a: 'left' };
-      Q0.logo = { x: sx - 11, y: y1 + 54 };
-      y = y1 + 54 + lh + 24;
-      Q0.x0 = ind; Q0.x1 = W - 2; Q0.bh = 14; Q0.by = Array.from({ length: 7 }, (_, i) => y + i * rowC); Q0.H = y + 6 * rowC + 14;
-      Q0.fanTo = (bx, i) => pl(sx, y - 16).V(Q0.by[i] - 8).Q(sx, Q0.by[i], sx + 8, Q0.by[i]).H(Math.max(sx + 10, bx - 6)).done();
-    }
-    const d = DPR();
-    Q0.d = d; P = Q0;
-    cv.width = Math.round(W * d); cv.height = Math.round(P.H * d);
-    cv.style.aspectRatio = W + ' / ' + P.H;
-    paint();
-  }
-  // la partie [a, b] d'une polyligne (en px depuis son départ)
-  function line(l, a, b, color, width) {
-    a = Math.max(0, a); b = Math.min(l.L, b);
-    if (b - a < 0.1) return;
-    const at = (s, i) => { const k = (s - l.cum[i - 1]) / (l.cum[i] - l.cum[i - 1] || 1), p = l.pts[i - 1], q = l.pts[i]; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
-    let i = 1; while (l.cum[i] < a) i++;
-    g.beginPath(); g.moveTo(...at(a, i));
-    for (; i < l.pts.length && l.cum[i] < b; i++) g.lineTo(l.pts[i][0], l.pts[i][1]);
-    g.lineTo(...at(b, Math.min(i, l.pts.length - 1)));
-    g.strokeStyle = color; g.lineWidth = width; g.stroke();
-  }
-  // une exécution en route : un trait d'encre épais dont la traîne s'amincit
-  const run = (l, head, len, c) => { for (let k = 0; k < 8; k++) line(l, head - len * ((k + 1) / 8), head - len * (k / 8) + 0.5, `rgb(${c[0]} ${c[1]} ${c[2]} / ${((1 - k / 8) ** 1.4).toFixed(3)})`, 3.2 - k * 0.24); };
-  function paint() {
-    if (!P) return;
-    const who = beat % n4, cur = barsOf(FLOW_RUNS[beat % 3]), was = barsOf(FLOW_RUNS[(beat + 2) % 3]);
-    g.setTransform(P.d, 0, 0, P.d, 0, 0); g.clearRect(0, 0, P.W, P.H);
-    g.lineCap = 'round'; g.lineJoin = 'round'; g.font = ink.font; g.textBaseline = 'alphabetic';
-    const text = (s, x, y, a, color, k = 1) => { g.globalAlpha = k; g.fillStyle = color; g.textAlign = a; g.fillText(s, x, y); g.globalAlpha = 1; };
-    // la source qui émet se dit à l'encre pleine
-    const hot = seg(t, 0, 0.3, OUT) * (1 - seg(t, 2.6, 3.4));
-    FLOW_SRC.forEach((s, i) => { const o = P.src[i]; text(s, o.x, o.y, 'left', ink.t); if (i === who && hot > 0) text(s, o.x, o.y, 'left', ink.o, hot); });
-    P.conv.forEach((l) => line(l, 0, l.L, 'rgb(10 10 11 / 0.36)', 1.25));
-    text('OpenTelemetry', P.otel.x, P.otel.y, P.otel.a, ink.o);
-    // les barres passent d'une exécution à l'autre quand la suivante traverse Iris, en veilleuse, puis s'encrent
-    const m = seg(t, 1.0, 1.7, PUSH), ghost = seg(t, 0.95, 1.3);
-    const L = P.conv[who], go = seg(t, 0.12, 1.25, bez(0.5, 0, 0.6, 1)), len = 74;
-    P.by.forEach((y, i) => {
-      const a = lerp(was[i][0], cur[i][0], m), b = lerp(was[i][1], cur[i][1], m), on = lerp(was[i][3], cur[i][3], m), x = P.x0 + a * (P.x1 - P.x0), w = Math.max(4 * on, (b - a) * (P.x1 - P.x0));
-      if (on < 0.01) return;
-      const c = FLOW_INK[(m < 0.5 ? was : cur)[i][2]], f = P.fanTo(x, i), fill = seg(t, 1.85 + i * 0.09, 2.45 + i * 0.09, DRAW);
-      line(f, 0, f.L, `rgb(10 10 11 / ${(0.26 * on).toFixed(3)})`, 1.25);
-      const h = seg(t, 1.32 + i * 0.03, 2.0 + i * 0.09, bez(0.4, 0, 0.7, 1));
-      if (h > 0 && h < 1 && on > 0.5) run(f, h * (f.L + len), len, c);
-      const bar = (w1, al) => { if (w1 < 0.2) return; g.beginPath(); g.roundRect(x, y - P.bh / 2, w1, P.bh, Math.min(3, w1 / 2)); g.fillStyle = `rgb(${c[0]} ${c[1]} ${c[2]} / ${al})`; g.fill(); };
-      bar(w, (on * lerp(1, 0.16, ghost)).toFixed(3)); if (ghost > 0) bar(w * fill, on);
-    });
-    if (go > 0 && go < 1) run(L, go * (L.L + len), len, [10, 10, 11]);
-    // le logo : symbole #logo (viewBox 110,4 × 40) posé dans 66 × 24 ; il se tasse d'un souffle quand l'exécution le traverse
-    const s = Math.min(66 / 110.4, 24 / 40);
-    g.save(); g.fillStyle = ink.o; g.translate(P.logo.x + (66 - 110.4 * s) / 2, P.logo.y + (24 - 40 * s) / 2); g.scale(s, s);
-    logo.forEach(([p, mm]) => { g.save(); if (mm) g.transform(mm.a, mm.b, mm.c, mm.d, mm.e, mm.f); g.fill(p); g.restore(); }); g.restore();
-  }
-  const n4 = FLOW_SRC.length;
-  const label = () => { btn.querySelector('use').setAttribute('href', held ? '#i-play' : '#i-pause'); btn.setAttribute('aria-label', held ? TXT.demo.play : TXT.demo.pause); };
-  const halt = () => { if (stop) { stop(); stop = null; } };
-  function live() {
-    if (stop || held || !seen || document.hidden || reduced() || Q.has('ft')) return;
-    let last = NOW();
-    stop = onFrame((now) => {
-      t += Math.min(0.05, (now - last) / 1000); last = now;
-      if (t >= BEAT) { t -= BEAT; beat++; if (t > 0.5) t = 0; }
-      if (t < 3.6) { paint(); drawn = false; } else if (!drawn) { paint(); drawn = true; }
-    }, true);
-  }
-  btn.addEventListener('click', () => { held = !held; label(); if (held) halt(); else live(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else live(); });
-  new IntersectionObserver((es) => { seen = es[es.length - 1].intersectionRatio >= 0.35; if (seen) live(); else halt(); }, { threshold: [0, 0.35, 0.6] }).observe(fig);
-  new ResizeObserver(build).observe(fig);
-  if (document.fonts) document.fonts.ready.then(() => { lastW = 0; build(); });
-  if (Q.has('flow')) { t = Number(Q.get('flow')) % BEAT; beat = Math.floor(Number(Q.get('flow')) / BEAT); }
-  if (reduced()) btn.hidden = true;
+  let busy = false;
+  LINK.place = () => {
+    if (busy) return; busy = true;
+    const R = LINK.room(), { h0, t0, l0 } = readTops();
+    const hdr = innerWidth <= 700 ? 64 : 74, H = LINK.H;
+    // la section se fige quand l'outil entier est dans la vue, son titre sous l'en-tête
+    const block = l0 - h0 + H + 14 + LINK.strip, air = Math.max(22, (R.H - hdr - block) * 0.45);
+    const y = Math.round(Math.min(R.H - 14 - (H + 14 + LINK.strip), Math.max(R.T + 10, l0 - h0 + hdr + air)));
+    const ok = R.ok && y > hdr + 30 && Math.max(y, Math.min(R.T, R.low - H)) + H <= R.low && innerHeight >= 600;
+    main.classList.toggle('is-pinned', ok);
+    if (ok) {
+      const s = l0 - y, dist = HOLD + Math.round(R.H * 0.5), land = HOLD + Math.round(R.H * 0.22), css = main.style;
+      LINK.P = { s, trig: HOLD, dist, y, land: s + land };
+      css.setProperty('--lift', (s - t0 - tool.getBoundingClientRect().height - dist).toFixed(2) + 'px'); css.setProperty('--dist', dist + 'px'); css.setProperty('--land', -land + 'px');
+      css.setProperty('--hy', (h0 - s).toFixed(2) + 'px'); css.setProperty('--ty', (t0 - s).toFixed(2) + 'px');
+    } else LINK.P = null;
+    if (film.relayout) film.relayout();
+    busy = false; look();
+  };
+  // la scène a sa cascade ou le panneau l'a reprise ; `is-cross` : les deux images diffèrent (autre exécution, film de
+  // lecture inachevé), elles se fondent au lieu de se remplacer
+  let holds = false;
+  const hand = (k) => { if (k === holds) return; holds = k; main.classList.toggle('is-cross', !LINK.same()); main.classList.toggle('is-cam', k); };
+  const enter = () => {
+    LINK.on = true; LINK.from = LINK.open; if (read.st.started && !read.st.ended && !read.frozen) read.end();
+    main.classList.add('is-on');
+    if (holds) return;   // la caméra recule encore : elle repart une fois posée
+    if (!film.frozen) film.st.t = 0;
+    film.draw(); hand(true);
+    if (!film.frozen) film.play(0);
+  };
+  const exit = () => {
+    LINK.on = false; main.classList.remove('is-on');
+    if (!holds) return;
+    film.leave(1.35, () => { if (LINK.on) film.play(0); else hand(false); });
+  };
+  const look = () => {
+    const P = LINK.P; if (!P) { if (LINK.on || holds) { LINK.on = holds = false; main.classList.remove('is-on', 'is-cam'); } return; }
+    const d = scrollY - P.s;
+    if (!LINK.on && d >= P.trig) enter(); else if (LINK.on && d < P.trig - 40) exit();
+  };
+  addEventListener('scroll', look, { passive: true });
+  // au clavier, la page suit le focus d'une démo à l'autre
+  const go = (y) => scrollTo({ top: y, behavior: 'smooth' });
+  $('.scene-in').addEventListener('focusin', () => { if (LINK.P && !LINK.on) go(LINK.P.land); });
+  tool.addEventListener('focusin', () => { if (LINK.P && LINK.on) go(LINK.P.s); });
+  read.relayout();
 }
 
 /* ---------- 4. Le sélecteur : un pouce de lumière qui s'étire vers l'option choisie puis se pose ---------- */
@@ -1143,8 +1266,8 @@ function header() {
     const line = innerHeight * 0.36;
     let next = null;
     links.forEach((l, i) => {
-      const b = l.sec.getBoundingClientRect();
-      if (b.top <= line) next = b.bottom > line || i < links.length - 1 ? l : null;
+      const b = l.sec.getBoundingClientRect(), more = l.sec.id === 'replay' && LINK.P ? LINK.P.trig + line : 0;   // la scène commence quand sa caméra part
+      if (b.top + more <= line) next = b.bottom > line || i < links.length - 1 ? l : null;
     });
     if (next !== cur) {
       if (cur) cur.a.removeAttribute('aria-current');
@@ -1174,10 +1297,13 @@ function anchors() {
     const t = id === '#top' ? $('.hero') : id && id.length > 1 ? $(id) : null;
     if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    const top = (el) => el.getBoundingClientRect().top + scrollY, head = $('.sec-head', t), film = $('.film', t);
-    // une démo : son titre juste sous l'en-tête et son cadre entier dans la vue ; la planche : là où le papier est plein
-    const y = id === '#top' ? 0 : head ? top(head) - clamp((innerHeight - (top(film) + film.offsetHeight - top(head))) / 2 + 20, 96, 190)
-      : top(t) + (parseFloat(getComputedStyle(t).getPropertyValue('--fade')) || 0);
+    const top = (el) => el.getBoundingClientRect().top + scrollY, film = $('.tool'), { h0, t0, l0 } = readTops();
+    // une démo : son titre juste sous l'en-tête et son cadre entier dans la vue (au téléphone, au moins les premières lignes de la
+    // cascade : le film part de là) ; la planche : entière, un arc sous l'en-tête, un
+    // arc en bas, ou là où le papier est plein si elle dépasse la vue ou si l'écran est en hauteur ; le pied : sous le liseré de l'arc
+    const P = LINK.P, spare = (innerHeight - t.offsetHeight) / 2;
+    const y = id === '#top' ? 0 : id === '#read' ? (innerWidth <= 700 ? Math.max(h0 - PHONE_TOP, Math.ceil(l0 + phoneShare() * $('.film-stage', film).offsetHeight - innerHeight) + 2) : P ? Math.min(P.s, h0 - 96) : h0 - clamp((innerHeight - (t0 + film.offsetHeight - h0)) / 2 + 20, 96, 190))
+      : P && id === '#replay' ? P.land : id === '#setup' ? top(t) + (spare > 0 && innerWidth > innerHeight ? -Math.min(spare, 78) : parseFloat(getComputedStyle(t).getPropertyValue('--fade')) || 0) : id === '#start' ? top(t) + 4 : top(t);
     scrollTo({ top: y, behavior: reduced() ? 'auto' : 'smooth' });
     const f = a.dataset.focus && fine.matches ? $(a.dataset.focus) : t;
     if (f === t && !t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
@@ -1189,7 +1315,7 @@ function anchors() {
 function copyCode() {
   const b = $('.copy');
   if (!b) return;
-  const l = $('.copy-l', b), live = $('.code-plate [role="status"]');
+  const l = $('.copy-l', b), live = $('.poster [role="status"]');
   let timer = 0;
   b.addEventListener('click', async () => {
     let ok = true;
@@ -1199,18 +1325,18 @@ function copyCode() {
       ta.value = b.dataset.copy; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
       document.body.appendChild(ta); ta.select();
       try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-      ta.remove();
+      ta.remove(); b.focus({ preventScroll: true });
     }
-    l.textContent = ok ? TXT.copy.ok : TXT.copy.ko;
+    l.textContent = ok ? TXT.copy.ok : TXT.copy.ko; $('use', b).setAttribute('href', ok ? '#i-check' : '#i-copy');
     live.textContent = ok ? TXT.copy.okLive : TXT.copy.koLive;
     clearTimeout(timer);
-    timer = setTimeout(() => { l.textContent = TXT.copy.idle; live.textContent = ''; }, 2200);
+    timer = setTimeout(() => { l.textContent = TXT.copy.idle; $('use', b).setAttribute('href', '#i-copy'); live.textContent = ''; }, 2200);
   });
 }
 
 // le héros dérive sans cesse : aucune préparation ne doit tomber pendant qu'il bouge. Le verre du champ (première
 // composition d'un filtre SVG : 55 à 100 ms sur une image, mesuré sur la RTX) se prépare au démarrage, page immobile,
-// et l'entrée du héros part ensuite. Les accrocs du premier défilement (départ des films, schéma) sont des compilations
+// et l'entrée du héros part ensuite. Les accrocs du premier défilement (départ des films) sont des compilations
 // de shaders d'un profil neuf : ils disparaissent dès que le cache du navigateur les connaît (`_outils/coldtrace.py`).
 // Ouverte dans le portfolio, la page attend aussi que son rideau se lève, pour que l'on voie la lumière s'exposer : elle
 // le demande à la page parente ; priée d'attendre, elle attend le signal (4 s au plus) ; sans réponse en 150 ms (seule,
@@ -1232,9 +1358,7 @@ const gate = Promise.all([new Promise((res) => { warmed = res; }), cue]);
 lightBg(gate);
 footBg();
 hush();
-readFilm();
-replayFilm();
-flowPlate();
+{ LINK.place = () => {}; const read = readFilm(), film = replayFilm(); link(read, film); }
 // 2026-12-26 : même chose pour deux habillages dont la première peinture compilait un shader en plein défilement (le
 // filet dégradé des arcs de la planche, 165 ms ; le dégradé du champ e-mail, 110 à 160 ms, mesurés à froid). Une
 // sonde les peint une fois, à une opacité invisible, avant que le héros ne parte.
@@ -1246,15 +1370,18 @@ function warmPaint() {
   for (const e of [...$$('.paper > .cx'), $('.ft .field')]) p.append(e.cloneNode(true));
   const f = p.lastChild, i = $('input', f);
   f.style.cssText = 'position:relative;width:480px;max-width:100%'; i.removeAttribute('id'); i.removeAttribute('name');
-  // les deux scènes : un cadre arrondi qui rogne des calques animés et un canevas, posé hors de la grille des pixels
+  // l'outil de lecture (grands glyphes, dégradés du verdict), posé hors de la grille des pixels
   const q = document.createElement('div');
   q.inert = true; q.setAttribute('aria-hidden', 'true');
   q.style.cssText = 'position:fixed;left:0.4px;top:0.4px;width:100%;height:100vh;overflow:hidden;opacity:0.004;pointer-events:none;z-index:-1';
-  for (const e of $$('.film')) {
-    const c = e.cloneNode(true);
+  {
+    const c = $('.tool').cloneNode(true);
     for (const x of c.querySelectorAll('[id], [name]')) { x.removeAttribute('id'); x.removeAttribute('name'); }
-    for (const x of c.querySelectorAll('canvas')) { const g = x.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, x.width, x.height); }
-    c.style.cssText = 'position:absolute;left:0;top:0;width:100%;margin:0'; q.append(c);
+    // ouvert sur la ligne fautive : le premier dégradé de cette ouverture coûtait 150 ms au milieu du film
+    c.classList.add('is-lit');
+    c.style.cssText = 'position:absolute;left:0;top:0;width:100%;margin:0;--lo:0.5;--lb:200px;--lh:48px;--l0:20px;--l1:200px;--l2:220px'; q.append(c);
+    // la plaque ouverte et sa phrase, avec leurs congés
+    const z = $('.st-slab', c); if (z) { z.hidden = false; z.style.cssText = 'left:0;top:20px;width:100%;height:120px;--r:10px;--t0:40px;--t1:60px'; $('b', z).style.opacity = 1; }
   }
   // l'en-tête passe à sa tenue claire : ce sont les ombres intermédiaires de ce fondu qui coûtent
   const h = $('.top').cloneNode(true);
@@ -1267,7 +1394,7 @@ setTimeout(() => {
   warmGlass($('.field'));
   frames(1, () => { const p = warmPaint(); frames(6, () => { p.remove(); warmed(); }); });
 }, 0);
-$$('.seg').forEach((box) => segmented(box));
+$$('.seg, .runs').forEach((box) => segmented(box));
 form();
 header();
 anchors();

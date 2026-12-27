@@ -1,10 +1,11 @@
-/* Understudy: the morning sun through the office blinds, over the paper, the sheets and the box office.
+/* Understudy: the morning sun through the office blinds, over the paper and the sheets, down to the end of the page.
    One light function in page coordinates: three projections of the same window with its venetian blind (homographies
    from the window's square to a receding trapezoid), an analytic penumbra (an exact triangle blur of the slats, the
    mullion and the frame) that widens with the distance from the window, a warm sun and a shade lit by the cool sky.
-   A single WebGL2 context, kept out of the DOM, renders each layer into a 2D canvas that scrolls with the page: the
-   paper (one canvas the height of the document, behind everything), the box office's panel, and translucent layers on
-   the insert slip, the script's sheet and the ticket, so the sun on them meets the sun on the paper exactly.
+   A single WebGL2 context, in a worker (asking for it, compiling and drawing held the page for half a second to a second
+   at the load), renders each layer; the picture is laid into a 2D canvas that scrolls with the page: the paper (one
+   canvas the height of the document, behind everything), and translucent layers on the insert slip, the script's sheet
+   and the ticket, so the sun on them meets the sun on the paper exactly.
    The motion is an afternoon's: the slats breathe a fraction of their opening, the sun drifts a few pixels a minute;
    one visible layer is redrawn per frame, each about eight times a second. Reduced motion: a still image.
    Without WebGL2, html.light-off and the paper keeps its own colour. */
@@ -13,7 +14,7 @@
   const root = document.documentElement;
   const $ = (s) => document.querySelector(s);
   const E = { cover: $('.cover'), bill: $('.bill'), stage: $('.stage'), slip: $('.slip'), act1: $('.act--1'), page: $('.page'),
-    act2: $('.act--2'), box: $('.morning'), ticket: $('.ticket'), credits: $('.credits') };
+    act2: $('.act--2'), still: $('.still'), ticket: $('.ticket') };
   for (const k in E) if (!E[k]) { root.classList.add('light-off'); return; }
 
   const FS = `#version 300 es
@@ -25,9 +26,9 @@ uniform vec4 uA[3];       // penumbra near (px), penumbra far (px), sun, sky
 uniform vec4 uB[3];       // slats over the blind, open fraction, blind end (v), slat phase
 uniform float uSg[3];     // sign of w inside the quad (the far side of the vanishing line is not lit)
 uniform float uSkyR;      // sky blur (px)
-uniform int uMode;        // 0 paper, 1 laid over a sheet, 2 the box office's dark panel
+uniform int uMode;        // 0 paper, 1 laid over a sheet
 uniform vec3 uShade;      // the paper in shade (sRGB), = the masthead
-uniform vec4 uCalm;       // the paper beside the panels stays in shade: cover top, cover bottom, Act II top
+uniform vec4 uCalm;       // the paper beside the panels stays in shade: cover top and bottom, Act II top and bottom
 uniform float uT;
 uniform vec3 uSheet;     // the sheet's own colour (sRGB), for mode 1
 
@@ -85,10 +86,10 @@ void main() {
   vec3 SUN = vec3(.33, .305, .232), SKY = vec3(.035, .045, .075);
   if (uMode == 0) {
     // the frame's narrow margins beside the cover and the dark panels stay in shade (no slivers of light there)
-    float calm = smoothstep(uCalm.x, uCalm.x + 60., p.y) * (1. - smoothstep(uCalm.y - 40., uCalm.y, p.y)) + smoothstep(uCalm.z, uCalm.z + 60., p.y);
+    float calm = smoothstep(uCalm.x, uCalm.x + 60., p.y) * (1. - smoothstep(uCalm.y - 40., uCalm.y, p.y)) + smoothstep(uCalm.z, uCalm.z + 60., p.y) * (1. - smoothstep(uCalm.w - 40., uCalm.w, p.y));
     calm = clamp(calm, 0., 1.);
     c = toLin(uShade) * (1. + (1. - calm) * (L * SUN + K * SKY));
-  } else if (uMode == 1) {
+  } else {
     // a light sheet in shade stays cream, a little cooler: a high floor, barely blue; warm where the sun is
     vec3 F = vec3(.85, .86, .88), LIT = vec3(1., .975, .90);
     // laid over the sheet in normal blending: this premultiplied colour gives the sheet times the light exactly, and
@@ -97,9 +98,6 @@ void main() {
     float lo = min(m.r, min(m.g, m.b));
     o = vec4(uSheet * (m - lo), 1. - lo);
     return;
-  } else {
-    vec3 H = toLin(vec3(16., 14., 11.) / 255.);
-    c = H + L * vec3(.034, .020, .0092) + K * vec3(.0016, .0015, .0013);
   }
   c = toSrgb(c) + (ign(fc) - .5) / 255.;
   o = vec4(c, 1.);
@@ -138,22 +136,49 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
     return { x, y, w: el.offsetWidth, h: el.offsetHeight, r: x + el.offsetWidth, b: y + el.offsetHeight };
   }
 
-  // ---------- WebGL2 ----------
-  const glc = document.createElement('canvas');
-  let gl = null, prog = null;
-  try {
-    gl = glc.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-    if (gl) {
-      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  // ---------- WebGL2: the painter. It knows a program and a canvas, nothing of the page; it runs in a worker, or here where
+  // a worker cannot draw ----------
+  function painter(FS, VS, shade, canvas, send) {
+    let gl = null, prog = null;
+    try {
+      gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+      if (!gl) throw 0;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
       prog = gl.createProgram();
       gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw 0;
       gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
-    }
-  } catch (e) { gl = null; }
-  if (!gl) { root.classList.add('light-off'); return; }
-  const U = {}; const u = (n) => (n in U ? U[n] : (U[n] = gl.getUniformLocation(prog, n)));
-  gl.uniform3f(u('uShade'), SHADE[0] / 255, SHADE[1] / 255, SHADE[2] / 255);
+    } catch (e) { send({ no: true }); return null; }
+    const U = {}, u = (n) => (n in U ? U[n] : (U[n] = gl.getUniformLocation(prog, n)));
+    gl.uniform3f(u('uShade'), ...shade);
+    send({ ready: true });
+    return (q) => {
+      if (canvas.width < q.cw || canvas.height < q.bh) { canvas.width = Math.max(canvas.width, q.cw); canvas.height = Math.max(canvas.height, q.bh); }
+      gl.viewport(0, 0, q.cw, q.bh);
+      gl.uniformMatrix3fv(u('uM'), false, q.m);
+      gl.uniform1i(u('uMode'), q.mode);
+      if (q.sheet) gl.uniform3f(u('uSheet'), ...q.sheet);
+      gl.uniform1f(u('uT'), q.t); gl.uniform1f(u('uSkyR'), q.sky); gl.uniform4f(u('uCalm'), ...q.calm);
+      q.pj.forEach((P, i) => {
+        gl.uniformMatrix3fv(u(`uHi[${i}]`), false, P.hi);
+        gl.uniform4f(u(`uA[${i}]`), ...P.A); gl.uniform4f(u(`uB[${i}]`), ...P.B); gl.uniform1f(u(`uSg[${i}]`), P.sg);
+      });
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      createImageBitmap(canvas, 0, canvas.height - q.bh, q.cw, q.bh).then((im) => send({ k: q.k, im, y0: q.y0, ch: q.ch }, [im]));
+    };
+  }
+  let ask = null, answer = () => 0;
+  const shade = SHADE.map((v) => v / 255);
+  const ready = new Promise((res, rej) => {
+    const got = (d) => { if (d.no) rej(new Error('no WebGL2')); else if (d.ready) res(); else answer(d); };
+    try {
+      if (!window.Worker || !window.OffscreenCanvas) throw 0;
+      const src = `const draw = (${painter})(${JSON.stringify(FS)}, ${JSON.stringify(VS)}, ${JSON.stringify(shade)}, new OffscreenCanvas(1, 1), (d, t) => postMessage(d, t || []));\nonmessage = (e) => draw && draw(e.data);`;
+      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      w.onmessage = (e) => got(e.data); w.onerror = () => rej(new Error('worker'));
+      ask = (q) => w.postMessage(q);
+    } catch (e) { setTimeout(() => { ask = painter(FS, VS, shade, document.createElement('canvas'), got); }, 0); }
+  });
 
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   let reduced = RM.matches;
@@ -172,17 +197,17 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
   const SHEET = [0xFA / 255, 0xF7 / 255, 0xF0 / 255], SLIP = [0xEC / 255, 0xDD / 255, 0xA0 / 255];   // --sheet, --slip
   const LAY = {
     paper: { L: canvas2d(document.body, 'pers-paper', true), el: document.body, k: .5, mode: 0, vis: true, pj: [0, 1, 2] },
-    box: { L: canvas2d(E.box, 'pers-box', true), el: E.box, k: .5, mode: 2, vis: false, pj: [2] },
     page: { L: canvas2d(E.page, 'pers-mul', false, true), sheet: SHEET, el: E.page, k: .5, mode: 1, vis: false, pj: [0, 1] },
     slip: { L: canvas2d(E.slip, 'pers-mul', false, true), sheet: SLIP, el: E.slip, k: .75, mode: 1, vis: false, pj: [0, 1], rot: true },
   };
   if (tb) LAY.tb = { L: canvas2d(tb, 'pers-mul', false, true), sheet: SHEET, el: tb, k: .5, mode: 1, vis: false, pj: [2] };
   if (ts) LAY.ts = { L: canvas2d(ts, 'pers-mul', false, true), sheet: SHEET, el: ts, k: .75, mode: 1, vis: false, pj: [2] };
   const order = Object.keys(LAY);
+  for (const k of order) LAY[k].k0 = k;
 
   // ---------- the light: three projections of one window, placed on the page's own boxes ----------
   const PJ = [];   // { hi, A:[rn, rf, sun, sky], B:[N, a, blind, phase], sg }
-  let W = 0, DOCH = 0, narrow = false, calm = [0, 0, 0];
+  let W = 0, DOCH = 0, narrow = false, calm = [0, 0, 0, 0];
   function quad(pts, A, B) {
     const hi = inv3(sq2quad(pts));
     const cx = pts.reduce((a, q) => a + q[0], 0) / 4, cy = pts.reduce((a, q) => a + q[1], 0) / 4;
@@ -194,7 +219,6 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
     const k = l.k * Math.max(1, dpr * .75);
     l.cw = Math.max(1, Math.round(bw * k)); l.ch = Math.max(1, Math.round(bh * k));
     l.bw = Math.max(1, bw); l.bh = Math.max(1, bh);
-    if (l.L.c.width !== l.cw || l.L.c.height !== l.ch) { l.L.c.width = l.cw; l.L.c.height = l.ch; }
   }
   function layout() {
     W = root.clientWidth;
@@ -204,7 +228,7 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
     DOCH = root.scrollHeight;
     pc.style.height = DOCH + 'px';
     const S = pageBox(E.page), A1 = pageBox(E.act1), A2 = pageBox(E.act2), BL = pageBox(E.bill), ST = pageBox(E.stage), SL = pageBox(E.slip);
-    const M = pageBox(E.box), T = pageBox(E.ticket), CR = pageBox(E.credits), DL = pageBox(E.credits.querySelector('dl') || E.credits);
+    const M = pageBox(E.still), T = pageBox(E.ticket), end = DOCH - A2.b;
     PJ.length = 0;
     if (!narrow) {
       // the window stands just past the right edge of the page: the sharp side of its light falls at the same place on
@@ -215,27 +239,26 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
         [9, 30, .72, .5], [6, .5, .72, .3]);
       // 1. the sun across Act I: the window's whole projection, sharp on the right, soft and wide on the left. Placed on
       // the script's sheet up to 1440 px; on wider windows it keeps the share of the page it has there instead of
-      // staying the sheet's size (a band of shade then opened on the right)
+      // staying the sheet's size (a band of shade then opened on the right). Its foot runs under the plate and comes out
+      // on the paper between the two acts
       const x0 = Math.min(S.x - .62 * S.w, -.065 * W), x1 = Math.max(S.r + .40 * S.w, NEAR);
-      quad([[x0, SL.y + .12 * A1.h], [x1, SL.y - 1.1 * SL.h], [x1, S.y + .30 * S.h], [x0, S.y + .98 * S.h]],
+      quad([[x0, SL.y + .12 * A1.h], [x1, SL.y - 1.1 * SL.h], [x1, S.y + .74 * S.h], [x0, A2.y + .62 * S.h]],
         [7, 28, 1, .9], [10, .54, .70, .15]);
-      // 2. late morning, the sun higher: the slats cross the ticket's right half, then run down the black beside the credits
-      quad([[T.x + .30 * T.w, T.y - .05 * T.h], [M.r + .02 * M.w, T.y - .60 * T.h], [M.r + .02 * M.w, M.b + .04 * M.h], [DL.r + 70, M.b + .02 * M.h]],
-        [6, 14, 1, .5], [7, .5, 1.2, .30]);
+      // 2. later the same morning, the sun higher: it comes back on the paper after the dark of Act II, crosses the photo's
+      // margins and the ticket, and lies on the credits
+      quad([[-.065 * W, A2.b - .02 * end], [NEAR, A2.b - .62 * end], [NEAR, A2.b + .70 * end], [-.065 * W, A2.b + 1.22 * end]],
+        [8, 30, 1, .9], [9, .54, .74, .30]);
     } else {
       // phones: the same window, nearer: its sharp edge stands in the right margin, the rest runs off the left side
       quad([[-.30 * W, BL.y + .35 * BL.h], [.94 * W, BL.y - .50 * BL.h], [.94 * W, BL.y + .90 * BL.h], [-.30 * W, BL.y + 3.0 * BL.h]],
         [8, 26, .72, .5], [6, .5, .72, .3]);
       quad([[S.x - .62 * S.w, SL.y + .10 * A1.h], [W - 12, SL.y - 1.1 * SL.h], [W - 12, S.y + .26 * S.h], [S.x - .62 * S.w, S.y + .85 * S.h]],
         [7, 24, 1, .9], [10, .54, .70, .15]);
-      quad([[T.x + .40 * T.w, T.y - .08 * T.h], [M.r + .04 * M.w, T.y - .35 * T.h], [M.r + .04 * M.w, T.b + .10 * T.h], [T.x + .80 * T.w, CR.y + .10 * CR.h]],
-        [6, 13, 1, .5], [6, .5, 1.2, .30]);
+      quad([[-.42 * W, A2.b - .02 * end], [W - 12, A2.b - .5 * end], [W - 12, A2.b + .62 * end], [-.42 * W, A2.b + 1.1 * end]],
+        [7, 24, 1, .9], [10, .54, .72, .30]);
     }
-    calm = [ST.y, ST.b, A2.y];
+    calm = [ST.y, ST.b, A2.y, A2.b];
     for (const k of order) size(LAY[k]);
-    let mw = 1, mh = 1;
-    for (const k of order) { mw = Math.max(mw, LAY[k].cw); mh = Math.max(mh, LAY[k].ch); }
-    if (glc.width !== mw || glc.height !== mh) { glc.width = mw; glc.height = mh; }
   }
 
   // ---------- drawing ----------
@@ -263,27 +286,23 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
       }
       m = mul3(R, L0);
     }
-    gl.viewport(0, 0, cw, bh);
-    gl.uniformMatrix3fv(u('uM'), false, colMajor(m));
-    gl.uniform1i(u('uMode'), l.mode);
-    if (l.sheet) gl.uniform3f(u('uSheet'), ...l.sheet);
-    gl.uniform1f(u('uT'), t);
-    gl.uniform1f(u('uSkyR'), narrow ? 220 : 340);
-    gl.uniform4f(u('uCalm'), calm[0], calm[1], calm[2], 0);
     const drift = 6 * Math.sin(t / 500);   // the sun moves a few pixels a minute
-    for (let i = 0; i < 3; i++) {
-      const P = PJ[i], on = P && l.pj.includes(i);
-      const hi = P ? mul3(P.hi, [1, 0, -drift, 0, 1, drift * .35, 0, 0, 1]) : [1, 0, 0, 0, 1, 0, 0, 0, 1];
-      gl.uniformMatrix3fv(u(`uHi[${i}]`), false, colMajor(hi));
-      gl.uniform4f(u(`uA[${i}]`), P ? P.A[0] : 0, P ? P.A[1] : 0, on ? P.A[2] : 0, on ? P.A[3] : 0);
-      gl.uniform4f(u(`uB[${i}]`), ...(P ? P.B : [1, .5, 1, 0]));
-      gl.uniform1f(u(`uSg[${i}]`), P ? P.sg : 1);
-    }
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (l.sheet) l.L.g.clearRect(0, y0, cw, bh);
-    l.L.g.drawImage(glc, 0, glc.height - bh, cw, bh, 0, y0, cw, bh);
     l.at = performance.now();
+    ask({ k: l.k0, cw, ch, bh, y0, t, m: colMajor(m), mode: l.mode, sheet: l.sheet, sky: narrow ? 220 : 340, calm,
+      pj: PJ.map((P, i) => { const on = l.pj.includes(i); return { hi: colMajor(mul3(P.hi, [1, 0, -drift, 0, 1, drift * .35, 0, 0, 1])), A: [P.A[0], P.A[1], on ? P.A[2] : 0, on ? P.A[3] : 0], B: P.B, sg: P.sg }; }) });
   }
+  // the picture is back: a canvas takes its new size only now, so nothing blinks when the window changes
+  let landed = null;
+  answer = ({ k, im, y0, ch }) => {
+    const l = LAY[k], c = l.L.c, g = l.L.g;
+    if (ch === l.ch && im.width === l.cw) {
+      if (c.width !== l.cw || c.height !== ch) { c.width = l.cw; c.height = ch; }
+      if (l.sheet) g.clearRect(0, y0, im.width, im.height);
+      g.drawImage(im, 0, y0);
+    }
+    im.close();
+    if (landed) landed();
+  };
   function drawAll(t) { for (const k of order) draw(LAY[k], t); }
 
   // ---------- time, visibility, resize ----------
@@ -339,20 +358,20 @@ void main() { gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
     const check = () => (!root.classList.contains('fonts-wait') || performance.now() - t1 > 3500 ? res() : requestAnimationFrame(check));
     check();
   });
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fontsIn).then(() => {
-    try {
-      started = true;
-      layout();
-      drawAll(T());
-    } catch (e) { fail(); return; }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fontsIn).then(() => ready).then(async () => {
+    layout();
+    // one layer at a time
+    for (const k of order) await new Promise((res) => { landed = res; draw(LAY[k], T()); });
+    landed = null;
+    started = true;
     ro.observe($('main') || document.body);
     requestAnimationFrame(() => {
       for (const c of made) {
-        if (!reduced) c.style.transition = 'opacity 1.1s cubic-bezier(.4, 0, .2, 1)';
+        if (!reduced) c.style.transition = 'opacity var(--slow) var(--glow)';
         c.style.opacity = '1';
       }
       setTimeout(() => { for (const c of made) c.style.transition = ''; }, 1300);
       run();
     });
-  });
+  }).catch(fail);
 })();

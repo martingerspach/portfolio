@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/manrope-250.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="banc.css">
+<link rel="stylesheet" href="banc.css?v=7">
 <script>/* le film du recoupement se prépare avant le premier rendu (rien ne s'affiche puis disparaît) ; sans script de page, tout se montre */document.documentElement.classList.add('js');setTimeout(function(){if(!window.__bancSplit)document.documentElement.classList.remove('js')},4000);</script>
 </head>
 <body>
@@ -24,13 +24,12 @@
 <a class="skip" href="#q">Aller à la question</a>
 
 <header class="top" id="top">
-  <div class="bar" data-verre="bord:18 force:1 flou:3">
+  <div class="bar">
     <a class="logo" href="#demo" aria-label="Banc, revenir à la question">
       <svg class="logo-mark" viewBox="0 0 44 24" aria-hidden="true"><g class="s"><rect x="0" y="5" width="4" height="4"/><rect x="0" y="10" width="4" height="4"/><rect x="5" y="10" width="4" height="4"/><rect x="0" y="15" width="4" height="4"/></g><g class="l"><rect x="20" y="0" width="4" height="4"/><rect x="25" y="0" width="4" height="4"/><rect x="25" y="20" width="4" height="4"/></g><g class="d"><rect x="15" y="5" width="4" height="4"/><rect x="20" y="5" width="4" height="4"/><rect x="25" y="5" width="4" height="4"/><rect x="30" y="5" width="4" height="4"/><rect x="35" y="5" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="15" y="10" width="4" height="4"/><rect x="20" y="10" width="4" height="4"/><rect x="25" y="10" width="4" height="4"/><rect x="30" y="10" width="4" height="4"/><rect x="40" y="10" width="4" height="4"/><rect x="15" y="15" width="4" height="4"/><rect x="20" y="15" width="4" height="4"/><rect x="25" y="15" width="4" height="4"/><rect x="30" y="15" width="4" height="4"/><rect x="35" y="15" width="4" height="4"/></g></svg>
       <span class="logo-word">banc</span>
     </a>
     <nav class="nav" aria-label="Sections de la page">
-      <span class="nav-plate" aria-hidden="true"></span>
       <a href="#demo" data-sec="demo" aria-current="true"><span class="ref" aria-hidden="true">1</span><span class="lbl">Démo</span></a>
       <a href="#sources" data-sec="sources"><span class="ref" aria-hidden="true">2</span><span class="lbl">Sources</span></a>
       <a href="#tarif" data-sec="tarif"><span class="ref" aria-hidden="true">3</span><span class="lbl">Tarif</span></a>
@@ -89,44 +88,32 @@
 </section>
 
 <section class="proof" id="sources" aria-labelledby="t-sources">
-  <div class="proof-head">
-    <h2 id="t-sources">Chaque renvoi ouvre le texte cité</h2>
-    <p class="plate-note">Banc écarte les pages périmées ou sans auteur.</p>
-  </div>
+  <h2 id="t-sources">Chaque renvoi ouvre le texte cité</h2>
   <div class="plate">
-    <div class="plate-a">
-      <p class="plate-q">Combien de temps faut-il garder ses factures en France&nbsp;?</p>
-      <p class="plate-answer" id="plate-answer">Gardez vos factures <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button><button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span> Le Code de commerce l’impose pour les pièces <span class="nw">justificatives<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button>.</span> À partir du 1er&nbsp;janvier&nbsp;2027, le droit fiscal impose aussi <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></p>
-      <p class="plate-h">Trois pages lues, deux retenues.</p>
-      <ol class="src-list">
-        <li data-src="0" class="is-on"><button class="src-btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait"><span class="ref" aria-hidden="true">1</span><span class="src-path">legifrance.gouv.fr › Code de commerce › article&nbsp;L123‑22</span></button></li>
-        <li data-src="1"><button class="src-btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait"><span class="ref" aria-hidden="true">2</span><span class="src-path">legifrance.gouv.fr › Livre des procédures fiscales › article&nbsp;L102&nbsp;B</span></button></li>
-        <li class="is-off"><span class="ref ref--off" aria-hidden="true">×</span><span class="src-path">Une page de conseils de 2014 donne le délai fiscal de six&nbsp;ans, porté depuis à&nbsp;dix.</span></li>
-      </ol>
-    </div>
-    <figure class="leaf" id="extrait">
-      <blockquote class="leaf-window"><div class="leaf-view"><div class="leaf-strip" id="extrait-text"></div></div></blockquote>
-      <figcaption id="extrait-from" aria-live="polite"></figcaption>
-    </figure>
+    <p class="plate-q">Combien de temps faut-il garder ses factures en France&nbsp;?</p>
+    <p class="plate-answer" id="plate-answer"><span class="plate-s">Gardez vos factures <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button><button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></span> <span class="plate-s">Le Code de commerce l’impose pour les pièces <span class="nw">justificatives<button class="ref ref--btn" type="button" data-src="0" aria-pressed="true" aria-controls="extrait" aria-label="Source 1, lire le passage">1</button>.</span></span> <span class="plate-s">À&nbsp;partir du 1<sup>er</sup>&nbsp;janvier&nbsp;2027, le droit fiscal impose aussi <span class="nw">dix&nbsp;ans<button class="ref ref--btn" type="button" data-src="1" aria-pressed="false" aria-controls="extrait" aria-label="Source 2, lire le passage">2</button>.</span></span></p>
   </div>
+  <figure class="leaf" id="extrait">
+    <blockquote class="leaf-page" id="extrait-text"></blockquote>
+    <figcaption class="sr" id="extrait-from" aria-live="polite"></figcaption>
+  </figure>
+  <canvas class="proof-school" aria-hidden="true"></canvas>
 </section>
 
 <section class="split" id="recoupement" aria-labelledby="t-recoupement">
   <canvas class="split-school" aria-hidden="true"></canvas>
-  <div class="split-head">
-    <h2 id="t-recoupement">Quand les sources se contredisent</h2>
-    <p class="split-note">Banc regarde la date de chaque page. Il retient le texte en vigueur et vous montre ce qu’il a écarté.</p>
-  </div>
+  <h2 id="t-recoupement">Quand les sources se contredisent</h2>
+  <p class="split-rule">Banc retient le texte en vigueur et vous montre ce qu’il a écarté.</p>
   <div class="split-stage">
     <p class="split-q">Combien de jours de congés payés gagne‑t‑on par mois d’arrêt pour maladie non&nbsp;professionnelle en&nbsp;France&nbsp;?</p>
     <div class="claims">
       <div class="claim claim--off">
         <p class="claim-fig"><span class="claim-n">0</span> <span class="claim-u">jour par mois</span></p>
-        <p class="claim-cap"><span class="ref ref--off" aria-hidden="true">×</span><span class="claim-t"><span class="sr">Écarté&nbsp;: 9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span><span class="claim-v" aria-hidden="true">Écarté</span><span class="claim-f" aria-hidden="true">9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span></span></p>
+        <p class="claim-cap"><span class="sr">Écarté&nbsp;: 9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span><span class="claim-v" aria-hidden="true"><span class="ref ref--off" aria-hidden="true">×</span><span class="claim-z">0</span>&nbsp;jour, écarté</span><span class="claim-f" aria-hidden="true">9&nbsp;pages écrites avant la loi du 22&nbsp;avril&nbsp;2024.</span></p>
       </div>
       <div class="claim claim--on">
         <p class="claim-fig"><span class="claim-n">2</span> <span class="claim-u">jours ouvrables par mois</span></p>
-        <p class="claim-cap"><span class="ref" aria-hidden="true">1</span><span class="claim-t"><span class="sr">Retenu&nbsp;: Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span><span class="claim-v" aria-hidden="true">Retenu</span><span class="claim-f" aria-hidden="true">Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span></span></p>
+        <p class="claim-cap"><span class="sr">Retenu&nbsp;: Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span><span class="claim-v" aria-hidden="true"><span class="ref" aria-hidden="true">1</span>Retenu</span><span class="claim-f" aria-hidden="true">Code du travail, article&nbsp;L3141‑5‑1, et&nbsp;4&nbsp;pages à&nbsp;jour.</span></p>
       </div>
     </div>
   </div>
@@ -134,11 +121,13 @@
 
 <section class="end" id="tarif" aria-labelledby="t-tarif">
   <h2 id="t-tarif">Combien coûte Banc&nbsp;?</h2>
-  <p class="price">29&nbsp;€ par mois et par personne. Le premier mois est <span class="nw">offert<a class="ref ref--link" href="#conditions" aria-label="Condition 1">1</a>.</span></p>
-  <form class="field field--mail" id="signup" novalidate data-verre="bord:16 lentille:0">
-    <label class="sr" for="mail">Votre adresse e-mail professionnelle</label>
-    <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail professionnelle" aria-describedby="signup-msg">
-    <button class="btn btn--ink btn--field" id="signup-btn" type="submit"><span class="btn-txt">Recevoir mon accès</span><span class="send-spin" aria-hidden="true"></span></button>
+  <p class="price"><span class="price-n"><span class="fig">29</span>&nbsp;€</span> <span class="price-s">par mois et par personne.</span> <span class="price-s">Le premier mois est <span class="nw">offert<a class="ref ref--link" href="#conditions" aria-label="Condition 1">1</a>.</span></span></p>
+  <form class="console console--mail" id="signup" novalidate data-verre="bord:16 force:1">
+    <div class="field field--ask">
+      <label class="sr" for="mail">Votre adresse e-mail professionnelle</label>
+      <input id="mail" name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail professionnelle" aria-describedby="signup-msg">
+      <button class="send send--word" id="signup-btn" type="submit" data-empty="true"><span class="btn-txt">Recevoir mon accès</span><svg class="send-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"/></svg><span class="send-spin" aria-hidden="true"></span></button>
+    </div>
   </form>
   <p class="signup-msg" id="signup-msg" role="status"></p>
   <p class="cond" id="conditions"><span class="ref" aria-hidden="true">1</span>Sans carte bancaire et sans engagement. Vous arrêtez quand vous voulez.</p>
@@ -147,47 +136,18 @@
 
 <footer class="foot" aria-labelledby="t-foot">
   <h2 class="sr" id="t-foot">Pied de page</h2>
-  <div class="foot-grid">
-    <div class="foot-col">
-      <p class="foot-h">Banc</p>
-      <ul>
-        <li><a href="#demo">Démo</a></li>
-        <li><a href="#sources">Sources</a></li>
-        <li><a href="#tarif">Tarif</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Aide</p>
-      <ul>
-        <li><a href="#aide" data-nowhere>Centre d’aide</a></li>
-        <li><a href="#etat" data-nowhere>État du service</a></li>
-        <li><a href="#ecrire" data-nowhere>Nous écrire</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Légal</p>
-      <ul>
-        <li><a href="#confidentialite" data-nowhere>Confidentialité</a></li>
-        <li><a href="#mentions" data-nowhere>Mentions légales</a></li>
-        <li><a href="#conditions-utilisation" data-nowhere>Conditions d’utilisation</a></li>
-      </ul>
-    </div>
-    <div class="foot-col">
-      <p class="foot-h">Réseaux</p>
-      <ul>
-        <li><a href="#linkedin" data-nowhere>LinkedIn</a></li>
-        <li><a href="#bluesky" data-nowhere>Bluesky</a></li>
-      </ul>
-    </div>
+  <div class="foot-word" aria-hidden="true"></div>
+  <div class="foot-row">
+    <ul class="foot-links">
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#tarif">Tarif</a></li>
+      <li><a href="#demo">Haut de page</a></li>
+    </ul>
+    <p class="foot-by">Marque fictive, conçue par Topiary.</p>
   </div>
-  <div class="foot-line">
-    <p>Marque fictive, conçue par Topiary.</p>
-    <p class="foot-note" id="foot-note" role="status"></p>
-    <a class="link" href="#demo">Revenir en haut</a>
-  </div>
-  <canvas class="foot-word" aria-hidden="true"></canvas>
+  <canvas class="foot-sea" aria-hidden="true"></canvas>
 </footer>
 
-<script type="module" src="banc.js"></script>
+<script type="module" src="banc.js?v=7"></script>
 </body>
 </html>

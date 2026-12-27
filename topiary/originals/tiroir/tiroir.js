@@ -12,34 +12,38 @@
   const TEXTS = {
     fr: {
       menu: 'Menu', close: 'Fermer',
-      spoken: (q) => `${q.a} Source${NB}: ${q.file}, ${q.page}.`,
+      spoken: (q) => (q.none ? q.a : `${q.a} Source${NB}: ${q.file}, ${q.page}.`),
+      drawers: ['Contrats', 'Comptabilité', 'Assurances', 'Direction', 'RH', 'Baux', 'Paie', 'Entrepôt'],
       qa: [
         {
-          a: 'Au moins six mois avant la fin de chaque période de trois ans.',
+          d: 5, a: 'Au moins six mois avant la fin de chaque période de trois ans.',
+          l: ['Au moins six mois', 'avant la fin de chaque', 'période de trois ans.'],
           file: 'Bail commercial Lyon 3e.pdf', path: 'Drive, Juridique, Baux', page: 'page 3', h: 'Article 4. Durée',
           nh: 'Article 5. Loyer', next: `Le présent bail est consenti et accepté moyennant un loyer annuel hors taxes et hors charges, payable par trimestre et d’avance.`,
           body: [`Le présent bail est consenti pour neuf années entières et consécutives. Le Preneur pourra donner congé `, `à${NB}l’expiration de chaque période triennale, en respectant un préavis de six mois`, `, par lettre recommandée avec demande d’avis de réception ou par acte de commissaire de justice.`],
         },
         {
-          a: `La directrice générale, ou le directeur administratif et financier en son absence.`,
+          d: 3, a: `La directrice générale, ou le directeur administratif et financier en son absence.`,
+          l: ['La directrice générale,', 'ou le directeur', 'administratif et financier', 'en son absence.'],
           file: 'Délégations de signature 2026.docx', path: 'SharePoint, Direction', page: 'page 2', h: 'Article 3. Engagements de dépenses',
           nh: 'Article 4. Contrats de prestation', next: `Les contrats conclus pour plus d’un an sont signés par la directrice générale, après avis du directeur administratif et financier.`,
           body: [`Les devis et bons de commande d’un montant supérieur à 5${NB}000${NB}€${NB}HT sont `, `signés par la directrice générale ou, en son absence, par le directeur administratif et financier`, `. En deçà, le responsable du service concerné signe seul.`],
         },
         {
-          a: `Oui, même hors de vos locaux, jusqu’à 15${NB}000${NB}€ par sinistre, après franchise.`,
+          d: 2, a: `Oui, même hors de vos locaux, jusqu’à 15${NB}000${NB}€ par sinistre, après franchise.`,
+          l: ['Oui, même hors', 'de vos locaux, jusqu’à', `15${NB}000${NB}€ par sinistre,`, 'après franchise.'],
           file: 'Multirisque professionnelle 2025.pdf', path: 'Drive, Assurances', page: 'page 12', h: 'Article 7. Matériel prêté',
           nh: 'Article 8. Exclusions', next: `Ne sont pas garantis les dommages dus à l’usure normale des biens ou à un défaut d’entretien.`,
           body: [``, `Est garanti le matériel appartenant à l’assuré et prêté temporairement à ses clients, y${NB}compris hors des locaux assurés, dans la limite de 15${NB}000${NB}€ par sinistre, après application de la franchise`, ` prévue aux conditions particulières.`],
         },
+        { d: 7, none: true, a: 'Je ne trouve pas cette information dans les dossiers que vous m’avez ouverts.', l: ['Je ne trouve pas', 'cette information', 'dans les dossiers que', 'vous m’avez ouverts.'] },
       ],
       signup: {
         empty: 'Indiquez votre adresse e-mail.',
         wrong: 'Cette adresse est incomplète. Elle doit ressembler à nom@entreprise.fr.',
         busy: 'Un instant', done: 'C’est noté',
-        thanks: `Merci. Tiroir est une marque de démonstration du studio Topiary${NB}: vous ne recevrez aucun e-mail.`,
+        thanks: `Merci. Tiroir est une marque de démonstration du studio Topiary${NB}: vous ne recevrez aucun${NB}e-mail.`,
       },
-      noPage: (page) => `${page}${NB}: cette page n’existe pas. Tiroir est une marque de démonstration du studio Topiary.`,
       faq: {
         examples: `Exemples${NB}:`, instead: `Essayez plutôt${NB}:`,
         empty: 'Écrivez votre question dans le champ.',
@@ -48,7 +52,7 @@
         near: ['combien', 'comment', 'gratuit', 'essai', 'tarif', 'dossiers', 'fichiers', 'securite', 'fiable', 'preuve', 'verifier', 'reponse', 'google', 'sharepoint', 'dropbox'],
         index: [
           { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer', 'commenc', 'inscri', 'premier'], w: ['mois', 'version', 'duree'], ids: ['p-essai'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
-          { s: ['prix', 'cout', 'tarif', 'cher', 'chere', 'euro', 'paye', 'paya', 'paie', 'ttc', 'tva', 'taxe', 'mensuel', 'abonn', 'facture', 'facturat', 'budget', 'personne', 'utilisateur'], w: ['combien'], ids: ['p-prix'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
+          { s: ['prix', 'cout', 'tarif', 'cher', 'chere', 'euro', 'paye', 'paya', 'paie', 'ttc', 'tva', 'taxe', 'mensuel', 'abonn', 'facture', 'facturat', 'budget', 'personne', 'utilisateur'], w: ['combien'], ids: ['p-prix', 'p-unit'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
           { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'confidenti', 'acces', 'prive', 'autoris', 'permission', 'ouvr', 'brancher', 'connect', 'compatib', 'lit', 'lire', 'lis', 'lisez', 'chois', 'lesquel', 'dossier', 'voit', 'voyez', 'logiciel', 'outil', 'accord', 'proteg'], w: ['fichier', 'voir', 'donnee', 'document', 'contrat', 'factur', 'pdf', 'mail', 'mails'], ids: ['p-acces', 'p-sources'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
           { s: ['tromp', 'erreur', 'fiable', 'invent', 'verifi', 'preuve', 'cite', 'citation', 'sourc', 'halluc', 'faux', 'fauss', 'passage', 'juste', 'exactes', 'viennent', 'confiance', 'origin'], w: ['repons', 'voir', 'vient', 'sur', 'indiqu', 'affich', 'montr', 'vrai', 'vraie'], ids: ['p-preuve'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
           { s: ['demo', 'exemple'], w: ['voir'], ids: ['demo-titre'], where: `Sur cette page, section «${NB}La démo${NB}»` },
@@ -63,26 +67,31 @@
     },
     en: {
       menu: 'Menu', close: 'Close',
-      spoken: (q) => `${q.a} Source: ${q.file}, ${q.page}.`,
+      spoken: (q) => (q.none ? q.a : `${q.a} Source: ${q.file}, ${q.page}.`),
+      drawers: ['Contracts', 'Accounting', 'Insurance', 'Management', 'HR', 'Leases', 'Payroll', 'Warehouse'],
       qa: [
         {
-          a: 'At least six months before the end of the fifth or seventh year.',
+          d: 5, a: 'At least six months before the end of the fifth or seventh year.',
+          l: ['At least six months', 'before the end of the', 'fifth or seventh year.'],
           file: 'Denver commercial lease.pdf', path: 'Drive, Legal, Leases', page: 'page 3', h: 'Section 4. Term',
           nh: 'Section 5. Rent', next: 'Tenant shall pay annual base rent, exclusive of taxes and operating expenses, in equal monthly installments, in advance.',
           body: ['The term of this Lease is ten years. Tenant may terminate it early, ', 'effective at the end of the fifth or seventh year, by giving Landlord written notice at least six months before that date', ', sent by certified mail, return receipt requested, or by overnight courier.'],
         },
         {
-          a: 'The CEO or, in the CEO’s absence, the CFO.',
+          d: 3, a: 'The CEO or, in the CEO’s absence, the CFO.',
+          l: ['The CEO or,', 'in the CEO’s absence,', 'the CFO.'],
           file: 'Signing authority 2026.docx', path: 'SharePoint, Management', page: 'page 2', h: 'Section 3. Purchases',
           nh: 'Section 4. Service Agreements', next: 'Agreements that run longer than one year must be signed by the CEO, after review by the CFO.',
           body: ['Vendor quotes and purchase orders over $5,000, before tax, must be signed by ', 'the CEO or, in the CEO’s absence, the CFO', '. Department heads may sign for anything up to that amount.'],
         },
         {
-          a: 'Yes, up to $15,000 per occurrence, even away from your premises, after the deductible.',
+          d: 2, a: 'Yes, up to $15,000 per occurrence, even away from your premises, after the deductible.',
+          l: ['Yes, up to $15,000', 'per occurrence, even', 'away from your premises,', 'after the deductible.'],
           file: 'Business owners policy 2025.pdf', path: 'Drive, Insurance', page: 'page 12', h: 'Section 7. Property on Loan',
           nh: 'Section 8. Exclusions', next: 'We will not pay for loss or damage caused by wear and tear or by lack of maintenance.',
           body: ['', 'We cover property you own while it is temporarily on loan to your customers, even away from your premises, up to $15,000 per occurrence, after the deductible', ' shown in the Declarations.'],
         },
+        { d: 7, none: true, a: 'I can’t find that in the folders you’ve shared with me.', l: ['I can’t find that', 'in the folders you’ve', 'shared with me.'] },
       ],
       signup: {
         empty: 'Enter your email address.',
@@ -90,7 +99,6 @@
         busy: 'One moment', done: 'Done',
         thanks: 'Thank you. Tiroir is a fictional brand designed by Topiary, so you won’t get an email.',
       },
-      noPage: (page) => `${page}: this page doesn’t exist. Tiroir is a fictional brand designed by Topiary.`,
       faq: {
         examples: 'Examples:', instead: 'Try one of these:',
         empty: 'Type your question in the box.',
@@ -99,7 +107,7 @@
         near: ['much', 'price', 'pricing', 'trial', 'folders', 'files', 'secure', 'security', 'reliable', 'answers', 'google', 'sharepoint', 'dropbox'],
         index: [
           { s: ['trial', 'free', 'try', 'test', 'start'], w: ['first', 'month', 'version'], ids: ['p-essai'], where: 'On this page, under “Pricing”' },
-          { s: ['pric', 'cost', 'fee', 'fees', 'expens', 'cheap', 'afford', 'dollar', 'pay', 'paid', 'payment', 'charg', 'monthly', 'subscri', 'billing', 'billed', 'budget', 'rate', 'plan', 'tax', 'taxes', 'person', 'people', 'user', 'seat'], w: ['much', 'many', 'month', 'per', 'extra', 'number', 'bill', 'invoic'], ids: ['p-prix'], where: 'On this page, under “Pricing”' },
+          { s: ['pric', 'cost', 'fee', 'fees', 'expens', 'cheap', 'afford', 'dollar', 'pay', 'paid', 'payment', 'charg', 'monthly', 'subscri', 'billing', 'billed', 'budget', 'rate', 'plan', 'tax', 'taxes', 'person', 'people', 'user', 'seat'], w: ['much', 'many', 'month', 'per', 'extra', 'number', 'bill', 'invoic'], ids: ['p-prix', 'p-unit'], where: 'On this page, under “Pricing”' },
           { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'safe', 'confidenti', 'access', 'privat', 'privacy', 'authoriz', 'permission', 'folder', 'cloud', 'connect', 'integrat', 'compatib', 'read', 'see', 'choose', 'tool', 'apps', 'protect'], w: ['share', 'sharing', 'file', 'document', 'data', 'which', 'invoic', 'bill', 'contract', 'support', 'pdf', 'pdfs', 'docs', 'open', 'email', 'emails'], ids: ['p-acces', 'p-sources'], where: 'On this page, under “Your folders”' },
           { s: ['wrong', 'mistake', 'error', 'reliab', 'accura', 'trust', 'invent', 'verif', 'check', 'proof', 'prove', 'come', 'cite', 'citation', 'source', 'halluc', 'passage', 'right', 'correct', 'quote', 'quotes', 'original'], w: ['answer', 'see', 'file', 'document', 'where', 'up', 'show', 'true'], ids: ['p-preuve'], where: 'On this page, under “Your folders”' },
           { s: ['demo', 'exampl'], w: ['see', 'watch'], ids: ['demo-titre'], where: 'On this page, under “Demo”' },
@@ -206,7 +214,7 @@
   const seen = new Map();
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => seen.set(e.target.id, e.isIntersecting));
-    const cur = secs.find((s) => seen.get(s.id));
+    const cur = ['dossiers', 'demo', 'tarif'].map((id) => document.getElementById(id)).find((s) => seen.get(s.id));
     navLinks.forEach((a) => {
       const on = cur && a.getAttribute('href') === '#' + cur.id;
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
@@ -288,16 +296,24 @@
     };
   }
   const E = {
-    slide: cubicBezier(0.42, 0.05, 0.24, 1),    // a wooden drawer: it gives way, runs, and stops by itself
-    shut: cubicBezier(0.5, 0.02, 0.2, 1),
+    heavy: cubicBezier(0.6, 0, 0.3, 1),         // paper and the camera: slow to start, short to stop
     fly: cubicBezier(0.52, 0, 0.2, 1),
   };
+  /* A wooden drawer: it is heavy to start, gathers speed and knocks against its stop at 82 % of the time; it comes back once, by
+     1.5 px, and rests. « travel » is the way it goes, in pixels of the screen. */
+  const HIT = 0.82, drive = cubicBezier(0.56, 0, 0.74, 0.72), BOUNCE = 1.5;
+  const wood = (travel) => {
+    const back = travel > 4 ? Math.min(0.12, BOUNCE / travel) : 0;
+    return (u) => { if (u < HIT) return drive(u / HIT); const v = (u - HIT) / (1 - HIT); return 1 - back * Math.sin(Math.PI * Math.pow(v, 0.8)); };
+  };
+  const linear = (u) => u;
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const jobs = new Set();
+  const jobs = new Set(); let tapping = false;               // tapping: a locked drawer between two knocks, still a moving thing
   const dirty = new Set();       // what has to be drawn again: once per frame, when every gesture has moved
   let ticking = false;
   function tick(now) {
     jobs.forEach((job) => { if (!job(now)) jobs.delete(job); });
+    if (!jobs.size) DF.redraw();       // the last gesture is over: everything is set back on whole pixels, the text is sharp
     dirty.forEach((draw) => draw()); dirty.clear();
     ticking = jobs.size > 0;
     if (ticking) requestAnimationFrame(tick);
@@ -319,22 +335,26 @@
   });
 
   /* An answer arrives word by word. The whole sentence is laid out from the start: no line moves. */
-  function say(el, text, delay = 0, step = 38) {
-    const my = el._say = (el._say || 0) + 1;
-    if (RM) { el.textContent = text; return Promise.resolve(true); }
+  function say(el, what, delay = 0, step = 38) {
+    const my = el._say = (el._say || 0) + 1, text = what.a || what, set = () => (what.l ? lines(el, what) : (el.textContent = text));
+    if (RM) { set(); return Promise.resolve(true); }
     el.textContent = '';
     el.style.setProperty('--wd', `${delay}ms`); el.style.setProperty('--ws', `${step}ms`);
-    const parts = text.split(' ');
-    parts.forEach((p, i) => {
-      const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', i); s.textContent = p;
-      el.append(s); if (i < parts.length - 1) el.append(' ');
+    let n = 0;
+    (what.l || [text]).forEach((row, j) => {
+      let to = el;
+      if (what.l) { if (j) el.append(' '); to = document.createElement('span'); to.className = 'l'; el.append(to); }
+      row.split(' ').forEach((p, i) => {
+        const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', n++); s.textContent = p;
+        if (i) to.append(' '); to.append(s);
+      });
     });
-    return sleep(delay + parts.length * step + 200).then(() => { if (el._say !== my) return false; el.textContent = text; return true; });
+    return sleep(delay + n * step + 200).then(() => { if (el._say !== my) return false; set(); return true; });
   }
 
   /* The highlighter on a quoted passage: one plain rectangle per line, behind the words, that grows from the left (tiroir.css, .hl).
      A plain colour and a transform: nothing has to be painted when it starts. */
-  const CRAYON = ['.crayon', [0.265, 0.73, 4]];      // the marker of a chosen question: lower, and 4 px wider at both ends
+  const LIGNE = ['.crayon', [1.06, 0.13, 0]];        // on the sky, the marker is a line under the words
   function felt(p, sel = 'mark', [y0, h, pad] = [0.12, 0.78, 2]) {
     $$('.hl', p).forEach((e) => e.remove());
     const m = $(sel, p), sheet = p.closest('.ask');
@@ -372,7 +392,8 @@
   const QA = TXT.qa;
 
   /* =========================================================
-     The photographed dresser (first screen and footer). The page shows the photo of the closed dresser; the two drawers are cut
+     The photographed dresser (first screen and footer, the same photo; in the footer its second drawer carries the name plate of the
+     brand, the logo itself). The page shows the photo of the closed dresser; the two drawers are cut
      out of the photo of the same dresser, open. Each piece slides along its drawer's axis (an affine map from the open photo to
      the closed one, measured on the fronts), is cut by the left edge of its opening, and brings its shadow with it.
      At 0 nothing is drawn: it is the closed photo. At 1 it is the open photo.
@@ -391,15 +412,16 @@
   const CUT = { shade: [0, 2880, 400, 680, 680], hole: [[690, 2970, 415, 600, 260], [960, 2950, 665, 610, 255]], front: [[1225, 2900, 415, 730, 255], [1490, 2820, 672, 862, 250]] };   // atlas row, then x, y, w, h in the photo
   const ZONE = { x0: 2866, y0: 396, x1: 3700, y1: 1084 };
   const SLOT = { x: 3352, y: 689 };                                                            // where the card comes out, drawer open
-  function dresser(box, shift) {
+  const PLATE = [$('#logo .lp'), $('#logo path:last-child')].map((n) => new Path2D(n.getAttribute('d')));
+  function dresser(box, named = false) {
     const img = $('.photo', box), cv = $('.tirs', box), ctx = cv.getContext('2d');
-    let atlas = null, asked = 0, k = 0, d = 1, ox = 0, oy = 0;
+    let atlas = null, patch = null, asked = 0, k = 0, d = 1, ox = 0, oy = 0, turn = 0;
     const p = [0, 0];
     function fit() {
       const b = box.getBoundingClientRect(), i = img.getBoundingClientRect();
       k = i.width / 6122; d = DPR();
       if (!k) return;
-      const x = i.left - b.left + (ZONE.x0 + shift) * k, y = i.top - b.top + (ZONE.y0 - 60) * k;
+      const x = i.left - b.left + ZONE.x0 * k, y = i.top - b.top + (ZONE.y0 - 60) * k;
       const l = Math.floor(x), t = Math.floor(y), w = Math.ceil((ZONE.x1 - ZONE.x0) * k) + 2, h = Math.ceil((ZONE.y1 - ZONE.y0) * k) + 2;
       cv.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
@@ -412,6 +434,28 @@
         api.ready = (a.decode ? a.decode() : Promise.resolve()).then(() => { atlas = a; draw(); }, () => {});
       }
       draw();
+    }
+    /* the plate of the drawer: it hides the knob, its handle takes its place. Drawn once by the processor on a small image: as shapes,
+       its first appearance kept the graphics card busy for 200 ms */
+    const PX = 3262, PY = 736, PW = 220, PH = 136;
+    function sign(m) {
+      const q = k * d, [plate, frame] = PLATE;
+      if (!patch || patch.q !== q) {
+        const sx = atlas.naturalWidth / 862, sy = atlas.naturalHeight / 1750, r = CUT.front[1], o = 2 * q;
+        const wood = document.createElement('canvas'); wood.width = 124; wood.height = 92;
+        const g = wood.getContext('2d', { willReadFrequently: true }); g.drawImage(atlas, (3178 - r[1]) * sx, (r[0] + 753 - r[2]) * sy, 124 * sx, 92 * sy, 0, 0, 124, 92);
+        g.globalCompositeOperation = 'destination-in';
+        [[124, 0, 0.16], [0, 92, 0.1]].forEach(([x, y, f]) => { const l = g.createLinearGradient(0, 0, x, y); [[0, 0], [f, 1], [1 - f, 1], [1, 0]].forEach(([at, a]) => l.addColorStop(at, `rgba(0, 0, 0, ${a})`)); g.fillStyle = l; g.fillRect(0, 0, 124, 92); });
+        patch = document.createElement('canvas'); patch.width = Math.ceil(PW * o); patch.height = Math.ceil(PH * o); patch.q = q;
+        const c = patch.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.setTransform(o, 0, 0, o, -PX * o, -PY * o);
+        c.save(); c.transform(1, 0.019, 0, 1, 0, -2.6); c.drawImage(wood, 3330, 756 - 3330 * 0.019, 124, 92); c.restore();      // the panel, clean, over the knob
+        c.transform(2.65, 0.05, -0.18, 2.65, 3372, 804); c.translate(-28.5, 3.03);
+        c.fillStyle = 'rgba(60, 40, 16, .16)'; [0.5, 1, 1.5].forEach((n) => { c.save(); c.translate(-n, n); c.fill(frame, 'evenodd'); c.restore(); });
+        c.fillStyle = '#fffaf3'; c.fillRect(-5.1, -19.3, 67.2, 24.1);
+        c.fillStyle = '#0e4c9e'; c.fill(plate, 'evenodd'); c.fill(frame, 'evenodd');
+      }
+      ctx.save(); ctx.setTransform(q * m.a, q * m.c, q * m.b, q * m.d, ox + q * m.tx, oy + q * m.ty);
+      ctx.drawImage(patch, PX, PY, patch.width / (2 * q), patch.height / (2 * q)); ctx.restore();
     }
     const put = (r, m) => {
       const q = k * d, sx = atlas.naturalWidth / 862, sy = atlas.naturalHeight / 1750;
@@ -445,21 +489,30 @@
         ctx.save(); ctx.setTransform(q, 0, 0, q, ox, oy); ctx.beginPath();
         ctx.moveTo(x0 - 60 * sl, y0 - 60); ctx.lineTo(3800, y0 - 60); ctx.lineTo(3800, y1 + 60); ctx.lineTo(x1 + 60 * sl, y1 + 60); ctx.closePath();
         ctx.clip(); ctx.globalAlpha = a; put(CUT.front[i], m); ctx.restore();
+        if (named && i) sign(m);
       }
+      if (named && p[1] <= 0) sign(SHUT[1]);
     }
     const api = {
       img, fit, ready: Promise.resolve(),
       set(a, b) { p[0] = a; p[1] = b; draw(); },
-      /* the lower drawer first, the one above 80 ms later */
-      slide(to, ms, ease) {
-        const from = [p[0], p[1]];
-        return Promise.all([90, 0].map((late, i) => glide(ms, late, ease, (e) => { p[i] = lerp(from[i], to, e); dirty.add(draw); })));
+      /* the lower drawer first, the one above 110 ms later; the last call wins, from wherever the drawers are */
+      slide(to, ms) {
+        const from = [p[0], p[1]], my = ++turn;
+        return Promise.all((named ? [null, 0] : [110, 0]).map((late, i) => {
+          if (late === null) return null; const e = wood(Math.abs(to - from[i]) * 120 * k); return glide(ms, late, linear, (u) => { if (my !== turn) return; p[i] = lerp(from[i], to, e(u)); dirty.add(draw); });
+        }));
       },
-      at: (x, y) => { const i = img.getBoundingClientRect(); return { x: i.left + (x + shift) * k, y: i.top + (y - 60) * k, k }; },
+      /* locked: the lower drawer gives a little under the hand, twice, and stays shut */
+      async force() {
+        if (p[1] > 0.01) { await api.slide(0, 460); if (p[1] > 0.01) return; }
+        const my = ++turn;
+        for (const far of [0.07, 0.1]) for (const way of [[0, far, 120], [far, 0, 130]]) { await glide(way[2], way[0] ? 0 : 60, E.fly, (e) => { if (my !== turn) return; p[0] = 0; p[1] = lerp(way[0], way[1], e); dirty.add(draw); }); if (my !== turn) return; }
+      },
+      at: (x, y) => { const i = img.getBoundingClientRect(); return { x: i.left + x * k, y: i.top + (y - 60) * k, k }; },
     };
     return api;
   }
-  const linear = (u) => u;
   const isIn = (im) => (im.complete && im.naturalWidth ? Promise.resolve() : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))
     .then(() => (im.decode ? im.decode().catch(() => {}) : null));
   $$('.photo').forEach((im) => isIn(im).then(() => im.classList.add('is-ready')));
@@ -470,7 +523,7 @@
   const hero = $('.hero'), root = document.documentElement;
   const ask = $('.ask', hero), askA = $('.ask-a', ask), ANSWER = askA.textContent;
   const askP = $('.ask-p', ask);
-  const top = dresser($('.hill', hero), 0);
+  const top = dresser($('.hill', hero));
   if (RM || TWIN) { top.set(1, 1); ask.classList.add('is-lu'); }
   fontsReady.then(() => { let w = 0; new ResizeObserver(() => { if (askP.clientWidth !== w) { w = askP.clientWidth; felt(askP); } }).observe(askP); });
   isIn(top.img).then(top.fit);
@@ -493,12 +546,18 @@
     at.total = len[80];
     return at;
   }
-  /* measured before the hill starts to rise, played when the drawer is open */
-  function prepareCard() {
-    const r = ask.getBoundingClientRect(), S = top.at(SLOT.x, SLOT.y);
+  /* three frames on time in a row: a busy first load must not cut the drawer in the middle of its run. 700 ms at most */
+  const quiet = () => new Promise((done) => {
+    const from = performance.now(); let last = from, calm = 0;
+    const tick = () => { const now = performance.now(); calm = now - last < 24 ? calm + 1 : 0; last = now; if (calm > 2 || now - from > 700) done(); else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  /* measured before the page opens, played when the drawer is open */
+  function prepareCard(el, from, lift = 40) {
+    const r = el.getBoundingClientRect(), S = from.at(SLOT.x, SLOT.y);
     const C = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     const s0 = Math.min(0.42, (430 * S.k) / r.width), half = (r.height * s0) / 2;
-    const A = [S.x, S.y + half + 2], up = Math.max(half * 2 + 40, 0.5 * Math.abs(S.y - C.y));
+    const A = [S.x, S.y + half + 2], up = Math.max(half * 2 + lift, 0.5 * Math.abs(S.y - C.y));
     const path = pathOf([A, [S.x, S.y - up], [lerp(S.x, C.x, 0.62), C.y - 0.04 * r.height], [C.x, C.y]]);
     const out = (2 * half + 6) / path.total, ms = clamp(1080 + path.total * 0.45, 1240, 1500), N = 48;
     const xs = (u) => path(E.fly(clamp(u, 0, 1)))[0];
@@ -512,186 +571,116 @@
       frames.push({
         offset: u,
         transform: `translate(${(x - C.x).toFixed(2)}px, ${(y - C.y).toFixed(2)}px) rotate(${(lerp(1.1, 0, smooth(0, 1, e)) + 1.8 * (v(u) / vmax) * smooth(out * 0.8, out * 3, e)).toFixed(3)}deg) scale(${s.toFixed(4)})`,
-        clipPath: `inset(0px 0px ${Math.min(r.height, hidden).toFixed(1)}px 0px)`,
+        clipPath: `inset(0px 0px ${(hidden >= r.height ? r.height + 2 : hidden).toFixed(1)}px 0px)`,
       });
     }
     frames.forEach((f) => { if (f.clipPath === 'inset(0px 0px 0.0px 0px)') f.clipPath = 'inset(-40px -40px -40px -40px)'; });
-    return { ms, play: (delay) => ask.animate(frames, { duration: ms, delay, easing: 'linear', fill: 'backwards' }) };
+    return { ms, play: (delay) => el.animate(frames, { duration: ms, delay, easing: 'linear', fill: 'backwards' }) };
   }
   const photo = Promise.race([isIn(top.img), sleep(1200)]), opened = Promise.all([cue, fontsReady]);        // the words do not wait for the photo
   opened.then(async () => {
     if (RM || TWIN) { if (!TWIN) root.classList.add('rv-open'); return; }
     top.fit();
-    const h1 = $('h1', hero), card = prepareCard(), lines = splitLines(h1), t0 = performance.now();
+    const card = prepareCard(ask, top), t0 = performance.now();
     ask.style.visibility = 'hidden';
     root.classList.add('rv-open');
-    if (lines) setTimeout(lines.restore, 140 + (lines.lines - 1) * 100 + 1100);
     await photo;
-    const at = Math.max(60, 220 - (performance.now() - t0)), up = at + 460;
-    ask.style.visibility = '';
-    card.play(up);
+    const up = 480, flight = card.play(up);          // the card leaves when the drawer has knocked against its stop
+    flight.pause(); ask.style.visibility = '';       // its layer is ready before anything moves
+    await Promise.all([sleep(Math.max(60, 440 - (performance.now() - t0))), Promise.race([top.ready, sleep(500)])]);
+    await quiet();
+    flight.play();
     say(askA, ANSWER, up + card.ms * 0.62, 28);
     setTimeout(() => ask.classList.add('is-lu'), up + card.ms + 60);
-    await sleep(at);
-    await Promise.race([top.ready, sleep(500)]);
-    top.slide(1, 880, E.slide);
+    top.slide(1, 780);
   });
   if (/[?&]bench/.test(location.search)) window.__tiroir = { get top() { return top; }, get end() { return end; } };
 
   /* =========================================================
-     Demo. On a question: the page goes back down, Tiroir riffles through the cards, the right page rises out of the drawer,
-     the passage is highlighted and the answer is there, in about a second. Transforms only.
-     ========================================================= */
-  const stage = $('.stage'), replyEl = $('.stage-reply', stage);
-  const desk = $('.desk', stage), slotEl = $('.desk-slot', desk), fiche = $('.fiche', desk), plaque = $('.etiq-t', desk);
-  const live = $('.reply-live');
-  const folderOf = (q) => q.path.split(', ').pop();
-  const cards = [4, 3, 1, 2, 0].map((n, i) => {
-    const c = document.createElement('i'); c.className = 'df';
-    c.style.cssText = `--n:${n};left:${19 - i * 1.6}px;right:${19 - i * 1.6}px;top:${1 + i * 8}px`;
-    $('.desk-fond', desk).append(c); return c;
-  });
-  function fillFiche(i, f = fiche) {
-    const q = QA[i];
-    $('.fiche-name', f).textContent = q.file;
-    $('.fiche-path', f).textContent = q.path;
-    $('.fiche-page', f).textContent = q.page;
-    $('.fiche-h', f).textContent = q.h;
-    const m = document.createElement('mark'); m.textContent = q.body[1];
-    $('.fiche-body', f).replaceChildren(q.body[0], m, q.body[2]);
-    $('.fiche-h--next', f).textContent = q.nh;
-    $('.fiche-next', f).textContent = q.next;
-    if (f === fiche) felt($('.fiche-body', f));
-  }
-  /* the tallest page (its article and the title of the next one) and the tallest answer: the scene keeps its height */
-  let hideY = 600, pageUp = true;
-  function layoutStage() {
-    let fh = 0, rh = 0;
-    const fc = fiche.cloneNode(true), rc = replyEl.cloneNode(false);
-    fc.style.cssText = 'visibility:hidden;transform:none;animation:none';
-    rc.style.cssText = `visibility:hidden;position:absolute;left:0;top:0;width:${replyEl.clientWidth}px;min-height:0`;
-    slotEl.append(fc); replyEl.parentElement.append(rc);
-    QA.forEach((q, i) => {
-      fillFiche(i, fc);
-      const nh = $('.fiche-h--next', fc);
-      fh = Math.max(fh, nh.offsetTop + nh.offsetHeight + 12);
-      rc.textContent = q.a; rh = Math.max(rh, rc.offsetHeight);
-    });
-    fc.remove(); rc.remove();
-    felt($('.fiche-body', fiche));
-    qs.forEach((b) => felt(b, ...CRAYON));
-    const sent = $('.signup-msg.is-done');
-    if (sent) felt(sent, '.crayon', [0.265, 0.73, 0]);
-    replyEl.style.minHeight = rh + 'px';
-    stage.style.setProperty('--page-h', Math.ceil(fh) + 'px');
-    hideY = slotEl.clientHeight - fiche.offsetTop + 2;
-    if (!pageUp && !fiche.getAnimations().length) fiche.style.transform = `translateY(${hideY}px)`;
-  }
-  function pageTo(up, ms) {
-    const cur = getComputedStyle(fiche).transform;   // wherever it is, even in the middle of a gesture
-    const y0 = cur && cur !== 'none' ? new DOMMatrixReadOnly(cur).m42 : 0;
-    fiche.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); });
-    const down = `translateY(${hideY}px)`;
-    pageUp = up;
-    if (RM || !ms) { fiche.style.transform = up ? '' : down; return Promise.resolve(true); }
-    fiche.style.transform = '';
-    /* rising: Tiroir pulls it up by 40 px, holds it for a blink, then takes it out */
-    const a = fiche.animate(
-      up ? [{ transform: `translateY(${y0.toFixed(2)}px) rotate(-.5deg)`, easing: 'cubic-bezier(.3, 0, .4, 1)' }, { transform: `translateY(${(y0 - 40).toFixed(2)}px) rotate(-.5deg)`, offset: 0.24, easing: 'cubic-bezier(.3, 0, .12, 1)' }, { transform: 'none' }]
-         : [{ transform: `translateY(${y0.toFixed(2)}px)` }, { transform: down }],
-      { duration: ms, easing: up ? 'linear' : 'cubic-bezier(.4, 0, .8, .5)', fill: 'forwards' });
-    return a.finished.then(() => { fiche.style.transform = up ? '' : down; a.cancel(); return true; }, () => false);
-  }
-  function riffle() {
-    cards.slice().reverse().forEach((c, i) => c.animate([{ transform: 'none' }, { transform: 'translateY(-9px)', offset: 0.36 }, { transform: 'none' }], { duration: 300, delay: 30 + i * 46, easing: 'ease-in-out' }));
-  }
-  /* the label takes the name of the folder where the page was found */
-  function swapPlaque(text) {
-    if (plaque.textContent === text) return;
-    if (RM) { plaque.textContent = text; return; }
-    plaque.getAnimations().forEach((a) => a.cancel());
-    const box = plaque.animate([{ color: 'var(--c-accent)' }, { color: '#fffaf3' }], { duration: 120, fill: 'forwards' });
-    box.finished.then(() => { plaque.textContent = text; box.cancel(); plaque.animate([{ color: '#fffaf3' }, { color: 'var(--c-accent)' }], { duration: 220 }); }, () => {});
-  }
-  const qs = $$('.q');
-  let tok = 0, shown = 1;
-  async function askDemo(i) {
-    const my = ++tok, alive = () => my === tok, q = QA[i];
-    shown = i;
-    qs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-    live.textContent = TXT.spoken(q);
-    if (RM) { fillFiche(i); replyEl.textContent = q.a; plaque.textContent = folderOf(q); fiche.classList.add('is-lu'); return; }
-    replyEl.classList.add('is-out');
-    riffle(); swapPlaque(folderOf(q));
-    if (!(await pageTo(false, 250)) || !alive()) return;
-    fiche.classList.remove('is-lu'); fillFiche(i);
-    replyEl.classList.remove('is-out');
-    say(replyEl, q.a, 160, 42);
-    if (!(await pageTo(true, 860)) || !alive()) return;
-    fiche.classList.add('is-lu');
-  }
-  qs.forEach((b, i) => b.addEventListener('click', () => {
-    /* Au téléphone, la scène est sous les questions : on l'amène à l'écran quand sa réponse est sous la moitié de l'écran. */
-    if (innerWidth < 880 && replyEl.getBoundingClientRect().top > innerHeight * 0.5) scrollTo({ top: scrollY + stage.getBoundingClientRect().top - 16, behavior: RM ? 'auto' : 'smooth' });
-    askDemo(i);
-  }));
-  /* at rest the scene already shows an answer, its page out of the drawer; the highlighter passes when the scene arrives */
-  fillFiche(shown); replyEl.textContent = QA[shown].a; plaque.textContent = folderOf(QA[shown]);
-  fontsReady.then(() => {
-    let lastW = 0;
-    new ResizeObserver(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; layoutStage(); } }).observe(stage);
-    onView(slotEl, 0.3, () => { const my = tok; setTimeout(() => { if (my === tok) fiche.classList.add('is-lu'); }, RM ? 0 : 420); });
-  });
-
-  /* =========================================================
-     « Je ne trouve pas »: the same dresser seen from the front. The drawers Tiroir may read come towards us one by one
-     and stay open; the others do not move. Every front is a piece of the photo, scaled from one vanishing point;
-     the sun of the photo casts its shadow. Coordinates are pixels of the source photo (the file starts at 200, 60).
+     The scene: one dresser, seen from the front, holds every folder. The drawers Tiroir may read stand ajar; the others are
+     locked. On a question, the right drawer comes further out, Tiroir riffles through the cards, the page rises out of the drawer,
+     the passage is highlighted and the answer is written on the left. The question no folder can answer: a locked drawer gives
+     twice under the hand, stays shut, and Tiroir says so.
+     Every front is a piece of the photo, scaled from one vanishing point; the sun of the photo casts its shadow, on the wood as on
+     the labels. Coordinates are pixels of the source photo (the file starts at 200, 60).
      ========================================================= */
   const FACE = {
     fronts: [[179, 401, 2278, 3049], [179, 400, 3077, 3836], [430, 652, 2279, 3050], [429, 650, 3077, 3837], [680, 902, 2280, 3050], [678, 899, 3078, 3838], [930, 1152, 2279, 3051], [927, 1149, 3078, 3838]],   // top, bottom, left, right
-    out: [0.05, 0.05, 0.057, 0.056, 0, 0.053, 0, 0],        // how far each allowed drawer comes out; the shadows stop above the labels of the closed ones
+    out: [0.045, 0.045, 0.05, 0.05, 0, 0.048, 0, 0],        // how far each allowed drawer stands ajar
+    go: 0.085,                                              // the drawer of the question
     vp: [3062, -600], sun: [-1350, 820],                    // the vanishing point; the shadow, per unit of scale: the sun is low, on the right
-    plate: [0.53, 0.6],                                     // where the label sits on an open front, on a closed one
+    plate: [0.62, 0.4], knob: 0.72,                         // down the front: the label of a locked drawer, of an open one, and its brass knob
     grain: [2232, 196, 14, 180],                            // a piece of the left post, for the sides of the drawers
-    body: [2220, 130, 3897, 1212], zone: [2120, 60, 3990, 1330],
+    body: [2220, 130, 3897, 1212], ledge: [2184, 96, 3932, 152], zone: [2120, 60, 3990, 1330],
   };
   /* A shadow, from its outer edge to the wood it touches: [how far it reaches, how much its far end spreads, its share of dark].
      The first seven make the penumbra, sharp where the drawer touches the dresser and soft at the far end; the others darken the near part.
      At the darkest it is the shadow of the photo. */
   const SHADE_OF = [4.5, 3, 1.5, 0, -1.5, -3, -4.5].map((spread) => [1, spread, 0.108]).concat([0.86, 0.72, 0.58, 0.44, 0.3, 0.16].map((reach) => [reach, -4.5, 0.045]));
   const DARK = '15, 17, 10';
-  const face = $('.face');
-  (() => {
+  const LOCK = new Path2D('M3.6 .55Q2.98 .55 2.41 .79 1.87 1.02 1.44 1.44 1.02 1.87 .79 2.41 .55 2.98 .55 3.6V14.4Q.55 15.02 .79 15.59 1.02 16.13 1.44 16.56 1.87 16.98 2.41 17.21 2.98 17.45 3.6 17.45H10.4Q11.02 17.45 11.59 17.21 12.13 16.98 12.56 16.56 12.98 16.13 13.21 15.59 13.45 15.02 13.45 14.4V3.6Q13.45 2.98 13.21 2.41 12.98 1.87 12.56 1.44 12.13 1.02 11.59 .79 11.02 .55 10.4 .55ZM3.6 1.85H10.4Q10.76 1.85 11.08 1.99 11.39 2.12 11.64 2.36 11.88 2.61 12.01 2.92 12.15 3.24 12.15 3.6V14.4Q12.15 14.76 12.01 15.08 11.88 15.39 11.64 15.64 11.39 15.88 11.08 16.01 10.76 16.15 10.4 16.15H3.6Q3.24 16.15 2.92 16.01 2.61 15.88 2.36 15.64 2.12 15.39 1.99 15.08 1.85 14.76 1.85 14.4V3.6Q1.85 3.24 1.99 2.92 2.12 2.61 2.36 2.36 2.61 2.12 2.92 1.99 3.24 1.85 3.6 1.85ZM7 5.3A1.9 1.9 0 0 1 8 8.8L8.4 12.3H5.6L6 8.8A1.9 1.9 0 0 1 7 5.3Z');
+  const under = matchMedia('(max-width: 1239px)');                // the dresser stands under the questions (tiroir.css)
+  const near = matchMedia('(max-width: 799px)');                  // a phone: the dresser is wider than the screen, a camera shows it whole, then goes to a drawer
+  const face = $('.face'), scene = $('.scene'), reply = $('.reply', scene), replyQ = $('.reply-q', scene), live = $('.reply-live'), qs = $$('.q', scene);
+  const slot = $('.slot', face), fiche = $('.fiche', slot);
+
+  const dresserFront = (() => {
     const box = $('.face-photo', face), img = $('.photo', box), cv = $('.face-cv', box), ctx = cv.getContext('2d');
-    const etiqs = $$('.etiq', box), nopeA = $('.nope-a', face), NOPE = nopeA.textContent;
     const Z = FACE.zone, [vx, vy] = FACE.vp, z = FACE.fronts.map(() => 0), lift = FACE.fronts.map(() => -1);
+    const page = { i: -1, y: 0, w: 0, h: 0, rest: 0 };        // the page out of its drawer: which one, how far it is still inside (px), its size (px), what stays inside when it is up
     /* the cards: five strips, once for each depth in the drawer (the deeper, the darker) */
-    const strips = new Image(), deep = [];
-    strips.src = 'img/fiches.webp';
-    const bake = strips.decode().then(() => {
+    const strips = new Image(), knob = new Image(), deep = [];
+    strips.src = 'img/fiches.webp'; knob.src = 'img/bouton.webp';
+    const bake = Promise.all([strips.decode(), knob.decode()]).then(() => {
       for (let n = 0; n < 5; n++) {
         const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 720; c.height = 440;
         x.drawImage(strips, 0, 0, 720, 440); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(20, 14, 4, ${0.36 * (0.84 - n * 0.17)})`; x.fillRect(0, 0, 720, 440);
         deep.push(c);
       }
     }).catch(() => {});
-    let bmp = null, bq = 1, k = 0, d = 1, ox = 0, oy = 0, src = '';
+    const plate = document.createElement('canvas');              // the photo, painted once: the browser forgets a large decoded picture, and decoding it again holds a frame for 100 ms
+    let bmp = null, photo = null, bq = 1, k = 0, d = 1, ox = 0, oy = 0, src = '', cam = [0, 0, 1], aim = -1, camTurn = 0;
     const px = (x, s) => vx + (x - vx) * s, py = (y, s) => vy + (y - vy) * s;
+    const edge = (i) => 900 * Math.min(z[i], 0.008);         // the top edge of a front
+    const replyFoot = () => reply.offsetTop + reply.offsetHeight - face.offsetTop;       // on a phone the answer is written in the sky of the dresser
+    const footY = () => Math.min(face.clientHeight - (face.clientHeight < 670 && innerHeight < 721 ? 78 : 92), replyFoot() + 16 + page.h);     // and the page stands under it, its drawer at the foot of the window
+    /* a tall page of a high drawer stops under the edge of the section, or under the answer */
+    const rest = (i) => {
+      const foot = (py(FACE.fronts[i][0] + 2, 1 + FACE.go) - 7.2 - 60) * k;
+      const room = near.matches ? footY() - replyFoot() - 14 : under.matches ? foot + box.offsetTop - 20 : foot + box.offsetTop + face.offsetTop - scene.offsetHeight * (innerHeight > 810 ? 0.05 : 0.03);
+      page.rest = Math.max(0, Math.ceil(page.h - room));
+    };
     function fit() {
-      const w0 = box.getBoundingClientRect().width;
+      const w0 = box.offsetWidth;
       if (!w0) return;
       k = w0 / 4600; d = DPR();
       const x = (Z[0] - 200) * k, y = (Z[1] - 60) * k, l = Math.floor(x), t = Math.floor(y), w = Math.ceil((Z[2] - Z[0]) * k) + 2, h = Math.ceil((Z[3] - Z[1]) * k) + 2;
       cv.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
       ox = (x - l) * d - Z[0] * k * d; oy = (y - t) * d - Z[1] * k * d;
+      if (photo) {
+        const r = Math.min(d, photo.width / w0), c = plate.getContext('2d'), h0 = box.offsetHeight, whole = near.matches ? framing(-1) : null;
+        const more = whole ? Math.max(0, (face.clientHeight - whole[1]) / whole[2] - h0) + 8 : under.matches ? 140 : 0;      // the grass goes on to the foot of the scene
+        plate.width = Math.round(w0 * r); plate.height = Math.round((h0 + more) * r);
+        c.imageSmoothingQuality = 'high'; c.drawImage(photo, 0, 0, plate.width, Math.round(h0 * r));
+        /* the clean grass of the photo, its last seventh, laid again and again over its own foot, larger as it comes nearer; each band fades in over the last one */
+        const gy = photo.height * 0.855, gh = photo.height - gy, strip = h0 * 0.145 * r;
+        for (let y = h0 * r - strip * 0.55, n = 1, lap = strip * 0.5; more && y < plate.height; n++) {
+          const z = 1 + n * 0.3, h = Math.ceil(strip * z), sw = photo.width / z, sx = (photo.width - sw) * (n % 2 ? 0.2 : 0.8);
+          const band = paint(plate.width, h, (g) => {
+            g.imageSmoothingQuality = 'high'; g.drawImage(photo, sx, gy, sw, gh, 0, 0, plate.width, h);
+            const f = g.createLinearGradient(0, 0, 0, lap); f.addColorStop(0, 'rgba(0, 0, 0, 0)'); f.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = f; g.fillRect(0, 0, plate.width, h);
+          });
+          c.drawImage(band, 0, Math.round(y)); lap = h * 0.36; y += h * 0.6;
+        }
+        if (!plate.parentNode) { plate.className = 'face-still'; img.after(plate); img.style.visibility = 'hidden'; }
+      }
       draw();
     }
     /* The gradients are small pictures, painted once without the graphics card: a gradient drawn on the canvas costs about 100 ms
        the first time it is seen. */
     const paint = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d', { willReadFrequently: true })); return c; };
-    const fade = (w, h, stops, x1, y1, box) => paint(w, h, (g) => { const f = g.createLinearGradient(0, 0, x1, y1); stops.forEach(([o, c]) => f.addColorStop(o, c)); g.fillStyle = f; box(g); });
+    const fade = (w, h, stops, x1, y1, fill) => paint(w, h, (g) => { const f = g.createLinearGradient(0, 0, x1, y1); stops.forEach(([o, c]) => f.addColorStop(o, c)); g.fillStyle = f; fill(g); });
     const DIM = fade(4, 128, [[0, `rgba(${DARK}, .82)`], [0.45, `rgba(${DARK}, .5)`], [1, `rgba(${DARK}, .04)`]], 0, 128, (g) => g.fillRect(0, 0, 4, 128));       // a side of a drawer, dark at the back
     const RAIL = fade(4, 64, [[0, 'rgba(16, 11, 3, .85)'], [1, 'rgba(16, 11, 3, 0)']], 0, 64, (g) => g.fillRect(0, 0, 4, 64));                                    // the shade of the rail above an opening
     const INNER = fade(64, 128, [[0, '#171109'], [1, '#8d7b66']], 64, 0, (g) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 128); g.lineTo(0, 128); g.fill(); });  // the inner face of a side
@@ -702,17 +691,27 @@
       return half(pts).concat(half(pts.slice().reverse()));
     }
     const corners = ([t, b, l, r], s, dx, dy, g) => [[l, t, -g, -g], [r, t, g, -g], [r, b, g, g], [l, b, -g, g]].map(([x, y, gx, gy]) => [px(x, s) + dx + gx, py(y, s) + dy + gy]);
-    /* the shadows of the drawers that stand further out than « base », on the plane that is « base » out */
-    function shadows(base) {
+    const poly = (pts) => { pts.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+    /* where the page stands: its foot in the slot, just behind the front of its drawer */
+    function pageBox() {
+      const [t, , l, r] = FACE.fronts[page.i], s = 1 + z[page.i], c = px((l + r) / 2, s), foot = py(t + 2, s) - edge(page.i), w = page.w / k / 2;
+      return { c, foot, l: c - w, r: c + w, top: foot - Math.max(0, page.h - page.y) / k };
+    }
+    /* the shadows of the drawers that stand further out than « base », on the plane that is « base » out; a sheet of paper throws only itself */
+    function shadows(base, drawers = true) {
+      const up = page.i >= 0 && page.y < page.h - 1 ? pageBox() : null, dp = up ? z[page.i] * 0.9 - base : 0;
       SHADE_OF.forEach(([reach, spread, a]) => {
         ctx.beginPath();
-        z.forEach((v, i) => {
+        if (drawers) z.forEach((v, i) => {
           const dz = v - base;
           if (dz <= 0.0005) return;
           const far = corners(FACE.fronts[i], 1 + base + dz * reach, FACE.sun[0] * dz * reach, FACE.sun[1] * dz * reach, spread * Math.min(1, dz / 0.05));
-          hull(corners(FACE.fronts[i], 1 + base, 0, 0, 0).concat(far)).forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-          ctx.closePath();
+          poly(hull(corners(FACE.fronts[i], 1 + base, 0, 0, 0).concat(far)));
         });
+        if (up && dp > 0.0005) {
+          const g = spread * Math.min(1, dp / 0.05), dx = FACE.sun[0] * dp * (0.5 + reach / 2), dy = FACE.sun[1] * dp * (0.5 + reach / 2);
+          ctx.rect(up.l + dx - g, up.top + dy - g, up.r - up.l + 2 * g, up.foot - up.top + 2 * g);
+        }
         ctx.fillStyle = `rgba(${DARK}, ${a})`; ctx.fill();
       });
     }
@@ -721,6 +720,7 @@
     function side(x0, x1, t, s, inner) {
       const y0 = t + 5, y1 = py(t, s) + 1, [gx, gy, gw, gh] = FACE.grain;
       const xi = px(inner, s);
+      if (y1 - y0 < 1) return;
       if (Math.abs(xi - inner) > 1) { ctx.save(); ctx.transform((xi - inner) / 64, 0, 0, (y1 - y0) / 128, inner, y0); ctx.drawImage(INNER, 0, 0); ctx.restore(); }
       ctx.save();
       ctx.transform(1, 0, (px(x0, s) - x0) / (y1 - y0), 1, x0, y0);
@@ -728,24 +728,54 @@
       ctx.drawImage(DIM, 0, 0, 4, 128, 0, 0, x1 - x0, y1 - y0);
       ctx.restore();
     }
-    function draw() {
+    /* the brass knob and the label of a front, drawn on it so that the shadows fall on them too: the label holder of the logo for the
+       folders Tiroir may read, a plate of the colour of the wood with its lock for the others */
+    function hardware(i) {
+      const [t, b, l, r] = FACE.fronts[i], s = 1 + z[i], q = k * d, cx = ox + q * px((l + r) / 2, s), open = FACE.out[i] > 0;
+      const u = (38 / 30) * s * q, still = !jobs.size && !tapping, snap = (v) => (still ? Math.round(v) : v);
+      const far = clamp((1 - cam[2]) / 0.5, 0, 1);              // 1: the whole dresser on a phone, label and knob a little apart
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (open) ctx.drawImage(knob, cx - 42 * u, oy + q * py(lerp(t, b, lerp(FACE.knob, 0.82, far)), s) - 27 * u, 72 * u, 72 * u);
+      const f = (clamp(k * 4600 * 0.007, 15, 18) * s * d) / cam[2], m = f / 17;        // the labels keep their size when the view goes away
+      ctx.font = `600 ${f.toFixed(2)}px Karla, "Karla repli", Arial, sans-serif`; ctx.textBaseline = 'alphabetic';
+      const name = TXT.drawers[i], tw = ctx.measureText(name).width, lock = open ? 0 : 21 * m, w = snap(tw + lock + 25 * m), h = snap(29 * m);
+      const x = snap(cx - w / 2), y = snap(oy + q * py(lerp(t, b, open ? lerp(FACE.plate[1], 0.36, far) : lerp(FACE.plate[0], 0.57, far)), s) - h / 2), box2 = (g, c) => { ctx.fillStyle = c; ctx.fillRect(x - g, y - g, w + 2 * g, h + 2 * g); };
+      if (open) {
+        const g = 2.5 * m, c = Math.max(1, 1.4 * m);
+        [[1, 0.2], [2.2, 0.16], [3.4, 0.1]].forEach(([o, a]) => { ctx.fillStyle = `rgba(60, 40, 16, ${a})`; ctx.fillRect(x - g - c - o * m, y - g - c + o * m, w + 2 * (g + c), h + 2 * (g + c)); });
+        box2(snap(g + c), '#0e4c9e'); box2(snap(g), '#e9d9c8'); box2(0, '#fffaf3');
+      } else { box2(snap(Math.max(1, 1.4 * m)), '#45443f'); box2(0, '#eadccc'); }
+      ctx.fillStyle = open ? '#0e4c9e' : '#45443f';
+      ctx.fillText(name, x + 12.5 * m, y + h / 2 + 0.33 * f);
+      if (lock) { ctx.translate(x + 12.5 * m + tw + 8 * m, y + h / 2 - 7.7 * m); ctx.scale(0.857 * m, 0.857 * m); ctx.fill(LOCK, 'evenodd'); }
+      ctx.restore();
+    }
+    function draw(parts = 9) {                                  // « parts »: the rehearsal draws them one after the other
+      if (page.i >= 0 && k) {
+        const p = pageBox();
+        const x = (p.c - 200) * k - page.w / 2 - 12, y = (p.foot - 60) * k - page.h;
+        slot.style.transform = jobs.size ? `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)` : `translate(${Math.round(x)}px, ${Math.round(y)}px)`;      // at rest, on whole pixels: the text is sharp
+        slot.style.visibility = page.y < page.h - 0.5 ? 'visible' : 'hidden';
+      } else slot.style.visibility = 'hidden';
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-      etiqs.forEach((e, i) => {
-        const [t, b, l, r] = FACE.fronts[i], s = 1 + z[i];
-        e.style.transform = `translate(${((px((l + r) / 2, s) - 200) * k).toFixed(2)}px, ${((py(lerp(t, b, FACE.plate[FACE.out[i] ? 0 : 1]), s) - 60) * k).toFixed(2)}px) translate(-50%, -50%) scale(${s.toFixed(4)})`;
-      });
-      if (!bmp || !z.some((v) => v > 0)) return;
+      if (!bmp) return;
       const q = k * d;
-      ctx.setTransform(q, 0, 0, q, ox, oy); ctx.imageSmoothingQuality = 'medium';
-      /* 1. on the dresser itself */
-      ctx.save(); ctx.beginPath(); ctx.rect(FACE.body[0], FACE.body[1], FACE.body[2] - FACE.body[0], FACE.body[3] - FACE.body[1]); ctx.clip();
-      shadows(0); ctx.restore();
+      ctx.setTransform(q, 0, 0, q, ox, oy); ctx.imageSmoothingQuality = 'high';
+      z.forEach((v, i) => { if (v <= 0) hardware(i); });
+      if (!z.some((v) => v > 0)) return;
+      /* 1. on the dresser itself, then the page alone on the edge of its top */
+      const clipTo = ([x0, y0, x1, y1]) => { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); };
+      clipTo(FACE.body); shadows(0); ctx.restore();
+      clipTo([FACE.ledge[0], FACE.ledge[1], FACE.ledge[2], FACE.body[1]]); shadows(0.02, false); ctx.restore();
+      if (parts < 2) return;
       /* 2. the openings: the dark, the two sides of the drawer, the cards from the back to the front */
       z.forEach((v, i) => {
         if (v <= 0) return;
         const [t, b, l, r] = FACE.fronts[i], s = 1 + v;
         ctx.fillStyle = '#171109'; ctx.fillRect(l + 2, t + 1, r - l - 4, b - t);
+        if (parts < 3) return;
         side(l + 10, l + 26, t, s, l + 26); side(r - 26, r - 10, t, s, r - 26);
+        if (parts < 4) return;
         for (let n = 0; n < deep.length; n++) {
           const f = 0.16 + n * 0.17, sc = 1 + v * f, x0 = px(l + 40, sc), w = (r - l - 80) * sc, u = clamp((lift[i] - n * 0.12) / 0.46, 0, 1);
           const y = py(t + 4, sc) - Math.sin(u * Math.PI) * 9;
@@ -756,45 +786,246 @@
         if (y > t + 1) { ctx.fillStyle = 'rgba(16, 11, 3, .85)'; ctx.fillRect(l + 2, t + 1, r - l - 4, y - t - 1); }
         if (cut < 1) ctx.drawImage(RAIL, 0, 64 * cut, 4, 64 * (1 - cut), l + 2, y, r - l - 4, 30 * (1 - cut));
       });
+      if (parts < 5) return;
       /* 3. the fronts, the nearest last, each one with the shadow of those that stand further out */
       z.map((v, i) => i).filter((i) => z[i] > 0).sort((a, b) => z[a] - z[b]).forEach((i) => {
-        const [t, b, l, r] = FACE.fronts[i], s = 1 + z[i], x = px(l + 2, s), y = py(t + 2, s), w = (r - l - 4) * s, h = (b - t - 4) * s;
-        const e = 900 * Math.min(z[i], 0.008);                // its top edge, in the sun: the wood of the front, lighter
-        ctx.drawImage(bmp, (l + 70 - Z[0]) * bq, (t + 10 - Z[1]) * bq, (r - l - 140) * bq, 10 * bq, x, y - e, w, e + 1);
+        const [t, b, l, r] = FACE.fronts[i], s = 1 + z[i], x = px(l + 2, s), y = py(t + 2, s), w = (r - l - 4) * s, h = (b - t - 4) * s, e = edge(i);
+        ctx.drawImage(bmp, (l + 70 - Z[0]) * bq, (t + 10 - Z[1]) * bq, (r - l - 140) * bq, 10 * bq, x, y - e, w, e + 1);      // its top edge, in the sun: the wood of the front, lighter
         ctx.fillStyle = 'rgba(255, 247, 236, .5)'; ctx.fillRect(x, y - e, w, e);
         ctx.drawImage(bmp, (l + 2 - Z[0]) * bq, (t + 2 - Z[1]) * bq, (r - l - 4) * bq, (b - t - 4) * bq, x, y, w, h);
+        hardware(i);
         if (z.some((v) => v - z[i] > 0.0005)) { ctx.save(); ctx.beginPath(); ctx.rect(x, y - 8, w, h + 8); ctx.clip(); shadows(z[i]); ctx.restore(); }
       });
     }
+    let loading = null;
     async function load() {
-      await Promise.all([isIn(img), bake]);
-      if (img.currentSrc === src) return;
-      src = img.currentSrc;
-      const im = new Image(); im.src = src; await im.decode().catch(() => {});
-      bq = im.naturalWidth / 4600;
-      try { bmp = await createImageBitmap(im, Math.round((Z[0] - 200) * bq), Math.round((Z[1] - 60) * bq), Math.round((Z[2] - Z[0]) * bq), Math.round((Z[3] - Z[1]) * bq)); } catch (e) { return; }
+      await Promise.all([isIn(img), bake, fontsReady]);
+      if (img.currentSrc !== src) { src = img.currentSrc; loading = take(src); }
+      return loading;
+    }
+    async function take(file) {
+      /* from the file, the picture is decoded off the main thread; from an image it held the page for 50 ms, twice */
+      let from = null, whole = null;
+      try { from = await (await fetch(file)).blob(); whole = await createImageBitmap(from); } catch (e) { from = whole = new Image(); whole.src = file; await whole.decode().catch(() => {}); }
+      const q = whole.width / 4600; let part;
+      try { part = await createImageBitmap(from, Math.round((Z[0] - 200) * q), Math.round((Z[1] - 60) * q), Math.round((Z[2] - Z[0]) * q), Math.round((Z[3] - Z[1]) * q)); } catch (e) { return; }
+      if (file !== src) return;                                 // the window has changed: another size of the picture is on its way
+      photo = whole; bmp = part; bq = q;
       fit();
     }
-    fit();
-    load();
-    let lastW = 0;
-    new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; fit(); load(); } }).observe(box);
-    const rest = () => { FACE.out.forEach((v, i) => { z[i] = v; }); draw(); };
-    if (RM) { const l0 = load; l0().then(rest); isIn(img).then(rest); return; }
-    nopeA.classList.add('is-off');
-    onView(nopeA, 0.2, () => { nopeA.classList.remove('is-off'); say(nopeA, NOPE, 260, 52); });
-    onView(cv, 0.35, () => load().then(() => {
-      [0, 1, 2, 3, 5].forEach((i, n) => {
-        glide(720, 260 + n * 230, E.slide, (e) => { z[i] = FACE.out[i] * e; dirty.add(draw); });
-        glide(900, 260 + n * 230 + 460, linear, (u) => { lift[i] = u < 1 ? u : -1; dirty.add(draw); });
-      });
-    }));
+    /* out of sight nothing is drawn: the browser keeps the strokes of a hidden canvas and pays for them all at once, a stop of 80 ms further down the page */
+    let inView = false, stale = false;
+    const drawAll = () => draw(), redraw = () => { if (inView) dirty.add(drawAll); else stale = true; };
+    new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; if (inView && stale) { stale = false; draw(); } }, { rootMargin: '60px 0px' }).observe(face);
+    const turn = FACE.fronts.map(() => 0);
+    /* a drawer goes to « to »; the last call wins, from wherever the drawer is */
+    function slide(i, to, ms, delay = 0, ease = null) {
+      const my = ++turn[i]; let from = null, e = ease;
+      if (RM) { z[i] = to; draw(); return Promise.resolve(); }
+      return glide(ms, delay, linear, (u) => {
+        if (my !== turn[i]) return;
+        if (from === null) { from = z[i]; e = e || wood(Math.abs(to - from) * (FACE.fronts[i][1] - vy) * k * cam[2]); }
+        z[i] = lerp(from, to, e(u)); redraw();
+      }).then(() => { if (my === turn[i]) z[i] = to; });
+    }
+    const riffle = (i, delay) => glide(900, delay, (u) => u, (u) => { lift[i] = u < 1 ? u : -1; redraw(); });
+    /* Where the view stands, for a drawer: [x, y, scale]. On a wide window, in front of the dresser, for good. On a tablet it looks down
+       until the page is just under the answer; before a question and for a locked drawer, the dresser itself is there. On a phone: the whole dresser (i = -1); the whole dresser again under the answer, for a
+       locked drawer: every folder is in sight, open or not; or close to the drawer of the question, its page under the answer. */
+    function framing(i) {
+      if (!under.matches) return [0, 0, 1];
+      const W = face.clientWidth, fw = box.offsetWidth, [t, , l, r] = FACE.fronts[Math.max(0, i)], foot = (py(t + 2, 1 + FACE.go) - 7.2 - 60) * k;
+      if (near.matches) {
+        const c = Math.min(1, (W - 40) / (0.3817 * fw));
+        if (i < 0 || !FACE.out[i]) return [W / 2 - 0.6222 * fw * c, (i < 0 ? 52 : lerp(replyFoot(), face.clientHeight - 0.27 * fw * c, 0.28)) - 36 * k * c, c];
+        return [W / 2 - ((px((l + r) / 2, 1 + FACE.go) - 200) / 4600) * fw, footY() - foot, 1];
+      }
+      return [W / 2 - 0.6222 * fw, -Math.max(0, i >= 0 && FACE.out[i] ? box.offsetTop + foot - page.h - 20 : box.offsetTop - 24), 1];
+    }
+    function look(i, ms) {
+      const from = cam, to = framing(i), my = ++camTurn;
+      aim = i;
+      const put = (e) => { if (my !== camTurn) return; cam = [0, 1, 2].map((c) => lerp(from[c], to[c], e)); box.style.transform = under.matches ? `translate(${cam[0].toFixed(2)}px, ${cam[1].toFixed(2)}px) scale(${cam[2].toFixed(5)})` : ''; if (from[2] !== to[2]) redraw(); };
+      if (RM || !ms || Math.hypot(to[0] - from[0], to[1] - from[1]) < 1) { put(1); return; }
+      glide(ms, 0, E.heavy, put);
+    }
+    let lastW = '';
+    return { z, page, rest, box, fit, load, draw, redraw, slide, riffle, look, get aim() { return aim; }, get k() { return k; }, get width() { return box.offsetWidth; }, resized() { const w = box.offsetWidth + '/' + face.clientWidth; if (w === lastW) return false; lastW = w; return true; } };
   })();
 
-  /* ---------- Footer: the dresser of the first screen; its drawers close when the hill has arrived ---------- */
-  const end = dresser($('.end-hill'), 1975);
-  isIn(end.img).then(() => { end.fit(); if (!RM) end.set(1, 1); });
-  if (!RM) onView($('.end-hill'), 0.72, () => sleep(260).then(() => { end.slide(0, 720, E.shut); }));
+  /* ---------- The page and the answer ---------- */
+  const DF = dresserFront, page = DF.page;
+  function fillFiche(q, f = fiche) {
+    $('.fiche-name', f).textContent = q.file;
+    $('.fiche-path', f).textContent = q.path;
+    $('.fiche-page', f).textContent = q.page;
+    $('.fiche-h', f).textContent = q.h;
+    const m = document.createElement('mark'); m.textContent = q.body[1];
+    $('.fiche-body', f).replaceChildren(q.body[0], m, q.body[2]);
+    $('.fiche-h--next', f).textContent = q.nh;
+    $('.fiche-next', f).textContent = q.next;
+    if (f === fiche) felt($('.fiche-body', f));
+  }
+  /* the answer, on the lines chosen for the wide layout; on a phone they run on */
+  const lines = (el, q) => el.replaceChildren(...q.l.flatMap((t, i) => { const s = document.createElement('span'); s.className = 'l'; s.textContent = t; return i ? [' ', s] : [s]; }));
+  function pageAt(y, lean = 0) { page.y = y; fiche.style.transform = y || lean ? `translateY(${y.toFixed(2)}px) rotate(${lean.toFixed(3)}deg)` : ''; }
+  /* the tallest page (its article and the title of the next one) and the tallest answer: nothing changes height from one question to the next */
+  function layoutScene() {
+    const wasUp = page.i >= 0 && (page.y < page.h - 1 || (RM && begun)), room = face.clientWidth - 24;
+    const at = DF.aim;
+    page.w = 2 * Math.round(Math.min((718 * DF.box.offsetWidth) / 4600, room, 440) / 2); slot.style.width = `${page.w + 24}px`;
+    let fh = 0, rh = 0;
+    const fc = fiche.cloneNode(true), rc = reply.cloneNode(false);
+    fc.style.cssText = 'visibility:hidden;transform:none'; rc.style.cssText = 'visibility:hidden;position:absolute;min-height:0;width:' + reply.clientWidth + 'px';
+    slot.append(fc); reply.after(rc);
+    QA.forEach((q) => {
+      lines(rc, q); rh = Math.max(rh, rc.offsetHeight);
+      if (q.none) return;
+      fillFiche(q, fc);
+      const nh = $('.fiche-h--next', fc); fh = Math.max(fh, nh.offsetTop + nh.offsetHeight + 12);
+    });
+    fc.remove(); rc.remove();
+    page.h = Math.ceil(fh); slot.style.height = `${page.h}px`;
+    reply.style.minHeight = `${rh}px`;
+    DF.fit(); DF.look(at, 0);
+    if (page.i >= 0) { DF.rest(page.i); trim(); }
+    pageAt(wasUp ? page.rest : page.h);
+    felt($('.fiche-body', fiche));
+    qs.forEach((b) => felt(b, ...LIGNE)); if (begun && shown >= 0) recall(shown);
+    DF.draw();
+  }
+  /* what the drawer would slice is not printed: the title of the next article shows whole or not at all, its text by whole lines */
+  function trim() {
+    const nh = $('.fiche-h--next', fiche), nx = $('.fiche-next', fiche), lh = parseFloat(getComputedStyle(nx).lineHeight), seen = page.h - page.rest;
+    const whole = seen >= nh.offsetTop + nh.offsetHeight;
+    nh.style.visibility = whole ? '' : 'hidden';
+    nx.style.cssText = `overflow:hidden;max-height:${whole ? Math.max(0, Math.floor((seen - nx.offsetTop) / lh + 0.25)) * lh : 0}px`;
+  }
+  let pageTurn = 0;
+  const lower = cubicBezier(0.4, 0, 0.8, 0.5), pull = cubicBezier(0.3, 0, 0.4, 1), rise = cubicBezier(0.3, 0, 0.12, 1);
+  /* rising: Tiroir pulls the page up by 40 px, holds it for a blink, then takes it out; it leans a little while it moves */
+  function pageTo(up, ms, delay = 0) {
+    const my = ++pageTurn;
+    if (RM) { pageAt(up ? page.rest : page.h); DF.draw(); return Promise.resolve(true); }
+    let y0 = null;
+    return glide(ms, delay, linear, (u) => {
+      if (my !== pageTurn) return;
+      if (y0 === null) y0 = page.y;
+      if (!up) pageAt(lerp(y0, page.h, lower(u)));
+      else if (u < 0.24) pageAt(y0 - 40 * pull(u / 0.24), -0.5);
+      else { const e = rise((u - 0.24) / 0.76); pageAt(lerp(y0 - 40, page.rest, e), -0.5 * (1 - e)); }
+      DF.redraw();
+    }).then(() => my === pageTurn);
+  }
+  let tok = 0, shown = 1, begun = false, hands = false;             // hands: the visitor has chosen something, the demo no longer plays by itself
+  const say4 = (q, delay) => say(reply, q, delay, 42);
+  const press = (i) => qs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  /* on a phone the questions leave the window when the page arrives: the one that was asked is written again over its answer */
+  const recall = (i) => { if (!near.matches) return; $('.crayon', replyQ).textContent = $('.crayon', qs[i]).textContent; felt(replyQ, ...LIGNE); replyQ.classList.remove('is-lu', 'is-out'); replyQ.offsetWidth; replyQ.classList.add('is-lu'); };
+  /* a question: resolves with true when its answer is on the table, false when another one took over */
+  async function choose(i) {
+    const my = ++tok, alive = () => my === tok, q = QA[i], was = page.i;
+    shown = i; begun = true;
+    press(i);
+    live.setAttribute('aria-live', hands ? 'polite' : 'off'); live.textContent = TXT.spoken(q);
+    reply.classList.add('is-out'); replyQ.classList.add('is-out');
+    if (was >= 0 && was !== q.d) DF.slide(was, FACE.out[was], 460, 150);
+    const down = page.i >= 0 && page.y < page.h - 1 ? pageTo(false, RM ? 0 : 260) : sleep(RM ? 0 : 170);
+    if (!near.matches || !q.none) DF.look(q.d, 700);
+    await down;
+    if (!alive()) return false;
+    fiche.classList.remove('is-lu'); recall(i);
+    if (q.none) {                                                       // a locked drawer: it gives, twice, and stays shut
+      page.i = -1; DF.redraw();
+      if (near.matches) { DF.look(q.d, 700); if (!RM) await sleep(620); if (!alive()) return false; }
+      const give = near.matches ? 1.5 : 1; tapping = !RM;
+      for (let n = 0; n < 2 && !RM; n++) { await DF.slide(q.d, (n ? 0.015 : 0.011) * give, 130, n ? 60 : 120, E.fly); await DF.slide(q.d, 0, 150, 0, E.fly); if (!alive()) { tapping = false; return false; } }
+      tapping = false; DF.draw(); reply.classList.remove('is-out');
+      return (await say4(q, 60)) && alive();
+    }
+    page.i = q.d; DF.rest(q.d); pageAt(page.h); fillFiche(q); trim();
+    const late = near.matches && !RM ? 120 : 0;                         // on a phone, the view is almost there when the drawer comes out
+    DF.slide(q.d, FACE.go, 640, late); DF.riffle(q.d, late + 480);      // the cards take the knock
+    reply.classList.remove('is-out'); say4(q, 280);
+    if (!(await pageTo(true, 960, 420)) || !alive()) return false;
+    fiche.classList.add('is-lu');
+    if (RM) DF.draw();
+    return true;
+  }
+  /* on a phone, the dresser is under the questions: it comes into the window, its foot on the foot of the window */
+  function show() {
+    if (!under.matches) return;
+    if (!near.matches) { const y = reply.getBoundingClientRect().top; if (y > innerHeight * 0.3) scrollTo({ top: scrollY + y - 24, behavior: RM ? 'auto' : 'smooth' }); return; }
+    const f = face.getBoundingClientRect();
+    if (f.top < -8 || f.bottom > innerHeight + 8) scrollTo({ top: scrollY + (f.height < innerHeight ? f.bottom - innerHeight : f.top), behavior: RM ? 'auto' : 'smooth' });
+  }
+  qs.forEach((b, i) => b.addEventListener('click', () => {
+    hands = true;
+    if (i === shown && begun && (QA[i].none || page.y < page.h)) { show(); return; }          // already on the table
+    show(); choose(i);
+  }));
+  /* a link that goes back up brings the header out again: the section then stops under it */
+  $$('a[href="#demo"], a[href="#dossiers"], a[href="#tarif"]').forEach((a) => a.addEventListener('click', () => {
+    document.documentElement.classList.toggle('goes-up', $(a.hash).getBoundingClientRect().top < 0);
+  }));
+  /* « Your folders », on a phone: the view goes back to the whole dresser */
+  $$('a[href="#dossiers"]').forEach((a) => a.addEventListener('click', () => {
+    if (!near.matches) return;
+    hands = begun = true; tok++; shown = -1; press(-1);
+    reply.classList.add('is-out'); replyQ.classList.add('is-out'); live.textContent = '';
+    const i = page.i;
+    (i >= 0 && page.y < page.h - 1 ? pageTo(false, 260) : Promise.resolve()).then(() => { if (shown < 0) { page.i = -1; if (i >= 0) DF.slide(i, FACE.out[i], 460); DF.redraw(); } });
+    DF.look(-1, 700);
+  }));
+  /* The demo plays once by itself: an answer and its page, then the question no folder can answer, then back to the proof. It waits
+     while the scene is out of sight or a question is under the pointer or the keyboard; the first click takes over for good. */
+  let share = 0;
+  new IntersectionObserver((es) => { share = es[es.length - 1].intersectionRatio; }, { threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.8] }).observe(face);
+  async function reading(ms) {
+    for (let t = 0; t < ms && !hands; t += 120) { await sleep(120); if (share < 0.5 || document.hidden || $('.qs').matches(':hover, :focus-within')) t -= 120; }
+    return !hands;
+  }
+  async function tour() {
+    if (hands || !(await choose(1)) || !(await reading(6500))) return;
+    if (!(await choose(3)) || !(await reading(4800))) return;
+    choose(1);
+  }
+  fillFiche(QA[shown]); lines(reply, QA[shown]);
+  if (!RM) { reply.classList.add('is-out'); press(-1); }
+  /* the big photo is decoded and laid on its canvas once the card of the first screen has landed: 200 ms that nothing on screen waits for */
+  const landed = RM || TWIN ? Promise.resolve() : opened.then(() => sleep(2300));
+  /* it waits while the page scrolls, unless the scene is about to come in */
+  let moved = 0; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+  const busy = () => performance.now() - moved < 240, idle = async () => { while (busy() && face.getBoundingClientRect().top > innerHeight * 1.05) await sleep(60); };
+  fontsReady.then(() => {
+    /* the photo keeps its width when a tablet is turned, its frame does not: both are watched */
+    const sizes = new ResizeObserver(() => { if (DF.resized()) { layoutScene(); landed.then(RM ? null : idle).then(DF.load); } });
+    sizes.observe(DF.box); sizes.observe(face);
+    if (RM) { DF.load().then(() => { FACE.out.forEach((v, i) => { DF.z[i] = v; }); DF.look(QA[shown].d, 0); choose(shown); }); return; }
+    /* once the first screen has settled, the scene is run through out of sight: the first drawing of an open drawer costs the graphics
+       card 50 ms, better spent here than while the page rises. One kind of piece after the other, and not while the page scrolls */
+    if (!RM && !TWIN) landed.then(idle).then(DF.load).then(() => sleep(200)).then(async () => {
+      const out = () => begun || face.getBoundingClientRect().top < innerHeight;
+      const put = (u, up, parts) => { DF.z.forEach((v, i) => { DF.z[i] = FACE.out[i] * u; }); if (up) DF.z[5] = lerp(FACE.out[5], FACE.go, up); page.i = up ? 5 : -1; page.y = page.h * (1 - up); DF.draw(parts); };
+      for (let n = 1; n <= 15; n++) { if (busy()) { put(0, 0); await idle(); } if (out()) break; put(Math.min(1, n / 5), Math.max(0, (n - 5) / 10), n < 5 ? n : 9); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }
+      if (!begun) put(0, 0);
+    });
+    /* the scene arrives: the folders Tiroir may read open one after the other, then it answers the first question */
+    const drawers = new Promise((go) => onView(face, 0.35, () => DF.load().then(() => {
+      (near.matches ? [0, 1, 2, 3, 5] : [0, 1, 2, 5]).forEach((i, n) => { if (!begun || page.i !== i) DF.slide(i, FACE.out[i], 700, 60 + n * 120); });
+      sleep(near.matches ? 1250 : 620).then(go);
+    })));
+    onView(face, near.matches ? 0.5 : under.matches ? 0.42 : 0.58, () => drawers.then(() => { if (!begun) tour(); }));
+  });
+
+  /* ---------- Footer: the dresser of the first screen, larger; the drawer of the brand closes when it has arrived ---------- */
+  const end = dresser($('.end-hill'), true);
+  isIn(end.img).then(() => { end.fit(); if (!RM) end.ready.then(() => end.set(0, 1)); });
+  /* its first drawing costs the graphics card 200 ms: spent while the visitor reads the first screen, not when the footer rises */
+  if (!RM && !TWIN) landed.then(() => sleep(900)).then(idle).then(() => { end.img.loading = 'eager'; });
+  let asked = false;                                               // the questions of the footer open it again (answer, further down)
+  if (!RM) onView($('.end-hill .tirs'), 0.9, () => sleep(260).then(() => { if (!asked) end.slide(0, 780); }));
+  const drawer = (what) => { asked = what === 'open'; if (RM) { end.set(0, asked ? 1 : 0); return; } if (what === 'forced') end.force(); else end.slide(asked ? 1 : 0, asked ? 700 : 620); };
 
   /* ---------- Tarif : le mois offert, surligné ---------- */
   onView($('.gift'), 1, () => setTimeout(() => $('.gift').classList.add('is-lu'), RM ? 0 : 300));
@@ -803,7 +1034,7 @@
   /* the page stops on a whole pixel: no hairline of sky under the grass */
   const endEl = $('.end');
   const whole = () => { endEl.style.paddingBottom = ''; const b = endEl.getBoundingClientRect().bottom + scrollY; endEl.style.paddingBottom = (Math.ceil(b - 0.01) - b).toFixed(3) + 'px'; };
-  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { top.fit(); end.fit(); whole(); }); });
+  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { top.fit(); end.fit(); whole(); if (msg.classList.contains('is-done')) felt(msg, '.crayon', [0.265, 0.73, 0]); }); });
   onView(endEl, 0, () => { whole(); setTimeout(whole, 900); });
 
   /* =========================================================
@@ -812,14 +1043,11 @@
   const form = $('.signup');
   const field = form.email, submit = $('button', form), msg = $('.signup-msg', form), btnLabel = $('.btn-label', submit);
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const row = $('.signup-say', form);
   function tell(text, kind) {
-    row.classList.toggle('is-on', !!text);
-    if (!text) { msg.className = 'signup-msg'; setTimeout(() => { if (!row.classList.contains('is-on')) msg.textContent = ''; }, 340); return; }
-    msg.className = 'signup-msg' + (kind ? ' is-' + kind : '');
-    msg.textContent = '';
-    if (kind === 'done') { const s = document.createElement('span'); s.className = 'crayon'; s.textContent = text; msg.append(s); felt(msg, '.crayon', [0.265, 0.73, 0]); msg.offsetWidth; msg.classList.add('is-lu'); }
-    else msg.textContent = text;
+    msg.className = 'signup-msg' + (kind ? ' is-' + kind : ''); msg.textContent = '';
+    if (kind !== 'done') { msg.textContent = text; return; }
+    const s = document.createElement('span'); s.className = 'crayon'; s.textContent = text; msg.append(s);
+    felt(msg, '.crayon', [0.265, 0.73, 0]); msg.offsetWidth; msg.classList.add('is-lu');
   }
   function invalid(text) {
     field.setAttribute('aria-invalid', 'true');
@@ -847,34 +1075,11 @@
   });
 
   /* =========================================================
-     Pied de page : les liens de section mènent aux sections ; les autres ne mènent nulle part,
-     et le disent.
-     ========================================================= */
-  const note = $('.end-note');
-  let noteT = 0;
-  $$('[data-fictif]').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    clearTimeout(noteT);
-    note.classList.remove('is-on');
-    note.textContent = TXT.noPage(label(a));
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      note.classList.add('is-on');
-      /* au téléphone, la note sort sous la dernière colonne, souvent sous le bord de l'écran : on la montre entière
-         (passe mobile du 2026-11-05) */
-      if (innerWidth < 880) {
-        const ty = new DOMMatrix(getComputedStyle(note).transform).m42;   // la note part décalée : sa place finale
-        const over = note.getBoundingClientRect().bottom - ty + 16 - innerHeight;
-        if (over > 0) scrollBy({ top: over, behavior: RM ? 'auto' : 'smooth' });
-      }
-    }));
-  }));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && note.classList.contains('is-on')) note.classList.remove('is-on'); });
-  /* =========================================================
      « Une question sur Tiroir ? » : la page est un dossier. Tiroir y répond avec une phrase de la page,
      et « Lire le passage » y mène et le souligne au crayon. Sinon, il dit qu'il ne trouve pas.
      ========================================================= */
-  const fForm = $('.faq-card'), fIn = $('#faq-q'), fA = $('.faq-a'), fLive = $('#faq-a');
-  const fCite = $('.faq-cite'), fSrc = $('.faq-src'), fWhere = $('.faq-where'), fEx = $('.faq-ex-row'), fLead = $('.faq-ex-lead');
+  const fForm = $('.faq-form'), fIn = $('#faq-q'), fA = $('.faq-a'), fLive = $('#faq-a');
+  const card = $('.card'), cardA = $('.card-a'), fSrc = $('.faq-src'), fWhere = $('.faq-where'), fEx = $('.faq-ex-row'), fLead = $('.faq-ex-lead');
   const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const words = (t) => norm(t).split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !/^\d+(er|re|e|st|nd|rd|th)?$/.test(w));
   /* Tiroir répond seulement avec les phrases de la page, citées mot pour mot. Un mot fort suffit, ou deux mots
@@ -898,7 +1103,7 @@
     let n;
     while ((n = tw.nextNode())) {
       const e = n.parentElement;
-      if (!e || e.closest('[aria-hidden="true"], script, style, .faq-card')) continue;
+      if (!e || e.closest('[aria-hidden="true"], script, style, .faq-form')) continue;
       words(n.data).forEach((w) => VOCAB.add(w));
     }
     return VOCAB;
@@ -925,31 +1130,51 @@
   const QUOTE = new Map(KB.map((e) => [e, clean(e.ids.map((id) => document.getElementById(id).textContent).join(' '))]));
   const quoteOf = (e) => QUOTE.get(e);
   if (/[?&]bench/.test(location.search)) window.__tiroirAsk = (q) => { const h = lookup(q); return h ? quoteOf(h) : '—'; };
-  let faqTok = 0, lastHit = null;
+  let faqTok = 0, lastHit = null, flight = null;
+  /* the card goes back into its drawer, the way it came */
+  async function putAway() {
+    if (card.classList.contains('is-off')) return;
+    const f = flight;
+    if (f && !RM) { f.playbackRate = -3; f.play(); await f.finished.catch(() => {}); }
+    if (f === flight) { card.classList.add('is-off'); flight = null; if (f) f.cancel(); }      // cancelled: its first frame would hold the next card
+  }
   function showExamples(lead) { fLead.textContent = lead; fEx.hidden = false; }
   async function answer(q) {
     const my = ++faqTok, alive = () => my === faqTok;
     const hit = q.trim() ? lookup(q) : null;
     lastHit = hit;
-    fCite.classList.add('is-off');
-    fEx.hidden = true;
-    fA.classList.toggle('is-nope', !hit);
+    fEx.hidden = true; fA.textContent = '';
     const text = !q.trim() ? TXT.faq.empty : hit ? TXT.faq.quote(quoteOf(hit)) : TXT.faq.none;
     fLive.textContent = hit ? `${text} ${hit.where}.` : text;
-    if (!(await say(fA, text, 90, 24)) || !alive()) return;
-    if (!hit) { showExamples(q.trim() ? TXT.faq.instead : TXT.faq.examples); return; }
-    fSrc.href = '#' + hit.ids[0];
-    fWhere.textContent = hit.where;
-    fCite.classList.remove('is-off');
+    if (hit) approach();
+    await putAway();
+    if (!alive()) return;
+    drawer(hit ? 'open' : q.trim() ? 'forced' : 'shut');
+    if (!hit) { if ((await say(fA, text, 90, 24)) && alive()) showExamples(q.trim() ? TXT.faq.instead : TXT.faq.examples); return; }
+    /* the answer: a card that comes out of the drawer of the brand and lands under the question, as on the first screen */
+    fSrc.href = '#' + hit.ids[0]; fWhere.textContent = hit.where; cardA._say = (cardA._say || 0) + 1; cardA.textContent = text;
+    card.style.width = ''; card.classList.remove('is-off');
+    if (RM || !end.img.naturalWidth) return;
+    const go = prepareCard(card, end, 6);       // low: it never passes over the question
+    flight = go.play(520);
+    say(cardA, text, 520 + go.ms * 0.62, 24);
+  }
+  /* on a phone: the field, the card and the drawer it comes from in the same window */
+  function approach() {
+    if (innerWidth > 879) return;
+    fIn.blur();
+    const t = fForm.getBoundingClientRect().top, at = t > 20 ? 20 : head.offsetHeight + 12;      // on the way up, the header comes back
+    if (Math.abs(t - at) > 40) scrollTo({ top: scrollY + t - at, behavior: RM ? 'auto' : 'smooth' });
   }
   fForm.addEventListener('focusin', () => fForm.classList.add('is-used'), { once: true });
   fForm.addEventListener('submit', (e) => { e.preventDefault(); answer(fIn.value); if (!fIn.value.trim()) fIn.focus(); });
-  $$('.faq-ex', fEx).forEach((b) => b.addEventListener('click', () => { fIn.value = label(b); fIn.focus({ preventScroll: true }); answer(fIn.value); }));
+  $$('.faq-ex', fEx).forEach((b) => b.addEventListener('click', () => { fIn.value = label(b); if (innerWidth > 879) fIn.focus({ preventScroll: true }); answer(fIn.value); }));
   fIn.addEventListener('input', () => {
     if (fIn.value.trim()) return;
-    faqTok++; fLive.textContent = ''; fA.textContent = ''; fCite.classList.add('is-off'); showExamples(TXT.faq.examples);
+    faqTok++; fLive.textContent = ''; fA.textContent = ''; lastHit = null;
+    const my = faqTok;
+    putAway().then(() => { if (my === faqTok) { showExamples(TXT.faq.examples); drawer('shut'); } });
   });
-  fCite.classList.add('is-off');
   /* « Lire le passage » : la page défile jusqu'au passage, qui se souligne au crayon puis s'efface. */
   let citeT = 0, cited = null;
   fSrc.addEventListener('click', (e) => {
@@ -960,7 +1185,8 @@
     if (cited) cited.forEach((c) => c.classList.remove('is-cited'));
     cited = lastHit.ids.flatMap((id) => { const el = document.getElementById(id); return el.matches('.cite') ? [el] : [...el.querySelectorAll('.cite')]; });
     const r = t.getBoundingClientRect();
-    const y = Math.max(0, r.top + scrollY - innerHeight * 0.4 + r.height / 2);
+    /* the price is a poster: the window shows its section from the top. The other passages stand at two fifths of the window */
+    const y = t.id === 'p-prix' && r.height > innerHeight * 0.3 ? $('#tarif').getBoundingClientRect().top + scrollY - (innerWidth < 880 ? 28 : 0) : Math.max(0, r.top + scrollY - innerHeight * 0.4 + r.height / 2);
     t.setAttribute('tabindex', '-1');
     t.focus({ preventScroll: true });
     const marks = cited;
@@ -973,67 +1199,39 @@
     scrollTo({ top: y, behavior: 'smooth' });
   });
   /* =========================================================
-     Les entrées au défilement (gestes et réglages : tiroir.css, « Les entrées »). Chaque élément entre une seule fois,
-     quand il arrive à l'écran ; ceux qui arrivent ensemble se suivent de 90 ms, dans l'ordre de la page.
+     Les entrées au défilement (tiroir.css, « Les entrées »). Chaque élément entre une seule fois, quand il arrive à l'écran :
+     un texte se fond à sa place, le prix sort de son tiroir.
      ========================================================= */
-  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  /* Les lignes réelles d'un titre, mesurées sans toucher au texte, puis une fente par ligne le temps de l'entrée.
-     Le contenu d'origine (et ses éléments) est remis à la fin : aucune ligne ne change. */
-  function splitLines(el) {
-    const rows = [];
-    let top = null;
-    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = tw.nextNode())) {
-      const re = /[^ \t\r\n]+/g;
-      let m;
-      while ((m = re.exec(n.data))) {
-        const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
-        const r = rg.getClientRects()[0];
-        if (!r) continue;
-        if (top === null || r.top - top > r.height * 0.5) { rows.push([]); top = r.top; }
-        rows[rows.length - 1].push(m[0]);
-      }
-    }
-    if (!rows.length) return null;
-    const html = el.innerHTML;
-    el.innerHTML = rows.map((r, i) => `<span class="ln"><span class="ln-in" style="--ln:${i}">${esc(r.join(' '))}</span></span>`).join('');
-    return { lines: rows.length, restore: () => { el.innerHTML = html; } };
-  }
   const RV = root.classList.contains('rv');
-  const DUR = { slot: 850, block: 900, rise: 800, sheet: 950, fade: 500 };
+  const DUR = { block: 1000, fade: 600 };
   const TARGETS = [
-    ['.demo h2', 'slot'], ['.qs .q', 'rise'], ['.stage', 'sheet'],
-    ['#cles-titre', 'slot'], ['.keys-in p', 'rise'], ['.face-photo', 'fade'], ['.nope-q', 'rise'],
-    ['.offer-num', 'block'], ['.offer-unit', 'rise'], ['.offer-side', 'sheet'],
-    ['.faq-title', 'slot'], ['.faq-lede', 'rise'], ['.faq-card', 'sheet'], ['.end-id', 'rise'], ['.end-col', 'rise'],
+    ['.demo h2', 'fade'], ['.qs .q', 'fade'], ['.scene-note', 'fade'], ['.face', 'fade'],
+    ['.offer-num', 'block'], ['.offer-unit', 'fade'], ['.signup', 'fade'],
+    ['.faq-title', 'fade'], ['.faq-lede', 'fade'], ['.faq-form', 'fade'], ['.end-nav', 'fade'], ['.credit', 'fade'],
   ];
   const kindOf = new Map();
   if (RV) TARGETS.forEach(([sel, kind]) => $$(sel).forEach((el) => { kindOf.set(el, kind); el.setAttribute('data-rv', ''); }));
   function play(el, kind, delay) {
     el.style.setProperty('--d', `${Math.round(delay)}ms`);
-    let end = delay + DUR[kind], after = () => {};
-    if (kind === 'slot') {
-      const S = splitLines(el);
-      if (S) { end += (S.lines - 1) * 85; after = S.restore; }
-    }
     el.classList.add('rv-in', `rv-go-${kind}`);
-    setTimeout(() => { after(); el.classList.remove(`rv-go-${kind}`); el.style.removeProperty('--d'); }, end + 80);
+    setTimeout(() => { el.classList.remove(`rv-go-${kind}`); el.style.removeProperty('--d'); }, delay + DUR[kind] + 80);
   }
   const order = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   /* Un élément entre dès que 56 px de lui sont à l'écran (ou 60 % s'il est petit), pas à une part fixe de sa hauteur :
      une grande scène n'arrive pas en retard. (rootMargin est ignoré dans le cadre de l'artefact : seuils seulement.) */
+  const unit = $('.offer-unit');                 // what the price pays for: read after the figures, never alone on the paper
   const rvIO = new IntersectionObserver((es) => {
     let t = 0;
     es.filter((e) => e.isIntersecting && e.intersectionRect.height >= Math.min(56, e.boundingClientRect.height * 0.6) - 0.5)
       .map((e) => e.target).sort(order).forEach((el) => {
         rvIO.unobserve(el);
         play(el, kindOf.get(el), Math.min(t, 240));
+        if (el.matches('.offer-num')) play(unit, 'fade', 480);
         t += 60;
       });
   }, { threshold: [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6] });
   /* les entrées commencent une fois la page ouverte (sinon une section déjà visible entrerait avant le hero) */
-  if (RV) opened.then(() => kindOf.forEach((_, el) => rvIO.observe(el)));
+  if (RV) opened.then(() => kindOf.forEach((_, el) => { if (el !== unit) rvIO.observe(el); }));
   /* Le clavier atteint un élément encore caché : il est là tout de suite. */
   document.addEventListener('focusin', (e) => {
     kindOf.forEach((_, el) => { if (!el.classList.contains('rv-in') && el.contains(e.target)) { rvIO.unobserve(el); el.classList.add('rv-in'); } });

@@ -9,9 +9,11 @@
 const CV = `#version 300 es
 precision highp float;
 uniform mat4 uVP; uniform vec4 uZX, uTh; uniform ivec2 uN; uniform float uT, uL, uU, uWedge, uFlip;
-uniform vec2 uOff; uniform float uPool;
+uniform vec2 uOff; uniform float uPool, uArr;
 uniform vec4 uW[6]; uniform float uPh[6];
 out float vD, vP;
+// l'arrivée : la mise au point descend du haut de la vue vers le titre (0 : flou, 1 : net)
+float arrive(float y){ float a = 1.0 - clamp(uArr * 1.75 - y * 0.75, 0.0, 1.0); return 1.0 - a * a * a; }
 void main(){
   // grille indexée : un sommet par nœud, partagé par six triangles (le cache des sommets évite de le recalculer)
   int ix = gl_VertexID % (uN.x + 1), iy = gl_VertexID / (uN.x + 1);
@@ -29,8 +31,9 @@ void main(){
     float s = sin(th), co = cos(th);
     g += uW[i].z * co * k; H -= uW[i].z * s * vec3(k.x * k.x, k.x * k.y, k.y * k.y);
   }
-  vec2 P = p - uU * uL * g + vec2(uU * uWedge, 0.0);
-  float a11 = 1.0 - uL * H.x, a12 = -uL * H.y, a22 = 1.0 - uL * H.z;
+  float foc = mix(0.4, 1.0, arrive(q.y)), F = uL * foc;
+  vec2 P = p - uU * F * g + vec2(uU * uWedge * foc, 0.0);
+  float a11 = 1.0 - F * H.x, a12 = -F * H.y, a22 = 1.0 - F * H.z;
   // 2026-12-26 : on interpole le déterminant, pas l'éclairement. 1/|det| calculé aux sommets plaçait ses pics sur les
   // noeuds de la maille : un perlé le long des filets au DPR 1. Le pli (det = 0) se lit maintenant au fragment.
   vD = a11 * a22 - a12 * a12;
@@ -75,30 +78,48 @@ vec3 film(vec3 x){ return 0.84 * (1.0 - exp(-x)) + 0.5 * x / (x + 14.0); }`;
 // la nuit : le héros et les sections sombres
 const QF = LIB + `
 uniform vec4 uTitle;   // titre du héros (px du canvas, origine en haut à gauche)
-uniform vec4 uFoot;    // le pied, sous l'arc du bas : x : l'arc (px), y : profondeur de la nappe, z : demi-colonne, w : 1 s'il est en vue
+uniform vec4 uFoot;    // le pied, sous l'arc du bas : x : l'arc (px), y : profondeur de la nappe, z : demi-colonne, w : ce que la nappe déborde sous le papier (0 : pas en vue)
+uniform float uArr;    // l'arrivée : 0 au premier rayon, 1 une fois la nappe au point
+uniform vec4 uRow;     // la ligne de la trace que la lumière traverse (px du canvas) : le panneau s'ouvre dessus, la nappe passe dessous
+uniform vec3 uGo;      // la course du fil le long de la ligne (px du canvas) : son front, sa queue, leur fondu (0 : pas de fil)
+uniform vec2 uEnds;    // le début de la piste et le bout de la barre : pas de lumière sous les textes
+uniform vec3 uFace;    // la teinte du panneau, à peindre dans l'ouverture
 uniform vec4 uEnv;     // x : poids du héros (0 en bas de page), y : niveau des sections, z : demi-colonne (px), w : 1 = portrait
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  // héros : la nappe tient le haut et les côtés, et tombe sur le titre (plus faible à mesure qu'elle en approche)
-  vec2 tc = uTitle.xy + uTitle.zw * 0.5;
-  float top = mix(1.0, 0.16, smoothstep(uRes.y * 0.12, uTitle.y + uTitle.w * 0.3, px.y));
-  float hw = uTitle.z * (uEnv.w > 0.5 ? 0.42 : 0.5);
-  float side = smoothstep(hw * 0.8, hw * 1.6, abs(px.x - tc.x)) * mix(1.0, 0.62, smoothstep(tc.y - uTitle.w, uRes.y, px.y));
-  float below = uEnv.w > 0.5 ? 0.0 : smoothstep(uTitle.y + uTitle.w * 1.4, uTitle.y + uTitle.w * 3.0, px.y) * 0.3;
-  float eh = max(max(top, side), below);
+  // héros : la nappe tient le haut et les côtés, et quitte le titre. Une seule zone, une ellipse posée sur lui : la lumière
+  // y décroît sur une demi-largeur de titre au moins, donc un filet s'éteint le long de sa course au lieu d'être coupé
+  vec2 tc = uTitle.xy + uTitle.zw * vec2(0.5, 0.62);
+  float pt = uEnv.w;
+  vec2 rd = vec2(uTitle.z * mix(0.5, 0.42, pt), uTitle.w * mix(0.62, 0.7, pt));
+  vec2 dv = (px - tc) / rd;
+  float far = length(vec2(max(abs(dv.x) - 0.35, 0.0), dv.y < 0.0 ? dv.y : dv.y * 0.72));
+  float eh = smoothstep(0.62, mix(2.35, 2.1, pt), far);
   // sections : un fond plus vivant dans les gouttières, de part et d'autre de la colonne, et rien dans la colonne
-  float es = uEnv.y * smoothstep(uEnv.z * 0.8, uEnv.z * 1.06, abs(px.x - uRes.x * 0.5));
+  float es = uEnv.y * smoothstep(uEnv.z * 1.02, uEnv.z * 1.5, abs(px.x - uRes.x * 0.5));
   float e = mix(es, eh, uEnv.x);
   // le pied : la nappe reprend sous le papier et s'éteint en descendant, plus tôt au centre, au-dessus du titre
-  if (uFoot.w > 0.5 && px.y > uFoot.x) {
+  // elle commence plus haut, sous la planche qui la couvre : quand la page devance le canevas d'une image, l'arc découvre une
+  // nappe déjà peinte, jamais un vide noir au-dessus d'une ligne droite
+  if (uFoot.w > 0.5 && px.y > uFoot.x - uFoot.w) {
     float c = smoothstep(uFoot.z * 0.55, uFoot.z * 1.1, abs(px.x - uRes.x * 0.5));
-    e = 0.92 * (1.0 - smoothstep(0.0, uFoot.y * mix(0.5, 1.0, c), px.y - uFoot.x));
+    e = 0.92 * (1.0 - smoothstep(0.0, uFoot.y * mix(0.5, 1.0, c), px.y - uFoot.x)) * smoothstep(-uFoot.w, -0.45 * uFoot.w, px.y - uFoot.x);
   }
   // la composition baisse la densité de lumière, avant la courbe : un filet ou un noeud qui s'éloigne reste entier, garde
   // ses franges et perd de l'éclat. Appliquée après, elle ternissait les noeuds saturés en pastilles grises
   float q = 1.0 - texts(px);
   vec3 L = film(dens(bspl(uC, gl_FragCoord.xy / uRes, 1.0 / uTx) * uS) * e * e * q) * mix(1.0, q, 0.6) * smoothstep(0.0, 0.07, e * q);
-  vec3 col = vec3(0.031, 0.031, 0.035) + L * uE * vec3(0.92, 0.92, 0.9) * uDim;
+  float ar = 1.0 - clamp(uArr * 1.75 - 0.75 * px.y / uRes.y, 0.0, 1.0);
+  vec3 col = vec3(0.031, 0.031, 0.035) + L * mix(0.34, 1.0, 1.0 - ar * ar * ar) * vec3(0.92, 0.92, 0.9) * uDim;
+  if (uGo.z > 0.0) {
+    float g = (1.0 - smoothstep(uGo.x - uGo.z, uGo.x, px.x)) * smoothstep(uGo.y - uGo.z, uGo.y, px.x)
+      * smoothstep(uEnds.x, uEnds.x + uGo.z * 0.6, px.x) * (1.0 - smoothstep(uEnds.y - uGo.z * 0.12, uEnds.y, px.x));
+    float v = min(0.5, abs((px.y - uRow.y) / uRow.w - 0.5)); g *= 1.0 - smoothstep(0.3, 0.5, v);
+    // la teinte du panneau déborde sous lui : l'ouverture peut devancer la nappe d'une image au défilement
+    float inside = step(uRow.x, px.x) * step(px.x, uRow.x + uRow.z) * step(uRow.y - 2.0 * uRow.w, px.y) * step(px.y, uRow.y + 3.0 * uRow.w);
+    vec3 R = film(dens(bspl(uC, gl_FragCoord.xy / uRes, 1.0 / uTx) * uS) * g);
+    col = mix(col, uFace + R, inside);
+  }
   col += (hash(gl_FragCoord.xy + fract(uT * 7.13) * 91.0) - 0.5) / 255.0;
   o = vec4(col, 1.0);
 }`;
@@ -257,15 +278,14 @@ export default {
         }
       },
       // sc : { sy, boxes:[[x,y,w,h,s,f]], still (pas de parallaxe) } et
-      //   nuit : { title:{x,y,w,h}, heroW (0..1), level, col (demi-colonne px), cut (px de la vue où la planche commence à couvrir), cut2 (où elle finit), foot (profondeur de la nappe sous elle) }
+      //   nuit : { title:{x,y,w,h}, heroW (0..1), level, col (demi-colonne px), cut (px de la vue où la planche commence à couvrir), cut2 (où elle finit), foot (profondeur de la nappe sous elle), under (ce qu'elle déborde sous le papier) }
       //   planche : { top (haut de la planche dans la vue), ph (sa hauteur), sag (flèche des arcs), shade, amount, tint }
       //   les deux : lead (px), l'avance que le défilement peut prendre sur la page
       frame(t, sc) {
         if (!ready()) return;
-        // 2026-12-26 : la première image est déjà éclairée (un tiers de l'exposition, mise au point molle) ; le reste vient en
-        // 1,2 s, l'essentiel dans la première demi-seconde
-        const u = Math.min(1, Math.max(0, t / 1.2)), e = 1 - 0.66 * Math.pow(1 - u, 3);
-        const focus = 0.6 + 0.4 * (1 - Math.pow(1 - Math.min(1, t / 1.6), 3));
+        // 2026-12-26 : la première image est déjà éclairée (un tiers de l'exposition, mise au point molle) ; en 1,2 s la mise au
+        // point descend du haut de la vue vers le titre. La planche, elle, est au point
+        const arr = paper ? 1 : Math.min(1, Math.max(0, t / 1.2));
         // la part de la vue à peindre, du haut (a) au bas (b), en px CSS
         let a = 0, b = vh;
         // sous la planche, rien n'est visible : on ne peint que jusqu'à son arc, plus une marge (le compositeur peut
@@ -276,6 +296,7 @@ export default {
           a = up ? 0 : Math.max(0, sc.cut2 - m); b = low ? Math.min(vh, sc.cut2 + sc.foot + 80 + (sc.lead || 0)) : Math.min(vh, (sc.cut ?? vh) + m);
         }
         if (b <= a) return;
+        const foot = !paper && sc.foot && sc.cut2 - sc.under < vh;
         const sa = Math.floor(a), sb = Math.ceil(b);
         gl.enable(gl.SCISSOR_TEST); gl.scissor(0, bh - sb, bw, sb - sa);
         // 1. caustiques
@@ -285,15 +306,29 @@ export default {
         gl.useProgram(PC.p); gl.bindVertexArray(empty);
         gl.uniformMatrix4fv(PC.u('uVP'), false, cam.M);
         gl.uniform4f(PC.u('uZX'), ...zx); gl.uniform4f(PC.u('uTh'), ...tq); gl.uniform2i(PC.u('uN'), N[0], N[1]);
-        gl.uniform1f(PC.u('uT'), t); gl.uniform1f(PC.u('uFlip'), look.flip); gl.uniform1f(PC.u('uTop'), look.top); gl.uniform1f(PC.u('uPool'), look.pool);
+        gl.uniform1f(PC.u('uT'), t); gl.uniform1f(PC.u('uFlip'), look.flip); gl.uniform1f(PC.u('uTop'), look.top); gl.uniform1f(PC.u('uPool'), look.pool); gl.uniform1f(PC.u('uArr'), arr);
         const py = sc.still ? 0 : sc.sy * dz;
         gl.uniform2f(PC.u('uOff'), off0[0], off0[1] + py);
         gl.uniform4fv(PC.u('uW'), W); gl.uniform1f(PC.u('uU'), U); gl.uniform1fv(PC.u('uPh'), PH);
         const s = half ? 1 : 0.25;
-        for (const [c, n, wgt, wedge] of DISP) {
-          gl.uniform1f(PC.u('uL'), look.L * n * focus); gl.uniform1f(PC.u('uWedge'), wedge * focus);
-          gl.uniform3f(PC.u('uCol'), (c[0] * wgt / sum[0]) * s, (c[1] * wgt / sum[1]) * s, (c[2] * wgt / sum[2]) * s);
-          gl.drawElements(gl.TRIANGLES, N[0] * N[1] * 6, gl.UNSIGNED_INT, 0);
+        const cast = (L, rows) => {
+          for (const [c, n, wgt, wedge] of DISP) {
+            gl.uniform1f(PC.u('uL'), L * n); gl.uniform1f(PC.u('uWedge'), wedge);
+            gl.uniform3f(PC.u('uCol'), (c[0] * wgt / sum[0]) * s, (c[1] * wgt / sum[1]) * s, (c[2] * wgt / sum[2]) * s);
+            gl.drawElements(gl.TRIANGLES, N[0] * rows * 6, gl.UNSIGNED_INT, 0);
+          }
+        };
+        cast(look.L, N[1]);
+        // la ligne fautive : la même eau, vue de tout près et couchée le long de la ligne. Un de ses plis y devient un long
+        // fil, toujours le même, qui vient mourir sur la barre. Peint dans le tampon à la place de la ligne, que le panneau
+        // couvre le reste du temps.
+        if (sc.row && !paper) {
+          const r = sc.row, y = Math.floor(bh - r.y - r.h) - 2, h = Math.ceil(r.h) + 4, m = 0.2;
+          gl.viewport(Math.round(r.vx), y, Math.round(r.vw), h); gl.scissor(Math.max(0, Math.floor(r.x)), y, Math.ceil(r.w), h); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniformMatrix4fv(PC.u('uVP'), false, new Float32Array([1 / 0.6, 0, 0, 0, 0, 1, 0, 0, 0, 1 / 0.17, 0, 0, 0, 0, 0, 1]));
+          gl.uniform4f(PC.u('uZX'), -0.17 - m, 0.17 + m, 0.6 + m, 0.6 + m); gl.uniform4f(PC.u('uTh'), 1, 1, 0, 1); gl.uniform2i(PC.u('uN'), N[0], 110);
+          gl.uniform1f(PC.u('uT'), 8); gl.uniform1f(PC.u('uFlip'), 1); gl.uniform1f(PC.u('uPool'), 1); gl.uniform1f(PC.u('uU'), 1); gl.uniform2f(PC.u('uOff'), -18.25 + r.drift, -0.58);
+          cast(look.L, 110);
         }
         gl.disable(gl.BLEND);
         if (ms) {
@@ -305,18 +340,21 @@ export default {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
         gl.scissor(0, Math.floor(cv.height - b * k), cv.width, Math.ceil((b - a) * k) + 1);
         if (paper) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
-        else if (sc.foot && sc.cut2 < vh) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0.031, 0.031, 0.035, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); }
+        else if (foot) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0.031, 0.031, 0.035, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); }
         gl.useProgram(PQ.p); gl.bindVertexArray(vao);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(PQ.u('uC'), 0);
         gl.uniform2f(PQ.u('uRes'), cv.width, cv.height); gl.uniform2f(PQ.u('uTx'), 1 / bw, 1 / bh); gl.uniform1f(PQ.u('uT'), t);
-        gl.uniform1f(PQ.u('uE'), e); gl.uniform1f(PQ.u('uS'), 1 / s);
+        gl.uniform1f(PQ.u(paper ? 'uE' : 'uArr'), paper ? 1 : arr); gl.uniform1f(PQ.u('uS'), 1 / s);
         gl.uniform1f(PQ.u('uFloor'), look.floor); gl.uniform1f(PQ.u('uGain'), look.gain); gl.uniform1f(PQ.u('uDim'), look.dim);
         if (paper) {
           gl.uniform4f(PQ.u('uView'), sc.top * k, sc.ph * k, sc.sag * k, sc.shade); gl.uniform3f(PQ.u('uAmt'), sc.amount, sc.tint, (sc.lead || 0) * k);
         } else {
           const T = sc.title;
           gl.uniform4f(PQ.u('uTitle'), T.x * k, T.y * k, T.w * k, T.h * k);
-          gl.uniform4f(PQ.u('uFoot'), (sc.cut2 ?? 0) * k, (sc.foot || 0) * k, sc.col * k, sc.foot && sc.cut2 < vh ? 1 : 0);
+          gl.uniform4f(PQ.u('uFoot'), (sc.cut2 ?? 0) * k, (sc.foot || 0) * k, sc.col * k, foot ? sc.under * k : 0);
+          const r = sc.row;
+          gl.uniform3f(PQ.u('uGo'), ...(r ? r.go.map((v) => v * k) : [0, 0, 0]));
+          if (r) { gl.uniform4f(PQ.u('uRow'), r.x * k, r.y * k, r.w * k, r.h * k); gl.uniform2f(PQ.u('uEnds'), r.ends[0] * k, r.ends[1] * k); gl.uniform3f(PQ.u('uFace'), ...r.face); }
           gl.uniform4f(PQ.u('uEnv'), sc.heroW, sc.level, sc.col * k, tall ? 1 : 0);
         }
         const n = Math.min(NB, sc.boxes.length);

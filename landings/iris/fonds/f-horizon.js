@@ -1,12 +1,12 @@
-// Iris, fond du pied « L'horizon » : une seule ligne de lumière traverse le pied à la hauteur du champ e-mail ; le champ
-// de verre fait office de prisme : la ligne y entre blanche et ressort, après le bouton, en trois raies fines (modèle,
-// lecture, écriture) qui s'écartent à peine et s'éteignent vers la droite. Au téléphone, le champ occupe la largeur :
-// la lumière entre par la gauche et ressort par la face du bas, en un petit éventail qui s'éteint avant la barre.
-// 2026-12-26 : à l'échelle du pied. À gauche, des filets de caustique descendent de l'arc de la planche et se rejoignent
-// deux à deux, comme un delta à l'envers, jusqu'à ne plus faire que la ligne (la lumière du héros finit dans le champ) ;
-// à droite les raies s'ouvrent jusqu'à 110 px. Passe 2 : au téléphone aussi, les filets descendent de l'arc, par la marge.
-// 2026-12-08 : une inscription acceptée lance une impulsion le long de la ligne (ctx.sent() : secondes depuis l'envoi) ;
-// le message du formulaire (B.msg) éteint la lumière sous ses mots.
+// Iris, fond du pied « L'horizon » : la lumière du héros finit ici. À gauche, des filets de caustique descendent de l'arc
+// de la planche et se rejoignent deux à deux, comme un delta à l'envers, jusqu'à ne plus faire qu'une ligne ; elle entre
+// blanche dans le champ e-mail, qui fait office de prisme, et ressort après le bouton décomposée en sept filets, autant que
+// d'étapes dans l'exécution de la page, aux teintes de leurs types : écriture (ambre), lecture (vert), modèle (bleu).
+// 26 décembre 2026 : la sortie est le miroir de l'entrée. Les mêmes filets s'ouvrent jusqu'au bord droit de la fenêtre, du
+// haut au bas, avec entre eux une nappe faible et striée ; le plus haut contourne la boîte du titre. Au téléphone, la
+// lumière descend par la marge, entre dans le champ et s'ouvre à la verticale, centrée sous le bouton.
+// Une inscription acceptée lance une impulsion le long de la lumière (ctx.sent() : secondes depuis l'envoi) ; le message du
+// formulaire (B.msg) éteint la lumière sous ses mots.
 const VERT = `#version 300 es
 layout(location = 0) in vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
 const NS = 6;
@@ -14,7 +14,7 @@ const FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform float uK, uT, uLit;
 uniform vec4 uA[${NS}], uB[${NS}], uC[${NS}], uD[${NS}];
-uniform vec4 uBox; uniform float uR; uniform vec4 uHot; uniform vec4 uPulse; uniform vec4 uFanO, uFanP;
+uniform vec4 uBox; uniform float uR; uniform vec4 uHot; uniform vec4 uPulse; uniform vec4 uFan, uOpen;
 uniform vec3 uShot; uniform vec4 uMsg; uniform vec4 uTree, uText; uniform vec2 uGrow, uSide; uniform float uSag;
 out vec4 o;
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -65,9 +65,34 @@ vec3 tree(vec2 p){
     + leg(p, arm(x, X * 0.8, -T * 0.13, 1.6, 4.4), X * 0.8, 0.5, 6.0);
   return s * smoothstep(-20.0, 40.0, p.x) * (1.0 - smoothstep(uGrow.x - 160.0, uGrow.x, p.x)) * uGrow.y;
 }
-vec3 pal(float u){ // 0 ambre, 0.5 vert, 1 bleu
-  vec3 am = vec3(0.933, 0.667, 0.306), gr = vec3(0.310, 0.780, 0.490), bl = vec3(0.482, 0.588, 1.0);
-  return u < 0.5 ? mix(am, gr, smoothstep(0.0, 0.5, u)) : mix(gr, bl, smoothstep(0.5, 1.0, u));
+// la sortie. uFan : départ (px), longueur jusqu'au bord, front ; uOpen : ouverture en haut et en bas (px, à cette longueur),
+// 1 = à la verticale (téléphone), éclat. Un filet est une place v entre -1 (en haut) et 1 (en bas)
+const float PW = 1.62;
+vec3 tone(float v){
+  vec3 am = vec3(0.955, 0.655, 0.275), gr = vec3(0.290, 0.790, 0.480), bl = vec3(0.440, 0.560, 1.0);
+  return mix(mix(am, gr, smoothstep(-0.52, -0.22, v)), bl, smoothstep(0.08, 0.36, v));
+}
+vec3 out1(vec2 q, float u, float sp, float dsp, float v, float k){
+  float E = v < 0.0 ? uOpen.x : uOpen.y, a = u * u;
+  float w0 = sin(q.x * 0.0095 + v * 7.0 + uT * 0.21) * 7.0 + sin(q.x * 0.021 - v * 11.0 - uT * 0.16) * 2.6;
+  float d = (q.y - v * E * sp - w0 * a) / sqrt(1.0 + pow(v * E * dsp, 2.0)), w = 0.8 + 1.0 * u;
+  float g = exp(-d * d / (w * w)) + 0.10 * exp(-abs(d) / (3.0 + 5.0 * u)) + 0.05 * u * exp(-abs(d) / 22.0);
+  // blanc à la sortie du verre, puis sa teinte ; l'éclat varie le long du filet, comme sous l'eau
+  float b = 0.80 + 0.20 * sin(q.x * 0.012 + v * 9.0 + uT * 0.3);
+  return mix(vec3(0.96, 0.96, 0.94), tone(v), smoothstep(0.0, 0.16, u) * 0.94) * g * k * b;
+}
+vec3 opened(vec2 p){
+  vec2 q = uOpen.z > 0.5 ? p.yx - uFan.yx : p - uFan.xy;
+  if (q.x <= 0.0) return vec3(0.0);
+  float u = q.x / uFan.z, sp = pow(u, PW), dsp = PW * pow(max(u, 1e-3), PW - 1.0) / uFan.z;
+  vec3 s = out1(q, u, sp, dsp, -1.0, 1.0) + out1(q, u, sp, dsp, -0.60, 0.72) + out1(q, u, sp, dsp, -0.06, 0.9)
+    + out1(q, u, sp, dsp, 0.42, 0.66) + out1(q, u, sp, dsp, 0.64, 1.0) + out1(q, u, sp, dsp, 0.80, 0.6) + out1(q, u, sp, dsp, 1.0, 0.86);
+  // la nappe entre les filets : des stries fines, qui s'étalent et perdent de l'éclat à mesure
+  float v = q.y / (max(sp, 1e-4) * (q.y < 0.0 ? uOpen.x : uOpen.y) + 0.6);
+  float win = smoothstep(-1.02, -0.94, v) * (1.0 - smoothstep(0.94, 1.02, v));
+  float fine = pow(0.5 + 0.5 * sin(v * 29.0 + 2.4 * sin(v * 6.3 + uT * 0.07) + u * 1.6), 5.0) * 0.6 + pow(0.5 + 0.5 * sin(v * 53.0 - 3.1 * sin(v * 4.1 - uT * 0.05)), 7.0) * 0.4;
+  s += tone(v) * win * (0.045 + 0.20 * fine) / (0.35 + 1.5 * u) * smoothstep(0.0, 0.05, u);
+  return s * uOpen.w * (uOpen.z > 0.5 ? 1.0 - smoothstep(0.58, 1.0, u) : mix(1.0, 0.76, smoothstep(0.2, 1.0, u))) * (1.0 - smoothstep(uFan.w - 170.0, uFan.w, q.x));
 }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uK;
@@ -96,13 +121,9 @@ void main(){
   float rim = exp(-pow(d / 0.9, 2.0)) + 0.3 * exp(-abs(d) / 3.5);
   float near = exp(-length(p - uHot.xy) / 42.0) * 1.1 + exp(-length(p - uHot.zw) / 56.0) * 1.5;
   acc += vec3(0.95, 0.95, 0.93) * rim * near * uLit;
-  // l'éventail : un continuum faible entre les raies, hors du champ
-  vec2 fv = p - uFanO.xy; float fs = length(fv);
-  float fu = (atan(fv.y, fv.x) - uFanO.z) / (uFanO.w - uFanO.z);
-  float win = smoothstep(-0.12, 0.06, fu) * (1.0 - smoothstep(0.94, 1.12, fu));
-  float ff = exp(-fs / uFanP.y) * smoothstep(2.0, 40.0, fs) * (1.0 - smoothstep(uFanP.x - 50.0, uFanP.x, fs));
-  acc += pal(clamp(fu, 0.0, 1.0)) * win * ff * uFanP.z * step(0.5, d);
-  acc += tree(p);
+  acc += opened(p) * (1.0 + shot);
+  // les filets d'entrée prennent le relais de la nappe sous l'arc : les deux ne se croisent pas en haut à gauche
+  acc += tree(p) * (uTree.x < 0.0 ? 1.0 : smoothstep(uRes.y / uK * 0.09, uRes.y / uK * 0.27, p.y));
   // sous le message du formulaire, la lumière se retire (boîte douce)
   if (uMsg.z > 0.0) acc *= mix(0.08, 1.0, smoothstep(0.0, 26.0, sdBox(p, uMsg.xy, uMsg.zw, 8.0)));
   // le canevas monte derrière l'arc de la planche : la lumière sort de dessous le papier, sans coupe droite
@@ -116,13 +137,13 @@ void main(){
 }`;
 
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };
-const SPEC = [[0.933, 0.667, 0.306], [0.310, 0.780, 0.490], [0.482, 0.588, 1.0]]; // ambre, vert, bleu
 
 function scene(W, H, B, t, sent) {
   const f = B.field;
   const phone = f.w > W * 0.8;
-  const eIn = ease((t - 0.15) / 1.0), eFan = ease((t - 1.0) / 1.3);
-  let lit = ease((t - 0.9) / 0.7);
+  // la lumière entre (600 ms), traverse le champ (250 ms), s'ouvre (900 ms)
+  const eIn = ease((t - 0.1) / 0.6), eFan = ease((t - 0.95) / 0.9);
+  let lit = ease((t - 0.62) / 0.33);
   // l'impulsion d'une inscription : elle part juste avant le champ (la réponse se voit dès l'envoi), le traverse et
   // sort par la droite à 1 300 px/s, en 0,7 à 1,5 s ; les arêtes du champ s'allument quand elle y entre et en sort
   const x0 = Math.max(-60, f.x - 260), dur = Math.min(1.5, Math.max(0.7, (W + 160 - x0) / 1300));
@@ -133,21 +154,17 @@ function scene(W, H, B, t, sent) {
   const add = (o, d, len, front, w0, dv, rgb, k, fall, fadeIn = 0, skirt = 0.04, pulse = 0) =>
     segs.push({ o, d, len, front, w0, dv, rgb: rgb.map((x) => x * k), fall, fadeIn, skirt, pulse });
   const breathe = 1 + 0.08 * Math.sin((2 * Math.PI * t) / 31 - Math.PI / 2);
-  let hot, pulse, fan, tree = [0, 0, 0, 0], grow = [0, 0], side = [0, 0], words = [0, 0, 0, 0];
+  let hot, pulse, fan, open, tree = [0, 0, 0, 0], grow = [0, 0], side = [0, 0], words = [0, 0, 0, 0];
   if (!phone) {
     const y = f.y + f.h / 2, x1 = f.x + f.w;
     add([-4, y], [1, 0], f.x + 4, (f.x + 60) * eIn, 0.9, 0, [0.96, 0.96, 0.94], 1.7, 1e6, f.x * 0.92, 0.08, 0.4);
-    // les filets finissent de se rejoindre avant le titre ; leur ampleur suit la place qu'ils ont
-    const X = Math.max(0, Math.min(B.title.x - 24, f.x - 60));
-    tree = [X, y, Math.min(y + 70, X * 1.25), Math.max(0, Math.min(B.bar.y - y - 40, X * 0.8))]; grow = [(X + 200) * eIn, Math.min(1, X / 200)];
-    const L = W - x1 + 40;
-    // ouverture : les raies extrêmes finissent à ±110 px au bord, loin des libellés et de la barre
-    const spread = Math.min(0.26, Math.atan2(Math.min(110, (B.bar.y - y) * 0.42), L)) * breathe;
-    SPEC.forEach((c, i) => {
-      const a = (i - 1) * spread + 0.006;                    // ambre en haut, bleu en bas
-      add([x1, y], [Math.cos(a), Math.sin(a)], L, L * 1.1 * eFan * eFan + 1, 1.15, 0.0032, c, 1.6, Math.max(260, L * 0.9), 0, 0.14, 0.3);
-    });
-    fan = [x1, y, -spread + 0.006, spread + 0.006, L * 1.1 * eFan * eFan + 1, Math.max(220, L * 0.7), 0.055];
+    // l'entrée : les filets se rejoignent peu avant le champ. Ceux du haut passent sous la boîte du titre, ceux du bas sont
+    // libres jusqu'à la barre de fin
+    const X = Math.max(0, f.x - 56), u = Math.min(1, Math.max(0, (X - B.title.x + 30) / (X + 60))), free = u > 0.02 ? (y - B.title.y - B.title.h - 14) / Math.pow(u, 2.1) : 1e4;
+    tree = [X, y, Math.max(40, Math.min(y + 70, X * 1.25, free)), Math.max(0, Math.min(B.bar.y - y - 10, X * 0.95))]; grow = [(X + 200) * eIn, Math.min(1, X / 200)];
+    // l'ouverture : en bas jusqu'à l'angle de la fenêtre, en haut autant que le permet la boîte du titre
+    const L = W - x1, edge = Math.max(0.12, (B.title.x + B.title.w + 24 - x1) / L), up = edge < 1 ? (y - B.title.y - B.title.h - 22) / Math.pow(edge, 1.62) : 160;
+    fan = [x1 - 1, y, L, (L + 180) * eFan]; open = [Math.max(60, Math.min(y - 70, up)), H - y + 30, 0, 1.25 * breathe];
     hot = [f.x, y, x1, y];
     // l'impulsion avance de gauche à droite toutes les 9 s
     const ph = ((t - 2.6) / 9) % 1, run = ph < 0 ? -1e4 : -300 + ph * (W + 900);
@@ -159,17 +176,12 @@ function scene(W, H, B, t, sent) {
     const xm = Math.round(f.x * 0.45) + 0.5, T = B.title, end = B.text.y + B.text.h;
     tree = [-(T.y + 26), xm, W * 0.62, y]; side = [end, f.x - xm]; grow = [(y + 260) * eIn, 1];
     words = [T.x + T.w / 2, (T.y + end) / 2, T.w / 2 + 2, (end - T.y) / 2 + 2];
-    const spread = 0.07 * breathe, Lp = W - xo;
-    const base = Math.atan2(Math.max(20, B.bar.y - yo - 30), Lp) - spread;
-    SPEC.forEach((c, i) => {
-      const a = base + (i - 1) * spread;
-      add([xo, yo], [Math.cos(a), Math.sin(a)], 900, (Lp + 80) * 1.3 * eFan * eFan + 1, 0.85, 0.004, c, 1.6, Math.max(120, Lp * 0.9), 0, 0.14, 0);
-    });
-    fan = [xo, yo, base - spread, base + spread, (Lp + 80) * 1.3 * eFan * eFan + 1, Math.max(90, Lp * 0.6), 0.09];
+    const L = Math.max(80, B.bar.y - yo - 6);
+    fan = [xo, yo - 1, L, (L + 180) * eFan]; open = [xo + 40, xo + 40, 1, 1.1 * breathe * (0.25 + 0.75 * eFan)];
     hot = [f.x, y, xo, yo];
     pulse = [1, 0, -1e4, 100];
   }
-  return { segs, hot, pulse, lit, fan, shot, msg, tree, grow, side, words, box: [f.x + f.w / 2, f.y + f.h / 2, f.w / 2, f.h / 2] };
+  return { segs, hot, pulse, lit, fan, open, shot, msg, tree, grow, side, words, box: [f.x + f.w / 2, f.y + f.h / 2, f.w / 2, f.h / 2] };
 }
 
 export default {
@@ -202,7 +214,7 @@ export default {
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(parts.map((s) => gl.getShaderInfoLog(s)).join(' ') || gl.getProgramInfoLog(pr)); dead = true; cv.remove(); return false; }
       gl.useProgram(pr);
       const U = (n) => gl.getUniformLocation(pr, n);
-      u = { res: U('uRes'), k: U('uK'), t: U('uT'), lit: U('uLit'), a: U('uA'), b: U('uB'), c: U('uC'), d: U('uD'), box: U('uBox'), r: U('uR'), hot: U('uHot'), pulse: U('uPulse'), fo: U('uFanO'), fp: U('uFanP'), shot: U('uShot'), msg: U('uMsg'), tree: U('uTree'), grow: U('uGrow'), side: U('uSide'), text: U('uText'), sag: U('uSag') };
+      u = { res: U('uRes'), k: U('uK'), t: U('uT'), lit: U('uLit'), a: U('uA'), b: U('uB'), c: U('uC'), d: U('uD'), box: U('uBox'), r: U('uR'), hot: U('uHot'), pulse: U('uPulse'), fan: U('uFan'), open: U('uOpen'), shot: U('uShot'), msg: U('uMsg'), tree: U('uTree'), grow: U('uGrow'), side: U('uSide'), text: U('uText'), sag: U('uSag') };
       return true;
     };
     const A = new Float32Array(NS * 4), Bf = new Float32Array(NS * 4), C = new Float32Array(NS * 4), D = new Float32Array(NS * 4);
@@ -230,7 +242,7 @@ export default {
         gl.uniform4fv(u.a, A); gl.uniform4fv(u.b, Bf); gl.uniform4fv(u.c, C); gl.uniform4fv(u.d, D);
         gl.uniform4f(u.box, ...sc.box); gl.uniform1f(u.r, 18);
         gl.uniform4f(u.hot, ...sc.hot); gl.uniform4f(u.pulse, ...sc.pulse);
-        gl.uniform4f(u.fo, sc.fan[0], sc.fan[1], sc.fan[2], sc.fan[3]); gl.uniform4f(u.fp, sc.fan[4], sc.fan[5], sc.fan[6], 0);
+        gl.uniform4f(u.fan, ...sc.fan); gl.uniform4f(u.open, ...sc.open);
         gl.uniform3f(u.shot, ...sc.shot); gl.uniform4f(u.msg, ...sc.msg); gl.uniform4f(u.tree, ...sc.tree); gl.uniform2f(u.grow, ...sc.grow); gl.uniform2f(u.side, ...sc.side); gl.uniform4f(u.text, ...sc.words); gl.uniform1f(u.sag, sag);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },

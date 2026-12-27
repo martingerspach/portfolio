@@ -3,7 +3,8 @@
    device pixel density. The lattice repeats every 6 CSS px (4 on phones), so each dot falls on whole pixels and all of
    them have the same drawing. The lattice and the picture are locked together: dots grow or shrink where they are and
    nothing ever slides under the screen, so no shimmer while the page scrolls.
-   Arrival: the plate develops like a print, lights first, then the mid-tones.
+   Arrival: the plate develops like a print, from one point of the picture towards its edges; inside the front, the lights
+   come first. The hero's point is the tower, already drawn by the page before the first paint (see glossaSeed).
    - mount(el, opts): the hero, on its own WebGL canvas;
    - press.add(el, opts): the other plates. They share one WebGL context, and each finished print stays in a 2D canvas, so
      a plate at rest costs nothing.
@@ -19,7 +20,7 @@
     'precision highp float;',
     'uniform sampler2D uTone;uniform sampler2D uLut;',
     'uniform vec2 uRes;uniform float uPitch;uniform vec4 uMap;uniform vec2 uTap;uniform vec3 uBg;uniform vec3 uInk;uniform vec3 uPaper;',
-    'uniform float uDev;uniform float uReach;uniform vec4 uFade;uniform vec2 uSeam;uniform vec4 uLift;',
+    'uniform float uDev;uniform float uReach;uniform vec4 uFade;uniform vec2 uSeam;uniform vec4 uLift;uniform vec4 uFrom;uniform vec4 uTop;',
     'float hash(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5453);}',
     /* outside the picture: nothing */
     'float tone(vec2 t){float o=step(0.,t.y)*step(t.y,1.)*step(t.x,1.)*step(0.,t.x);return texture2D(uTone,t).r*o;}',
@@ -34,12 +35,19 @@
     /* nothing is printed under the text: the tone goes to zero from fade.x to fade.y, left of fade.z..fade.w */
     '  c*=1.-smoothstep(uFade.x,uFade.y,px.y)*(1.-smoothstep(uFade.z,uFade.w,px.x));',
     '  vec2 r=mat2(.70710678,-.70710678,.70710678,.70710678)*(px-.5)/uPitch+.5;',
-    /* development: each cell gets a start time from its tone (lights first) and a little grain */
-    '  float delay=(1.-c)*.62+hash(floor(r))*.18;',
-    '  float k=clamp(uDev*1.8-delay,0.,1.);',
-    '  c=min(c,.965)*k*k*(3.-2.*k);',
+    /* development: a front leaves uFrom.xy and reaches the furthest corner (uFrom.z: 1 / that distance, in picture heights;
+       uTop.x: picture width / height, less when the front is wider than high). Each cell starts when the front passes, lights first, with a little grain, and its
+       dot opens in a seventh of the time. uFrom.w: radius already printed when it starts, in picture heights;
+       its edge drops dots one by one, and it stops soon under the horizon */
+    '  float far=length((uv-uFrom.xy)*vec2(uTop.x,1.)),grain=hash(floor(r));',
+    '  float delay=.6*min(far*uFrom.z,1.)+.18*(1.-c)+.08*grain;',
+    '  float k=clamp((uDev-delay)/.14,0.,1.);k=k*k*(3.-2.*k);',
+    '  vec2 q=(uv-uFrom.xy)*vec2(uTop.x,1.);q.y*=q.y>0.?2.2:1.;',
+    '  k=max(k,clamp(((1.-length(q)/(uFrom.w+1e-5))*2.2-fract(52.9829189*fract(dot(floor(r),vec2(.06711056,.00583715)))))*4.,0.,1.));',
+    '  c=min(c,.965)*k;',
     /* the seam: towards the bottom edge the light ink closes until only paper is left */
-    '  float e=smoothstep(uSeam.x,uSeam.y,px.y);',
+    /* (and, for a plate that comes out of the paper, away from its top edge: uTop.yz) */
+    '  float e=max(smoothstep(uSeam.x,uSeam.y,px.y),1.-smoothstep(uTop.y,uTop.z,px.y));',
     '  c=mix(c,1.,e);',
     '  vec2 f=fract(r)-.5;',
     '  float s=(cos(6.2831853*f.x)+cos(6.2831853*f.y))*.5;',
@@ -53,29 +61,13 @@
     '  gl_FragColor=vec4(mix(uBg,mix(uInk,uPaper,e),a),1.);',
     '}'
   ].join('\n');
-  var NAMES = ['uTone', 'uLut', 'uRes', 'uPitch', 'uMap', 'uTap', 'uBg', 'uInk', 'uPaper', 'uDev', 'uFade', 'uSeam', 'uLift', 'uReach'];
+  var NAMES = ['uTone', 'uLut', 'uRes', 'uPitch', 'uMap', 'uTap', 'uBg', 'uInk', 'uPaper', 'uDev', 'uFade', 'uSeam', 'uLift', 'uReach', 'uFrom', 'uTop'];
   var FAR = 1e6;
 
-  /* threshold for a target area of light ink, for the Euclidean spot (s > t) */
-  var lutBytes = null;
+  /* threshold for a target area of light ink: the table made by the page for the hero's seed */
   function lut() {
-    if (lutBytes) return lutBytes;
-    var n = 160, vals = new Float32Array(n * n), k = 0, i, j;
-    for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
-      var fx = (i + 0.5) / n - 0.5, fy = (j + 0.5) / n - 0.5;
-      vals[k++] = (Math.cos(6.2831853 * fx) + Math.cos(6.2831853 * fy)) * 0.5;
-    }
-    vals.sort();
-    var out = new Uint8Array(256 * 4);
-    for (i = 0; i < 256; i++) {
-      var area = i / 255;
-      /* s > t covers `area`: t is the value below which (1 - area) of the samples fall */
-      var idx = Math.min(vals.length - 1, Math.max(0, Math.round((1 - area) * (vals.length - 1))));
-      var t = area <= 0 ? 1 : area >= 1 ? -1 : vals[idx];
-      var v = Math.round((t + 1) / 2 * 255);
-      out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = v; out[i * 4 + 3] = 255;
-    }
-    lutBytes = out;
+    var v = window.glossaLut(), out = new Uint8Array(256 * 4), i;
+    for (i = 0; i < 256; i++) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = v[i]; out[i * 4 + 3] = 255; }
     return out;
   }
 
@@ -156,6 +148,12 @@
         gl.uniform4f(U.uFade, f[0] * d, f[1] * d, (f[2] || FAR) * d, (f[3] || FAR + 1) * d);
         gl.uniform2f(U.uSeam, p.seam ? p.H - p.seam * d : FAR, p.seam ? p.H - d : FAR + 1);
         gl.uniform4fv(U.uLift, p.light || [2, .1, 1, 1]);
+        var ar = p.iw / p.ih * p.wide, m = p.map, far = 0;
+        [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (k) {
+          far = Math.max(far, Math.hypot((Math.min(1, Math.max(0, m[0] + k[0] * m[2])) - p.from[0]) * ar, Math.min(1, Math.max(0, m[1] + k[1] * m[3])) - p.from[1]));
+        });
+        gl.uniform4f(U.uFrom, p.from[0], p.from[1], 1 / far, p.seed || 0);
+        gl.uniform4f(U.uTop, ar, p.top ? d : -2, p.top ? p.top * d : -1, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
     };
@@ -180,6 +178,7 @@
     var p = {
       el: el, W: 0, H: 0, dpr: 1, tex: null, iw: 1, ih: 1, map: [0, 0, 1, 1], bg: hex(opts.bg), ink: hex(opts.ink),
       dev: opts.reduced || opts.developed ? 1 : 0, light: opts.light || null, seam: opts.seam || 0, reach: opts.reach, fade: null,
+      from: opts.from || [.5, .4], seed: opts.seed || 0, wide: opts.wide || 1, top: opts.top || 0,
       pitch: function () { return pitchOf(window.innerWidth || 1440); }
     };
     /* measures the plate; true when its size or its layout changed */
@@ -193,7 +192,7 @@
       var map = [-place.x / (p.iw * place.s), -place.y / (p.ih * place.s), cw / (p.iw * place.s), ch / (p.ih * place.s)];
       var fade = place.fade || null;
       var same = w === p.W && h === p.H && d === p.dpr && String(map) === String(p.map) && String(fade) === String(p.fade);
-      p.W = w; p.H = h; p.dpr = d; p.map = map; p.fade = fade;
+      p.W = w; p.H = h; p.dpr = d; p.map = map; p.fade = fade; p.top = place.top != null ? place.top : p.top;
       return !same;
     };
     return p;
@@ -234,7 +233,8 @@
     });
   }
 
-  function out(x) { return 1 - Math.pow(1 - x, 2.2); }
+  /* the front leaves at once and slows down before the edges */
+  function out(x) { return 1 - Math.pow(1 - x, 1.35); }
 
   /* near: within two screens. A plate that stays further than that for over a second is put away */
   function watch(el, near, far) {
@@ -248,8 +248,8 @@
 
   /* the hero ----------------------------------------------------------------------------------------------------- */
   function mount(el, opts) {
-    var canvas = el.querySelector('canvas'), E = null, made = null, coming = null;
-    var p = plateOf(el, opts), raf = 0, t0 = 0, visible = false, started = false, DUR = opts.dur || 2600;
+    var canvas = el.querySelector('canvas:not(.plate__seed)'), E = null, made = null, coming = null;
+    var p = plateOf(el, opts), raf = 0, t0 = 0, visible = false, started = false, DUR = opts.dur || 1900;
     function draw() { if (E && p.tex && p.W) E.print(p); }
     function resize(force) {
       if (!p.tex || (!p.measure() && force !== true)) return;
@@ -444,7 +444,7 @@
           if (api.printed) return api.printed;
           api.printed = wake(p).then(function () {
             if (p.dev >= 1 || opts.reduced) { p.dev = 1; draw(p); rest(p); return; }
-            return animate(p, ms || 1400, function (x) { p.dev = out(x); });
+            return animate(p, ms || 1200, function (x) { p.dev = out(x); });
           }, function () { if (!p.lost) giveUp(p); });
           return api.printed;
         },
@@ -454,7 +454,7 @@
           var from = p.light.slice();
           p.anims = p.anims.filter(function (a) { return !a.light; });
           var done = animate(p, opts.reduced || !ms ? 1 : ms, function (x) {
-            var e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            var e = 1 - Math.pow(1 - x, 3);
             p.light = from.map(function (v, i) { return v + (to[i] - v) * e; });
           });
           p.anims[p.anims.length - 1].light = true;

@@ -1,0 +1,6 @@
+Glossa Names 24 and Glossa Names 20 are redrawn on a pixel grid from these typefaces, all under a free licence:
+- Geist, Copyright (c) 2023 Vercel, SIL Open Font License 1.1 (Latin and Cyrillic)
+- Noto Sans, Noto Sans Arabic, Noto Sans Hebrew, Noto Sans Devanagari, Noto Sans Thai, Copyright Google LLC / The Noto Project Authors, SIL Open Font License 1.1
+- Go Noto Kurrent, based on Noto Sans CJK, SIL Open Font License 1.1 (Korean)
+- GenEi Gothic, based on Source Han Sans, Copyright (c) 2014 Adobe Systems Incorporated, Apache License 2.0 (Japanese and Chinese)
+Glossa Names is distributed under the SIL Open Font License 1.1: https://scripts.sil.org/OFL

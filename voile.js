@@ -14,7 +14,7 @@
   const TR = window.TR, SQUARES = { project: TR.by.project, next: TR.by.next }, K = TR.kit, { $, $$, clamp, lerp, seg, smooth } = K;
   const F = 1500;                      // distance of the eye, px (the reel's own)
   // the middle of the logo on each cover (px of the 1600 x 1200 file): where the cover is cropped, it is on the other side
-  const LOGO = { topiary: [800, 690], weft: [800, 603], iris: [997, 715], redline: [790, 320], auvent: [756, 368], tiroir: [844, 558], banc: [363, 760], quart: [548, 880], understudy: [797, 300], glossa: [636, 470] };
+  const LOGO = { topiary: [800, 690], weft: [800, 603], iris: [997, 715], redline: [790, 320], auvent: [805, 920], tiroir: [844, 558], banc: [363, 760], quart: [548, 880], understudy: [797, 300], glossa: [636, 470] };
 
   const M = {
     fly: { v0: 0.16, up: 150, on: 40, down: 370 },   // ms: the flight of one point

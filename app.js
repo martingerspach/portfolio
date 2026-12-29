@@ -1349,10 +1349,21 @@
     const sync = (v) => {
       if (ready.has(v) && v._shown && !REDUCE && !playPaused && !v._held && !main.classList.contains('tr-own')) {
         if (once(v) && v.ended && !v._fresh) return;      // it has played: it rests on its last image until it leaves the screen
-        v.preload = 'auto';
-        if (once(v) && v._fresh) { v._fresh = false; v.currentTime = 0; }
-        v.play().catch(() => { still(v); });
-      } else { v.pause(); if (playPaused || saveData()) still(v); }
+        if (!v.paused || queue.includes(v)) return;
+        queue.push(v);
+        if (!turn) next();
+      } else { const q = queue.indexOf(v); if (q >= 0) queue.splice(q, 1); v.pause(); if (playPaused || saveData()) still(v); }
+    };
+    // a row that comes in starts its films one after the other: three decoders opening on the same frame cost up to 80 ms
+    const queue = [];
+    let turn = 0;
+    const next = () => {
+      const v = queue.shift();
+      turn = v ? setTimeout(next, 120) : 0;
+      if (!v || main.classList.contains('tr-own')) return;
+      v.preload = 'auto';
+      if (once(v) && v._fresh) { v._fresh = false; v.currentTime = 0; }
+      v.play().catch(() => { still(v); });
     };
     // a piece that does not play (paused, or its playing refused: a phone saving power) shows its last frame when
     // it has one: an arriving piece starts from nothing, and its first frame was empty or black
@@ -1411,7 +1422,7 @@
     pauseBtn.addEventListener('click', () => { playPaused = !playPaused; paintPause(); vids.forEach(sync); });
     const onReveal = () => vids.forEach(sync);
     document.addEventListener('mg:reveal', onReveal);
-    return () => { clearTimeout(dwell); vio.disconnect(); near.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); removeEventListener('scroll', unname); unname(); };
+    return () => { clearTimeout(dwell); clearTimeout(turn); vio.disconnect(); near.disconnect(); playSync = () => {}; document.removeEventListener('mg:reveal', onReveal); removeEventListener('scroll', unname); unname(); };
   }
   let playSync = () => {};
 

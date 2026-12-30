@@ -141,13 +141,7 @@ window.FR = {
     ' It’s {0} where you are and{1} here.': ' Il est {0} chez vous et{1} ici.',
 
     /* opening */
-    'I built this page with my agents: Type, Motion and Color.': 'J’ai construit cette page avec mes agents : Typo, Motion et Couleur.',
-    'Introduction: my agents Type, Motion and Color build this page, then hand it to you. Click or press Enter to speed it up, Escape to go straight to the work.': 'Introduction : mes agents Typo, Motion et Couleur construisent cette page, puis vous passent la main. Cliquez ou appuyez sur Entrée pour accélérer, sur Échap pour aller directement aux projets.',
-    'My agents and I are building this page.': 'Mes agents et moi construisons cette page.',
-    'Type': 'Typo',
-    'Motion': 'Motion',
-    'Color': 'Couleur',
-    'You': 'Vous',
+    'Animated introduction. Click or press Enter to speed it up, Escape to go straight to the work.': 'Introduction animée. Un clic ou Entrée l’accélère, Échap passe directement aux projets.',
   },
 
   /* About's sentences: the preposition of each place, the article of each skill */

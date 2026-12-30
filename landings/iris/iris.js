@@ -4,8 +4,8 @@
 // Références : planche de Fraunhofer (raies lettrées), spectres de plaques photographiques, films produit d'Apple et Linear.
 
 import { mount as mountGlass, warm as warmGlass } from './glass.js';
-import lumiere, { AHEAD } from './fonds/lumiere.js?v=v1';
-import horizon from './fonds/f-horizon.js?v=aaa3';
+import lumiere, { AHEAD } from './fonds/lumiere.js?v=v2';
+import horizon from './fonds/f-horizon.js?v=aaa4';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -222,7 +222,7 @@ function hush() {
    de contextes ouverts dans l'onglet) : le canevas se cache, le fond uni de sa section reste, et il se remonte dès que
    le navigateur le rend. `close` libère le contexte, `open` le remonte ; il revient alors en fondu. */
 function surface(mod, host, ctx, back) {
-  let inst = null, cv = null, lost = false, veil = false, failed = false;
+  let inst = null, cv = null, lost = false, veil = false, failed = false, fine = 1;
   const s = {
     on: () => !!inst,
     ready: () => !!inst && !lost && (!inst.ready || inst.ready()),
@@ -232,13 +232,14 @@ function surface(mod, host, ctx, back) {
       try { i = mod.mount(host, ctx) || {}; } catch (e) { console.error(e); }
       if (!i.frame) { failed = true; host.querySelector('canvas')?.remove(); return false; }
       const c = host.querySelector('canvas');
-      inst = i; cv = c; lost = false;
+      inst = i; cv = c; lost = false; if (fine < 1) i.finesse?.(fine);
       c.addEventListener('webglcontextlost', (e) => { if (c !== cv) return; e.preventDefault(); lost = true; c.style.visibility = 'hidden'; });
       c.addEventListener('webglcontextrestored', () => { if (c !== cv) return; s.close(); if (s.open()) back(); });
       return true;
     },
     close() { const i = inst; if (!i) return; inst = cv = null; veil = true; i.destroy(); },
     resize: (...a) => { if (inst && !lost) inst.resize(...a); },
+    finesse(v) { fine = v; if (inst && !lost) inst.finesse?.(v); },
     frame(...a) {
       if (!inst || lost) return;
       inst.frame(...a);
@@ -335,13 +336,15 @@ function lightBg(gate) {
     // les fondus des boîtes suivent la largeur de la vue (au téléphone, 150 px de fondu mangeraient toute la largeur)
     const sy = scrollY, u = clamp(sy / (heroH * 0.9)), fk = clamp(innerWidth / 1100, 0.45, 1), P = LINK.P, held = P && sy < P.s + P.trig ? Math.min(sy, P.s) : sy;
     return {
-      sy, lead, still: reduced(), col, level: levelAt(sy), cut: cutY - sy, cut2: cut2 - sy, foot: sag + innerHeight * 0.12, under: 120,
+      sy, lead, still: reduced(), col, level: levelAt(sy), cut: cutY - sy, cut2: cut2 - sy, foot: footH(), under: 120,
       heroW: 1 - u * u * (3 - 2 * u),
       title: { x: title.x, y: title.y - sy, w: title.w, h: title.h },
       row: passAt(),
       boxes: doc.map((b) => [b[0], b[1] - (b[6] === 1 ? 0 : b[6] ? held : sy), b[2], b[3], b[4], b[5] * fk]),
     };
   };
+  // ce que la nappe descend sous l'arc ; au téléphone, les filets du pied la relaient aussitôt
+  const footH = () => sag + innerHeight * (innerWidth <= 700 ? 0.06 : 0.12);
   const passAt = () => {
     if (!passing()) return null;
     // le fil occupe de 20 à 76,5 % de sa vue : elle est posée pour qu'il parte de la piste et finisse sur la barre
@@ -365,10 +368,28 @@ function lightBg(gate) {
   const leafOn = () => onPaper.on() && paperY - scrollY - lead - AHEAD < innerHeight && paperY + paperH - scrollY + lead + AHEAD > 0;
   const covered = () => !nightOn() && !leafOn();
   const leafScene = (top) => ({ sy: scrollY, lead, still: reduced(), top, ph: paperH, sag, shade: 0.05, amount: 0.86, tint: 0.42, boxes: leafDoc });
-  const draw = () => {
+  // 2026-12-30 : la nuit et la planche se peignent d'avance hors de la vue ; près d'un arc, la page calculait donc deux ou
+  // trois fonds à chaque image pour un seul visible. Dans la boucle, celui qu'on ne voit pas se repeint une image sur
+  // trois, ou dès que la page a bougé de 160 px (son débord, AHEAD, en couvre 640)
+  const spare = [{ n: 0, y: 0 }, { n: 0, y: 0 }];
+  const due = (s, seen) => { if (!seen && ++s.n < 3 && Math.abs(scrollY - s.y) < 160) return false; s.n = 0; s.y = scrollY; return true; };
+  const nightSeen = () => cutY > scrollY || (cut2 < scrollY + innerHeight && cut2 + footH() + 80 > scrollY);
+  const leafSeen = () => paperY < scrollY + innerHeight && paperY + paperH > scrollY;
+  const draw = (looped) => {
     const t = now(); ahead();
-    if (nightOn()) inst.frame(t, scene());
-    if (leafOn()) onPaper.frame(t, leafScene(paperY - scrollY));
+    if (nightOn() && (due(spare[0], nightSeen()) || !looped)) inst.frame(t, scene());
+    if (leafOn() && (due(spare[1], leafSeen()) || !looped)) onPaper.frame(t, leafScene(paperY - scrollY));
+  };
+  // une carte graphique qui ne suit pas : au-delà de 19 ms par image (médiane de 40), les deux nappes perdent un palier de
+  // finesse, deux au plus. Si rien n'y gagne, le frein est ailleurs (mode économie) : elles reprennent toute leur finesse
+  const FINE = [1, 0.78, 0.6];
+  let gaps = [], tick0 = 0, step = 0, before = 0, paced = false;
+  const pace = (ts) => {
+    const dt = ts - tick0; tick0 = ts;
+    if (paced || now() < 2 || !(dt > 0 && dt < 400) || gaps.push(dt) < 40) return;
+    const m = gaps.sort((a, b) => a - b)[20]; gaps = [];
+    if (before && m > before * 0.92) { step = 0; paced = true; } else if (m < 19) { before = 0; return; } else if (step < 2) { step++; before = m; } else { paced = true; return; }
+    inst.finesse(FINE[step]); onPaper.finesse(FINE[step]); draw();
   };
   const live = () => armed && !HUSH.on && !document.hidden && tFix === null && !reduced() && !covered();
   // v12 : sa propre boucle. Plafonnée comme la boucle partagée (12,5 ms), la lumière suivait le défilement une image
@@ -377,8 +398,8 @@ function lightBg(gate) {
   let lastD = -1e9, lastY = NaN;
   const loop = (ts) => {
     raf = requestAnimationFrame(loop);
-    const sy = scrollY;
-    if (sy !== lastY || ts - lastD >= 12.5 || now() < 1.7 || passing()) { lastD = ts; lastY = sy; draw(); }
+    const sy = scrollY; pace(ts);
+    if (sy !== lastY || ts - lastD >= 12.5 || now() < 1.7 || passing()) { lastD = ts; lastY = sy; draw(true); }
   };
   const run = () => { if (stop || !live()) return; if (t0 === null) t0 = lightNow() - from; raf = requestAnimationFrame(loop); stop = () => cancelAnimationFrame(raf); PASS.still(); };
   const halt = () => { if (stop) { stop(); stop = null; } };
@@ -419,7 +440,7 @@ function footBg() {
   const msgBox = () => { if (!said.textContent) return null; const rg = document.createRange(); rg.selectNodeContents(said); return relBox(host, rg); };
   // les boîtes se mesurent quand le pied change de taille ou que le message change, jamais dans la boucle
   let box = null;
-  const read = () => ({ title: relBox(host, $('.ft .h2')), text: relBox(host, $('.ft .lead')), field: relBox(host, $('.ft .field')), input: relBox(host, $('.ft .field input')), primary: relBox(host, $('.ft .field .btn')), bar: relBox(host, $('.ft-bar')), msg: msgBox() });
+  const read = () => ({ title: relBox(host, $('.ft .h2')), text: relBox(host, $('.ft .lead')), field: relBox(host, $('.ft .field')), primary: relBox(host, $('.ft .field .btn')), bar: relBox(host, $('.ft-bar')), msg: msgBox() });
   const bg = livingBg(horizon, host, () => (box ??= read()), undefined, { from: 0.3, moved: () => { box = null; }, sent: () => (foot.sent ? (NOW() - foot.sent) / 1000 : -1) });
   foot.said = () => { box = null; };
   if (bg) foot.draw = bg.draw;

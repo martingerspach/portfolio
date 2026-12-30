@@ -1,13 +1,12 @@
 /* Weft · landing v5
-   Layout: one column, 1200 px at 1440 and 1360 at 1920, and everything starts on its left edge. The page is a cloth being
-   made: the silk opens, a thread leaves it, crosses the product scene as a weft, goes under and over the three bolts of
-   the pricing, runs down the questions and goes back into the silk, where it weaves the name.
+   Layout: one column, 1200 px at 1440 and 1360 at 1920, and everything starts on its left edge. The page opens and
+   closes on the silk; between the two, thin straight lines tie the parts of a job together, and nothing crosses the grounds.
    Colour: green-black ground, sage and apricot from the woven yarns; apricot marks actions and anything waiting on you.
    Depth: short dark contact shadows (never a coloured glow), a lit top rim on raised surfaces, wells for tracks and
    fields. Buttons are woven: an apricot or dark green satin with a soft light that trails the pointer.
    Motion: three curves and three lengths. --ease for what changes state, --spring for what arrives, --pull for what is
-   drawn through the cloth; --sign for an answer, --gesture for a move, --cloth for light and silk. The thread runs on
-   its own spring (thread.js). */
+   drawn through the cloth; --sign for an answer, --gesture for a move, --cloth for light and silk. The links run on
+   their own spring (link.js). */
 /* the same measures as Host Grotesk, so nothing moves if it arrives late */
 /* the two latin files, served with the page: nothing is asked of Google */
 @font-face { font-family: "Host Grotesk"; font-weight: 300 800; font-display: swap; src: url("fonts/host-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -412,10 +411,20 @@ main, .foot, .top { will-change: transform; }
 /* Sections */
 .block { padding-top: clamp(76px, 7.4vw, 148px); }
 
-/* Product: one window, from the title to the hem. A cloth in three picks, each from one edge of the column to the other. The thread passes under the three agents
-   from left to right, turns in the margin, comes back to the only card and then to the skill, turns again and sews the hem */
+/* Product: one window, from the title to the hem. A cloth in three picks, each from one edge of the column to the other. One-pixel links tie them
+   together in the order of the job: the agents, the request, the skill, the report */
 .product { position: relative; scroll-margin-top: calc(2.4svh - 20px - clamp(76px, 7.4vw, 148px)); }
-.thread { position: absolute; left: 0; top: 0; z-index: 3; max-width: none; pointer-events: none; }
+/* the links (link.js): one pixel, straight, one sage. While a line runs its tip is lit; it goes back to the quiet tone once it
+   has arrived. The last one
+   melts into the cloth */
+.ties { position: absolute; z-index: 1; left: 0; top: 0; }
+.tie { position: absolute; pointer-events: none; background: rgba(169, 198, 166, .5); transform: scaleX(0); transform-origin: 0 0; }
+.tie.is-down { transform: scaleY(0); }
+.tie > i { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(214, 232, 211, 0) 30%, rgb(214, 232, 211)); transition: opacity var(--gesture) var(--ease); }
+.tie.is-down > i { background: linear-gradient(180deg, rgba(214, 232, 211, 0) 30%, rgb(214, 232, 211)); }
+.tie.is-done > i { opacity: 0; }
+.tie--turn { background: linear-gradient(180deg, rgba(169, 198, 166, .5) calc(100% - 20px), rgba(169, 198, 166, 0)); }
+.tie--turn > i { background: none; }
 .product .head { align-items: center; }
 /* the only large sentence here is the request: the title keeps to one line, beside its tabs */
 .product .h2 { font-size: clamp(26px, 2.1vw, 54px); line-height: 1.12; letter-spacing: -0.032em; }
@@ -432,11 +441,11 @@ main, .foot, .top { will-change: transform; }
 .act__text { display: grid; align-content: start; gap: 8px; }
 @media (min-width: 901px) { .act__text p { max-width: 38em; } }
 .act__text p { font-size: var(--t-body); line-height: 1.5; color: var(--text-2); text-wrap: balance; }
-/* a new team: every line leaves and comes back, one pick after the other, while the thread winds back */
+/* a new team: every line leaves and comes back, one pick after the other, while the links are taken back */
 .scene :is([data-k], [data-ki], [data-state]) { transition: opacity var(--sign) var(--ease) var(--col, 0s); }
 .act--ask { --col: .04s; } .act--skill { --col: .08s; } .hem { --col: .12s; }
 .is-swap .scene :is([data-k], [data-ki], [data-state]) { opacity: 0; transition-duration: .16s; }
-/* while the thread works at one place, the others step back to one quiet ink (4.5:1 on their ground at least), the button
+/* while the story is at one place, the others step back to one quiet ink (4.5:1 on their ground at least), the button
    and the cloth with them; everything lights up again when the job is done. The inks are registered, so a block changes
    as one */
 .act, .hem, .is-told > .is-on .rank { transition: --text var(--gesture) var(--ease), --text-2 var(--gesture) var(--ease), --text-3 var(--gesture) var(--ease), --sage var(--gesture) var(--ease), --apricot var(--gesture) var(--ease), --who var(--gesture) var(--ease); }
@@ -452,21 +461,13 @@ main, .foot, .top { will-change: transform; }
 .act__title { position: absolute; right: 0; bottom: calc(var(--foot) + .7 * var(--agent) - 15px); }
 .act__title h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* where the thread goes through */
-.eyelet {
-  display: block; width: 16px; height: 16px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #070908 0 42%, #0d110f 60%);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8), 0 0 0 1.5px #39423c, 0 0 0 2.5px rgba(8, 11, 9, .7), 0 1px 0 2.5px rgba(236, 242, 234, .1);
-  transition: box-shadow var(--gesture) var(--ease);
-}
-
 /* first pick: what someone asked for, then who does what */
 .act--plan { --foot: clamp(14px, 1.2vw, 30px); --agent: var(--t-lead); grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); position: relative; row-gap: clamp(14px, 1.2vw, 30px); border-bottom: 1px solid var(--line-2); }
 .said { grid-column: 1 / -1; max-width: 26.4em; font-size: clamp(25px, min(2.64vw, 26.8px + 1.239vw), 60px); line-height: 1.12; font-weight: 450; letter-spacing: -0.032em; color: var(--text); text-wrap: pretty; }
 .said:lang(fr) { max-width: none; font-size: clamp(24px, min(2.5vw, 22.3px + 1.035vw), 49px); }
 .said .ico { display: inline-block; width: .74em; height: .74em; margin-right: .3em; vertical-align: -.06em; fill: var(--text-3); }
 .said b { margin-right: .12em; font-weight: 450; color: var(--who); }
-/* the three agents, one third of the thread each: what it does, then where it stands */
+/* the three agents, one third of the rule each: what it does, then where it stands */
 .ranks { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0 46px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
 .rank { display: grid; grid-template-columns: 22px auto minmax(min-content, 1fr); align-items: baseline; gap: 12px; padding-bottom: var(--foot); font-size: var(--agent); line-height: 1.4; letter-spacing: -0.012em; color: var(--text); }
 .rank .ico { width: 22px; height: 22px; align-self: center; fill: var(--text-2); }
@@ -508,9 +509,7 @@ main, .foot, .top { will-change: transform; }
 @media (min-width: 901px) and (max-width: 1010px) { .approve:lang(en) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .limit__set button { padding: 0 1px; } }
 @media (hover: hover) { .limit__set button:hover { color: var(--text); } }
 .limit__set button[aria-pressed="true"] { color: var(--text); background: var(--face) padding-box, var(--rim) border-box; box-shadow: var(--e1), var(--hl); }
-.approve__end { grid-column: 1 / -1; border-top: 1px solid var(--line); min-height: var(--end); display: grid; grid-template-columns: minmax(0, 1fr) 18px; gap: 0 16px; align-items: center; }
-.approve__end .eyelet { justify-self: end; margin-right: 3px; }
-.is-asking .eyelet { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8), 0 0 0 1.5px var(--apricot), 0 0 0 2.5px rgba(8, 11, 9, .7), 0 1px 0 2.5px rgba(236, 242, 234, .1); }
+.approve__end { grid-column: 1 / -1; border-top: 1px solid var(--line); min-height: var(--end); display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 .approve__btns, .approve__done { grid-area: 1 / 1; }
 .approve__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-block: 6px; justify-self: end; transition: opacity var(--sign) var(--ease), visibility 0s; }
 .approve__btns .mini { height: 38px; }
@@ -526,8 +525,8 @@ main, .foot, .top { will-change: transform; }
 .skill__steps { list-style: none; counter-reset: s; margin: 0; padding: 6px 0 0; display: grid; }
 .skill__steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; padding: clamp(3px, .52vw - 4.5px, 10px) 10px; margin-inline: -10px; font-size: var(--t-ui); line-height: 1.45; color: var(--text-2); }
 .skill__steps li::before { content: counter(s); font: 400 var(--t-ui)/1.45 var(--mono); color: var(--text-3); }
-/* the pocket for the next correction: a well with its tacking stitches. The thread brings the correction in from the
-   right, then sews it down, stitch after stitch, on its way through. */
+/* the place for the next correction: a well with a quiet rim. The correction comes in from the right, then the rim takes
+   its colour. */
 .skill__steps .skill__new { counter-increment: none; position: relative; overflow: clip; overflow-clip-margin: 2px; display: block; padding: 0; border-radius: 4px; background: #101412; box-shadow: var(--well); }
 /* square windows: a rounded one is a mask, and its first use stops the graphics card in the middle of the gesture */
 .skill__win { display: block; overflow: hidden; }
@@ -541,17 +540,10 @@ main, .foot, .top { will-change: transform; }
 .skill__fix [data-k] { display: grid; align-content: center; }
 .skill__fix::before { color: var(--apricot); }
 .skill__steps .skill__new::before { content: none; }
-/* the seam shows as its window slides open, the stitches staying in place: a clip-path here made the graphics card stop */
-.skill__sew { position: absolute; inset: 2px; z-index: 2; overflow: hidden; pointer-events: none; }
-.skill__sew i, .skill__new::after {
-  content: ""; display: block; position: absolute; inset: 0; border: 0 solid transparent; border-width: 0 11px; padding: 9px 0;
-  --h: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='4' viewBox='0 0 12 4' preserveAspectRatio='none'><path d='M2 2.9 8.9 2.3' stroke='%23000' stroke-opacity='.5' stroke-width='1.9' stroke-linecap='round'/><path d='M2 2.1 8.9 1.5' stroke='%23647a66' stroke-width='1.6' stroke-linecap='round'/></svg>"); --v: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='12' viewBox='0 0 4 12' preserveAspectRatio='none'><path d='M2.5 2.2 2.1 8.8' stroke='%23000' stroke-opacity='.5' stroke-width='1.9' stroke-linecap='round'/><path d='M1.9 1.8 1.5 8.4' stroke='%23647a66' stroke-width='1.6' stroke-linecap='round'/></svg>");
-  background:
-    var(--h) 0 0 / 12px 4px round no-repeat padding-box border-box, var(--h) 0 100% / 12px 4px round no-repeat padding-box border-box,
-    var(--v) -11px 0 / 4px 12px no-repeat round content-box border-box, var(--v) calc(100% + 11px) 0 / 4px 12px no-repeat round content-box border-box;
-}
-.skill__new::after { inset: 2px; z-index: 1; pointer-events: none; }
-.skill__sew i { --h: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='4' viewBox='0 0 12 4' preserveAspectRatio='none'><path d='M2 2.9 8.9 2.3' stroke='%23000' stroke-opacity='.6' stroke-width='1.9' stroke-linecap='round'/><path d='M2 2.1 8.9 1.5' stroke='%23ecbf9a' stroke-width='1.6' stroke-linecap='round'/></svg>"); --v: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='12' viewBox='0 0 4 12' preserveAspectRatio='none'><path d='M2.5 2.2 2.1 8.8' stroke='%23000' stroke-opacity='.6' stroke-width='1.9' stroke-linecap='round'/><path d='M1.9 1.8 1.5 8.4' stroke='%23ecbf9a' stroke-width='1.6' stroke-linecap='round'/></svg>"); }
+/* the rim shows as its window slides open: a clip-path here made the graphics card stop */
+.skill__sew { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.skill__sew i, .skill__new::after { content: ""; display: block; position: absolute; inset: 0; border: 1px solid var(--line-2); border-radius: 4px; pointer-events: none; }
+.skill__sew i { border-color: rgba(236, 191, 154, .42); }
 .skill.is-before .skill__fix { transition: transform var(--gesture) var(--ease); }
 .skill.is-before:not(.is-in) .skill__fix { transform: translateX(103%); visibility: hidden; transition: none; }
 .skill.is-before.is-added :is(.skill__sew, .skill__sew i) { transition: transform var(--gesture) var(--pull) .16s; }
@@ -559,8 +551,8 @@ main, .foot, .top { will-change: transform; }
 .skill.is-before:not(.is-added) .skill__sew i { transform: translateX(-100%); }
 .skill__note { margin-top: auto; padding-top: 9px; font-size: var(--t-ui); line-height: 1.4; color: var(--text-3); }
 
-/* third pick, the hem: a band of the same satin from one edge of the window to the other, turned up and sewn by the thread;
-   the report is printed on it as the needle goes by */
+/* third pick, the hem: a band of the same satin from one edge of the window to the other, with the report
+   printed on it word by word */
 .hem { grid-column: 1 / -1; position: relative; isolation: isolate; display: grid; grid-template-columns: subgrid; column-gap: inherit; align-items: start; padding-block: clamp(29px, 2vw, 48px) clamp(18px, 1.35vw, 34px); scroll-margin-top: 60vh; }
 .hem > .loom { z-index: -1; left: calc(50% - 50vw); top: -10px; width: 100vw; max-width: none; height: calc(100% + 20px); }
 .hem.loom-off::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--satin-dark) 0 0 / 24px 24px, linear-gradient(180deg, #1a211c, #151a17); }
@@ -609,7 +601,7 @@ main, .foot, .top { will-change: transform; }
 .faq__list dt { font-size: var(--t-large); line-height: 1.14; font-weight: 500; letter-spacing: -0.03em; color: #121a15; text-wrap: balance; }
 .faq__list dd { margin: 0; font-size: var(--t-body); line-height: 1.6; color: #26332b; text-wrap: balance; }
 
-/* The end: the thread is back in the silk and the name is woven into it, on one window with the last links */
+/* The end: the name is woven into the silk, on one window with the last links */
 .foot { overflow: hidden; display: grid; grid-template-rows: 1fr auto; min-height: min(calc(100svh - 72px), 66vw); }
 .closing { position: relative; isolation: isolate; display: grid; padding-block: max(36px, 6.4vw - 57px) max(14px, 3.3vw - 33px); }
 .closing > .wrap { position: relative; z-index: 1; display: grid; grid-template-rows: auto 1fr; }
@@ -710,7 +702,7 @@ html:has(.demo[open]) { overflow: hidden; padding-right: var(--scrollbar, 0px); 
 .demo__foot [data-next] { margin-left: auto; }
 .picks-err { margin-top: -4px; }
 
-/* Entrances: the hero composes itself once on load; below it, the thread is what moves */
+/* Entrances: the hero composes itself once on load; below it, the job is what moves */
 /* not quite zero: the graphics card then prepares these layers while they wait, not on their first step */
 @keyframes rise { from { opacity: .004; transform: translateY(14px); } }
 .hero__text > * { animation: rise var(--gesture) var(--spring) both; }
@@ -774,7 +766,7 @@ html:has(.demo[open]) { overflow: hidden; padding-right: var(--scrollbar, 0px); 
   .product .h2 span { display: block; }
   .seg--big { width: 100%; margin-bottom: .4em; }
   .seg--big button { height: 46px; }
-  /* one column: the acts lie one under the other, and the thread crosses the screen from edge to edge, one line per agent */
+  /* one column: the acts lie one under the other, with one line per agent */
   .scene { --end: 64px; margin-top: 28px; grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
   .said { line-height: 1.17; }
   .act__title { position: relative; right: auto; bottom: auto; padding-right: 36px; }
@@ -823,7 +815,7 @@ html:has(.demo[open]) { overflow: hidden; padding-right: var(--scrollbar, 0px); 
   .approve__say { padding-bottom: 14px; }
   .approve__facts { margin: 0; }
   .approve__btns .mini, .limit__set button { height: 44px; }
-  /* the two buttons fill the line up to the eyelet, with the card's own margin under them */
+  /* the two buttons fill the line, with the card's own margin under them */
   .approve { --end: 84px; }
   .approve__btns { justify-self: stretch; }
   .approve__btns .mini { flex: 1 1 auto; justify-content: center; }

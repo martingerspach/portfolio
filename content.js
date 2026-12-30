@@ -144,7 +144,7 @@ window.CONTENT = {
    "h": 778,
    "kind": "site",
    "title": "Weft, woven name",
-   "note": "A thread drops into green satin and weaves the name in apricot. Everything is drawn live in WebGL. Weft is a fictional platform for AI agents.",
+   "note": "The name weaves itself in apricot into a green satin. Everything is drawn live in WebGL. Weft is a fictional platform for AI agents.",
    "project": "weft",
    "videoS": "media/play/weft-nom-s.mp4",
    "endS": "media/play/weft-nom-end-s.webp"
@@ -699,7 +699,7 @@ window.CONTENT = {
    "endS": "media/play/weft-etoffe-end-s.webp",
    "once": true,
    "title": "Weft, three fabrics",
-   "note": "Each plan has its own fabric, and the weave gets tighter from one plan to the next. A cord runs down the page and passes behind them.",
+   "note": "Each plan has its own fabric, and the weave gets tighter from one plan to the next.",
    "project": "weft"
   },
   {

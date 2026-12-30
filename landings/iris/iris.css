@@ -720,7 +720,8 @@ code, pre { font-family: var(--f-mono); }
   .field .btn { justify-content: center; }
   .form-msg { min-height: 3em; }
   .ft { --price: calc(var(--cw) * 0.13); min-height: 0; }
-  .ft-cta { padding-top: clamp(84px, 14svh, 116px); }
+  /* la place où la lumière de l'arc se resserre, au-dessus du titre (fonds/f-horizon.js, fall) */
+  .ft-cta { padding-top: clamp(196px, 27svh, 232px); }
   .ft .h2 { white-space: normal; }
   /* la lumière s'ouvre sous le bouton et finit avant la barre : ses 176 px sont à elle. Le logo est déjà dans l'en-tête */
   .ft-in { gap: 176px; }

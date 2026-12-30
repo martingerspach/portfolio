@@ -63,7 +63,7 @@
           rtime: '8:44\u00a0AM', chan: '#revenue', r1: '12 accounts canceled last week, most often over price.',
         },
       },
-      // the story the thread tells: what waits for a person, the limit they can move
+      // the story the scene tells: what waits for a person, the limit they can move
       story: {
         within: 'Within your limit', draft: ['Draft', 'Posts when the run is done.'], limit: 'Ask me above',
         lifted: (l) => `Limit raised to ${l}. No approval needed.`, above: (l) => `Above your ${l} limit`, asks: (who, l) => `Ask ${who} above ${l}`,
@@ -195,14 +195,6 @@
     for (let n = el; n && n !== host; n = n.offsetParent) { x += n.offsetLeft + (n === el ? 0 : n.clientLeft); y += n.offsetTop + (n === el ? 0 : n.clientTop); }
     return { x, y, w: el.offsetWidth, h: el.offsetHeight };
   }
-  // the canvas a thread runs on, shown once it has its place, so it never counts as a move
-  function threadCanvas(host) {
-    const c = document.createElement('canvas');
-    c.className = 'thread'; c.setAttribute('aria-hidden', 'true'); c.hidden = true;
-    host.append(c);
-    return c;
-  }
-  let birth = null;            // where the thread leaves the hero's cloth, once it has: the silk keeps its mark there
   function looms() {
     if (!window.Loom) return;
     const hero = $('canvas[data-loom="hero"]');
@@ -237,7 +229,6 @@
         const k = 1 - Math.exp(-dt / .3);
         boxes.forEach((b) => { b.wt += ((b.el.classList.contains('is-out') ? 0 : 1) - b.wt) * k; });
         l.rects = boxes;
-        if (birth) l.o.pull = [birth[0], birth[1], 110, l.o.pull[3] + (1 - l.o.pull[3]) * k * .6];
       } });
     }, 1150)));
 
@@ -578,7 +569,7 @@
     pauseBtn.addEventListener('click', () => pause(!paused));
   }
 
-  /* ---------- Product: one job, told by the thread that comes out of the silk ---------- */
+  /* ---------- Product: one job, told by the lines that tie its parts together ---------- */
   const TEAMS = T.teams, STORY = T.story;
   const ICONS = {
     finance: { i1: 'gmail', i2: T.orders, i3: 'googlesheets' },
@@ -586,22 +577,20 @@
     revenue: { i1: 'stripe', i2: 'intercom', i3: 'hubspot' },
   };
 
-  let handed = () => true;       // whether the first thread has gone under the first bolt: only then does the second come out
   function scene() {
     const tabs = $('[data-teams]'), grid = $('#scene');
     if (!tabs || !grid) return;
     const main = $('#main'), section = grid.closest('.product');
-    handed = () => !cord || cord.still || !tail || cord.P >= cord.at('tail') - 2;
     const flow = $('[data-flow]', grid), said = $('.said', flow), row = $('.ranks', flow), ranks = $$('.rank', flow), states = $$('[data-state]', flow);
     const approve = $('[data-approve]', grid), approveBtn = $('[data-approve-btn]', grid), changeBtn = $('[data-change]', grid);
     const headEl = $('[data-head]', approve), HEAD = headEl.textContent, doneEl = $('[data-k="done"]', approve), whyRow = $('[data-why]', approve), whyEl = $('[data-k="why"]', approve), whyName = $('dt', whyRow), WHY = whyName.textContent;
-    const eye = $('[data-eye="ask"]', approve), ptr = $('[data-pointer]', approve);
+    const ptr = $('[data-pointer]', approve);
     const skillCard = $('[data-skillcard]', grid), noteEl = $('[data-k="note"]', skillCard), added = $('[data-new]', skillCard), stepEl = $('[data-k="s3"]', added), ver = $('[data-k="ver"]', skillCard);
     const hem = $('[data-hem]', grid), printed = $('[data-k="r1"]', hem), when = $('[data-k="rtime"]', hem);
     const replay = $('[data-replay]', grid);
     let team = 'finance', token = 0;
 
-    /* one place lit at a time, the one the thread is working at; none when that place is off the screen */
+    /* one place lit at a time, the one the story is at; none when that place is off the screen */
     let lit = null, held = false, wait = 0;
     const sweep = { y: 0, t: 0, fast: -1e4 };
     addEventListener('scroll', (e) => {
@@ -620,12 +609,12 @@
     /* pause, play, and once it has been told, see it again */
     function control() {
       const k = phase === 'end' ? 2 : held ? 1 : 0;
-      replay.hidden = reduced() || !cord || phase === 'wait';
+      replay.hidden = reduced() || !link || phase === 'wait';
       replay.setAttribute('aria-label', T.demo[k]); $('use', replay).setAttribute('href', ['#pause', '#play', '#again'][k]);
     }
     function hold(v) {
       if (held === v) return;
-      held = v; if (cord) cord.hold(v);
+      held = v; if (link) link.hold(v);
       ptr.getAnimations().forEach((a) => (v ? a.pause() : a.play()));
       control();
     }
@@ -663,89 +652,38 @@
     function mark(i) { [...set.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
     changeBtn.addEventListener('click', () => { touched = true; const v = limit.hidden; showLimit(v); if (v) set.children[0].focus({ preventScroll: true }); });
 
-    /* the thread */
-    const canvas = threadCanvas(section);
-    let cord = null, off = false;
-    // made once the silk is on screen, so the two never wait for each other on the graphics card
+    /* the lines between the parts: along the rule under the agents, down to the request, across to the skill it corrects,
+       down to the report. On one column the parts already follow each other: only the rules under the agents are drawn */
+    const layer = document.createElement('div');
+    layer.className = 'ties'; layer.setAttribute('aria-hidden', 'true'); grid.before(layer);
+    let link = null;
+    // made once the silk is on screen, so the two never wait for each other
     const begin = () => {
-      if (cord || off) return;
-      try { cord = new Thread.Thread(canvas); cord.still = reduced(); } catch (e) { off = true; canvas.remove(); stage(); return; }
-      setTimeout(() => { layout(); canvas.hidden = false; if (reduced()) return; play(); setTimeout(follow, 500); }, 80);
+      if (link) return;
+      link = new Link(layer); link.still = reduced(); layout();
+      if (!reduced()) play();
     };
-    let lead = false, tail = false, first = 0;                    // whether the margins are wide enough to come down one and leave by the other
-
     function layout() {
-      if (!cord || !grid.offsetWidth) return;
-      const { curve, line } = Thread;
-      const W = main.offsetWidth, silk = $('.hero'), S = restBox(section, main), now = restBox($('.now', silk), main);
-      const P0 = restBox(grid, main), narrow = innerWidth <= 900, side = narrow ? 0 : Math.min(40, P0.x - 12);
-      lead = side >= 26; tail = lead;
-      // the canvas goes up over the silk, to the fold the thread is drawn from, beside the card of the running job
-      const born = lead ? now.y + now.h - 40 : P0.y - 20, up = Math.ceil(S.y - born + 40);
-      const X = (el) => { const b = restBox(el, main); b.y -= S.y - up; b.r = b.x + b.w; b.b = b.y + b.h; b.cx = b.x + b.w / 2; b.cy = b.y + b.h / 2; return b; };
-      const panel = X(grid), F = X(flow), A = ranks.map(X), card = X(approve), hole = X(eye), sk = X(added), hm = X(hem), next = X($('.bolts')), top0 = S.y - up;
-      const x0 = narrow ? 0 : Math.max(0, Math.floor(panel.x - side - 24)), x1 = narrow ? W : Math.min(W, Math.ceil(panel.r + (lead ? 170 : side + 24)));
-      canvas.style.top = `${-up}px`; canvas.style.left = `${x0}px`;
-      cord.size(x0, x1 - x0, Math.ceil(tail ? next.y + 8 : hm.b + 4));
-
-      // three picks: across under the agents, back through the card and the skill, across again along the hem. On a phone each
-      // agent has its own line, and the thread turns outside the screen
-      const xl = narrow ? -14 : panel.x, xr = narrow ? W + 14 : panel.r, y = narrow ? A.map((a) => a.b - .5) : [0, 1, 2].map(() => F.b - .5);
-      const lx = panel.x - side, dx = panel.r + side, R = 52, hx = hole.cx, hy = hole.cy, yh = hm.y + (narrow ? 13 : 15);
-      const round = (x, a, b, d) => curve([x, a], [x + d * 24, a], [x + d * 24, b], [x, b]);
-      const legs = [];
-      if (lead) {
-        // drawn out of the lit fold beside the cards, first along the yarns of the cloth, then down by its own weight; under
-        // the tools it crosses the whole page, and goes down the other margin
-        const out = X($('.marquee', main)), h2 = X($('.h2', section)), born0 = born - top0, nb = now.y + now.h - top0;
-        const sx = Math.min(W - 4, now.x + now.w + 96), yl = out.b + 6, ys = Math.max(yl + 60, h2.y + 6);
-        const pts = [...curve([sx, born0], [sx - (sx - dx) * .62, born0 + (sx - dx) * .15], [dx, born0 + 30], [dx, born0 + 84]), ...line([dx, born0 + 84], [dx, yl]).slice(1),
-          ...curve([dx, yl], [dx, yl + (ys - yl) * .8], [lx, yl + (ys - yl) * .2], [lx, ys]).slice(1), ...line([lx, ys], [lx, y[0] - R]).slice(1),
-          ...curve([lx, y[0] - R], [lx, y[0] - 14], [lx + 14, y[0]], [xl, y[0]]).slice(1)];
-        legs.push({ id: 'lead', pts, fray: 124, open: 7 });
-        birth = [sx, born0 + top0 - silk.offsetTop];
-        lead = { y0: born0, hang: out.y + 10, end: nb };
-      } else legs.push({ id: 'lead', pts: line([xl, y[0]], [xl + 2, y[0]]) });
-      if (narrow) {
-        first = 0;
-        legs.push({ id: 'a1', pts: line([xl, y[0]], [xr, y[0]]) });
-        legs.push({ id: 'a2', pts: [...round(xr, y[0], y[1], 1), ...line([xr, y[1]], [xl, y[1]]).slice(1)] });
-        legs.push({ id: 'a3', pts: [...round(xl, y[1], y[2], -1), ...line([xl, y[2]], [xr, y[2]]).slice(1)] });
-        legs.push({ id: 'ask', gap: 90, stop: true, pts: line([xr, hy], [hx, hy]) });
-        legs.push({ id: 'skill', gap: hx + 90, pts: line([xr, sk.cy], [sk.r, sk.cy]) });
-        legs.push({ id: 'turn', gap: sk.w, pts: line([sk.x, sk.cy], [xl, sk.cy]) });
-      } else {
-        const xs = [xl, A[1].x - 12, A[2].x - 12, xr];
-        first = (A[0].x - xl) / (xs[1] - xl);
-        [0, 1, 2].forEach((i) => legs.push({ id: `a${i + 1}`, pts: line([xs[i], y[0]], [xs[i + 1], y[0]]) }));
-        const r = Math.min(R, (hy - y[0]) / 2.2), q = Math.min(R, (yh - sk.cy) / 2.2);
-        legs.push({ id: 'ask', stop: true, pts: [...curve([xr, y[0]], [dx - 14, y[0]], [dx, y[0] + 14], [dx, y[0] + r]), ...line([dx, y[0] + r], [dx, hy - r]).slice(1), ...curve([dx, hy - r], [dx, hy - 14], [dx - 14, hy], [Math.min(card.r + 2, dx - 20), hy]).slice(1), ...line([Math.min(card.r + 2, dx - 20), hy], [hx, hy]).slice(1)] });
-        legs.push({ id: 'skill', gap: hx - card.x, pts: line([card.x, sk.cy], [sk.r, sk.cy]) });
-        legs.push({ id: 'turn', gap: sk.w, pts: [...curve([sk.x, sk.cy], [lx + 12, sk.cy], [lx, sk.cy + 12], [lx, sk.cy + q]), ...line([lx, sk.cy + q], [lx, yh - q]).slice(1), ...curve([lx, yh - q], [lx, yh - 14], [lx + 12, yh], [panel.x, yh]).slice(1)] });
-      }
-      // and the hem, sewn from one end to the other
-      const xa = narrow ? 0 : panel.x, xb = narrow ? W : panel.r, xh = narrow ? xb : xa + Math.floor((xb - xa + 9) / 28) * 28 - 9;      // whole stitches only
-      legs.push({ id: 'hem', gap: narrow ? 30 : 9, sew: [28, 19], pts: line([xa, yh], [xh, yh]) });
-      // then down the margin, and under the first bolt
-      if (tail) legs.push({ id: 'tail', gap: 9, pts: [...curve([xh + 9, yh], [dx - 14, yh], [dx, yh + 14], [dx, yh + R + 8]), ...line([dx, yh + R + 8], [dx, next.y + 5]).slice(1)] });
-      cord.route(legs);
-      if (cord.still) cord.set(answered ? cord.at(tail ? 'tail' : 'hem') : cord.at('ask'), answered ? 1 : 0);
-      follow();
+      if (!link || !grid.offsetWidth) return;
+      const O = section.getBoundingClientRect(), B = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - O.left, y: r.top - O.top, r: r.right - O.left, b: r.bottom - O.top, w: r.width }; };
+      const F = B(flow), A = ranks.map(B), card = B(approve), sk = B(added), hm = B(hem), narrow = innerWidth <= 900;
+      const across = (x, r, y) => ({ x, y, w: r - x, h: 1 }), down = (x, y, b) => ({ x, y, w: 1, h: b - y });
+      const xs = [F.x, A[1].x - 12, A[2].x - 12, F.r], legs = [{ id: 'start', len: 1 }];
+      ranks.forEach((_, i) => legs.push(narrow ? { id: `a${i + 1}`, gap: 40, len: A[i].w, box: across(A[i].x, A[i].r, A[i].b - 1) } : { id: `a${i + 1}`, len: xs[i + 1] - xs[i], box: across(xs[i], xs[i + 1], F.b - 1) }));
+      // on a wide screen the request and the report hang from the same upright, on the card's right margin and clear
+      // of the words beside it; the last line melts into the cloth
+      const x = Math.round(B($('.approve__facts', approve)).r) - 1, words = document.createRange();
+      const clear = [...$('.act--ask .act__text', grid).children].every((p) => { words.selectNodeContents(p); return [...words.getClientRects()].every((r) => r.right - O.left < x - 20); });
+      const mid = Math.round((sk.y + sk.b) / 2);
+      legs.push({ id: 'ask', len: 260, box: !narrow && clear ? down(x, F.b, card.y + 1) : null });
+      legs.push({ id: 'skill', gap: 160, len: 240, box: !narrow && mid > card.y + 14 && mid < card.b - 14 && card.x > sk.r ? across(sk.r - 1, card.x + 1, mid) : null });
+      legs.push({ id: 'turn', gap: 200, len: 200, box: narrow ? null : down(x, card.b, hm.y + 16) });
+      legs.push({ id: 'hem', gap: 60, len: F.w });
+      link.route(legs);
+      if (link.still) link.set(link.at(answered ? 'hem' : 'ask'));
     }
 
-    // the thread keeps pace with the reader down to the scene, and again after it; it never goes back up
-    const down = (leg, part) => cord.down(leg, innerHeight * part - canvas.getBoundingClientRect().top);
-    function follow() {
-      if (!cord || cord.still || phase === 'on') return;
-      const leg = phase === 'end' ? tail && 'tail' : lead && 'lead';
-      if (!leg) return;
-      // it never stops in the middle of the hem: the job told, it goes on past the bottom of the window
-      const box = hem.getBoundingClientRect(), far = box.bottom + 40 > innerHeight * .8 && box.top < innerHeight * .8 ? 1.05 : .8;
-      const P = leg === 'lead' ? Math.max(Math.min(down(leg, .7), cord.at('lead')), cord.down('lead', lead.hang)) : Math.min(down(leg, far), cord.at('tail'));
-      if (P > cord.goal + 1) { const first = !cord.goal; if (leg === 'tail') cord.skip(cord.at('hem')); cord.skip(down(leg, 0)); cord.pull(P, first ? 640 : 2600); if (leg === 'tail') cord.reach(cord.at('tail') - 2).then(() => dispatchEvent(new Event('weft:handed'))); }
-    }
-
-    // the report, word by word: each one is printed as the needle passes over it
+    // the report, word by word: each one is printed in its turn
     function draft() { hem.classList.add('is-draft'); printed.classList.remove('is-blank'); [when.textContent, printed.textContent] = STORY.draft; }
     function print(text, blank) {
       when.textContent = TEAMS[team].rtime;
@@ -790,7 +728,7 @@
     let answered = false, touched = false, say = null, phase = 'wait';
     function stage() {
       if (phase !== 'wait' || answered) return;
-      const still = reduced() || off;      // no thread to follow: the agents have done their part, and the request waits
+      const still = reduced();      // nothing to follow: the agents have done their part, and the request waits
       states.forEach((s) => { s.textContent = still ? T.done : T.waiting; s.classList.toggle('is-work', !still); s.classList.toggle('is-idle', !still); });
       approve.classList.remove('is-done');
       headEl.textContent = HEAD; whyName.textContent = WHY; doneEl.style.minHeight = '';
@@ -799,7 +737,7 @@
       keep(noteEl, TEAMS[team].note, STORY[team].used);
       draft();
     }
-    // a line keeps the room of the one that will replace it, so nothing moves under the thread
+    // a line keeps the room of the one that will replace it, so nothing moves under the reader
     function keep(el, then, now) {
       el.style.minHeight = '';
       el.textContent = then; const h = el.offsetHeight;
@@ -817,9 +755,9 @@
       approve.classList.remove('is-asking');
       approve.classList.add('is-done');
       if (held) { doneEl.tabIndex = -1; doneEl.focus({ preventScroll: true }); }     // the buttons are gone: the keyboard stays with the answer
-      if (cord && phase === 'on') cord.max = 2400;
+      if (link && phase === 'on') link.max = 2400;
       if (say) say();
-      if (reduced() || off) finish();
+      if (reduced()) finish();
     }
     function finish() {
       token++; answered = true; phase = 'end'; hold(false); focus(null); control();
@@ -830,8 +768,7 @@
       if (!approve.classList.contains('is-done')) { approve.classList.add('is-done'); headEl.textContent = T.approved; }
       skillCard.classList.remove('is-before', 'is-in', 'is-added'); ver.textContent = TEAMS[team].ver; noteEl.textContent = TEAMS[team].note;
       hem.classList.remove('is-draft'); print(TEAMS[team].r1);
-      if (cord) cord.set(cord.at(cord.still && tail ? 'tail' : 'hem'), 1);
-      follow();
+      if (link) link.set(link.at('hem'));
     }
     approveBtn.addEventListener('click', () => { touched = true; accept(); });
     function pick(i) {
@@ -856,34 +793,32 @@
     // a rest in the story, for the eye: it stops with the rest when the demo is paused
     async function beat(ms, live) { for (let left = ms; left > 0 && live() && phase === 'on';) { await sleep(50); if (!held) left -= 50; } }
     // read past before its end, the story is told: nobody comes back to a job left hanging
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting && e.boundingClientRect.bottom < 170 && phase !== 'end' && cord && !cord.still) finish(); }, { rootMargin: '-160px 0px 0px 0px' }).observe(grid);
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && e.boundingClientRect.bottom < 170 && phase !== 'end' && link && !link.still) finish(); }, { rootMargin: '-160px 0px 0px 0px' }).observe(grid);
 
     async function play() {
       const tok = ++token, live = () => tok === token;
-      phase = 'wait'; touched = false;      // an answer given before the thread arrives stands
+      phase = 'wait'; touched = false;      // an answer given before the story gets there stands
       const answer = new Promise((go) => { say = go; });
       stage();
-      if (!cord || reduced()) return;
+      if (!link || reduced()) return;
       const quick = (v) => (answered ? Math.max(v, 2400) : v);
       await inView(flow); if (!live()) return;
       phase = 'on'; focus(flow); control();
-      if (lead) cord.skip(down('lead', 0));
-      // under one agent after the other, three quarters of a second each: it starts as the thread turns towards it, and is done
+      // under one agent after the other, three quarters of a second each: it starts as the line gets to it, and is done
       // once it has passed
-      const pace = cord.leg('a2').len / .75;
-      cord.pull(cord.at('a3'), quick(first ? 1900 : pace));
-      if (first) { await cord.reach(cord.at('a1', .06)); if (!live()) return; cord.max = quick(pace); }
+      const pace = link.leg('a2').len / .75;
+      link.pull(link.at('a3'), quick(pace));
       for (let i = 0; i < 3; i++) {
-        await cord.reach(cord.at(`a${i + 1}`, i ? .06 : first)); if (!live()) return;
-        swapText(states[i], T.working); states[i].classList.remove('is-idle'); cord.max = quick(pace);
-        await cord.reach(cord.at(`a${i + 1}`, .9)); if (!live()) return;
+        await link.reach(link.at(`a${i + 1}`, i ? .06 : 0)); if (!live()) return;
+        swapText(states[i], T.working); states[i].classList.remove('is-idle'); link.max = quick(pace);
+        await link.reach(link.at(`a${i + 1}`, .9)); if (!live()) return;
         states[i].classList.remove('is-work'); swapText(states[i], T.done);
       }
-      // it stops at the request, tight, until someone answers
-      cord.pull(cord.at('ask'), quick(1100));
-      await cord.reach(cord.at('a3') + 90); if (!live()) return;      // the last agent is read as done first
+      // it stops at the request until someone answers
+      link.pull(link.at('ask'), quick(1100));
+      await link.reach(link.at('a3') + 90); if (!live()) return;      // the last agent is read as done first
       focus(approve);
-      await cord.reach(cord.at('ask') - 6); if (!live()) return;
+      await link.reach(link.at('ask') - 6); if (!live()) return;
       if (!answered) {
         approve.classList.add('is-asking');
         let left = 2600;
@@ -893,35 +828,33 @@
         })();
         await answer; if (!live()) return;
       }
-      // let go: the thread gives, slides through the eyelet, brings the correction to its pocket and sews it down
-      cord.loosen(1);
+      // answered: the line crosses to the skill, and the correction takes its place there
       await inView(skillCard); if (!live()) return;
-      cord.pull(cord.at('turn', .02), 980);
-      await cord.reach(cord.at('skill', 0) - 120); if (!live()) return;
+      link.pull(link.at('turn', .02), 980);
+      await link.reach(link.at('skill', 0) - 120); if (!live()) return;
       focus(skillCard);
-      await cord.reach(cord.at('skill') - 90); if (!live()) return;
+      await link.reach(link.at('skill') - 90); if (!live()) return;
       skillCard.classList.add('is-in');
-      await cord.reach(cord.at('skill') + 40); if (!live()) return;
+      await link.reach(link.at('skill') + 40); if (!live()) return;
       skillCard.classList.add('is-added'); swapText(ver, TEAMS[team].ver); swapText(noteEl, TEAMS[team].note);
-      await cord.reach(cord.at('turn', .01)); if (!live()) return;
+      await link.reach(link.at('turn', .01)); if (!live()) return;
       await beat(700, live); if (!live()) return;
       await inView(hem); if (!live()) return;
-      // out on the other side, down the margin, and the hem
-      cord.pull(cord.at('hem'), 2600); focus(hem);
+      // then down to the report
+      link.pull(link.at('hem'), 2600); focus(hem);
       swapOut(printed);
-      await cord.reach(cord.at('hem', 0) - 60); if (!live()) return;
-      print(TEAMS[team].r1, true); hem.classList.remove('is-draft'); cord.max = 1180;
-      const words = $$('i', printed), at0 = grid.getBoundingClientRect(), hemLeg = cord.leg('hem');
+      await link.reach(link.at('hem', 0) - 60); if (!live()) return;
+      print(TEAMS[team].r1, true); hem.classList.remove('is-draft'); link.max = 1180;
+      const words = $$('i', printed), at0 = grid.getBoundingClientRect(), hemLeg = link.leg('hem');
       const marks = words.map((w) => (w.getBoundingClientRect().left - at0.left + 30) / at0.width);
       printed.classList.remove('is-blank'); words.forEach((w) => { w.style.opacity = 0; });
       for (let i = 0; i < words.length; i++) {
-        await cord.reach(hemLeg.from + hemLeg.len * Math.min(.97, marks[i])); if (!live()) return;
+        await link.reach(hemLeg.from + hemLeg.len * Math.min(.97, marks[i])); if (!live()) return;
         words[i].style.opacity = '';
       }
-      await cord.reach(cord.at('hem') - 8); if (!live()) return;
+      await link.reach(link.at('hem') - 8); if (!live()) return;
       skillCard.classList.remove('is-before', 'is-in', 'is-added');
       phase = 'end'; focus(null); control();
-      follow();
     }
     function swapOut(el) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: EASE }); }
     async function press(live) {
@@ -958,22 +891,21 @@
 
     stage();
     document.fonts.ready.then(() => { reserve(); new ResizeObserver(reserve).observe(grid); addEventListener('resize', layout); });
-    addEventListener('scroll', follow, { passive: true });
     const silk = $('canvas[data-loom="hero"]');
     cue.then(() => { silk?.addEventListener('loom:shown', () => setTimeout(begin, 700), { once: true }); setTimeout(begin, reduced() ? 0 : 2400); });
 
     async function tell(name) {
       const told = phase !== 'wait';
-      team = name; token++; phase = 'swap'; hold(false); focus(cord && !reduced() ? flow : null);
+      team = name; token++; phase = 'swap'; hold(false); focus(link && !reduced() ? flow : null);
       const tok = token;
       const swap = () => {
         raised = 0; showLimit(false); fill(name); answered = false; phase = 'wait'; approve.classList.remove('is-asking'); stage();
         if (innerWidth <= 900) { reserved = ''; reserve(); } else layout();
       };
       if (reduced()) { swap(); return; }
-      // the lines leave while the thread winds back to the first agent; what is above it stays drawn
+      // the lines leave while the links are taken back
       section.classList.add('is-swap');
-      if (cord && told) { cord.loosen(0); cord.back(cord.at('lead')); }
+      if (link && told) link.back(0);
       await sleep(280); if (tok !== token) return;
       swap();
       section.classList.remove('is-swap');
@@ -984,55 +916,15 @@
     replay.addEventListener('click', () => { if (phase === 'end') tell(team); else hold(!held); });
   }
 
-  /* ---------- The way back: out from under the first bolt, over the second, under the third, down the questions, across
-     the page, and into the silk, where it frays and weaves the name ---------- */
+  /* ---------- The end: the name is woven once it has been on screen for a moment ---------- */
   function home() {
-    const bolts = $$('[data-bolt]'), host = $('.closing'), word = $('.label', host), faq = $('.faq__list');
-    if (!bolts.length || !host) return;
-    let cord = null, over = false;
-    const weave = () => { if (!over) { over = true; Loom.weave?.($('canvas[data-loom="label"]')); } };
-    // the word never waits for the thread: read for a second and a half, it is woven all the same
-    let timer = 0, near = false;
+    const word = $('.closing .label');
+    if (!word) return;
+    let timer = 0;
     new IntersectionObserver(([e], o) => {
-      clearTimeout(timer); near = e.isIntersecting; if (near) follow();
-      if (e.isIntersecting) timer = setTimeout(() => { weave(); o.disconnect(); }, reduced() ? 0 : cord && cord.side ? 1500 : 250);
+      clearTimeout(timer);
+      if (e.isIntersecting) timer = setTimeout(() => { Loom.weave?.($('canvas[data-loom="label"]')); o.disconnect(); }, reduced() ? 0 : 250);
     }, { threshold: .45 }).observe(word);
-    const canvas = threadCanvas(document.body);
-    const pos = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, r: r.right, b: r.bottom + scrollY }; };
-    function layout() {
-      const { curve, line } = Thread, W = document.documentElement.clientWidth, B = bolts.map(pos), F = pos(faq), L = pos(word), side = Math.min(40, F.x - 12);
-      const on = innerWidth > 900 && side >= 26;
-      canvas.hidden = !on;
-      if (!on) { if (cord) cord.side = 0; return; }
-      if (!cord) { try { cord = new Thread.Thread(canvas); } catch (e) { canvas.remove(); removeEventListener('resize', layout); return; } cord.still = reduced(); }
-      cord.side = side;
-      const top = Math.floor(B[0].b) - 10, dx = F.r + side, lx = F.x - side, x0 = Math.max(0, Math.floor(lx - 24)), H = pos(host);
-      canvas.style.top = `${top}px`; canvas.style.left = `${x0}px`;
-      const ye = L.y + (L.b - L.y) * .52, end = [L.x + (L.r - L.x) * .035, ye];
-      cord.size(x0, Math.min(W, Math.ceil(dx + 24)) - x0, Math.ceil(ye - top + 30));
-      const y = (v) => v - top, ya = y(F.b) - 6, yb = Math.max(ya + 90, y(H.y) + 20);
-      const Q = $('.qa'), q = pos(Q), cs = getComputedStyle(Q), qi = parseFloat(cs.paddingTop), qo = parseFloat(cs.paddingBottom);
-      cord.day = [y(q.y) + qi * .3, y(q.y) + qi * .9, y(q.b) - qo * .9, y(q.b) - qo * .3];
-      cord.route([
-        { id: 'over', pts: line([dx, y(B[0].b) - 3], [dx, y(B[2].y) + 4]) },
-        { id: 'faq', gap: B[2].b - B[2].y - 8, back: 150, open: 7, pts: [...line([dx, y(B[2].b) - 3], [dx, ya]), ...curve([dx, ya], [dx, ya + (yb - ya) * .8], [lx, ya + (yb - ya) * .2], [lx, yb]).slice(1),
-          ...line([lx, yb], [lx, y(ye) - 150]).slice(1), ...curve([lx, y(ye) - 150], [lx, y(ye) - 50], [lx + 8, y(ye) - 8], [end[0], y(ye)]).slice(1)] },
-      ]);
-      if (cord.still) cord.set(cord.at('faq'), 1);
-      follow();
-    }
-    function follow() {
-      if (!cord || !cord.side || cord.still || !handed()) return;
-      const r = canvas.getBoundingClientRect();
-      if (r.top > innerHeight) return;
-      const leg = innerHeight * .8 - r.top < cord.leg('over').xy[cord.leg('over').n * 4 + 1] ? 'over' : 'faq', at = (part) => cord.down(leg, innerHeight * part - r.top);
-      // once the word is on screen, the thread runs to it
-      const last = scrollY + innerHeight > document.documentElement.scrollHeight - 160 || near;
-      const P = last ? cord.at('faq') : at(.78);
-      if (P > cord.goal + 1) { cord.skip(at(0)); cord.pull(P, 2600); if (last) cord.reach(cord.at('faq') - 40).then(weave); }
-    }
-    const go = () => { layout(); addEventListener('weft:handed', follow); addEventListener('resize', layout); addEventListener('scroll', follow, { passive: true }); new ResizeObserver(() => layout()).observe($('#main')); };
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); document.fonts.ready.then(go); } }, { rootMargin: '900px 0px' }).observe($('.pricing'));
   }
 
   /* ---------- Pointer light: the silk sheen on woven buttons ---------- */

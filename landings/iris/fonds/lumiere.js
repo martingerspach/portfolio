@@ -226,19 +226,20 @@ export default {
     const W = new Float32Array(24), PH = new Float32Array(6);
     WAVES.forEach(([lam, deg, sig, v], i) => { const k = (2 * Math.PI) / lam, r = (deg * Math.PI) / 180; W.set([Math.cos(r) * k, Math.sin(r) * k, sig / (k * k), v * k], i * 4); PH[i] = i * 2.399; });
     const look = LOOK;
-    let k = 1, bw = 1, bh = 1, cam = null, zx = [0, 1, 1, 1], tq = [0, 1, 0, 1], N = [0, 0], U = 1, off0 = [0, 0], dz = 0, tall = false, vh = 1;
+    // g : le palier de finesse, baissé par iris.js quand la carte graphique ne suit pas ; f : texels du tampon par px CSS
+    let g = 1, f = 1, vw = 1, k = 1, bw = 1, bh = 1, cam = null, zx = [0, 1, 1, 1], tq = [0, 1, 0, 1], N = [0, 0], U = 1, off0 = [0, 0], dz = 0, tall = false, vh = 1;
     const boxU = new Float32Array(NB * 4), boxF = new Float32Array(NB * 2);
     return {
       canvas: cv, ready,
       // w, h : la vue (px CSS), que le canevas couvre
       resize(w, h) {
-        vh = h;
+        vw = w; vh = h;
         // 2026-12-26 : au DPR 1, un texel par pixel (0,75 avant : c'est l'écran où le perlé se voyait) ; au-delà, 1,5 au plus
-        k = Math.max(1, ctx.dpr() * 0.75);
+        k = Math.max(1, ctx.dpr() * 0.75) * g; f = g;
         const W1 = Math.max(1, Math.round(w * k)), H1 = Math.max(1, Math.round(h * k));
         if (cv.width !== W1 || cv.height !== H1) { cv.width = W1; cv.height = H1; }
         // le tampon des caustiques reste à un texel par px CSS ; la passe finale l'agrandit au DPR 2
-        const b0 = Math.max(1, Math.round(w)), b1 = Math.max(1, Math.round(h));
+        const b0 = Math.max(1, Math.round(w * f)), b1 = Math.max(1, Math.round(h * f));
         if (b0 !== bw || b1 !== bh) {
           bw = b0; bh = b1;
           gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -269,7 +270,7 @@ export default {
         dz = (b[1] - a[1]) / (e * h) * 0.28 * look.flip;
         // la maille : une densité constante en px (4 px de large, 3,6 de haut en moyenne), quelle que soit la vue ; plus fine,
         // elle ne changeait plus rien à l'image (le déterminant s'évalue au fragment) et doublait le coût
-        const n0 = [Math.round(Math.min(640, Math.max(140, w * 1.15 / 4))), Math.round(Math.min(420, Math.max(220, h * 1.15 / 3.6)))];
+        const n0 = [Math.round(Math.min(640, Math.max(140, w * 1.15 / 4)) * g), Math.round(Math.min(420, Math.max(220, h * 1.15 / 3.6)) * g)];
         if (n0[0] !== N[0] || n0[1] !== N[1]) {
           N = n0;
           const I = new Uint32Array(N[0] * N[1] * 6), r = N[0] + 1;
@@ -278,6 +279,7 @@ export default {
           gl.bindVertexArray(null);
         }
       },
+      finesse(v) { if (v === g) return; g = v; this.resize(vw, vh); },
       // sc : { sy, boxes:[[x,y,w,h,s,f]], still (pas de parallaxe) } et
       //   nuit : { title:{x,y,w,h}, heroW (0..1), level, col (demi-colonne px), cut (px de la vue où la planche commence à couvrir), cut2 (où elle finit), foot (profondeur de la nappe sous elle), under (ce qu'elle déborde sous le papier) }
       //   planche : { top (haut de la planche dans la vue), ph (sa hauteur), sag (flèche des arcs), shade, amount, tint }
@@ -303,7 +305,7 @@ export default {
         }
         wiped = 0;
         const foot = !paper && sc.foot && sc.cut2 - sc.under < vh;
-        const sa = Math.floor(a), sb = Math.ceil(b);
+        const sa = Math.floor(a * f), sb = Math.ceil(b * f);
         gl.enable(gl.SCISSOR_TEST); gl.scissor(0, bh - sb, bw, sb - sa);
         // 1. caustiques
         gl.bindFramebuffer(gl.FRAMEBUFFER, ms ? fbm : fb); gl.viewport(0, 0, bw, bh);
@@ -329,8 +331,8 @@ export default {
         // fil, toujours le même, qui vient mourir sur la barre. Peint dans le tampon à la place de la ligne, que le panneau
         // couvre le reste du temps.
         if (sc.row && !paper) {
-          const r = sc.row, y = Math.floor(bh - r.y - r.h) - 2, h = Math.ceil(r.h) + 4, m = 0.2;
-          gl.viewport(Math.round(r.vx), y, Math.round(r.vw), h); gl.scissor(Math.max(0, Math.floor(r.x)), y, Math.ceil(r.w), h); gl.clear(gl.COLOR_BUFFER_BIT);
+          const r = sc.row, y = Math.floor(bh - (r.y + r.h) * f) - 2, h = Math.ceil(r.h * f) + 4, m = 0.2;
+          gl.viewport(Math.round(r.vx * f), y, Math.round(r.vw * f), h); gl.scissor(Math.max(0, Math.floor(r.x * f)), y, Math.ceil(r.w * f), h); gl.clear(gl.COLOR_BUFFER_BIT);
           gl.uniformMatrix4fv(PC.u('uVP'), false, new Float32Array([1 / 0.6, 0, 0, 0, 0, 1, 0, 0, 0, 1 / 0.17, 0, 0, 0, 0, 0, 1]));
           gl.uniform4f(PC.u('uZX'), -0.17 - m, 0.17 + m, 0.6 + m, 0.6 + m); gl.uniform4f(PC.u('uTh'), 1, 1, 0, 1); gl.uniform2i(PC.u('uN'), N[0], 110);
           gl.uniform1f(PC.u('uT'), 8); gl.uniform1f(PC.u('uFlip'), 1); gl.uniform1f(PC.u('uPool'), 1); gl.uniform1f(PC.u('uU'), 1); gl.uniform2f(PC.u('uOff'), -18.25 + r.drift, -0.58);

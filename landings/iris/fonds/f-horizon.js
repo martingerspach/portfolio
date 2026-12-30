@@ -3,8 +3,10 @@
 // blanche dans le champ e-mail, qui fait office de prisme, et ressort après le bouton décomposée en sept filets, autant que
 // d'étapes dans l'exécution de la page, aux teintes de leurs types : écriture (ambre), lecture (vert), modèle (bleu).
 // 26 décembre 2026 : la sortie est le miroir de l'entrée. Les mêmes filets s'ouvrent jusqu'au bord droit de la fenêtre, du
-// haut au bas, avec entre eux une nappe faible et striée ; le plus haut contourne la boîte du titre. Au téléphone, la
-// lumière descend par la marge, entre dans le champ et s'ouvre à la verticale, centrée sous le bouton.
+// haut au bas, avec entre eux une nappe faible et striée ; le plus haut contourne la boîte du titre.
+// 30 décembre 2026 : au téléphone, un seul geste sur l'axe de la page. Les filets descendent de toute la largeur de l'arc, prennent
+// le relais des caustiques, se resserrent au-dessus du titre, passent derrière les mots, entrent dans le champ par le haut et
+// s'ouvrent sous le bouton : l'entrée et la sortie sont en miroir.
 // Une inscription acceptée lance une impulsion le long de la lumière (ctx.sent() : secondes depuis l'envoi) ; le message du
 // formulaire (B.msg) éteint la lumière sous ses mots.
 const VERT = `#version 300 es
@@ -15,7 +17,7 @@ precision highp float;
 uniform vec2 uRes; uniform float uK, uT, uLit;
 uniform vec4 uA[${NS}], uB[${NS}], uC[${NS}], uD[${NS}];
 uniform vec4 uBox; uniform float uR; uniform vec4 uHot; uniform vec4 uPulse; uniform vec4 uFan, uOpen;
-uniform vec3 uShot; uniform vec4 uMsg; uniform vec4 uTree, uText; uniform vec2 uGrow, uSide; uniform float uSag;
+uniform vec3 uShot; uniform vec4 uMsg; uniform vec4 uTree; uniform vec2 uGrow, uSide; uniform float uSag;
 out vec4 o;
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float sdBox(vec2 p, vec2 c, vec2 h, float r){ vec2 q = abs(p - c) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -39,20 +41,27 @@ vec3 leg(vec2 p, vec2 y, float xm, float e, float i){
   return glow(p.y - uTree.y - y.x, y.y - y.x, u, e * v * smoothstep(0.0, 0.06, u));
 }
 // (écrit à plat : des tableaux indexés par une boucle coûtaient 0,8 s à la compilation sous Windows)
-// au téléphone, le même delta tourné d'un quart : il descend de l'arc vers la marge de gauche, la longe et tourne dans le
-// champ. uTree : -(hauteur de jonction), axe de la marge, envergure, hauteur du champ ; uSide : bas du texte, rayon du coude
+// au téléphone, le même delta à la verticale, sur l'axe du champ : deux bras en miroir, dont les filets se rejoignent deux à
+// deux, puis une ligne qui s'efface derrière les mots et revient au-dessus du champ. uTree : -(hauteur de jonction), axe,
+// envergure, haut du champ ; uSide : haut et bas du texte
 vec3 fall(vec2 p){
-  float X = -uTree.x, r = uSide.y; vec2 P = p.yx, y = vec2(p.y, p.y + 1.0);
-  vec3 s = leg(P, arm(y, uSide.x, 46.0, 1.7, 0.6), uSide.x, 0.75, 0.0) + leg(P, arm(y, X, uTree.z, 2.0, 0.4), X, 1.0, 1.0)
-    + leg(P, arm(y, X * 0.86, uTree.z * 0.5, 1.9, 2.1), X * 0.86, 0.72, 2.0) + leg(P, arm(y, X * 0.7, uTree.z * 1.5, 1.8, 4.4), X * 0.7, 0.6, 3.0);
-  s *= smoothstep(0.0, 24.0, p.y);
-  vec2 q = vec2(p.x - uTree.y, uTree.w - p.y);
-  float d = q.x < r && q.y < r ? r - length(r - q) : min(q.x, q.y);
-  if (p.y > uTree.w + 6.0 || p.x > uTree.y + r + 3.0) d = 99.0;
-  s += vec3(0.96, 0.96, 0.94) * 1.7 * (exp(-d * d / 0.72) + 0.08 * exp(-abs(d) / 4.2)) * smoothstep(X * 0.35, uSide.x, p.y);
-  // les filets passent derrière les mots
-  float t = min(sdBox(p, uText.xy, uText.zw, 4.0), 60.0);
-  return s * mix(0.12, 1.0, smoothstep(0.0, 16.0, t)) * (1.0 - smoothstep(uGrow.x - 160.0, uGrow.x, p.y)) * uGrow.y;
+  // sous le champ, rien ; sous la jonction, la ligne seule : chaque pixel ne paie que ce qu'il montre
+  if (p.y > uTree.w + 1.0) return vec3(0.0);
+  float X = -uTree.x, E = uTree.z; vec3 s = vec3(0.0);
+  if (p.y < X) {
+    vec2 P = p.yx, y = vec2(p.y, p.y + 1.0);
+    vec2 a = arm(y, X, E, 1.75, 0.4), b = arm(y, X, -0.92 * E, 1.65, 2.1);
+    s = leg(P, a, X, 0.95, 0.0) + leg(P, b, X, 0.9, 1.0)
+      + leg(P, a + arm(y, X * 0.8, -0.52 * E, 1.6, 1.3), X * 0.8, 0.72, 2.0) + leg(P, b + arm(y, X * 0.72, 0.5 * E, 1.6, 3.9), X * 0.72, 0.68, 3.0)
+      + leg(P, a + arm(y, X * 0.52, 0.42 * E, 1.5, 5.2), X * 0.52, 0.5, 4.0) + leg(P, b + arm(y, X * 0.58, -0.36 * E, 1.5, 0.9), X * 0.58, 0.5, 5.0)
+      + leg(P, arm(y, X * 0.9, 0.1 * E, 1.5, 4.4), X * 0.9, 0.55, 6.0);
+    s *= smoothstep(0.0, 0.36, p.y / X);
+  }
+  float d = p.x - uTree.y;
+  float stem = smoothstep(X * 0.72, X, p.y) * (1.0 - smoothstep(uSide.x - 58.0, uSide.x - 10.0, p.y))
+    + smoothstep(uSide.y + 10.0, uTree.w - 6.0, p.y) * (1.0 - smoothstep(uTree.w - 0.5, uTree.w + 0.5, p.y));
+  s += vec3(0.96, 0.96, 0.94) * 1.7 * (exp(-d * d / 0.72) + 0.08 * exp(-abs(d) / 4.2)) * stem;
+  return s * (1.0 - smoothstep(uGrow.x - 160.0, uGrow.x, p.y)) * uGrow.y;
 }
 vec3 tree(vec2 p){
   if (uTree.x < 0.0) return fall(p);
@@ -99,7 +108,7 @@ void main(){
   vec3 acc = vec3(0.0);
   // l'inscription acceptée : une impulsion vive, une fois, de gauche à droite. Le cœur de la ligne est déjà presque
   // blanc : c'est son halo qui la fait voir passer
-  float sx = (p.x - uShot.x) / uShot.y, shot = uShot.z * exp(-sx * sx);
+  float sx = ((uOpen.z > 0.5 ? p.y : p.x) - uShot.x) / uShot.y, shot = uShot.z * exp(-sx * sx);
   for (int i = 0; i < ${NS}; i++) {
     vec2 o0 = uA[i].xy, dr = uA[i].zw;
     vec2 v = p - o0;
@@ -123,7 +132,7 @@ void main(){
   acc += vec3(0.95, 0.95, 0.93) * rim * near * uLit;
   acc += opened(p) * (1.0 + shot);
   // les filets d'entrée prennent le relais de la nappe sous l'arc : les deux ne se croisent pas en haut à gauche
-  acc += tree(p) * (uTree.x < 0.0 ? 1.0 : smoothstep(uRes.y / uK * 0.09, uRes.y / uK * 0.27, p.y));
+  acc += tree(p) * (uTree.x < 0.0 ? 1.0 + shot : smoothstep(uRes.y / uK * 0.09, uRes.y / uK * 0.27, p.y));
   // sous le message du formulaire, la lumière se retire (boîte douce)
   if (uMsg.z > 0.0) acc *= mix(0.08, 1.0, smoothstep(0.0, 26.0, sdBox(p, uMsg.xy, uMsg.zw, 8.0)));
   // le canevas monte derrière l'arc de la planche : la lumière sort de dessous le papier, sans coupe droite
@@ -146,15 +155,16 @@ function scene(W, H, B, t, sent) {
   let lit = ease((t - 0.62) / 0.33);
   // l'impulsion d'une inscription : elle part juste avant le champ (la réponse se voit dès l'envoi), le traverse et
   // sort par la droite à 1 300 px/s, en 0,7 à 1,5 s ; les arêtes du champ s'allument quand elle y entre et en sort
-  const x0 = Math.max(-60, f.x - 260), dur = Math.min(1.5, Math.max(0.7, (W + 160 - x0) / 1300));
-  const shot = sent >= 0 && sent < dur ? [x0 + (sent / dur) * (W + 160 - x0), 110, 1.5] : [-1e4, 110, 0];
-  if (shot[2]) { const g = (x) => Math.exp(-(((shot[0] - x) / 130) ** 2)); lit *= 1 + 1.4 * Math.max(g(f.x), g(phone ? B.primary.x + B.primary.w * 0.5 : f.x + f.w)); }
+  // (au téléphone, de haut en bas : du dessus du champ au bout de l'ouverture)
+  const x0 = phone ? f.y - 120 : Math.max(-60, f.x - 260), x1 = phone ? B.bar.y + 60 : W + 160, dur = Math.min(1.5, Math.max(0.7, (x1 - x0) / 1300));
+  const shot = sent >= 0 && sent < dur ? [x0 + (sent / dur) * (x1 - x0), 110, 1.5] : [-1e4, 110, 0];
+  if (shot[2]) { const g = (x) => Math.exp(-(((shot[0] - x) / 130) ** 2)); lit *= 1 + 1.4 * Math.max(g(phone ? f.y : f.x), g(phone ? f.y + f.h : f.x + f.w)); }
   const m = B.msg, msg = m && m.w > 0 ? [m.x + m.w / 2, m.y + m.h / 2, m.w / 2 + 6, m.h / 2 + 4] : [0, 0, 0, 0];
   const segs = [];
   const add = (o, d, len, front, w0, dv, rgb, k, fall, fadeIn = 0, skirt = 0.04, pulse = 0) =>
     segs.push({ o, d, len, front, w0, dv, rgb: rgb.map((x) => x * k), fall, fadeIn, skirt, pulse });
   const breathe = 1 + 0.08 * Math.sin((2 * Math.PI * t) / 31 - Math.PI / 2);
-  let hot, pulse, fan, open, tree = [0, 0, 0, 0], grow = [0, 0], side = [0, 0], words = [0, 0, 0, 0];
+  let hot, pulse, fan, open, tree = [0, 0, 0, 0], grow = [0, 0], side = [0, 0];
   if (!phone) {
     const y = f.y + f.h / 2, x1 = f.x + f.w;
     add([-4, y], [1, 0], f.x + 4, (f.x + 60) * eIn, 0.9, 0, [0.96, 0.96, 0.94], 1.7, 1e6, f.x * 0.92, 0.08, 0.4);
@@ -170,18 +180,18 @@ function scene(W, H, B, t, sent) {
     const ph = ((t - 2.6) / 9) % 1, run = ph < 0 ? -1e4 : -300 + ph * (W + 900);
     pulse = [1, 0, run, 140];
   } else {
-    // la lumière descend de l'arc, longe la marge et entre dans le champ de saisie (sur l'axe du texte saisi) ; elle
-    // ressort par la face du bas, sous le bouton
-    const inp = B.input, y = inp ? inp.y + inp.h / 2 : f.y + f.h * 0.28, p = B.primary, xo = p.x + p.w * 0.5, yo = f.y + f.h;
-    const xm = Math.round(f.x * 0.45) + 0.5, T = B.title, end = B.text.y + B.text.h;
-    tree = [-(T.y + 26), xm, W * 0.62, y]; side = [end, f.x - xm]; grow = [(y + 260) * eIn, 1];
-    words = [T.x + T.w / 2, (T.y + end) / 2, T.w / 2 + 2, (end - T.y) / 2 + 2];
+    // la lumière descend de l'arc, se resserre au-dessus du titre, passe derrière les mots et entre dans le champ par le haut ;
+    // elle ressort par la face du bas, sous le bouton
+    const p = B.primary, xo = p.x + p.w * 0.5, yo = f.y + f.h, T = B.title;
+    // les filets sont là dès que l'arc se lève ; le reste suit, de la jonction au champ
+    const X = Math.max(60, T.y - 62);
+    tree = [-X, xo, W * 0.5 * Math.pow((X + 60) / X, 1.7), f.y]; side = [T.y, B.text.y + B.text.h]; grow = [X + 190 + (f.y - X) * eIn, 1];
     const L = Math.max(80, B.bar.y - yo - 6);
     fan = [xo, yo - 1, L, (L + 180) * eFan]; open = [xo + 40, xo + 40, 1, 1.1 * breathe * (0.25 + 0.75 * eFan)];
-    hot = [f.x, y, xo, yo];
+    hot = [xo, f.y, xo, yo];
     pulse = [1, 0, -1e4, 100];
   }
-  return { segs, hot, pulse, lit, fan, open, shot, msg, tree, grow, side, words, box: [f.x + f.w / 2, f.y + f.h / 2, f.w / 2, f.h / 2] };
+  return { segs, hot, pulse, lit, fan, open, shot, msg, tree, grow, side, box: [f.x + f.w / 2, f.y + f.h / 2, f.w / 2, f.h / 2] };
 }
 
 export default {
@@ -214,7 +224,7 @@ export default {
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(parts.map((s) => gl.getShaderInfoLog(s)).join(' ') || gl.getProgramInfoLog(pr)); dead = true; cv.remove(); return false; }
       gl.useProgram(pr);
       const U = (n) => gl.getUniformLocation(pr, n);
-      u = { res: U('uRes'), k: U('uK'), t: U('uT'), lit: U('uLit'), a: U('uA'), b: U('uB'), c: U('uC'), d: U('uD'), box: U('uBox'), r: U('uR'), hot: U('uHot'), pulse: U('uPulse'), fan: U('uFan'), open: U('uOpen'), shot: U('uShot'), msg: U('uMsg'), tree: U('uTree'), grow: U('uGrow'), side: U('uSide'), text: U('uText'), sag: U('uSag') };
+      u = { res: U('uRes'), k: U('uK'), t: U('uT'), lit: U('uLit'), a: U('uA'), b: U('uB'), c: U('uC'), d: U('uD'), box: U('uBox'), r: U('uR'), hot: U('uHot'), pulse: U('uPulse'), fan: U('uFan'), open: U('uOpen'), shot: U('uShot'), msg: U('uMsg'), tree: U('uTree'), grow: U('uGrow'), side: U('uSide'), sag: U('uSag') };
       return true;
     };
     const A = new Float32Array(NS * 4), Bf = new Float32Array(NS * 4), C = new Float32Array(NS * 4), D = new Float32Array(NS * 4);
@@ -243,7 +253,7 @@ export default {
         gl.uniform4f(u.box, ...sc.box); gl.uniform1f(u.r, 18);
         gl.uniform4f(u.hot, ...sc.hot); gl.uniform4f(u.pulse, ...sc.pulse);
         gl.uniform4f(u.fan, ...sc.fan); gl.uniform4f(u.open, ...sc.open);
-        gl.uniform3f(u.shot, ...sc.shot); gl.uniform4f(u.msg, ...sc.msg); gl.uniform4f(u.tree, ...sc.tree); gl.uniform2f(u.grow, ...sc.grow); gl.uniform2f(u.side, ...sc.side); gl.uniform4f(u.text, ...sc.words); gl.uniform1f(u.sag, sag);
+        gl.uniform3f(u.shot, ...sc.shot); gl.uniform4f(u.msg, ...sc.msg); gl.uniform4f(u.tree, ...sc.tree); gl.uniform2f(u.grow, ...sc.grow); gl.uniform2f(u.side, ...sc.side); gl.uniform1f(u.sag, sag);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
       destroy() { gl.getExtension('WEBGL_lose_context')?.loseContext(); cv.remove(); },

@@ -397,12 +397,13 @@
     // own start is over; there is a limit to the wait. Meanwhile the name is there, thin
     function ready(now, real) {
       if (!lit) {
-        if (warm === 0) { w.setup(); draw(0); warm = 1; return false; }
+        w.setup(); draw(0);
+        if (++warm < 3) return false;
         layer.classList.add('is-lit'); lit = now; warm = 0; return false;
       }
       const waited = now - lit;
       if (R.queue.length) R.upload();
-      if (need) draw(0);
+      draw(0);                                              // at every picture: Safari's engine shows the one before the last
       if (goal > 1 || waited > 2600) return true;
       if (R.queue.length || R.loaded < R.N || document.readyState !== 'complete') return false;
       if (warm < WARM.length) {

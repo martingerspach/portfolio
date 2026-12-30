@@ -632,7 +632,8 @@ html:not(.js) .q[aria-pressed="true"] .crayon { box-shadow: 0 2px 0 var(--c-cray
   /* the question asked, again, over its answer; the others step back (4.9:1 on the sky) */
   .reply-q { position: absolute; left: var(--gut); right: var(--gut); top: 100%; width: auto; display: flex; align-items: flex-end; min-height: 46px; margin-top: 18px; isolation: isolate; font: 600 17px/1.35 var(--sans); color: var(--c-on-sky); }
   .reply-q .crayon { text-wrap: balance; }
-  .tour-btn { left: auto; right: var(--gut); width: 44px; padding: 0; }      /* beside the question asked */
+  .reply-q { right: calc(var(--gut) + 60px); }      /* the pause button stands beside it: a long question takes two lines */
+  .tour-btn { left: auto; right: var(--gut); width: 44px; padding: 0; }
   .tour-btn .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .reply-q .hl { background: var(--c-crayon); }
   .qs:has([aria-pressed="true"]) .q[aria-pressed="false"] { color: #b9c8e2; }

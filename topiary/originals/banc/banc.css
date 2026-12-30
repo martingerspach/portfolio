@@ -726,13 +726,13 @@ sup { font-size: 0.6em; line-height: 0; vertical-align: 0.5em; letter-spacing: 0
   .page-text { font-size: 16px; line-height: 1.42; margin-top: 10px; }
   .page-end { padding-top: 12px; }
 }
-/* sous 1024 px, la page de loi passe sous la réponse, toujours ouverte sur le bord droit */
+/* sous 1024 px, la page de loi passe sous la réponse, en feuille entière : ouverte sur le bord droit, elle semblait coupée par l'écran */
 @media (max-width: 1023px) {
   .proof { display: block; min-height: 0; scroll-margin-top: 0; padding: var(--section) 0 var(--section) var(--gutter); }
   .proof h2, .plate { padding-right: var(--gutter); }
   .plate { padding-block: var(--s-6) var(--s-6); }
-  .leaf { margin: 0; }
-  .leaf-page { padding-bottom: calc(var(--leaf-y) + 8px); }
+  .leaf { margin: 0 var(--gutter) 0 0; }
+  .leaf-page { padding-right: var(--leaf-x); padding-bottom: calc(var(--leaf-y) + 8px); border-right: 1px solid var(--rule-2); border-radius: var(--r-ctl); }
   :root { --t-hit: clamp(34px, 5.4vw, 56px); }
 }
 @media (max-width: 860px) {
@@ -820,7 +820,7 @@ sup { font-size: 0.6em; line-height: 0; vertical-align: 0.5em; letter-spacing: 0
   .answer { font-size: 24px; margin-top: 10px; }
   .hero { min-height: 0; padding-bottom: 96px; }
   .leaf { --leaf-x: 45px; --band: 56px; }
-  .leaf-page { padding-right: calc(var(--gutter) + 24px); }
+  .leaf-page { padding-right: 26px; }
   :root { --t-hit: clamp(22px, 6.4vw, 30px); }
   /* au téléphone, deux marges de section bout à bout faisaient 250 px de vide : 56 px chacune */
   :root { --section: 56px; }

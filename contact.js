@@ -2093,5 +2093,9 @@ void main() {
   if (window.matchMedia('(pointer: coarse)').matches) {
     const soon = (e) => { if (!e.target.closest || !e.target.closest('#menuBtn, [data-nav="contact"], a[href="#contact"]')) return; removeEventListener('pointerdown', soon, true); prewarm(); };
     addEventListener('pointerdown', soon, true);
-  } else addEventListener('load', () => setTimeout(() => idle(prewarm), 1500), { once: true });
+  } else {
+    // never during the opening: it would stop its pictures for a tenth of a second or more
+    const rest = () => { if (document.documentElement.classList.contains('op-wip') || document.querySelector('.op-layer')) setTimeout(rest, 500); else idle(prewarm); };
+    addEventListener('load', () => setTimeout(rest, 1500), { once: true });
+  }
 })();

@@ -1704,8 +1704,8 @@
     return window.ContactPage.mount(main);
   }
 
-  /* ---------- Opening: « Le relais » (opening.js; « L’équipe », before it, is in the history). One hand that changes
-     names builds the Work page in one take, then becomes the visitor's. Once per
+  /* ---------- Opening: « La porte » (opening.js; « Le relais », before it, is in the history). The name is cut out of a
+     wall, its letters open and the camera walks through one of them into the Work page. Once per
      visit, only when the visit starts on Work (a link to another page goes straight there); the brand replays it.
      It returns a promise: the reel's entrance starts when it resolves, with the parameters it resolves with. ---------- */
   function playIntro(r) {
@@ -1717,9 +1717,15 @@
   function replayIntro() {
     try { sessionStorage.removeItem('mg-intro'); } catch (e) { /* nothing to reset */ }
     W.first = true;
-    const p = playIntro(routeOf('work'));
-    if (!p) return;
-    mount(routeOf('work'), { entrance: p, focus: false });
+    const go = () => {
+      const p = playIntro(routeOf('work'));
+      if (p) mount(routeOf('work'), { entrance: p, focus: false });
+    };
+    if (REDUCE || !document.startViewTransition || document.hidden) { go(); return; }
+    html.classList.add('is-turning');                // the page melts into the wall
+    const vt = document.startViewTransition(go);
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).then(() => html.classList.remove('is-turning'));
   }
 
   /* ---------- Language ----------

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Weft, des agents IA pour les tâches répétitives</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Weft découpe chaque tâche récurrente en étapes et les confie à des agents IA qui travaillent dans vos outils. Rien d’irréversible sans votre accord.">
+<meta name="description" content="Weft confie vos tâches répétitives à des agents IA qui travaillent dans vos outils. Vous décidez de ce qu’ils font seuls et de ce qui demande votre accord.">
 <meta property="og:locale" content="fr_FR">
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="fr" href="fr.html">
@@ -14,7 +14,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/host-grotesk-latin.woff2">
 <link rel="preload" as="image" type="image/avif" href="silk.avif" media="(min-width: 901px)">
 <link rel="preload" as="image" type="image/avif" href="silk-s.avif" media="(max-width: 900px)">
-<link rel="stylesheet" href="weft.css?v=11">
+<link rel="stylesheet" href="weft.css?v=15">
 <script>
 /* the first screen waits for its typeface, 450 ms at most, so its lines never break twice; and its entrance for the first
    picture to be on the screen, or a slow start would eat it */
@@ -92,7 +92,7 @@
   <canvas class="loom hero__loom" data-loom="hero" aria-hidden="true"></canvas>
   <div class="wrap hero__grid">
     <div class="hero__text">
-      <h1 id="hero-title" class="display"><span>Expliquez&nbsp;la&nbsp;tâche une&nbsp;seule&nbsp;fois.</span> <span class="tone">Weft s’en charge chaque&nbsp;semaine.</span></h1>
+      <h1 id="hero-title" class="display"><span>Expliquez la&nbsp;tâche une&nbsp;seule&nbsp;fois.</span> <span class="tone">Weft s’en charge chaque semaine.</span></h1>
       <p class="lede">Ses agents&nbsp;IA travaillent dans vos outils, demandent votre accord avant toute action irréversible et retiennent chaque correction.</p>
       <button class="weave hero__cta" type="button" data-demo><span>Réserver une démo de 30&nbsp;min</span><span class="weave__eye" aria-hidden="true"><svg><use href="#arrow"/></svg><svg><use href="#arrow"/></svg></span></button>
     </div>
@@ -103,7 +103,7 @@
             <div class="sheet-clip sheet-clip--up">
               <div class="sheet sheet--skill is-out" data-skill>
                 <svg aria-hidden="true"><use href="#mark"/></svg>
-                <p>Procédure enregistrée <b data-skill-name>Rapprochement des factures, version&nbsp;6</b></p>
+                <p>Procédure enregistrée <b data-skill-name>Rapprochement des factures, version&nbsp;7</b></p>
               </div>
             </div>
             <div class="card board">
@@ -120,15 +120,15 @@
 
           <div class="dock">
             <div class="card now" aria-live="off">
-              <div class="now__top"><span class="now__label" data-label>En cours</span><span class="now__end"><span class="now__step" data-step>Étape 4 sur&nbsp;4</span><button class="btn-icon btn-icon--sm frame__pause" type="button" data-pause aria-label="Mettre l’animation en pause" aria-pressed="false"><svg aria-hidden="true"><use href="#pause"/></svg></button></span></div>
+              <div class="now__top"><span class="now__label" data-label>En cours</span><span class="now__end"><span class="now__step" data-step>Étape 4 sur&nbsp;4</span><button class="btn-icon btn-icon--sm frame__pause" type="button" data-pause aria-label="Mettre l’animation en pause"><svg aria-hidden="true"><use href="#pause"/></svg></button></span></div>
               <p class="now__job"><b data-job>Bilan des résiliations</b> <span data-doing>Attend votre accord</span></p>
               <div class="track" aria-hidden="true"><span data-bar><i></i></span></div>
             </div>
             <div class="sheet-clip sheet-clip--down">
               <div class="sheet sheet--ask is-out" data-ask>
                 <div class="sheet__text">
-                  <p class="sheet__q" data-ask-q>Envoyer 4&nbsp;offres de reconquête&nbsp;?</p>
-                  <p class="sheet__who" data-ask-who>Demandé à Jo à 8&nbsp;h&nbsp;40</p>
+                  <div class="sheet__q" data-ask-q>Envoyer 4&nbsp;offres de reconquête&nbsp;?</div>
+                  <div class="sheet__who" data-ask-who>Demandé à Jo à 8&nbsp;h&nbsp;40</div>
                 </div>
                 <button class="mini mini--apricot" type="button" data-ask-btn>Valider</button>
               </div>
@@ -143,7 +143,7 @@
 </section>
 
 <section class="tools" aria-label="Outils compatibles">
-  <p class="tools__lead">Weft se connecte aux outils que vous payez déjà</p>
+  <p class="tools__lead">Weft se connecte aux outils que vous utilisez déjà</p>
   <div class="marquee" data-marquee>
     <ul class="marquee__row">
       <li><svg aria-hidden="true"><use href="#i-slack"/></svg>Slack</li>
@@ -153,7 +153,7 @@
       <li><svg aria-hidden="true"><use href="#i-stripe"/></svg>Stripe</li>
       <li><svg aria-hidden="true"><use href="#i-airtable"/></svg>Airtable</li>
       <li><svg aria-hidden="true"><use href="#i-zendesk"/></svg>Zendesk</li>
-      <li>et tout outil&nbsp;MCP</li>
+      <li>et tout serveur&nbsp;MCP</li>
     </ul>
   </div>
 </section>
@@ -161,7 +161,7 @@
 <section class="block product" id="product" aria-labelledby="product-title">
   <div class="wrap">
     <header class="head">
-      <h2 id="product-title" class="h2">Une équipe d’agents&nbsp;IA <span>pour&nbsp;les&nbsp;tâches répétitives</span></h2>
+      <h2 id="product-title" class="h2">Comment Weft traite <span>vos&nbsp;tâches répétitives</span></h2>
       <div class="seg seg--big" role="tablist" aria-label="Service" data-teams>
         <button role="tab" id="tt-finance" aria-selected="true" aria-controls="scene" data-team="finance">Finance</button>
         <button role="tab" id="tt-support" aria-selected="false" aria-controls="scene" data-team="support" tabindex="-1">Support</button>
@@ -172,9 +172,9 @@
 
     <div class="scene" id="scene" role="tabpanel" aria-labelledby="tt-finance">
       <article class="act act--plan" id="how-plan" data-flow>
-        <p class="said" data-node="msg"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><span><b data-k="who">Dana</b> <span data-k="ask">Peux-&#8288;tu rapprocher les factures de la semaine et leurs bons&nbsp;de&nbsp;commande&nbsp;? Signale-&#8288;moi les écarts de plus de&nbsp;2&nbsp;%.</span></span></p>
+        <p class="said" data-node="msg"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><span><b data-k="who">Dana</b> <span data-k="ask">Chaque lundi, rapproche les factures de leurs bons de commande. Paie celles qui concordent et signale-&#8288;moi les écarts de plus de&nbsp;2&nbsp;%.</span></span></p>
         <div class="act__title">
-          <h3>Un plan, puis un agent par étape</h3>
+          <h3>Weft confie chaque étape à un agent</h3>
           <button class="btn-icon btn-icon--sm" type="button" data-replay aria-label="Mettre la démo en pause" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
         </div>
         <ol class="ranks">
@@ -186,8 +186,8 @@
 
       <article class="act act--ask" id="how-ask">
         <div class="act__text">
-          <h3>Rien d’irréversible sans votre accord</h3>
-          <p>Paiements, remboursements, e-&#8288;mails aux clients&nbsp;: vous fixez les limites outil par outil. Au-&#8288;delà, c’est vous qui validez.</p>
+          <h3>Vous décidez de ce que Weft fait seul</h3>
+          <p>Fixez une limite pour les paiements, les remboursements et les e-&#8288;mails aux clients. Au-&#8288;delà, Weft attend votre accord.</p>
         </div>
         <div class="approve" data-approve>
           <div class="approve__say">
@@ -197,11 +197,11 @@
           <dl class="approve__facts">
             <div><dt>Pour</dt><dd data-k="to">6&nbsp;fournisseurs, 38&nbsp;factures</dd></div>
             <div data-why><dt>Motif</dt><dd data-k="why">Limite de 5&nbsp;000&nbsp;€ dépassée</dd></div>
-            <div><dt>Demandé</dt><dd data-k="atime">à Dana, 7&nbsp;h&nbsp;02</dd></div>
+            <div><dt>Demandé</dt><dd data-k="atime">à Dana à 7&nbsp;h&nbsp;02</dd></div>
           </dl>
           <div class="approve__end">
-            <div class="approve__btns"><button class="mini" type="button" data-change aria-expanded="false">Modifier</button><button class="mini mini--apricot" type="button" data-approve-btn>Valider</button></div>
-            <p class="approve__done" data-k="done" role="status">Validé par Dana à 7&nbsp;h&nbsp;03, avec une correction.</p>
+            <div class="approve__btns"><button class="mini" type="button" data-change aria-expanded="false">Modifier la limite</button><button class="mini mini--apricot" type="button" data-approve-btn>Valider</button></div>
+            <p class="approve__done" data-k="done" role="status">Validé par Dana à 7&nbsp;h&nbsp;03. Une étape est ajoutée à la procédure.</p>
             <span class="eyelet" data-eye="ask" aria-hidden="true"></span>
           </div>
           <svg class="pointer" data-pointer aria-hidden="true"><use href="#cursor"/></svg>
@@ -217,12 +217,12 @@
           <div class="skill__head"><code data-k="skill">rapprochement</code><span>version <b data-k="ver">7</b></span></div>
           <ol class="skill__steps">
             <li data-k="s1">Lire les nouvelles factures reçues sur compta@</li>
-            <li data-k="s2">Retrouver les commandes dans Airtable</li>
-            <li class="skill__new" data-new><span class="skill__slot">Votre prochaine correction ira ici</span><span class="skill__win"><span class="skill__fix"><span data-k="s3">Ignorer les achats par carte de moins de 50&nbsp;€</span></span></span><span class="skill__sew" aria-hidden="true"><i></i></span></li>
-            <li data-k="s4">Comparer les totaux, à&nbsp;2&nbsp;%&nbsp;près</li>
-            <li data-k="s5">Signaler les écarts dans #finance</li>
+            <li data-k="s2">Les comparer aux bons de commande dans Airtable</li>
+            <li class="skill__new" data-new><span class="skill__slot">Une nouvelle étape ira ici</span><span class="skill__win"><span class="skill__fix"><span data-k="s3">Regrouper les paiements en un seul virement</span></span></span><span class="skill__sew" aria-hidden="true"><i></i></span></li>
+            <li data-k="s4">Payer les factures conformes</li>
+            <li data-k="s5">Signaler les écarts de plus de&nbsp;2&nbsp;% dans #finance</li>
           </ol>
-          <p class="skill__note" data-k="note">Étape ajoutée à 7&nbsp;h&nbsp;03, par&nbsp;Dana.</p>
+          <p class="skill__note" data-k="note">Étape ajoutée par Dana à&nbsp;7&nbsp;h&nbsp;03.</p>
         </div>
       </article>
 
@@ -230,7 +230,7 @@
         <canvas class="loom hem__cloth" data-loom="hem" aria-hidden="true"></canvas>
         <div class="hem__when">
           <h3>Weft travaille à heure&nbsp;fixe et vous rend compte</h3>
-          <p data-k="when">Chaque lundi, à&nbsp;7&nbsp;h</p>
+          <p data-k="when">Chaque lundi à&nbsp;7&nbsp;h</p>
           <p>Dans Slack, Teams ou par e-&#8288;mail</p>
         </div>
         <div class="hem__msg">
@@ -250,8 +250,8 @@
 <section class="block pricing" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <header class="head">
-      <h2 id="pricing-title" class="h2">Vous payez le travail fait, <span>pas le nombre d’utilisateurs</span></h2>
-      <p class="sub">Chaque formule commence par 14&nbsp;jours d’essai gratuit sur vos outils. Une exécution, c’est une tâche menée du début à la fin, même si plusieurs agents y travaillent.</p>
+      <h2 id="pricing-title" class="h2">Aucun supplément <span>par utilisateur</span></h2>
+      <p class="sub">Chaque formule commence par 14&nbsp;jours d’essai gratuit avec vos outils. Une exécution est une tâche menée du début à la fin, même si plusieurs agents y travaillent.</p>
     </header>
   </div>
   <div class="bolts" data-loom-host>
@@ -285,9 +285,9 @@
           <p>Pour plusieurs services qui partagent leurs procédures.</p>
           <ul>
             <li>Tâches illimitées</li>
-            <li>15&nbsp;000&nbsp;exécutions par mois, puis 0,04&nbsp;€&nbsp;HT par exécution</li>
-            <li>Procédures partagées, avec droits d’accès et relecture</li>
-            <li>SSO et journal d’audit complet</li>
+            <li>15&nbsp;000&nbsp;exécutions par mois, puis 0,04&nbsp;€&nbsp;HT l’unité</li>
+            <li>Procédures partagées avec droits d’accès et relecture</li>
+            <li>SSO et export du journal d’audit</li>
           </ul>
         </div>
       </div>
@@ -305,7 +305,7 @@
             <li>Agents exécutés dans votre cloud (VPC)</li>
             <li>Vos propres modèles et clés d’API</li>
             <li>Rapport SOC&nbsp;2 Type&nbsp;II et accord de traitement des données (DPA)</li>
-            <li>Un ingénieur pour la mise en place, pendant 90&nbsp;jours</li>
+            <li>Mise en place suivie par un ingénieur pendant 90&nbsp;jours</li>
           </ul>
         </div>
       </div>
@@ -316,12 +316,12 @@
 <section class="qa" id="faq" aria-labelledby="faq-title" data-loom-host>
   <canvas class="loom" data-loom="reverse" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h2 id="faq-title" class="sr">Les premières questions qu’on nous pose</h2>
+    <h2 id="faq-title" class="sr">Questions fréquentes</h2>
     <dl class="faq__list">
-      <div><dt>Quelle est la différence avec Zapier ou n8n&nbsp;?</dt><dd>Avec Zapier ou n8n, vous définissez vous-&#8288;même des étapes fixes. Weft écrit les étapes à partir de votre description, les adapte quand une donnée change et vous interroge en cas de doute. Vous pouvez toujours verrouiller l’étape de votre choix.</dd></div>
-      <div><dt>Quels modèles d’IA Weft utilise-&#8288;t-&#8288;il&nbsp;?</dt><dd>Vous choisissez pour chaque tâche&nbsp;: Claude, GPT ou Gemini par notre intermédiaire, ou bien vos propres clés et des modèles ouverts. Si vous changez de modèle, la tâche, ses validations et sa procédure restent en place.</dd></div>
-      <div id="faq-data"><dt>Où vont nos données&nbsp;?</dt><dd>Nous hébergeons Weft dans l’Union européenne ou aux États-Unis. Avec la formule Entreprise, il peut tourner dans votre propre cloud. Vos données ne servent jamais à entraîner un modèle, et chaque action reste inscrite dans un journal que vous pouvez exporter.</dd></div>
-      <div><dt>Que se passe-&#8288;t-&#8288;il quand une exécution échoue&nbsp;?</dt><dd>Weft relance les étapes qui peuvent l’être sans risque. Si elles échouent encore, il s’arrête et indique ce qu’il a essayé et où il en est resté, pour qu’une personne prenne le relais.</dd></div>
+      <div><dt>Quelle est la différence avec Zapier ou n8n&nbsp;?</dt><dd>Avec Zapier ou n8n, vous construisez vous-&#8288;même des étapes fixes. Weft écrit les étapes à partir de votre description, les adapte quand le format des données change et vous pose la question en cas de doute. Vous pouvez aussi verrouiller une étape.</dd></div>
+      <div><dt>Quels modèles d’IA Weft utilise-&#8288;t-&#8288;il&nbsp;?</dt><dd>Claude, GPT ou Gemini. Vous choisissez le modèle de chaque tâche et vous pouvez en changer sans refaire la procédure. La formule Entreprise accepte aussi vos propres modèles et clés d’API.</dd></div>
+      <div id="faq-data"><dt>Où sont hébergées nos données&nbsp;?</dt><dd>Vous choisissez entre l’Union européenne et les États&#8288;-&#8288;Unis. Avec la formule Entreprise, tout reste dans votre propre cloud. Vos données ne servent jamais à entraîner un modèle. Chaque action de Weft est inscrite dans un journal.</dd></div>
+      <div><dt>Que se passe-&#8288;t-&#8288;il quand une exécution échoue&nbsp;?</dt><dd>Weft relance les étapes qui peuvent l’être sans risque. Si elles échouent encore, il s’arrête et vous dit ce qu’il a essayé et où il en est pour que quelqu’un prenne le relais.</dd></div>
     </dl>
   </div>
 </section>
@@ -334,7 +334,7 @@
   <div class="wrap">
     <div class="close">
       <div class="close__text">
-        <h2 class="foot__say">Votre rapport du lundi, <span class="tone">prêt quand vous arrivez.</span></h2>
+        <h2 class="foot__say">Votre rapport du lundi <span class="tone">sera prêt quand vous&nbsp;arriverez.</span></h2>
         <p class="foot__sub">Venez avec une tâche que votre équipe refait chaque semaine. Nous la mettons en place avec vous pendant la démo.</p>
       </div>
       <div class="foot__ctas">
@@ -345,7 +345,7 @@
   </div>
   </div>
   <div class="wrap foot__base">
-    <p>Un produit fictif, conçu par Martin&nbsp;Gerspach.</p>
+    <p>Un produit fictif conçu par Martin&nbsp;Gerspach.</p>
     <nav aria-label="Pied de page"><a href="#product">Produit</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a><a href="#main">Retour en haut</a></nav>
   </div>
 </footer>
@@ -356,22 +356,23 @@
       <h2 id="demo-title">Réserver une démo de 30&nbsp;min</h2>
       <button class="btn-icon" type="button" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
+    <div class="demo__body">
     <p class="demo__intro" data-intro>Venez avec une tâche que vous refaites chaque semaine. Nous la mettons en place avec vous pendant la démo.</p>
     <ol class="stepper" aria-label="Étapes">
       <li aria-current="step"><span>1</span>Vous</li>
-      <li><span>2</span>Vos outils</li>
+      <li><span>2</span>Outils</li>
       <li><span>3</span>Créneau</li>
     </ol>
 
     <fieldset class="demo__step" data-dstep="0">
       <legend class="sr">Vous</legend>
-      <div class="field"><label for="d-name">Prénom et nom</label><input id="d-name" name="name" autocomplete="name" placeholder="Dana Reyes" required><p class="field__err" id="d-name-err"></p></div>
-      <div class="field"><label for="d-mail">E-mail professionnel</label><input id="d-mail" name="email" type="email" autocomplete="email" placeholder="dana@atelier-morin.fr" required><p class="field__err" id="d-mail-err"></p></div>
-      <div class="field"><label for="d-co">Entreprise</label><input id="d-co" name="company" autocomplete="organization" placeholder="Atelier Morin" required><p class="field__err" id="d-co-err"></p></div>
+      <div class="field"><label for="d-name">Prénom et nom</label><input id="d-name" enterkeyhint="next" name="name" autocomplete="name" placeholder="Dana Reyes" required><p class="field__err" id="d-name-err"></p></div>
+      <div class="field"><label for="d-mail">E-mail professionnel</label><input id="d-mail" enterkeyhint="next" name="email" type="email" autocomplete="email" placeholder="dana@atelier-morin.fr" required><p class="field__err" id="d-mail-err"></p></div>
+      <div class="field"><label for="d-co">Entreprise</label><input id="d-co" enterkeyhint="next" name="company" autocomplete="organization" placeholder="Atelier Morin" required><p class="field__err" id="d-co-err"></p></div>
     </fieldset>
 
     <fieldset class="demo__step" data-dstep="1" hidden>
-      <legend>Dans quels outils Weft doit-&#8288;il travailler&nbsp;?</legend>
+      <legend>Quels outils voulez-&#8288;vous connecter&nbsp;?</legend>
       <div class="picks">
         <label class="pick"><input type="checkbox" name="tools" value="Slack" checked><svg aria-hidden="true"><use href="#i-slack"/></svg>Slack</label>
         <label class="pick"><input type="checkbox" name="tools" value="Gmail"><svg aria-hidden="true"><use href="#i-gmail"/></svg>Gmail</label>
@@ -382,11 +383,11 @@
         <label class="pick"><input type="checkbox" name="tools" value="Zendesk"><svg aria-hidden="true"><use href="#i-zendesk"/></svg>Zendesk</label>
         <label class="pick"><input type="checkbox" name="tools" value="Notion"><svg aria-hidden="true"><use href="#i-notion"/></svg>Notion</label>
       </div>
-      <div class="field"><label for="d-job">La première tâche à lui confier <span class="opt">(facultatif)</span></label><textarea id="d-job" name="job" rows="2" placeholder="Chaque lundi, lister les résiliations de la semaine passée et leurs motifs"></textarea></div>
+      <div class="field"><label for="d-job">La première tâche à confier à Weft <span class="opt">(facultatif)</span></label><textarea id="d-job" name="job" rows="2" placeholder="Chaque lundi, lister les résiliations de la semaine passée"></textarea></div>
     </fieldset>
 
     <fieldset class="demo__step" data-dstep="2" hidden>
-      <legend data-when>Choisissez un créneau, à votre heure locale</legend>
+      <legend data-when>Choisissez un créneau à votre heure locale</legend>
       <div class="slots">
         <label class="slot"><input type="radio" name="slot" value="mardi à 10&nbsp;h" checked><b>Mardi</b><span>10&nbsp;h</span></label>
         <label class="slot"><input type="radio" name="slot" value="mardi à 14&nbsp;h&nbsp;30"><b>Mardi</b><span>14&nbsp;h&nbsp;30</span></label>
@@ -397,8 +398,10 @@
 
     <div class="demo__done" data-done hidden tabindex="-1">
       <svg aria-hidden="true"><use href="#mark"/></svg>
-      <p class="demo__ok" data-done-text>Merci. Si Weft existait vraiment, vous recevriez un e-&#8288;mail de confirmation.</p>
-      <p class="demo__fine">Weft est un produit fictif&nbsp;: rien n’a quitté votre navigateur.</p>
+      <p class="demo__ok" data-done-text>Merci. Si Weft existait, vous recevriez un e-&#8288;mail de confirmation.</p>
+      <p class="demo__fine">Rien n’a quitté votre navigateur.</p>
+    </div>
+
     </div>
 
     <div class="demo__foot">
@@ -408,8 +411,8 @@
   </form>
 </dialog>
 
-<script src="loom.js?v=9"></script>
-<script src="thread.js?v=9"></script>
-<script src="weft.js?v=12"></script>
+<script src="loom.js?v=10"></script>
+<script src="thread.js?v=10"></script>
+<script src="weft.js?v=18"></script>
 </body>
 </html>

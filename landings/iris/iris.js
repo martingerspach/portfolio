@@ -4,7 +4,7 @@
 // Références : planche de Fraunhofer (raies lettrées), spectres de plaques photographiques, films produit d'Apple et Linear.
 
 import { mount as mountGlass, warm as warmGlass } from './glass.js';
-import lumiere, { AHEAD } from './fonds/lumiere.js?v=aaa7';
+import lumiere, { AHEAD } from './fonds/lumiere.js?v=v1';
 import horizon from './fonds/f-horizon.js?v=aaa3';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,6 +12,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const Q = new URLSearchParams(location.search);
 const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => RMQ.matches || Q.get('rm') === '1';
+const FORCED = matchMedia('(forced-colors: active)');
 const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -44,31 +45,31 @@ const TEXTS = {
     run: {
       '8f2c': {
         state: 'failed', words: ['refund sent', 'timed out', 'refunded again'],
-        fact: 'The refund run failed after 40.4\u00a0s.', verdict: 'The retry refunded the order a second time.', fix: 'Make <code>refund_order</code> idempotent.', go: 'Replay the run with the fix',
+        fact: 'The refund run took 40.4\u00a0s.', verdict: 'A timeout made the agent refund the order twice.', fix: 'Make <code>refund_order</code> idempotent.', go: 'Replay the run with the fix',
         steps: [
           [['input', '“Refund order 4471”'], ['output', '2 tools to call'], ['cost', '$0.004']],
           [['input', 'order 4471'], ['output', 'paid, $49.00'], ['cost', 'none']],
           [['input', 'paid 12 days ago'], ['output', 'refund allowed'], ['cost', '$0.006']],
           [['amount', '$49.00'], ['refund', 'sent at 10.3\u00a0s'], ['response', 'none after 30.0\u00a0s', 'f']],
-          [['input', 'refund_order timed out'], ['output', 'try again'], ['cost', '$0.003']],
+          [['input', 'refund_order timed out'], ['output', 'retry'], ['cost', '$0.003']],
           [['amount', '$49.00'], ['refund', 'sent at 36.4\u00a0s', 'f'], ['idempotency key', 'none', 'f']],
           [['input', 'refund done'], ['output', '“You’ve been refunded.”'], ['cost', '$0.009']],
         ],
-        answer: ['Run 8f2c failed.', '<code>refund_order</code> timed out after the refund had gone through, so the retry refunded it a\u00a0second time.', 'Make the tool idempotent.'],
+        answer: ['Run 8f2c failed.', '<code>refund_order</code> sent the refund but didn’t answer in time. The agent tried again and refunded the order a\u00a0second time.', 'Make the tool idempotent.'],
       },
       c05e: {
         state: 'slow', words: ['rate-limited', 'rate-limited', 'rate-limited', 'rate-limited'],
-        fact: 'The stock check took 21.6\u00a0s.', verdict: 'The stock API refused four calls in a row.', fix: 'Cache the stock for a minute.',
+        fact: 'The stock check took 21.6\u00a0s.', verdict: 'The stock API <span class="nb">rate-limited</span> four calls.', fix: 'Cache stock data for 60\u00a0s.',
         steps: [
           [['input', '“Is it in stock?”'], ['output', '1 tool to call'], ['cost', '$0.003']],
-          [['status', '429 rate limited', 'f'], ['attempt', '1 of 5'], ['next wait', '1.0\u00a0s']],
-          [['status', '429 rate limited', 'f'], ['attempt', '2 of 5'], ['next wait', '2.0\u00a0s']],
-          [['status', '429 rate limited', 'f'], ['attempt', '3 of 5'], ['next wait', '4.0\u00a0s']],
-          [['status', '429 rate limited', 'f'], ['attempt', '4 of 5'], ['next wait', '5.8\u00a0s']],
+          [['status', '429 rate-limited', 'f'], ['attempt', '1 of 5'], ['next wait', '1.0\u00a0s']],
+          [['status', '429 rate-limited', 'f'], ['attempt', '2 of 5'], ['next wait', '2.0\u00a0s']],
+          [['status', '429 rate-limited', 'f'], ['attempt', '3 of 5'], ['next wait', '4.0\u00a0s']],
+          [['status', '429 rate-limited', 'f'], ['attempt', '4 of 5'], ['next wait', '5.8\u00a0s']],
           [['status', '200 OK'], ['attempt', '5 of 5'], ['output', '14 in stock']],
           [['input', '14 in stock'], ['output', '“Yes, we have 14 left.”'], ['cost', '$0.008']],
         ],
-        answer: ['Run c05e worked but took 21.6\u00a0s.', 'The stock API rate-limited four calls, and the agent backed off longer each time.', 'Cache the stock for a minute.'],
+        answer: ['Run c05e worked but took 21.6\u00a0s.', 'The stock API rate-limited four calls and the agent waited longer each time.', 'Cache stock data for 60\u00a0s.'],
       },
       '31a7': {
         state: 'clean', words: [],
@@ -89,9 +90,9 @@ const TEXTS = {
     light: { play: 'Play the background animation', pause: 'Pause the background animation' },
     demo: { play: 'Play the demo', pause: 'Pause the demo', again: 'Play the demo again' },
     form: {
-      empty: 'Enter your work email to start tracing.',
-      partial: 'This address is incomplete. Write it as you@company.com.',
-      ok: 'Iris is a fictional product, so nothing was sent or stored.',
+      empty: 'Enter your work email to create an account.',
+      partial: 'This email address isn’t valid. Example: you@company.com',
+      ok: 'Iris is a fictional product, so nothing was sent and no account was created.',
     },
     copy: { idle: 'Copy', ok: 'Copied', ko: 'Select', okLive: 'Code copied.', koLive: 'Copy failed. Select the code instead.' },
   },
@@ -100,10 +101,10 @@ const TEXTS = {
     type: { model: 'modèle', read: 'lecture', write: 'écriture' },
     run: {
       '8f2c': {
-        state: 'échec', words: ['remboursé', 'timeout', 'remboursé à nouveau'],
-        fact: 'L’exécution a échoué après 40,4\u00a0s.', verdict: 'La nouvelle tentative a remboursé la commande une seconde fois.', fix: 'Rendez <code>refund_order</code> idempotent.', go: 'Rejouer avec le correctif',
+        state: 'en échec', words: ['remboursé', 'timeout', 'remboursé à nouveau'],
+        fact: 'L’exécution a duré 40,4\u00a0s.', verdict: 'L’agent a remboursé la commande deux fois à cause d’un timeout.', fix: 'Rendez <code>refund_order</code> idempotent.', go: 'Rejouer avec le correctif',
         steps: [
-          [['entrée', '«\u00a0Remboursez la commande 4471\u00a0»'], ['sortie', '2 outils à appeler'], ['coût', '0,004\u00a0€']],
+          [['entrée', '«\u00a0Remboursez la commande 4471.\u00a0»'], ['sortie', '2 outils à appeler'], ['coût', '0,004\u00a0€']],
           [['entrée', 'commande 4471'], ['sortie', 'payée, 49,00\u00a0€'], ['coût', 'aucun']],
           [['entrée', 'payée il y a 12 jours'], ['sortie', 'remboursable'], ['coût', '0,006\u00a0€']],
           [['montant', '49,00\u00a0€'], ['remboursé', 'à 10,3\u00a0s'], ['réponse', 'aucune après 30,0\u00a0s', 'f']],
@@ -111,7 +112,7 @@ const TEXTS = {
           [['montant', '49,00\u00a0€'], ['remboursé', 'à 36,4\u00a0s', 'f'], ['clé d’idempotence', 'aucune', 'f']],
           [['entrée', 'remboursement fait'], ['sortie', '«\u00a0C’est remboursé.\u00a0»'], ['coût', '0,009\u00a0€']],
         ],
-        answer: ['L’exécution 8f2c a échoué.', '<code>refund_order</code> est tombé en timeout après avoir remboursé la commande. L’agent a réessayé et l’a remboursée une deuxième fois.', 'Rendez l’outil idempotent.'],
+        answer: ['L’exécution 8f2c a échoué.', '<code>refund_order</code> a remboursé la commande mais n’a pas répondu à temps. L’agent a réessayé et la commande a été remboursée deux fois.', 'Rendez l’outil idempotent.'],
       },
       c05e: {
         state: 'lente', words: ['refusé (429)', 'refusé (429)', 'refusé (429)', 'refusé (429)'],
@@ -125,10 +126,10 @@ const TEXTS = {
           [['statut', '200 OK'], ['tentative', '5 sur 5'], ['sortie', '14 en stock']],
           [['entrée', '14 en stock'], ['sortie', '«\u00a0Oui, il en reste 14.\u00a0»'], ['coût', '0,008\u00a0€']],
         ],
-        answer: ['L’exécution c05e a réussi, mais en 21,6\u00a0s.', 'L’API de stock a refusé quatre appels trop rapprochés, et l’agent a attendu chaque fois plus longtemps.', 'Mettez le stock en cache pendant une minute.'],
+        answer: ['L’exécution c05e a réussi mais a pris 21,6\u00a0s.', 'L’API de stock a refusé quatre appels d’affilée et l’agent a attendu plus longtemps à chaque fois.', 'Mettez le stock en cache pendant une minute.'],
       },
       '31a7': {
-        state: 'sans erreur', words: [],
+        state: 'réussie', words: [],
         fact: 'Le changement d’adresse a pris 7,4\u00a0s.', verdict: 'Les six étapes se sont bien déroulées.', fix: 'Il n’y a rien à corriger.',
         steps: [
           [['entrée', '«\u00a0J’ai déménagé.\u00a0»'], ['sortie', '3 outils à appeler'], ['coût', '0,003\u00a0€']],
@@ -138,7 +139,7 @@ const TEXTS = {
           [['entrée', 'client 2093'], ['sortie', 'e-mail envoyé'], ['réponse', '200 OK']],
           [['entrée', 'adresse enregistrée'], ['sortie', '«\u00a0C’est fait.\u00a0»'], ['coût', '0,006\u00a0€']],
         ],
-        answer: ['L’exécution 31a7 s’est terminée sans erreur.', 'Ses six étapes ont pris 7,4\u00a0s.', 'Il n’y a rien à corriger.'],
+        answer: ['L’exécution 31a7 a réussi.', 'Ses six étapes ont pris 7,4\u00a0s.', 'Il n’y a rien à corriger.'],
       },
     },
     steps: 'Étapes de l’exécution',
@@ -146,9 +147,9 @@ const TEXTS = {
     light: { play: 'Relancer l’animation du fond', pause: 'Mettre l’animation du fond en pause' },
     demo: { play: 'Lancer la démo', pause: 'Mettre la démo en pause', again: 'Revoir la démo' },
     form: {
-      empty: 'Indiquez votre e-mail professionnel pour tracer un agent.',
-      partial: 'Cette adresse est incomplète. Exemple\u00a0:\u00a0vous@entreprise.fr.',
-      ok: 'Iris est un produit fictif\u00a0: rien n’a été envoyé ni enregistré.',
+      empty: 'Indiquez votre e-mail professionnel pour créer un compte.',
+      partial: 'Cette adresse e-mail n’est pas valide. Exemple\u00a0: vous@entreprise.fr',
+      ok: 'Iris est un produit fictif\u00a0: rien n’a été envoyé et aucun compte n’a été créé.',
     },
     copy: { idle: 'Copier', ok: 'Copié', ko: 'Échec', okLive: 'Code copié.', koLive: 'La copie a échoué. Sélectionnez le code à la main.' },
   },
@@ -193,6 +194,8 @@ function tick(t) {
   for (const f of [...subs]) if (due || full.has(f)) { const t0 = NOW(); f(t); if (window.__rt) window.__rt.push(NOW() - t0); }
   if (subs.size) rafId = requestAnimationFrame(tick);
 }
+// un ressort amorti critique, résolu et non intégré pas à pas : il se pose à toutes les cadences (à 30 images/s, l'intégration divergeait)
+const spring = (x, v, to, w, dt) => { const x0 = x - to, e = Math.exp(-w * dt), k = v + w * x0; return [to + (x0 + k * dt) * e, (v - w * k * dt) * e]; };
 function onFrame(f, every = false) { subs.add(f); if (every) full.add(f); if (!rafId) rafId = requestAnimationFrame(tick); return () => { subs.delete(f); full.delete(f); }; }
 
 /* ---------- 1. Fonds vivants : le héros « Caustiques » (v11 : la lumière de page, lightBg) et le pied « L'horizon » ----------
@@ -277,7 +280,7 @@ function livingBg(mod, host, boxes, gate = Promise.resolve(), more = {}) {
   new ResizeObserver(() => { size(); draw(); }).observe(host);
   if (document.fonts) document.fonts.ready.then(() => { size(); draw(); });
   // `from` : la part du fond à l'écran qui lance l'entrée (la lumière du pied se voit arriver, elle n'est pas déjà là)
-  new IntersectionObserver((es) => { const e = es[es.length - 1]; visible = e.isIntersecting; ready = ready || e.intersectionRatio >= more.from; if (visible) run(); else halt(); if (HUSH.on && visible) draw(); }, { threshold: [0, more.from || 0] }).observe(host);
+  new IntersectionObserver((es) => { const e = es[es.length - 1]; visible = e.isIntersecting; ready = ready || e.intersectionRatio >= more.from; if (visible) run(); else halt(); if ((HUSH.on || reduced()) && visible) { draw(); requestAnimationFrame(() => { if (!stop) draw(); }); } }, { threshold: [0, more.from || 0] }).observe(host);
   HUSH.subs.push(() => { if (HUSH.on) { halt(); draw(); } else run(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });
   lease(inst, host, () => { size(); draw(); });
@@ -294,7 +297,7 @@ function lightBg(gate) {
   const host = $('.lumiere');
   const tFix = Q.has('t') ? Number(Q.get('t')) / 1000 : null;
   const inst = surface(lumiere, host, { dpr: DPR }, () => { size(); once(); });
-  if (!inst.open()) return;
+  if (!inst.open()) { $('.hush').hidden = true; return; }
   const hero = $('.hero'), h1 = $('.hero .h1'), paper = $('.paper'), tool = $('.tool'), scenic = $('.replay');
   // 2026-12-26 : la même nappe continue sur la planche, en positif, dans un second canevas, collé à la vue lui aussi et
   // découpé par la planche (iris.css, .paper-light)
@@ -380,7 +383,8 @@ function lightBg(gate) {
   const run = () => { if (stop || !live()) return; if (t0 === null) t0 = lightNow() - from; raf = requestAnimationFrame(loop); stop = () => cancelAnimationFrame(raf); PASS.still(); };
   const halt = () => { if (stop) { stop(); stop = null; } };
   PASS.on = () => !!stop;
-  const once = () => { if (!stop && !pend) pend = requestAnimationFrame(() => { pend = 0; if (!stop && !covered()) draw(); }); };
+  // une image isolée se peint deux fois de suite : WebKit garde à l'écran l'avant-dernière tant que rien ne suit
+  const once = (again = true) => { if (!stop && !pend) pend = requestAnimationFrame(() => { pend = 0; if (!stop && !covered()) { draw(); if (again) once(false); } }); };
   const size = () => { const r = host.getBoundingClientRect(); if (r.width && r.height) { inst.resize(r.width, r.height); onPaper.resize(r.width, r.height); } };
   // mise en pause pendant l'entrée : la lumière s'arrête exposée, pas à mi-course
   HUSH.subs.push(() => { if (HUSH.on) { halt(); if (t0 === null) from = 1700; else if (now() < 1.7) t0 = lightNow() - 1700; once(); } else run(); });
@@ -431,7 +435,7 @@ const DRAW = bez(0.45, 0, 0.15, 1);
    ligne ; `y`, `h` : la hauteur ouverte dans la ligne ; `x0` : le début de la piste ; `x1`, `x2` : la barre. Lu par lightBg à chaque image. `on` : la lumière
    tourne (ni en pause, ni absente, ni figée) ; sinon le panneau reste fermé. Au retour en arrière, `a` = `b` : rien ne passe. `still` : repeint un film figé
    (`?ft=`) quand la lumière démarre après lui. */
-const PASS = { a: 0, b: 0, el: null, y: 0, h: 0, x0: 0, x1: 0, x2: 0, mob: false, on: () => false, still: () => {} }, passing = () => PASS.a > PASS.b && PASS.a > 0 && PASS.b < 1 && PASS.on();
+const PASS = { a: 0, b: 0, el: null, y: 0, h: 0, x0: 0, x1: 0, x2: 0, mob: false, on: () => false, gone: () => false, still: () => {} }, passing = () => PASS.a > PASS.b && PASS.a > 0 && PASS.b < 1 && PASS.on() && !PASS.gone();
 const STEPS_OF = (run) => {
   let t = 0, gap = 0; const out = [];
   for (const [name, type, d, cost = 0] of run.steps) {
@@ -443,11 +447,16 @@ const STEPS_OF = (run) => {
 const costOf = (run) => run.steps.reduce((a, s) => a + (s[3] || 0), 0);
 const money = (c) => TXT.money(num(c, 3));
 const MONO = '"Atkinson Mono Iris", ui-monospace, monospace', SANS = '"Archivo Iris", "Arial Narrow", Arial, sans-serif';
+// le canevas de Safari n'a pas de fontStretch : la chasse de 75 % y vient d'une famille à part (iris.css)
+const NARROW = 'fontStretch' in CanvasRenderingContext2D.prototype ? SANS : '"Archivo Iris C", ' + SANS;
+if (NARROW !== SANS && document.fonts) document.fonts.load('400 20px "Archivo Iris C"');
 // la mono des démos : 15 px, 16 sur un grand écran, 18 au-delà de 2200 px, 13 sous 350 px
 const MP = () => (innerWidth >= 2200 ? 18 : innerWidth >= 1400 ? 16 : innerWidth < 350 ? 13 : 15);
+// l'espacement que le lecteur impose au texte (WCAG 1.4.12), en em : les mots posés un par un lui font leur place
+const AIR = { l: 0, w: 0 };
 const textW = (() => {
   const c = document.createElement('canvas').getContext('2d');
-  return (s, px = MP(), w = 400, fam = MONO) => { c.font = `${w} ${px}px ${fam}`; c.fontStretch = fam === SANS ? 'condensed' : 'normal'; return Math.ceil(c.measureText(s).width); };
+  return (s, px = MP(), w = 400, fam = MONO) => { c.font = `${w} ${px}px ${fam === SANS ? NARROW : fam}`; c.fontStretch = fam === SANS ? 'condensed' : 'normal'; return Math.ceil(c.measureText(s).width + px * (AIR.l * s.length + AIR.w * s.split(/\s/).length - AIR.w)); };
 })();
 // écrit une propriété seulement si elle change
 const put = (el, k, val) => { if (el['_' + k] !== val) { el['_' + k] = val; el.style.setProperty(k, val); } };
@@ -475,19 +484,22 @@ const tailsOf = (id) => { const w = wordsOf(id); return STEPS_OF(RUNS[id]).map((
    panneau de lecture et le plan large du rejeu lisent la même table : la trace passe de l'un à l'autre sans bouger. */
 function rowsOf(id, w, H) {
   const G = geom(RUNS[id], w, tailsOf(id)), words = wordsOf(id), n = G.sp.length, h = H / n, wide = G.mob && w >= 600;
-  const bh = !G.mob ? 24 : wide ? 20 : Math.min(18, Math.floor(h) - 25), by = G.mob ? (wide ? 26 : 24) : Math.round((h - bh) / 2), ty = G.mob ? 2 : by + 2, right = w - G.pad;
+  const stack = AIR.l > 0 && G.mob && !wide;   // texte espacé par le lecteur : le type et le mot passent sous le nom
+  const bh = !G.mob ? 24 : wide ? 20 : Math.min(18, Math.floor(h) - 25), by = stack ? 46 : G.mob ? (wide ? 26 : 24) : Math.round((h - bh) / 2), ty = G.mob ? 2 : by + 2, right = w - G.pad;
   const rows = G.sp.map((s, i) => {
     const bx = Math.round(G.X(s.a)), bw = Math.max(4, Math.round(G.X(s.b)) - bx), W = words[i], tag = TXT.type[s.type], dur = secs(s.d);
     const nw = textW(s.name), kw = textW(tag), dw = textW(dur), ww = W.after ? textW(W.after) : 0;
     const r = { s, y: Math.round(i * h), h: Math.round((i + 1) * h) - Math.round(i * h), bx, bw, bh, by, ls: 0, name: [G.pad, ty], type: [G.typeX, ty], dur: [bx + bw + 14, ty], word: [bx + bw + 14 + dw + 18, ty], tag, durText: dur, after: W.after, inside: null };
     if (G.mob) {
       // au téléphone : nom, type, mot et durée sur la première ligne si elle les tient ; sinon le mot descend à côté de sa
-      // barre ; sinon la ligne se resserre
+      // barre ; sinon le type se tait (la barre porte sa couleur, le lecteur d'écran le dit) ; sinon la ligne se resserre
       const parts = ww ? 3 : 2, gap = (k = 0) => (right - G.pad - nw - kw - ww - dw + k * (s.name + tag + W.after + dur).length) / parts;
       const set = (g, k) => { r.ls = -k; r.dur[0] = right - dw + k * dur.length; r.type[0] = G.pad + nw - k * s.name.length + Math.min(12, g); r.word[0] = r.dur[0] - Math.min(14, g) - ww + k * W.after.length; };
-      if (gap() >= 9) set(gap(), 0);
+      if (stack) { set(14, 0); r.type = [G.pad, 24]; r.word = G.pad + kw + 3 + ww <= right ? [Math.min(G.pad + kw + 12, right - ww), 24] : [bx - 10 - ww, 44]; }
+      else if (gap() >= 9) set(gap(), 0);
       else if (ww && bx + bw + 8 + ww <= right) { set(14, 0); r.word = [bx + bw + 8, 22]; }
       else if (ww && bx - 10 - ww >= G.pad) { set(14, 0); r.word = [bx - 10 - ww, 22]; }
+      else if (ww && right - G.pad - nw - ww - dw >= 28) { set(14, 0); r.mute = true; }
       else if (gap(0.9) >= 3) set(gap(0.9), 0.9);
       else { set(14, 0); r.type = bx + bw + 8 + kw <= right ? [bx + bw + 8, 22] : bx - 8 - kw >= G.pad ? [bx - 8 - kw, 22] : [G.pad + nw + 8, ty]; }
     }
@@ -495,8 +507,8 @@ function rowsOf(id, w, H) {
     return r;
   });
   // l'attente avant une étape s'arrête avant le mot posé à gauche de sa barre
-  rows.forEach((r, i) => { if (i && r.s.wait > 0.05) { const a = rows[i - 1].bx + rows[i - 1].bw, b = r.word[1] > ty && r.word[0] < r.bx && r.after ? r.word[0] - 8 : r.bx; r.wait = [a, Math.max(0, b - a)]; } });
-  const T = { G, h, bh, by, rows };
+  rows.forEach((r, i) => { if (i && r.s.wait > 0.05) { const a = rows[i - 1].bx + rows[i - 1].bw, b = r.word[1] > by - 10 && r.word[0] < r.bx && r.after ? r.word[0] - 8 : r.bx; r.wait = [a, Math.max(0, b - a)]; } });
+  const T = { G, h, bh, by, rows, stack };
   if (id === '8f2c') T.open = openOf(T, w, H);
   return T;
 }
@@ -505,11 +517,11 @@ function rowsOf(id, w, H) {
    place, `rowsAt` tout instant entre les deux ; la lecture (HTML) et le rejeu (canevas) lisent la même. */
 const FAULT = 5, FACE = 10, radOf = (h) => Math.min(4, h / 3);   // l'étape qui s'ouvre, l'arrondi de la plaque, celui d'une barre
 function openOf(T, w, H) {
-  const { G, h } = T, mob = G.mob, c = mob ? Math.max(28, Math.round(h * 0.64)) : h < 40 ? 20 : clamp(Math.round(h * 0.5), 24, 32), out = [];   // fenêtre basse : serré au plus, pour la plaque
+  const { G, h } = T, mob = G.mob, c = T.stack ? 54 : mob ? Math.max(28, Math.round(h * 0.64)) : h < 40 ? 20 : clamp(Math.round(h * 0.5), 24, 32), out = [];   // fenêtre basse : serré au plus, pour la plaque
   let y = 0;
   T.rows.forEach((q, i) => {
     const lit = LIT['8f2c'].includes(i), bh = mob ? (lit ? q.bh : 6) : i === FAULT ? 24 : lit ? 20 : 14, dy = mob ? (lit ? 1 : 2) : 0;
-    const l = !lit ? c : mob ? q.by - dy + q.bh + 5 : c + (h < 40 ? 4 : 6), by = mob ? (lit ? q.by - dy : 21) : i === FAULT ? l - bh : Math.round((l - bh) / 2);
+    const l = !lit ? c : mob ? q.by - dy + q.bh + 5 : c + (h < 40 ? 4 : 6), by = mob ? (lit ? q.by - dy : T.stack ? 45 : 21) : i === FAULT ? l - bh : Math.round((l - bh) / 2);
     out.push({ y, h: l, by, bh, ty: mob ? q.name[1] - dy : by + (bh - 20) / 2 }); y += l;
   });
   const f = out[FAULT], gap = mob ? 8 : 9, hp = H - y - (mob ? 0 : 2) + (mob ? 5 : 0) - gap;
@@ -629,7 +641,7 @@ function demoEngine(fig, { duration, state, paint, layout, stage, rewind = 420, 
     const s = share(), need = Math.min(s, (innerHeight * s) / Math.max(1, e.boundingClientRect.height));
     if (e.intersectionRatio >= need) {
       if (!st.started) play(0); else if (st.autoPaused && !st.ended) { st.autoPaused = false; play(); }
-    } else if (e.intersectionRatio < 0.1 && st.playing) { st.autoPaused = true; halt(); label(); if (away) { away(); draw(); } }
+    } else if (e.intersectionRatio < 0.1 && st.playing) { st.autoPaused = true; halt(); label(); if (away) away(); draw(); }
   }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(stage);
   lastW = stage.clientWidth; layout(lastW);
   if (reduced()) { if (btn) btn.hidden = true; end(); } else draw();
@@ -665,7 +677,7 @@ function readFilm() {
     plate.innerHTML = `<b>${rows[i].s.name}</b>` + TXT.run[run].steps[i].map(([k, v, f]) => `<span><i>${k}</i><em${f ? ' class="is-f"' : ''}>${v}</em></span>`).join('');
   };
   const refresh = () => { show(); if (!eng) return; if (eng.st.playing) put(plate, '--op', '1.000'); else eng.draw(); };
-  const pick = (i) => { sel = clamp(i, 0, rows.length - 1); over = -1; userOpen = true; refresh(); };
+  const pick = (i) => { plate.setAttribute('aria-live', 'polite'); sel = clamp(i, 0, rows.length - 1); over = -1; userOpen = true; refresh(); };
   const build = () => {
     const W = TXT.run[run], words = wordsOf(run), R = RUNS[run];
     list.textContent = ''; sel = PICK[run]; over = -1; userOpen = false; plate._k = '';
@@ -691,14 +703,21 @@ function readFilm() {
   // la phrase et l'action gardent la hauteur de l'exécution la plus longue, mesurée : la cascade ne bouge pas quand on en
   // change, et rien n'est réservé pour une ligne qui n'existe pas
   const gauge = (w) => {
-    const key = w + '|' + (document.fonts ? document.fonts.status : ''); if (key === gauged) return; gauged = key;
+    const key = w + '|' + AIR.l + '|' + (document.fonts ? document.fonts.status : ''); if (key === gauged) return; gauged = key;
     const box = mk('v-gauge', big.parentElement, 'div', Object.values(TXT.run).map((W) => `<p class="v-big"><span>${W.fact}</span><span>${W.verdict}</span></p><p class="v-fix"><span>${W.fix}</span>${W.go ? ` <a>${W.go}</a>` : ''}</p>`).join(''));
     box.setAttribute('aria-hidden', 'true');
     const tall = (s) => Math.max(...$$(s, box).map((e) => e.offsetHeight)), px = parseFloat(getComputedStyle(big).fontSize);
     const said = Math.round(tall('.v-big') / (px * 1.04)), act = tall('.v-fix'); box.remove();
     big.style.setProperty('--lines', String(said)); fix.style.minHeight = act + 'px';
   };
+  // l'espacement se règle à tout moment (extension, feuille de style du lecteur) : un témoin invisible le mesure
+  const probe = mk('v-gauge', fig, 'i', 'm m'); probe.setAttribute('aria-hidden', 'true'); Object.assign(probe.style, { right: 'auto', letterSpacing: '0', wordSpacing: '0' });
+  const airy = () => {
+    const c = getComputedStyle(probe), em = parseFloat(c.fontSize), l = (parseFloat(c.letterSpacing) || 0) / em; if (l === AIR.l) return false;
+    AIR.l = l; AIR.w = (parseFloat(c.wordSpacing) || 0) / em; document.documentElement.classList.toggle('is-air', l > 0); return true;
+  };
   const layout = (w) => {
+    airy();
     const G = geom(RUNS[run], w, tailsOf(run));
     fig.classList.toggle('is-mob', G.mob); fig.style.setProperty('--pad', G.pad + 'px'); fig.style.setProperty('--mono', MP() + 'px');
     // le détail : une ligne sous la cascade, ses valeurs à l'aplomb du temps, sinon à celui des types, sur deux lignes si
@@ -714,7 +733,7 @@ function readFilm() {
     gauge(w);
     // tout l'outil tient dans la vue, sous son titre : la cascade prend la hauteur qui reste
     const tops = readTops(), above = tops.l0 - tops.h0, space = LINK.room();
-    const H = 7 * (G.mob ? (w >= 600 ? 54 : space && space.ok ? clamp(Math.floor((space.low - space.T - 10) / 7), 42, 47) : 47) : rowsH(88 + above + 14 + strip + 36));   // six étapes remplissent la même hauteur que sept
+    const H = 7 * (G.mob ? (w >= 600 ? 54 : AIR.l > 0 ? 69 : space && space.ok ? clamp(Math.floor((space.low - space.T - 10) / 7), 42, 47) : 47) : rowsH(88 + above + 14 + strip + 36));   // six étapes remplissent la même hauteur que sept
     list.style.height = H + 'px'; stage.style.paddingTop = H + 14 + 'px';
     LINK.H = H; LINK.strip = strip; LINK.wide = { ...rowsOf('8f2c', w, H), w };
     T = rowsOf(run, w, H); const at0 = (e, [x]) => { e.style.left = x.toFixed(1) + 'px'; };
@@ -725,7 +744,7 @@ function readFilm() {
       const r = rows[i];
       r.el.style.letterSpacing = q.ls ? q.ls + 'px' : '';
       Object.assign(r.bar.style, { left: q.bx + 'px', width: q.bw + 'px' });
-      at0(r.name, q.name); at0(r.type, q.type); at0(r.dur, q.dur); if (r.word) at0(r.word, q.word);
+      at0(r.name, q.name); at0(r.type, q.type); at0(r.dur, q.dur); if (r.word) at0(r.word, q.word); r.type.classList.toggle('is-mute', !!q.mute);
       if (r.wait) Object.assign(r.wait.style, { left: q.wait[0] + 'px', width: q.wait[1] + 'px', top: q.by + q.bh / 2 - 1 + 'px' });
       if (r.mark) { r.mark.style.left = q.inside[0] + 'px'; r.inside.hidden = !q.inside[1]; r.inside.style.left = q.inside[0] + 10 + 'px'; }
       if (r.big) {
@@ -796,7 +815,8 @@ function readFilm() {
   build();
   // revoir la démo : elle finit sur son étape à elle, même si une autre avait été choisie
   eng = demoEngine(fig, { duration: length, share: () => (innerWidth <= 700 ? Math.max(0.001, phoneShare() - 0.005) : 0.6), state, paint, layout, stage, onPlay: () => { sel = PICK[run]; over = -1; userOpen = false; back = true; } });
-  PASS.still = () => { if (eng.frozen) eng.draw(); };
+  new ResizeObserver(() => { if (airy()) requestAnimationFrame(eng.relayout); }).observe(probe);
+  PASS.still = () => { if (eng.frozen) eng.draw(); }; PASS.gone = () => eng.st.autoPaused;
   const at = (e) => { const el = e.target.closest('.st'); return rows.findIndex((r) => r.el === el); };
   // la page qui défile sous un pointeur immobile n'ouvre rien (le navigateur rejoue alors l'entrée du pointeur) : il faut
   // un vrai geste, 8 px depuis le dernier défilement. La main qui vient de cliquer tremble de moins que cela.
@@ -814,7 +834,6 @@ function readFilm() {
   list.addEventListener('keydown', (e) => {
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (d) pick(sel + d); else if (e.key === 'Home') pick(0); else if (e.key === 'End') pick(99); else return;
-    plate.setAttribute('aria-live', 'polite');
     e.preventDefault();
   });
   const setRun = (id) => { run = id; build(); layout(stage.clientWidth); };
@@ -841,9 +860,11 @@ function replayFilm() {
   const R = RUNS['8f2c'], words = wordsOf('8f2c'), W8 = TXT.run['8f2c'], F = 36.3, MARK = 36.4;
   // tel : le plan serré du téléphone, commandes en bas. Sur tablette le plan large s'empile (G.mob), le plan serré est celui du bureau
   let tel = false, G = null, W = 0, H = 0, d = 1, L = null, beam = null, prev = { cam: 0, at: 0 };
-  const sans = (px, w = 300) => { g.font = `${w} ${px}px ${SANS}`; g.fontStretch = 'condensed'; g.letterSpacing = (-0.012 * px).toFixed(2) + 'px'; };
+  const sans = (px, w = 300) => { g.font = `${w} ${px}px ${NARROW}`; g.fontStretch = 'condensed'; g.letterSpacing = (-0.012 * px).toFixed(2) + 'px'; };
   const mono = (w = 400) => { g.font = `${w} ${MP()}px ${MONO}`; g.fontStretch = 'normal'; g.letterSpacing = '0px'; };
   const layout = (w) => {
+    // texte espacé par le lecteur : le titre prend plus de lignes, la scène s'allonge d'autant
+    fig.style.minHeight = AIR.l > 0 ? Math.ceil(head.getBoundingClientRect().bottom - fig.getBoundingClientRect().top + LINK.H + 110) + 'px' : '';
     W = w; H = stage.clientHeight; d = Math.min(DPR(), W > 1600 ? 1.5 : 2);
     const sr = stage.getBoundingClientRect(), hr = $('.scene-in', fig).getBoundingClientRect(), x0 = hr.left - sr.left, cw = hr.width;
     // le plan large est la cascade du panneau, à sa place : même table, même hauteur de page
@@ -892,7 +913,7 @@ function replayFilm() {
     q.fillStyle = '#f6f6f2'; q.fillRect(R0 - 1, 0, 2, H);
     q.globalCompositeOperation = 'destination-in';
     const v = q.createLinearGradient(0, y0, 0, y1), S = (x) => x * x * (3 - 2 * x);
-    for (let k = 0; k <= 8; k++) { const a = (k / 8) * (end / (y1 - y0)); v.addColorStop(a, `rgb(0 0 0 / ${S(k / 8).toFixed(3)})`); v.addColorStop(1 - a, `rgb(0 0 0 / ${S(k / 8).toFixed(3)})`); }
+    for (let k = 0; k <= 8; k++) { const a = (k / 8) * Math.min(0.5, end / Math.max(1, y1 - y0)); v.addColorStop(a, `rgb(0 0 0 / ${S(k / 8).toFixed(3)})`); v.addColorStop(1 - a, `rgb(0 0 0 / ${S(k / 8).toFixed(3)})`); }
     q.fillStyle = v; q.fillRect(0, 0, 2 * R0, H);
     return { c, R0 };
   };
@@ -941,7 +962,7 @@ function replayFilm() {
   };
   // le bloc fautif, d'un seul tenant : la barre à sa durée, la plaque dessous, leurs deux congés
   const block = (b, z, p) => {
-    g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, z ? [b.r, b.r, 0, 0] : b.r); if (!z) return;
+    g.beginPath(); g.roundRect(b.x, b.y, b.w, z ? Math.max(1, Math.min(b.h, z.y + z.h - z.r - b.y)) : b.h, z ? [b.r, b.r, 0, 0] : b.r); if (!z) return;
     g.roundRect(z.x, z.y, z.w, z.h, z.r);
     const c = 7 * (1 - p * 8); if (c > 0.5) for (const [x, k] of [[b.x, -1], [b.x + b.w, 1]]) { g.moveTo(x, z.y - c); g.arc(x + k * c, z.y - c, c, k < 0 ? 0 : Math.PI, Math.PI / 2, k > 0); g.lineTo(x, z.y); g.closePath(); }
   };
@@ -1008,17 +1029,18 @@ function replayFilm() {
       L.rows.forEach((r, i) => { const b = (i === FAULT && slabAt(S.cam)) || box(r, S.cam, false); if (b && b.y < H && b.y + b.h > 0) plate(b, TONE[r.s.type], i === 5 ? 1 : dim, false, sheen); });
       const z = slabAt(S.cam); if (z) { headline(z, S.cam, S.big); if (S.lab > 0) copy(z, '', L.keys[0], INK, INK, S.lab); }
     }
-    // au téléphone les barres montent hors du cadre : elles s'effacent avant la phrase
-    if (tel && !still) {
-      const m = g.createLinearGradient(0, L.T - 10, 0, L.T + 6); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgb(0 0 0 / 0)');
-      g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, W, L.T + 6); g.globalCompositeOperation = 'source-over';
+    // au téléphone les barres montent hors du cadre : elles s'effacent avant la phrase, entre elle et la première barre du plan serré
+    // (l'opacité est dans le dégradé : par globalAlpha, il demandait un second programme au GPU, 130 à 200 ms à l'entrée de la scène)
+    if (tel && S.cam > 0) {
+      const m = g.createLinearGradient(0, L.T + 4, 0, L.T + 24); m.addColorStop(0, `rgb(0 0 0 / ${Math.min(1, S.cam * 8).toFixed(4)})`); m.addColorStop(1, 'rgb(0 0 0 / 0)');
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, W, L.T + 24); g.globalCompositeOperation = 'source-over';
     }
     const base = MP() > 16 ? 16 : 15;   // la ligne de base des mots du panneau
     // 2. les mots du plan large : les mêmes, aux mêmes places que dans la lecture
     if (S.txt > 0) L.rows.forEach((r, i) => {
       const q = r.q, a = r.a, y = L.y0 + L.down * dn + a.y, fade = r.lit ? 1 : 1 - FADE * S.open, put = (s, [px, py], c) => say(s, L.ox + px, y + (py === q.name[1] ? a.ty : a.by + py - q.by) + base, c, S.txt * fade), b = box(r, 0, true);
       mono(); if (q.ls) g.letterSpacing = q.ls + 'px';
-      put(r.s.name, q.name, '#f2f2ee'); put(q.tag, q.type, { model: '#9db6ff', read: '#8fdca4', write: '#f1b765' }[r.s.type]); put(q.durText, q.dur, '#b6b6ba'); if (q.after) put(q.after, q.word, '#ff8b78');
+      put(r.s.name, q.name, '#f2f2ee'); if (!q.mute) put(q.tag, q.type, { model: '#9db6ff', read: '#8fdca4', write: '#f1b765' }[r.s.type]); put(q.durText, q.dur, '#b6b6ba'); if (q.after) put(q.after, q.word, '#ff8b78');
       if (q.inside) { const mx = L.ox + q.bx + q.inside[0]; g.globalAlpha = S.txt; g.fillStyle = INK; g.fillRect(mx, b.y, 2, b.h); g.globalAlpha = 1; if (q.inside[1]) { mono(500); say(q.inside[1], mx + 10, b.y + (a.bh - 20) / 2 + base, INK, S.txt); } }
     });
     mono();
@@ -1049,7 +1071,6 @@ function replayFilm() {
   const loop = () => {
     if (user.stop) return;
     let last = NOW();
-    const spring = (x, v, to, w, dt) => { const x0 = x - to, e = Math.exp(-w * dt), k = v + w * x0; return [to + (x0 + k * dt) * e, (v - w * k * dt) * e]; };
     user.stop = onFrame((now) => {
       const dt = Math.min(0.04, (now - last) / 1000); last = now;
       [user.l, user.v] = spring(user.l, user.v, user.to, user.drag ? 60 : 9, dt);
@@ -1099,17 +1120,19 @@ function link(read, film) {
   const main = $('main'), scene = $('.scene'), tool = $('.tool'), head = $('.scene-head'), dock = $('.dock');
   LINK.room = () => {
     const s = scene.getBoundingClientRect(), T = head.getBoundingClientRect().bottom - s.top, dy = dock.getBoundingClientRect().top - s.top;
-    return { H: s.height, T, low: innerWidth <= 700 ? dy - 6 : s.height, ok: !reduced() && innerWidth > 0 };
+    return { H: s.height, T, low: innerWidth <= 700 ? dy - 6 : s.height, ok: !reduced() && !FORCED.matches && innerWidth > 0 };
   };
   let busy = false;
   LINK.place = () => {
     if (busy) return; busy = true;
+    // la petite vue (100svh, celle du héros) : innerHeight suit la barre d'adresse, la page sautait à chaque passage du seuil
+    const view = Math.min(innerHeight, $('.hero').offsetHeight); main.classList.toggle('is-low', view < 740);
     const R = LINK.room(), { h0, t0, l0 } = readTops();
     const hdr = innerWidth <= 700 ? 64 : 74, H = LINK.H;
     // la section se fige quand l'outil entier est dans la vue, son titre sous l'en-tête
     const block = l0 - h0 + H + 14 + LINK.strip, air = Math.max(22, (R.H - hdr - block) * 0.45);
     const y = Math.round(Math.min(R.H - 14 - (H + 14 + LINK.strip), Math.max(R.T + 10, l0 - h0 + hdr + air)));
-    const ok = R.ok && y > hdr + 30 && Math.max(y, Math.min(R.T, R.low - H)) + H <= R.low && innerHeight >= 600;
+    const ok = R.ok && y > hdr + 30 && Math.max(y, Math.min(R.T, R.low - H)) + H <= R.low && view >= 600 && !AIR.l;
     main.classList.toggle('is-pinned', ok);
     if (ok) {
       const s = l0 - y, dist = HOLD + Math.round(R.H * 0.5), land = HOLD + Math.round(R.H * 0.22), css = main.style;
@@ -1118,29 +1141,30 @@ function link(read, film) {
       css.setProperty('--hy', (h0 - s).toFixed(2) + 'px'); css.setProperty('--ty', (t0 - s).toFixed(2) + 'px');
     } else LINK.P = null;
     if (film.relayout) film.relayout();
-    busy = false; look();
+    busy = false; look(true);
   };
   // la scène a sa cascade ou le panneau l'a reprise ; `is-cross` : les deux images diffèrent (autre exécution, film de
   // lecture inachevé), elles se fondent au lieu de se remplacer
   let holds = false;
   const hand = (k) => { if (k === holds) return; holds = k; main.classList.toggle('is-cross', !LINK.same()); main.classList.toggle('is-cam', k); };
-  const enter = () => {
-    LINK.on = true; LINK.from = LINK.open; if (read.st.started && !read.st.ended && !read.frozen) read.end();
+  // `kept` : la vue a changé de forme sur une scène finie, elle garde son état
+  const enter = (kept) => {
+    LINK.on = true; LINK.from = kept ? 1 : LINK.open; if (read.st.started && !read.st.ended && !read.frozen) read.end();
     main.classList.add('is-on');
     if (holds) return;   // la caméra recule encore : elle repart une fois posée
-    if (!film.frozen) film.st.t = 0;
+    if (!film.frozen && !kept) film.st.t = 0;
     film.draw(); hand(true);
-    if (!film.frozen) film.play(0);
+    if (!film.frozen && !kept) film.play(0);
   };
   const exit = () => {
     LINK.on = false; main.classList.remove('is-on');
     if (!holds) return;
     film.leave(1.35, () => { if (LINK.on) film.play(0); else hand(false); });
   };
-  const look = () => {
+  const look = (placed) => {
     const P = LINK.P; if (!P) { if (LINK.on || holds) { LINK.on = holds = false; main.classList.remove('is-on', 'is-cam'); } return; }
     const d = scrollY - P.s;
-    if (!LINK.on && d >= P.trig) enter(); else if (LINK.on && d < P.trig - 40) exit();
+    if (!LINK.on && d >= P.trig) enter(placed === true && film.st.ended); else if (LINK.on && d < P.trig - 40) exit();
   };
   addEventListener('scroll', look, { passive: true });
   // au clavier, la page suit le focus d'une démo à l'autre
@@ -1172,10 +1196,9 @@ function segmented(box) {
     let last = NOW();
     if (stop) stop();
     stop = onFrame((now) => {
-      const dt = Math.min(0.032, (now - last) / 1000); last = now;
-      const step = (x, v, tgt, w) => { const a = w * w * (tgt - x) - 2 * w * v; v += a * dt; x += v * dt; return [x, v]; };
-      [st.l, st.vl] = step(st.l, st.vl, st.tl, right ? wTail : wLead);
-      [st.r, st.vr] = step(st.r, st.vr, st.tr, right ? wLead : wTail);
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      [st.l, st.vl] = spring(st.l, st.vl, st.tl, right ? wTail : wLead, dt);
+      [st.r, st.vr] = spring(st.r, st.vr, st.tr, right ? wLead : wTail, dt);
       apply();
       if (Math.abs(st.l - st.tl) < 0.2 && Math.abs(st.r - st.tr) < 0.2 && Math.abs(st.vl) + Math.abs(st.vr) < 2) { snap(); stop(); stop = null; }
     });
@@ -1204,6 +1227,8 @@ function form() {
     if (state === 'error') input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
     // le texte en dernier (sa boîte se mesure une fois l'icône en place). Le même message redit : la région vivante ne
     // l'annonce que si son texte change
+    // clavier du téléphone ouvert, le message tombait sous lui
+    if (state) msg.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     if (text && said.textContent === text) { said.textContent = ''; wait = requestAnimationFrame(put); } else put();
   };
   input.addEventListener('input', () => {
@@ -1247,9 +1272,8 @@ function header() {
     if (stopM) stopM();
     stopM = onFrame((now) => {
       const dt = Math.min(0.032, (now - last) / 1000); last = now;
-      const step = (x, v, tgt, w) => { const acc = w * w * (tgt - x) - 2 * w * v; v += acc * dt; return [x + v * dt, v]; };
-      [m.l, m.vl] = step(m.l, m.vl, m.tl, right ? 13 : 22);
-      [m.r, m.vr] = step(m.r, m.vr, m.tr, right ? 22 : 13);
+      [m.l, m.vl] = spring(m.l, m.vl, m.tl, right ? 13 : 22, dt);
+      [m.r, m.vr] = spring(m.r, m.vr, m.tr, right ? 22 : 13, dt);
       applyM();
       if (Math.abs(m.l - m.tl) < 0.2 && Math.abs(m.r - m.tr) < 0.2 && Math.abs(m.vl) + Math.abs(m.vr) < 2) { m.l = m.tl; m.r = m.tr; applyM(); stopM(); stopM = null; }
     }, true);
@@ -1298,11 +1322,11 @@ function anchors() {
     if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
     const top = (el) => el.getBoundingClientRect().top + scrollY, film = $('.tool'), { h0, t0, l0 } = readTops();
-    // une démo : son titre juste sous l'en-tête et son cadre entier dans la vue (au téléphone, au moins les premières lignes de la
-    // cascade : le film part de là) ; la planche : entière, un arc sous l'en-tête, un
+    // une démo : son titre juste sous l'en-tête et son cadre entier dans la vue (au téléphone, la cascade entière, donc sa plaque, et
+    // à défaut le haut de l'outil sous l'en-tête) ; la planche : entière, un arc sous l'en-tête, un
     // arc en bas, ou là où le papier est plein si elle dépasse la vue ou si l'écran est en hauteur ; le pied : sous le liseré de l'arc
     const P = LINK.P, spare = (innerHeight - t.offsetHeight) / 2;
-    const y = id === '#top' ? 0 : id === '#read' ? (innerWidth <= 700 ? Math.max(h0 - PHONE_TOP, Math.ceil(l0 + phoneShare() * $('.film-stage', film).offsetHeight - innerHeight) + 2) : P ? Math.min(P.s, h0 - 96) : h0 - clamp((innerHeight - (t0 + film.offsetHeight - h0)) / 2 + 20, 96, 190))
+    const y = id === '#top' ? 0 : id === '#read' ? (innerWidth <= 700 ? Math.min(Math.max(h0 - PHONE_TOP, l0 + LINK.H + 16 - innerHeight), t0 - PHONE_TOP - 2, P ? P.s : Infinity) : P ? Math.min(P.s, h0 - 96) : h0 - clamp((innerHeight - (t0 + film.offsetHeight - h0)) / 2 + 20, 96, 190))
       : P && id === '#replay' ? P.land : id === '#setup' ? top(t) + (spare > 0 && innerWidth > innerHeight ? -Math.min(spare, 78) : parseFloat(getComputedStyle(t).getPropertyValue('--fade')) || 0) : id === '#start' ? top(t) + 4 : top(t);
     scrollTo({ top: y, behavior: reduced() ? 'auto' : 'smooth' });
     const f = a.dataset.focus && fine.matches ? $(a.dataset.focus) : t;
@@ -1358,6 +1382,15 @@ const gate = Promise.all([new Promise((res) => { warmed = res; }), cue]);
 lightBg(gate);
 footBg();
 hush();
+// retour dans la page, rechargement : le navigateur a déjà rendu la place, puis il la décale quand les démos prennent leur
+// hauteur au-dessus d'elle. Elle est rendue à chaque changement de hauteur du départ, jusqu'au premier geste du lecteur
+if ((performance.getEntriesByType('navigation')[0] || {}).type !== 'navigate') {
+  let was = scrollY, mine = true;
+  const set = () => { if (mine && was) scrollTo({ top: was, behavior: 'instant' }); }, stop = () => { mine = false; ro.disconnect(); }, ro = new ResizeObserver(() => { set(); requestAnimationFrame(set); });
+  addEventListener('scroll', () => { was = was || scrollY; }, { passive: true, once: true });
+  for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, stop, { passive: true, once: true });
+  ro.observe(document.body); setTimeout(stop, 5000);
+}
 { LINK.place = () => {}; const read = readFilm(), film = replayFilm(); link(read, film); }
 // 2026-12-26 : même chose pour deux habillages dont la première peinture compilait un shader en plein défilement (le
 // filet dégradé des arcs de la planche, 165 ms ; le dégradé du champ e-mail, 110 à 160 ms, mesurés à froid). Une

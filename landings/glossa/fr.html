@@ -4,10 +4,10 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glossa, la traduction de vos logiciels par pull request</title>
-<meta name="description" content="Glossa prépare la traduction de chaque nouveau texte de votre application, la fait valider par des locuteurs natifs sur l’écran où elle s’affiche, puis la renvoie dans votre code avant la sortie.">
+<title>Glossa traduit votre application à chaque pull request</title>
+<meta name="description" content="Glossa traduit les nouveaux textes de votre application dès qu’ils arrivent dans le code. Des locuteurs natifs valident chaque traduction avant la sortie.">
 <meta property="og:title" content="Glossa">
-<meta property="og:description" content="Glossa prépare la traduction de chaque nouveau texte de votre application, la fait valider par des locuteurs natifs sur l’écran où elle s’affiche, puis la renvoie dans votre code avant la sortie.">
+<meta property="og:description" content="Glossa traduit les nouveaux textes de votre application dès qu’ils arrivent dans le code. Des locuteurs natifs valident chaque traduction avant la sortie.">
 <meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#ce0f3d">
 <link rel="alternate" hreflang="en" href="index.html">
@@ -16,8 +16,8 @@
 <link rel="preload" href="fonts/glossa-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/hero-tone.webp" as="fetch" type="image/webp" crossorigin>
-<link rel="stylesheet" href="glossa.css?v=20261226d">
+<script>if (window.fetch && location.protocol !== 'file:') window.glossaEarly = { 'img/hero-tone.webp': fetch('img/hero-tone.webp') };</script>
+<link rel="stylesheet" href="glossa.css?v=20261230x">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
   (function () {
@@ -103,18 +103,18 @@
     <div class="wrap hero__strip">
       <a class="strip__news" href="#card-review">
         <span class="strip__news-key">Nouveau</span>
-        <span>La relecture en contexte, dans votre appli</span>
+        <span>Relecture en contexte</span>
         <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <p class="strip__langs"><span class="sr">Glossa prend en charge 24&nbsp;langues, dont le français, l’allemand, le japonais, l’espagnol, le portugais, le coréen, l’arabe, l’italien, le néerlandais, le polonais, le turc, le hindi et le suédois.</span><span class="strip__langs-row" aria-hidden="true"><span lang="fr">Français</span><span lang="de">Deutsch</span><span lang="ja">日本語</span><span lang="es">Español</span><span lang="pt">Português</span><span lang="ko">한국어</span><span lang="ar">العربية</span><span lang="it">Italiano</span><span lang="nl">Nederlands</span><span lang="pl">Polski</span><span lang="tr">Türkçe</span><span lang="hi">हिन्दी</span><span lang="sv">Svenska</span></span></p>
     </div>
 
     <div class="wrap hero__body">
-      <h1 class="hero__title pixel" id="hero-title">Livrez chaque version dans chaque langue</h1>
-      <p class="hero__lede">Glossa prépare la traduction de chaque nouveau texte de votre application, la fait valider par des locuteurs natifs sur l’écran où elle s’affiche, puis la renvoie dans votre code avant la sortie.</p>
+      <h1 class="hero__title pixel" id="hero-title"><span class="hero__keep">Vos mises à&nbsp;jour</span> <span class="hero__keep">sortent en</span> 24&nbsp;langues</h1>
+      <p class="hero__lede">Glossa traduit les nouveaux textes de votre application dès qu’ils arrivent dans le code. Des locuteurs natifs valident chaque traduction avant la&nbsp;sortie.</p>
       <div class="hero__cta" data-main>
         <a class="btn btn--main" href="#demo">Essayer gratuitement</a>
-        <a class="btn btn--second" href="#workflow">Voir comment ça marche</a>
+        <a class="btn btn--second" href="#workflow">Voir un exemple</a>
       </div>
     </div>
   </section>
@@ -196,8 +196,8 @@
   <section class="sec sec--paper" id="product" data-ground="paper" data-lead="120" aria-labelledby="product-title">
     <div class="wrap sec__inner">
       <div class="intro intro--bento">
-        <h2 class="intro__title pixel" id="product-title">Vos traductions partent&nbsp;avec le&nbsp;code</h2>
-        <p class="intro__text">Glossa lit chaque pull request, y repère les textes que vos utilisateurs verront et en prépare la traduction, avec votre glossaire et dans votre ton. Plus personne n’attend le retour d’un tableur.</p>
+        <h2 class="intro__title pixel" id="product-title">La traduction part&nbsp;avec le&nbsp;code</h2>
+        <p class="intro__text">Glossa repère dans chaque pull request les textes que vos utilisateurs verront et les traduit avec votre glossaire. Vous n’envoyez plus de tableur aux&nbsp;traducteurs.</p>
       </div>
 
       <div class="bento">
@@ -209,25 +209,25 @@
               <div class="ui__head">
                 <span class="ui__key">cart.add</span>
                 <span class="ui__src"><span class="ui__lang">EN</span>Add to cart</span>
-                <span class="tag tag--violet ui__state" data-state>6&nbsp;brouillons prêts</span>
+                <span class="tag tag--violet ui__state" data-state>24&nbsp;traductions à&nbsp;relire</span>
               </div>
               <ol class="drafts">
-                <li><span class="ui__lang">FR</span><span class="drafts__text" data-type>Ajouter au <u>panier</u></span><span class="tag drafts__tag">Brouillon</span></li>
-                <li><span class="ui__lang">DE</span><span class="drafts__text" data-type>In den <u>Warenkorb</u></span><span class="tag drafts__tag">Brouillon</span></li>
-                <li><span class="ui__lang">JA</span><span class="drafts__text" lang="ja" data-type><u>カート</u>に追加</span><span class="tag drafts__tag">Brouillon</span></li>
-                <li><span class="ui__lang">AR</span><span class="drafts__text" lang="ar" dir="rtl" data-type>أضف إلى <u>السلة</u></span><span class="tag drafts__tag">Brouillon</span></li>
-                <li><span class="ui__lang">PT</span><span class="drafts__text" data-type>Adicionar ao <u>carrinho</u></span><span class="tag drafts__tag">Brouillon</span></li>
-                <li><span class="ui__lang">KO</span><span class="drafts__text" lang="ko" data-type><u>장바구니</u>에 담기</span><span class="tag drafts__tag">Brouillon</span></li>
+                <li><span class="ui__lang">FR</span><span class="drafts__text" data-type>Ajouter au <u>panier</u></span><span class="tag drafts__tag">À&nbsp;relire</span></li>
+                <li><span class="ui__lang">DE</span><span class="drafts__text" data-type>In den <u>Warenkorb</u></span><span class="tag drafts__tag">À&nbsp;relire</span></li>
+                <li><span class="ui__lang">JA</span><span class="drafts__text" lang="ja" data-type><u>カート</u>に追加</span><span class="tag drafts__tag">À&nbsp;relire</span></li>
+                <li><span class="ui__lang">AR</span><span class="drafts__text" lang="ar" dir="rtl" data-type>أضف إلى <u>السلة</u></span><span class="tag drafts__tag">À&nbsp;relire</span></li>
+                <li><span class="ui__lang">PT</span><span class="drafts__text" data-type>Adicionar ao <u>carrinho</u></span><span class="tag drafts__tag">À&nbsp;relire</span></li>
+                <li><span class="ui__lang">KO</span><span class="drafts__text" lang="ko" data-type><u>장바구니</u>에 담기</span><span class="tag drafts__tag">À&nbsp;relire</span></li>
               </ol>
               <div class="ui__foot">
                 <span class="ui__hint">Les mots <u>soulignés</u> viennent de votre glossaire.</span>
-                <span class="ui__meta">6&nbsp;langues sur&nbsp;24</span>
+                <span class="ui__meta">18&nbsp;autres langues</span>
               </div>
             </div>
           </div>
           <div class="card__copy">
-            <h3>Un brouillon dans chaque langue</h3>
-            <p>Ici, l’application est en anglais. Quelques minutes après l’ajout d’un texte, ses traductions sont prêtes&nbsp;à&nbsp;relire.</p>
+            <h3>Traduction en quelques&nbsp;minutes</h3>
+            <p>Ce texte anglais est traduit en 24&nbsp;langues puis envoyé en&nbsp;relecture.</p>
           </div>
         </article>
 
@@ -246,8 +246,8 @@
             </div>
           </div>
           <div class="card__copy">
-            <h3>Toujours vos mots</h3>
-            <p>Les brouillons suivent vos termes et votre ton, et chaque fonction garde un&nbsp;seul&nbsp;nom.</p>
+            <h3>Le même mot partout</h3>
+            <p>Glossa applique votre glossaire et votre ton à toute l’application.</p>
           </div>
         </article>
 
@@ -267,21 +267,21 @@
               <div class="shop__cta">
                 <span class="shop__save">Merken</span>
                 <span class="shop__btn" data-target>
-                  <span class="shop__face"><span class="shop__label shop__label--long is-on" data-long>Weiter zur Kasse gehen</span><span class="shop__label" data-short>Zur Kasse</span></span>
+                  <span class="shop__face"><span class="shop__label shop__label--long" data-long>Weiter zur Kasse gehen</span><span class="shop__label is-on" data-short>Zur Kasse</span></span>
                   <span class="shop__mark"></span>
                 </span>
               </div>
-              <div class="note is-hidden" data-note>
+              <div class="note" data-note>
                 <span class="note__face">H</span>
-                <span class="note__body"><span class="note__who">Hana relit l’allemand</span><span class="note__text">«&nbsp;Zur Kasse&nbsp;» tient et se lit mieux.</span></span>
-                <span class="note__do" data-do><span>Valider</span><span>Validée</span></span>
+                <span class="note__body"><span class="note__who">Hana relit l’allemand</span><span class="note__text">«&nbsp;Zur&nbsp;Kasse&nbsp;» tient dans le&nbsp;bouton.</span></span>
+                <span class="note__do is-done" data-do><span>Valider</span><span>Validée</span></span>
               </div>
               <div class="cursor" data-cursor><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1l13 9-6 1.4L5.3 18z"/></svg></div>
             </div>
           </div>
           <div class="card__copy">
             <h3>Relecture en contexte</h3>
-            <p>Un relecteur natif lit chaque traduction là où elle s’affiche, pas dans un tableur, et la valide en&nbsp;un&nbsp;clic.</p>
+            <p>Un locuteur natif relit chaque traduction sur l’écran où elle s’affiche et la valide en&nbsp;un&nbsp;clic.</p>
           </div>
         </article>
 
@@ -293,9 +293,9 @@
   <section class="flow" id="workflow" aria-labelledby="workflow-title" data-ground="violet" data-lead="120">
     <div class="flow__plate" data-plate="aqueduct" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-aqueduct.webp" width="1920" height="1064"><noscript><img class="plate__fallback" src="img/still-aqueduct.webp" alt="" width="1920" height="1064"></noscript></div>
     <div class="wrap flow__inner">
-      <h2 class="pixel flow__title" id="workflow-title">Comment une version est traduite</h2>
+      <h2 class="pixel flow__title" id="workflow-title">Suivez une pull&nbsp;request</h2>
       <div class="flow__panel" id="flow-panel" role="tabpanel" aria-labelledby="tab-1">
-        <p class="sr" aria-live="polite" data-live>La pull request&nbsp;#482 ajoute 3&nbsp;chaînes et en modifie une.</p>
+        <p class="sr" aria-live="polite" data-live>La pull request&nbsp;#482 ajoute 3&nbsp;textes et en modifie&nbsp;un.</p>
         <div class="ui flow__ui">
           <div class="flow__bar"><span class="flow__file" data-file aria-hidden="true">src/checkout/Cart.tsx</span>
             <button class="flow__pause" type="button" aria-pressed="false" data-pause>
@@ -311,27 +311,27 @@
 <span class="diff__ln diff__ln--chg">46</span><span class="diff__chg">~ <span class="diff__c">{t("</span>cart.empty<span class="diff__c">",</span> <b data-hl>"Your cart is empty"</b><span class="diff__c">)}</span></span></pre></div>
             <div class="scene" data-scene="1"><div class="grid" data-grid></div></div>
             <div class="scene" data-scene="2"><ol class="ship__log">
-                <li><span>10&nbsp;h&nbsp;02</span>Ouverture de la pull request</li>
-                <li><span>10&nbsp;h&nbsp;06</span>Brouillons dans 24&nbsp;langues</li>
-                <li><span>11&nbsp;h&nbsp;31</span>Dernière validation, en coréen</li>
+                <li><span>10&nbsp;h&nbsp;02</span>Pull request ouverte</li>
+                <li><span>10&nbsp;h&nbsp;06</span>24&nbsp;langues à&nbsp;relire</li>
+                <li><span>11&nbsp;h&nbsp;31</span>Dernière validation&nbsp;: coréen</li>
                 <li><span>11&nbsp;h&nbsp;40</span>Fusion dans main</li>
               </ol></div>
           </div>
-          <div class="flow__foot" aria-hidden="true"><span data-result>4&nbsp;chaînes trouvées</span><span class="flow__key" data-key><span><i class="sq sq--ok"></i>Validée</span><span><i class="sq sq--draft"></i>En attente</span></span></div>
+          <div class="flow__foot" aria-hidden="true"><span data-result>4&nbsp;textes trouvés</span><span class="flow__key" data-key><span><i class="sq sq--ok"></i>Validée</span><span><i class="sq sq--draft"></i>À&nbsp;relire</span></span></div>
         </div>
       </div>
       <ol class="steps" role="tablist" aria-label="Les trois étapes">
         <li role="presentation"><button class="step" role="tab" id="tab-1" aria-controls="flow-panel" aria-selected="true" data-step="0">
-          <span class="step__title">Glossa lit la pull request</span>
-          <span class="step__text">Les textes ajoutés ou modifiés sont repérés dès l’ouverture de la pull request.</span>
+          <span class="step__title">Glossa repère les textes</span>
+          <span class="step__text">Les ajouts et les modifications sont lus dès l’ouverture de la pull&nbsp;request.</span>
         </button></li>
         <li role="presentation"><button class="step" role="tab" id="tab-2" aria-controls="flow-panel" aria-selected="false" tabindex="-1" data-step="1">
-          <span class="step__title">Un brouillon, puis une relecture humaine</span>
-          <span class="step__text">Les brouillons arrivent en quelques minutes. Un locuteur natif valide chaque langue.</span>
+          <span class="step__title">Un humain relit les traductions</span>
+          <span class="step__text">L’IA traduit en quelques minutes. Des locuteurs natifs valident chaque&nbsp;langue.</span>
         </button></li>
         <li role="presentation"><button class="step" role="tab" id="tab-3" aria-controls="flow-panel" aria-selected="false" tabindex="-1" data-step="2">
           <span class="step__title">Tout est fusionné avant la sortie</span>
-          <span class="step__text">Les traductions validées sortent dans la même version que&nbsp;le&nbsp;code.</span>
+          <span class="step__text">Les traductions validées sortent en même temps que&nbsp;le&nbsp;code.</span>
         </button></li>
       </ol>
     </div>
@@ -342,8 +342,8 @@
     <div class="wall__head" data-ground="crimson" data-lead="120">
       <div class="wrap wall__inner">
         <h2 class="pixel wall__title" id="board-title">Toutes vos langues sur un seul écran</h2>
-        <p class="wall__legend">Les langues en blanc sont validées. Celles en rouge attendent encore un locuteur natif.</p>
-        <p class="wall__count"><b class="pixel" data-count-wall>21</b><span>langues validées sur&nbsp;24</span></p>
+        <p class="wall__legend">Les langues prêtes sont sur fond blanc et celles à&nbsp;relire sur fond&nbsp;rouge.</p>
+        <p class="wall__count"><span class="sr">21&nbsp;langues prêtes sur&nbsp;24</span><b class="pixel" data-count-wall aria-hidden="true">21</b><span data-count-said aria-hidden="true">langues prêtes sur&nbsp;24</span></p>
       </div>
     </div>
     <ul class="wall__grid" data-wall data-ground="paper">
@@ -358,9 +358,9 @@
       <li class="tongue is-ok" data-code="hi"><span class="sr"><span lang="hi">हिन्दी</span></span><span class="tongue__name" aria-hidden="true">&#xE013;</span></li>
       <li class="tongue is-ok" data-code="pt"><span class="sr"><span lang="pt">Português</span></span><span class="tongue__name" aria-hidden="true">&#xE004;</span></li>
       <li class="tongue is-ok" data-code="sv"><span class="sr"><span lang="sv">Svenska</span></span><span class="tongue__name" aria-hidden="true">&#xE007;</span></li>
-      <li class="tongue" data-code="ko"><span class="sr"><span lang="ko">한국어</span>, attend un locuteur natif</span><span class="tongue__name" aria-hidden="true">&#xE015;</span></li>
+      <li class="tongue" data-code="ko"><span class="sr"><span lang="ko">한국어</span>, en relecture</span><span class="tongue__name" aria-hidden="true">&#xE015;</span></li>
       <li class="tongue is-ok" data-code="el"><span class="sr"><span lang="el">Ελληνικά</span></span><span class="tongue__name" aria-hidden="true">&#xE00D;</span></li>
-      <li class="tongue" data-code="he"><span class="sr"><span lang="he">עברית</span>, attend un locuteur natif</span><span class="tongue__name" aria-hidden="true">&#xE012;</span></li>
+      <li class="tongue" data-code="he"><span class="sr"><span lang="he">עברית</span>, en relecture</span><span class="tongue__name" aria-hidden="true">&#xE012;</span></li>
       <li class="tongue is-ok" data-code="da"><span class="sr"><span lang="da">Dansk</span></span><span class="tongue__name" aria-hidden="true">&#xE008;</span></li>
       <li class="tongue is-ok" data-code="tr"><span class="sr"><span lang="tr">Türkçe</span></span><span class="tongue__name" aria-hidden="true">&#xE00C;</span></li>
       <li class="tongue is-ok" data-code="zh"><span class="sr"><span lang="zh">中文</span></span><span class="tongue__name" aria-hidden="true">&#xE016;</span></li>
@@ -368,7 +368,7 @@
       <li class="tongue is-ok" data-code="no"><span class="sr"><span lang="no">Norsk</span></span><span class="tongue__name" aria-hidden="true">&#xE00A;</span></li>
       <li class="tongue is-ok" data-code="cs"><span class="sr"><span lang="cs">Čeština</span></span><span class="tongue__name" aria-hidden="true">&#xE00B;</span></li>
       <li class="tongue is-ok" data-code="uk"><span class="sr"><span lang="uk">Українська</span></span><span class="tongue__name" aria-hidden="true">&#xE010;</span></li>
-      <li class="tongue" data-code="th"><span class="sr"><span lang="th">ไทย</span>, attend un locuteur natif</span><span class="tongue__name" aria-hidden="true">&#xE017;</span></li>
+      <li class="tongue" data-code="th"><span class="sr"><span lang="th">ไทย</span>, en relecture</span><span class="tongue__name" aria-hidden="true">&#xE017;</span></li>
       <li class="tongue is-ok" data-code="hu"><span class="sr"><span lang="hu">Magyar</span></span><span class="tongue__name" aria-hidden="true">&#xE00F;</span></li>
       <li class="tongue is-ok" data-code="ro"><span class="sr"><span lang="ro">Română</span></span><span class="tongue__name" aria-hidden="true">&#xE00E;</span></li>
     </ul>
@@ -383,7 +383,7 @@
         <div class="cal" data-cal>
           <p class="cal__month" aria-hidden="true">Octobre 2026</p>
           <div class="cal__wd" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
-          <p class="cal__say cal__say--us"><b class="pixel">Le jour même</b><span>Avec Glossa, en&nbsp;98&nbsp;minutes</span></p>
+          <p class="cal__say cal__say--us"><b class="pixel">Le jour même</b><span>En&nbsp;98&nbsp;minutes avec&nbsp;Glossa</span></p>
           <div class="cal__grid" aria-hidden="true">
             <span class="cal__bars"><i style="grid-area:1/5/2/8"></i><i style="grid-area:2/1/3/8"></i><i style="grid-area:3/1/4/8"></i><i style="grid-area:4/1/5/4"></i></span>
             <span class="cal__d is-out"><b>5</b></span><span class="cal__d is-out"><b>6</b></span><span class="cal__d is-out"><b>7</b></span><span class="cal__d is-ok"><b>8</b></span><span class="cal__d"><b>9</b></span><span class="cal__d"><b>10</b></span><span class="cal__d"><b>11</b></span>
@@ -391,7 +391,7 @@
             <span class="cal__d"><b>19</b></span><span class="cal__d"><b>20</b></span><span class="cal__d"><b>21</b></span><span class="cal__d"><b>22</b></span><span class="cal__d"><b>23</b></span><span class="cal__d"><b>24</b></span><span class="cal__d"><b>25</b></span>
             <span class="cal__d"><b>26</b></span><span class="cal__d"><b>27</b></span><span class="cal__d"><b>28</b></span><span class="cal__d is-ok"><b>29</b></span><span class="cal__d is-out"><b>30</b></span><span class="cal__d is-out"><b>31</b></span><span class="cal__d is-out"><b>1</b></span>
           </div>
-          <p class="cal__say cal__say--them"><b class="pixel">21&nbsp;jours après</b><span>Par tableur ou par agence</span></p>
+          <p class="cal__say cal__say--them"><b class="pixel">21&nbsp;jours après</b><span>Avec un&nbsp;tableur ou&nbsp;une&nbsp;agence</span></p>
         </div>
       </div>
     </div>
@@ -402,26 +402,27 @@
     <div class="wrap sec__inner">
       <div class="offer">
         <div class="offer__text">
-          <h2 class="offer__title" id="pricing-title">Vos 10&nbsp;000 premiers mots sont gratuits. Ensuite, chaque mot livré coûte 0,06&nbsp;€.</h2>
-          <p class="offer__sub">La relecture par un locuteur natif est incluse pour chaque langue. Vous payez au mot, sans licence par utilisateur, sans minimum et sans engagement.</p>
+          <h2 class="offer__title" id="pricing-title">Vos 10&nbsp;000 premiers mots traduits sont gratuits. Les suivants sont à&nbsp;0,06&nbsp;€&nbsp;HT.</h2>
+          <p class="offer__sub">Le prix comprend la relecture par des locuteurs natifs dans toutes les langues. Vous ne payez ni licence par utilisateur ni minimum et vous arrêtez quand vous&nbsp;voulez.</p>
           <div class="offer__cta" data-main>
             <a class="btn btn--main" href="#demo">Essayer gratuitement</a>
-            <a class="link link--inverse" href="#demo">Discuter de vos volumes<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="link link--inverse" href="#demo">Réserver une démo<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
         </div>
         <figure class="offer__figure">
           <div class="offer__plate" data-plate="hermes" aria-hidden="true"><canvas></canvas><img class="plate__fallback" alt="" data-src="img/still-hermes.webp" width="1427" height="1160"><noscript><img class="plate__fallback" src="img/still-hermes.webp" alt="" width="1427" height="1160"></noscript></div>
           <figcaption class="bill">
-            <span class="sr">Exemple&nbsp;: 48&nbsp;210&nbsp;mots livrés en octobre dans 24&nbsp;langues ont coûté 2&nbsp;892,60&nbsp;€.</span>
+            <span class="sr">Exemple de facture&nbsp;: 48&nbsp;210&nbsp;mots traduits en octobre dans 24&nbsp;langues. Les 10&nbsp;000 premiers mots sont offerts et le total est de 2&nbsp;292,60&nbsp;€&nbsp;HT.</span>
             <span class="bill__ui" aria-hidden="true">
-              <span class="bill__head"><b>Octobre</b><span>Appli Northwind</span></span>
+              <span class="bill__head"><b>Exemple de facture</b><span>Octobre</span></span>
               <span class="bill__rows">
                 <span><span>Français</span><em>6&nbsp;102&nbsp;mots</em></span>
                 <span><span>Allemand</span><em>5&nbsp;880&nbsp;mots</em></span>
                 <span><span>Japonais</span><em>4&nbsp;410&nbsp;mots</em></span>
                 <span><span>21&nbsp;autres</span><em>31&nbsp;818&nbsp;mots</em></span>
+                <span><span>10&nbsp;000&nbsp;mots offerts</span><em>−600,00&nbsp;€</em></span>
               </span>
-              <span class="bill__total"><span>48&nbsp;210&nbsp;mots</span><b>2&nbsp;892,60&nbsp;€</b></span>
+              <span class="bill__total"><span>48&nbsp;210&nbsp;mots</span><b>2&nbsp;292,60&nbsp;€&nbsp;HT</b></span>
             </span>
           </figcaption>
         </figure>
@@ -440,16 +441,16 @@
           <span class="brand__tile"><svg class="brand__mark" viewBox="0 0 9 9" aria-hidden="true"><use href="#mark"/></svg></span>
           <span class="brand__word">Glossa</span>
         </a>
-        <p class="foot__about" id="foot-title">Chaque version est traduite dans sa propre pull request et validée par des locuteurs natifs.</p>
+        <p class="foot__about" id="foot-title">Vos textes sont traduits dans la pull request et validés par des locuteurs&nbsp;natifs.</p>
       </div>
       <form class="demo" id="demo" novalidate>
         <label class="demo__label" for="demo-email">E-mail professionnel</label>
         <div class="demo__row" data-main>
           <input class="demo__input" id="demo-email" name="email" type="email" autocomplete="email" placeholder="prenom@entreprise.fr" required aria-describedby="demo-msg">
+          <p class="demo__msg" id="demo-msg" aria-live="polite">Nous vous répondons sous 24&nbsp;h en&nbsp;semaine.</p>
           <button class="btn btn--main" type="submit" value="start">Essayer gratuitement</button>
           <button class="btn btn--second" type="submit" value="demo">Réserver une démo</button>
         </div>
-        <p class="demo__msg" id="demo-msg" aria-live="polite">Nous répondons sous un jour ouvré.</p>
       </form>
     </div>
     <div class="foot__side">
@@ -457,7 +458,7 @@
         <div>
           <h3>Produit</h3>
           <ul>
-            <li><a href="#card-drafts">Brouillons</a></li>
+            <li><a href="#card-drafts">Traduction</a></li>
             <li><a href="#card-glossary">Glossaire</a></li>
             <li><a href="#card-review">Relecture en contexte</a></li>
             <li><a href="#workflow">Pull requests</a></li>
@@ -486,7 +487,7 @@
   </div>
 </footer>
 
-<script src="screen.js?v=20261226b"></script>
-<script src="glossa.js?v=20261226f"></script>
+<script src="screen.js?v=20261230a"></script>
+<script src="glossa.js?v=20261230w"></script>
 </body>
 </html>

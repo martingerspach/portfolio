@@ -221,6 +221,8 @@ html.is-turning::view-transition-group(root) { animation-duration: .22s; }
 .menu__foot { --i: 4; }
 
 /* ---------- The reel (work) ---------- */
+.reel-film { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.reel-film video { display: block; width: 960px; height: 720px; max-width: none; }
 #reel {
   position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block;
   opacity: 0; visibility: hidden; transition: opacity .5s var(--ease-soft), visibility 0s .5s;

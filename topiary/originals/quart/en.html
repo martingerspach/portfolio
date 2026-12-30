@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quart</title>
-<meta name="description" content="Quart gives each coding agent (Claude Code, Codex, Aider) its own sandboxed machine. Hand off tickets in the evening and find the PRs waiting in the morning.">
+<meta name="description" content="Quart runs Claude Code, Codex, or Aider overnight on sandboxed machines. Hand off your tickets in the evening and review the PRs in the morning.">
 <meta property="og:locale" content="en_US">
 <link rel="alternate" hreflang="en" href="en.html">
 <link rel="alternate" hreflang="fr" href="index.html">
@@ -14,8 +14,8 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="quart.css?v=d4">
-<script src="quart.js?v=d4" defer blocking="render"></script>
+<link rel="stylesheet" href="quart.css?v=d10">
+<script src="quart.js?v=d9" defer blocking="render"></script>
 </head>
 <body>
 <svg class="sr-defs" aria-hidden="true" focusable="false"><defs><pattern id="hatch-p" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#ECEAE3"/><path d="M0 0V5" stroke="#8E9088" stroke-width=".6"/></pattern><pattern id="hatch-q" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#E2E0D8"/><path d="M0 0V5" stroke="#8E9088" stroke-width=".6"/></pattern></defs><symbol id="q-mark" viewBox="-10.53 -12.00 21.05 24.00"><path d="M0.00 -11.00L9.53 -5.50L9.53 0.00L0.00 0.00Z" fill="var(--c-accent)"/><path d="M0.00 -11.00L9.53 -5.50L9.53 5.50L0.00 11.00L-9.53 5.50L-9.53 -5.50Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol><symbol id="q-logo" viewBox="0.00 -12.00 73.85 24.00"><g transform="translate(10.53 0)"><path d="M0.00 -11.00L9.53 -5.50L9.53 0.00L0.00 0.00Z" fill="var(--c-accent)"/><path d="M0.00 -11.00L9.53 -5.50L9.53 5.50L0.00 11.00L-9.53 5.50L-9.53 -5.50Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></g><path transform="translate(27.25 5.00)" d="M7.32 4.14H8.38L9.57 3.45V-10H7.32V-8.66Q7.23 -8.81 7.12 -8.95Q6.59 -9.59 5.88 -9.89Q5.17 -10.18 4.36 -10.18Q3.02 -10.18 2.04 -9.5Q1.05 -8.82 0.53 -7.65Q0 -6.47 0 -4.99Q0 -3.39 0.58 -2.22Q1.16 -1.05 2.15 -0.44Q3.14 0.18 4.36 0.18Q5.21 0.18 5.93 -0.14Q6.65 -0.47 7.15 -1.12Q7.24 -1.23 7.32 -1.36ZM32.6 0H34.85V-4.42Q34.85 -5.23 34.9 -5.69Q34.95 -6.15 35.05 -6.43Q35.21 -6.96 35.54 -7.29Q35.86 -7.63 36.28 -7.79Q36.69 -7.95 37.12 -7.95Q37.44 -7.95 37.8 -7.86Q38.15 -7.77 38.38 -7.63L39.19 -9.13V-8.26H41.1V-2.8Q41.1 -1.72 41.48 -1.06Q41.87 -0.41 42.53 -0.11Q43.18 0.18 43.94 0.18Q44.36 0.18 44.78 0.11Q45.19 0.04 45.6 -0.1V-1.85Q45.29 -1.76 45.02 -1.71Q44.75 -1.66 44.54 -1.66Q43.87 -1.66 43.62 -2.12Q43.37 -2.58 43.37 -3.43V-8.26H45.6V-10H43.37V-13.69L41.1 -12.43V-10H39.19V-9.81Q38.85 -9.98 38.54 -10.06Q38.09 -10.18 37.61 -10.18Q36.92 -10.18 36.22 -9.81Q35.52 -9.43 35.03 -8.77Q34.94 -8.65 34.87 -8.53V-10H32.6ZM28.66 0H30.73V-6.31Q30.73 -8.13 29.6 -9.16Q28.48 -10.18 26.45 -10.18Q25.15 -10.18 24.06 -9.79Q22.96 -9.39 21.99 -8.48L23.25 -7Q23.89 -7.65 24.68 -7.96Q25.46 -8.28 26.27 -8.28Q27.32 -8.28 27.91 -7.78Q28.5 -7.28 28.5 -6.31V-6.02H25.54Q24.83 -6.02 24.18 -5.89Q23.53 -5.76 23.04 -5.46Q22.47 -5.11 22.12 -4.5Q21.76 -3.89 21.76 -3.06Q21.76 -2.09 22.24 -1.36Q22.72 -0.63 23.58 -0.22Q24.44 0.18 25.56 0.18Q26.43 0.18 27.16 -0.17Q27.89 -0.53 28.42 -1.25Q28.47 -1.32 28.53 -1.4ZM15.07 0.18Q16.19 0.18 17.07 -0.34Q17.64 -0.68 18.03 -1.28V0H20.28V-10H18.03V-5.7Q18.03 -4.46 17.82 -3.58Q17.61 -2.7 17.11 -2.24Q16.61 -1.78 15.74 -1.78Q14.99 -1.78 14.55 -2.09Q14.12 -2.39 13.92 -2.97Q13.73 -3.55 13.73 -4.34V-10H11.48V-3.73Q11.48 -2.49 11.89 -1.62Q12.29 -0.75 13.09 -0.28Q13.89 0.18 15.07 0.18ZM4.91 -1.87Q4.12 -1.87 3.52 -2.25Q2.92 -2.64 2.59 -3.35Q2.25 -4.06 2.25 -4.99Q2.25 -5.92 2.59 -6.63Q2.92 -7.34 3.52 -7.73Q4.12 -8.11 4.91 -8.11Q5.7 -8.11 6.29 -7.73Q6.88 -7.34 7.2 -6.63Q7.53 -5.92 7.53 -4.99Q7.53 -4.06 7.2 -3.36Q6.88 -2.66 6.29 -2.26Q5.7 -1.87 4.91 -1.87ZM28.5 -4.34V-4.14Q28.5 -3.43 28.13 -2.86Q27.77 -2.29 27.17 -1.97Q26.57 -1.64 25.84 -1.64Q25.01 -1.64 24.51 -2.02Q24.02 -2.39 24.02 -3.04Q24.02 -3.37 24.15 -3.61Q24.28 -3.85 24.48 -4.02Q24.77 -4.2 25.13 -4.27Q25.5 -4.34 25.86 -4.34Z" fill="currentColor"/></symbol></svg>
@@ -59,7 +59,7 @@
   </nav>
   <a class="btn menu__cta" href="#acces">Request an invite</a>
   <div class="menu__plan plan" id="plan-menu" aria-hidden="true"></div>
-  <p class="menu__note">Fictional brand, designed by Topiary.</p>
+  <p class="menu__note">A fictional brand designed by Topiary.</p>
 </dialog>
 
 <main id="contenu">
@@ -68,7 +68,7 @@
   <div class="hero__text">
     <h1 id="hero-titre"><span>Your agents work the night&nbsp;shift.</span> <span>You review the PRs in the&nbsp;morning.</span></h1>
     <div class="hero__copy">
-      <p class="lead">Quart gives each coding agent its own sandboxed machine, which runs only while the agent works. Your keys stay in your vault, and each machine borrows them until its PR is&nbsp;open.</p>
+      <p class="lead">Quart gives each coding agent its own sandboxed machine. Your keys stay in your vault. The machine reads them for one ticket, then gets&nbsp;deleted.</p>
       <div class="hero__actions">
         <a class="btn btn--line" href="#nuit">Watch a night shift</a>
       </div>
@@ -78,14 +78,15 @@
     <span class="crepuscule" id="crepuscule" aria-hidden="true"></span>
     <div class="passage passage--jour" aria-hidden="true"><div class="passage__fixe"><canvas id="plan-jour"></canvas></div></div>
     <div class="passage passage--nuit" aria-hidden="true"><div class="passage__fixe"><canvas id="plan-nuitee"></canvas></div></div>
-    <figcaption class="sr">Isometric drawing of a Quart account: three machines on a slab, one of them made of glass, with the agent at work inside, in purple. Two machines have already been deleted, and their PRs are waiting out front. The keys stay in a vault.</figcaption>
+    <figcaption class="sr">Isometric drawing of a Quart account. Three machines stand on a slab, and a glass one shows the agent at work. Two more have been deleted and their PRs are waiting in front. The keys are in a vault.</figcaption>
   </figure>
 </section>
 
 <section class="nuit" id="nuit" aria-labelledby="nuit-titre">
   <div class="wrap">
     <h2 id="nuit-titre" class="sr">Demo: a night shift</h2>
-    <p class="nuit__say" id="say" aria-live="off">You hand off four tickets. Four machines start up.</p>
+    <p class="nuit__say" id="say" aria-live="off">You hand off four tickets and four machines start up.</p>
+    <p class="nuit__aller" id="aller"><a href="#matin-ask">See what it needs</a></p>
   </div>
 
   <div class="app-wrap">
@@ -99,7 +100,7 @@
       </div>
       <div class="app__plan" id="plan-nuit" aria-hidden="true"><canvas id="scene"></canvas></div>
       <div class="app__foot">
-        <button class="btn-icon" id="play" type="button" aria-label="Pause the night shift">
+        <button class="btn-icon" id="play" type="button" aria-label="Pause the demo">
           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="i-pause" d="M6.5 4.5v11M13.5 4.5v11"/><path class="i-play" d="M6.5 4.2 15.5 10l-9 5.8Z"/><path class="i-replay" d="M4.6 10a5.4 5.4 0 1 0 1.6-3.8M4.4 3.6v3.2h3.2"/></svg>
         </button>
         <div class="app__heure" aria-hidden="true">
@@ -111,7 +112,7 @@
           <span class="rule__thumb" aria-hidden="true"><span class="rule__knob"></span></span>
           <span class="rule__tip" aria-hidden="true"><span class="rule__tip-in">10:00&nbsp;PM</span></span>
           <div class="rule__hours" id="hours" aria-hidden="true"></div>
-          <input class="rule__input" id="heure" type="range" min="0" max="540" step="1" value="0" aria-label="Time of night" aria-valuetext="10:00 PM">
+          <input class="rule__input" id="heure" type="range" min="0" max="540" step="15" value="0" aria-label="Time of night" aria-valuetext="10:00 PM">
         </div>
       </div>
       <ol class="app__legend" id="legend" aria-label="Follow a ticket"></ol>
@@ -139,10 +140,10 @@
       <h2 id="machine-titre">Each ticket gets its own&nbsp;machine.</h2>
       <canvas class="coupe__plan" id="plan-coupe" aria-hidden="true"></canvas>
       <ol class="coupe__notes" id="coupe-notes">
-        <li data-k="agent"><span class="coupe__n" aria-hidden="true">1</span><span class="coupe__txt"><strong>The agent</strong> Claude Code, Codex, or Aider, with your settings. If something’s missing, it stops and messages&nbsp;you.</span></li>
-        <li data-k="repo"><span class="coupe__n" aria-hidden="true">2</span><span class="coupe__txt"><strong>Your repo, cloned</strong> The agent works on its own branch and opens a PR. It never&nbsp;merges.</span></li>
-        <li data-k="keys"><span class="coupe__n" aria-hidden="true">3</span><span class="coupe__txt"><strong>Your keys, on loan</strong> They go back to your&nbsp;vault.</span></li>
-        <li data-k="box"><span class="coupe__n" aria-hidden="true">4</span><span class="coupe__txt"><strong>The machine, sandboxed</strong> It starts up for one ticket and is deleted once the PR is&nbsp;open.</span></li>
+        <li data-k="agent"><span class="coupe__n" aria-hidden="true">1</span><span class="coupe__txt"><strong>The agent</strong> Claude Code, Codex, or Aider with your settings. If something’s missing, it stops and waits for your&nbsp;answer.</span></li>
+        <li data-k="repo"><span class="coupe__n" aria-hidden="true">2</span><span class="coupe__txt"><strong>The repo</strong> It’s cloned onto the machine. The agent works on its own branch and never&nbsp;merges.</span></li>
+        <li data-k="keys"><span class="coupe__n" aria-hidden="true">3</span><span class="coupe__txt"><strong>The keys</strong> The machine reads them from your vault and doesn’t keep&nbsp;them.</span></li>
+        <li data-k="box"><span class="coupe__n" aria-hidden="true">4</span><span class="coupe__txt"><strong>The machine</strong> It’s isolated from the others. Quart deletes it as soon as the PR is&nbsp;open.</span></li>
       </ol>
     </div>
   </div>
@@ -153,7 +154,7 @@
     <h2 id="tarif-titre">You only pay while a machine is&nbsp;running.</h2>
     <p class="tarif__regle">You’re billed by the minute. A machine that’s waiting on you goes to sleep and costs&nbsp;nothing.</p>
     <div class="note" id="note">
-      <h3 id="note-titre">What the demo night costs</h3>
+      <h3 id="note-titre">Sample bill for the demo</h3>
       <dl class="note__liste" id="note-liste" aria-labelledby="note-titre"></dl>
       <p class="note__heures" aria-hidden="true"><span>10&nbsp;PM</span><span>7&nbsp;AM</span></p>
     </div>
@@ -162,22 +163,22 @@
       <span class="somme__signe">×</span>
       <span class="somme__part somme__duree"><b id="somme-duree">16&nbsp;h&nbsp;43&nbsp;min</b> <small>four machines</small></span>
       <span class="somme__signe">=</span>
-      <span class="somme__part somme__total"><b id="somme-total">$1.67</b> <small>the whole night</small></span>
+      <span class="somme__part somme__total"><b id="somme-total">$1.67</b> <small>for the night</small></span>
     </p>
   </div>
 </section>
 
 <section class="fin" id="acces" aria-labelledby="fin-titre">
-  <h2 id="fin-titre">By morning, your PRs are&nbsp;ready.</h2>
+  <h2 id="fin-titre">Your PRs are ready by&nbsp;morning.</h2>
   <figure class="fin__plan" id="plan-fin">
     <canvas id="fin-dessin" aria-hidden="true"></canvas>
-    <figcaption class="sr">The same slab in the morning: the machines have been deleted, and dotted outlines mark their four spots. Four PRs are waiting in front. The vault and its key haven’t moved.</figcaption>
+    <figcaption class="sr">The slab from the demo in the morning. The four machines have been deleted, and dotted outlines mark where they stood. Four PRs are waiting in front. The keys are still in the vault.</figcaption>
   </figure>
   <form class="acces" id="demande" novalidate>
     <label class="champ__label" for="email">Your email</label>
     <div class="acces__row">
       <div class="champ">
-        <input class="champ__input" id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="you@company.com" required aria-describedby="acces-msg">
+        <input class="champ__input" id="email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" pattern=".+@.+[.].+" spellcheck="false" placeholder="name@company.com" required aria-describedby="acces-msg">
         <svg class="champ__ok" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5 8.3 14l7.2-8"/></svg>
       </div>
       <button class="btn btn--submit" type="submit">
@@ -200,7 +201,7 @@
       <li><a href="#tarif">Pricing</a></li>
       <li><a href="#top">Back to top</a></li>
     </ul>
-    <p class="pied__mention">Fictional brand, designed by Topiary.</p>
+    <p class="pied__mention">A fictional brand designed by Topiary.</p>
   </div>
 </footer>
 </body>

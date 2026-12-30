@@ -24,84 +24,82 @@
     pluieDu: (jour) => `de pluie ${jour}`,
     pluieOu: (ville) => ` à ${ville}.`,
     verdict: {
-      rien: (ville) => `Cette semaine, la météo ne bloque rien à ${ville}.`,
-      froid: (jour, quand) => `${maj(jour)}, il fera trop froid${NB}: le coulage de la dalle attendra ${quand}.`,
-      coulage: (jour, quand) => `${maj(jour)}, le coulage de la dalle attendra ${quand}.`,
-      nacelle: (jour) => `${maj(jour)}, le vent laissera la nacelle au sol.`,
-      toitVent: (jour, quand) => `${maj(jour)}, le vent repousse la pose de la toiture à ${quand}.`,
-      toitPluie: (jour, quand) => `${maj(jour)}, la pluie repousse la pose de la toiture à ${quand}.`,
-      levage: (jour) => `${maj(jour)}, le levage attendra que le vent tombe.`,
+      rien: (ville) => `La météo ne bloque rien cette semaine à ${ville}.`,
+      froid: (jour, quand) => `Trop froid${NB}: le coulage de la dalle attendra ${quand}.`,
+      coulage: (jour, quand) => `Le coulage de la dalle attendra ${quand}.`,
+      nacelle: (jour, quand) => `Trop de vent${NB}: la nacelle attendra ${quand}.`,
+      toitVent: (jour, quand) => `Trop de vent${NB}: la pose de la couverture attendra ${quand}.`,
+      toitPluie: (jour, quand) => `Trop de pluie${NB}: la pose de la couverture attendra ${quand}.`,
+      levage: (jour, quand) => `Trop de vent${NB}: le levage attendra ${quand}.`,
     },
-    graphe: { heure: (h) => `${h}${NB}h`, pasMini: 44, creneau: { coulage: 'Coulage prévu', nacelle: 'Nacelle prévue', couverture: 'Toiture prévue', levage: 'Levage prévu' },
-      trop: { coulage: 'Trop de pluie pour couler', couverture: 'Trop de pluie pour la toiture' },
-      tropVent: { nacelle: 'Trop de vent pour la nacelle', couverture: 'Trop de vent pour la toiture', levage: 'Trop de vent pour la grue' },
-      limite: (tache, v) => `Limite ${{ coulage: 'du coulage', nacelle: 'de la nacelle', couverture: 'de la toiture', levage: 'du levage' }[tache]}, ${v}`,
-      parHeure: (n) => `${n}${NB}mm/h`, rafale: (n) => `${n}${NB}km/h`, jusqua: (v) => `, jusqu’à ${v}`, pic: (v) => `${v} au plus fort`,
+    graphe: { heure: (h) => `${h}${NB}h`, pasMini: 44, creneau: { coulage: 'Coulage prévu', nacelle: 'Nacelle prévue', couverture: 'Couverture prévue', levage: 'Levage prévu' },
+      trop: { coulage: 'Trop de pluie pour couler', couverture: 'Trop de pluie pour couvrir' },
+      tropVent: { nacelle: 'Trop de vent pour la nacelle', couverture: 'Trop de vent pour couvrir', levage: 'Trop de vent pour lever' },
+      limite: (tache, v) => `Limite pour ${{ coulage: 'couler', nacelle: 'la nacelle', couverture: 'couvrir', levage: 'lever' }[tache]}${NB}: ${v}`,
+      parHeure: (v) => `${nombre(v, v % 1 ? 1 : 0)}${NB}mm/h`, rafale: (v) => `${nombre(v)}${NB}km/h`, jusqua: (v) => `${NB}: jusqu’à ${v}`, pic: (v) => `${v} au plus fort`, avant: ', avant le coulage', apres: ', après le coulage',
       titre: (jour, ville) => `Pluie prévue ${jour} à ${ville}`, titreVent: (jour, ville) => `Rafales prévues ${jour} à ${ville}`,
-      resume: (M, jour, ville, h, v, limite, fort) => `${(M.vent ? T.graphe.titreVent : T.graphe.titre)(jour, ville)}, de 6${NB}h à 20${NB}h. ${T.graphe.creneau[M.tache]} de ${M.de}${NB}h à ${M.a}${NB}h. ${limite}. ` + (h ? `De ${h[0]}${NB}h à ${h[1]}${NB}h, ${(M.vent ? T.graphe.tropVent : T.graphe.trop)[M.tache].toLowerCase()}${T.graphe.jusqua(fort)}.` : `${T.graphe.pic(v)}. Le coulage est maintenu.`) },
+      resume: (M, jour, ville, h, v, limite, fort) => `${(M.vent ? T.graphe.titreVent : T.graphe.titre)(jour, ville)}, de 6${NB}h à 20${NB}h. ${T.graphe.creneau[M.tache]} de ${M.de}${NB}h à ${M.a}${NB}h. ${limite}. ` + (h ? `De ${h[0]}${NB}h à ${h[1]}${NB}h, ${(M.vent ? T.graphe.tropVent : T.graphe.trop)[M.tache].toLowerCase()}${T.graphe.jusqua(fort)}.` : `${T.graphe.pic(v)}. La pluie ne dépasse pas la limite pendant le coulage.`) },
     bulletin: {
-      lieuNantes: 'Les Bateliers, Nantes', lieu: (ville) => `Votre chantier, ${ville}`, auj: 'aujourd’hui',   // the phone reads Tuesday, 6 a.m.: auj, a site working that very day
-      coulage: (jour, h, quand) => `Pas de coulage ${jour}${NB}: trop de pluie dès ${h}${NB}h. On monte les cloisons du RDC à la place. ` + (quand ? `On coule ${quand} à 7${NB}h.` : 'On coule la semaine prochaine.'),
-      nacelle: (jour, quand) => `Pas de nacelle ${jour}${NB}: trop de vent. On monte les cloisons du RDC à la place.` + (quand ? ` La nacelle reprend ${quand}.` : ''),
-      toiture: (jour, vent, quand) => `Pas de toiture ${jour}${NB}: ${vent ? 'trop de vent' : 'il pleut'}. On monte les cloisons du RDC à la place.` + (quand ? ` On couvre ${quand}.` : ''),
-      levage: (jour, quand) => `Pas de levage ${jour}${NB}: trop de vent. On monte les cloisons du RDC à la place.` + (quand ? ` La grue reprend ${quand}.` : ''),
+      lieuNantes: 'Les Bateliers, Nantes', lieu: (ville) => `Votre chantier à ${ville}`, auj: 'aujourd’hui',   // the phone reads Tuesday, 6 a.m.: auj, a site working that very day
+      coulage: (jour, h, quand) => `Pas de coulage ${jour}${NB}: trop de pluie dès ${h}${NB}h. On monte les cloisons du RDC à la place. ` + (quand ? `On coule ${quand} à 7${NB}h.` : `On coule ${T.semaineProchaine}.`),
+      nacelle: (jour, quand) => `Pas de nacelle ${jour}${NB}: trop de vent. On monte les cloisons du RDC à la place. On ressort la nacelle ${quand || T.semaineProchaine}.`,
+      toiture: (jour, vent, quand) => `On ne couvre pas ${jour}${NB}: ${vent ? 'trop de vent' : 'pluie prévue'}. On monte les cloisons du RDC à la place. On couvre ${quand || T.semaineProchaine}.`,
+      levage: (jour, quand) => `Pas de levage ${jour}${NB}: trop de vent. On monte les cloisons du RDC à la place. On reprend le levage ${quand || T.semaineProchaine}.`,
       rien: (jour, auj) => `Rien ne change cette semaine${NB}: le coulage ${auj ? 'd’' : 'de '}${jour} est maintenu à 7${NB}h.`,
-      veillePluie: (jour, auj) => `Pluie possible ${auj ? 'demain' : jour} matin. On vous confirme le coulage ${auj ? '' : 'demain '}à 6${NB}h.`,
-      veilleToit: (jour, auj) => `Pluie possible ${auj ? 'demain' : jour}. On vous confirme la toiture ${auj ? '' : 'demain '}à 6${NB}h.`,
-      veilleVent: (jour, auj) => `Vent fort possible ${auj ? 'demain' : jour}. On vous confirme la suite ${auj ? '' : 'demain '}à 6${NB}h.`,
+      veillePluie: (jour, auj) => `Pluie possible ${auj ? 'demain' : jour} matin. On vous dit ${auj ? '' : 'demain '}à 6${NB}h si on coule.`,
+      veilleToit: (jour, auj) => `Pluie possible ${auj ? 'demain' : jour}. On vous dit ${auj ? '' : 'demain '}à 6${NB}h si on couvre.`,
+      veilleVent: (jour, auj) => `Vent fort possible ${auj ? 'demain' : jour}. On vous dit ${auj ? '' : 'demain '}à 6${NB}h si on monte.`,
       veilleRien: `Semaine calme en vue. On vous le confirme demain à 6${NB}h.`,
     },
     telephone: { lu: `Lu${NB}: le bureau est prévenu.`, probleme: 'Le conducteur de travaux va vous appeler.' },
     essai: {
       bouton: 'Essayer un mois', envoi: 'Envoi en cours', fait: 'C’est noté',
-      incomplet: `Cette adresse est incomplète. Exemple${NB}: nom@entreprise.fr.`,
-      vide: 'Indiquez votre adresse e-mail pour recevoir le premier bulletin.',
-      merci: (ville) => `Votre premier bulletin pour ${ville} arriverait demain à 6${NB}h. Rien n’est envoyé${NB}: Auvent est une démonstration.`,
+      incomplet: `Cette adresse e-mail n’est pas valide. Exemple${NB}: nom@entreprise.fr`,
+      vide: 'Indiquez votre adresse e-mail pour commencer l’essai.',
+      merci: (ville) => `Si Auvent existait, vos premières prévisions pour ${ville} arriveraient demain à 6${NB}h. Rien n’a été envoyé.`,
     },
-    nullePart: (lien) => `«${NB}${lien}${NB}» n’existe pas${NB}: Auvent est une marque de démonstration.`,
   } : {
     jours: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     semaineProchaine: 'next week',
     mm: (n) => `${n}${NB}mm (${(n / 25.4).toFixed(2)}${NB}in)`,
-    moinsDunMm: `less than 1${NB}mm`,
+    moinsDunMm: `less than 1${NB}mm (0.04${NB}in)`,
     pluieDu: (jour) => `of rain on ${jour}`,
     pluieOu: (ville) => ` in ${ville}.`,
     verdict: {
       rien: (ville) => `The weather won’t stop any work in ${ville} this week.`,
       froid: (jour, quand) => `${jour} will be too cold to pour. The slab will have to wait until ${quand}.`,
       coulage: (jour, quand) => `${jour}’s slab pour will have to wait until ${quand}.`,
-      nacelle: (jour) => `Wind will keep the boom lift on the ground ${jour}.`,
+      nacelle: (jour, quand) => `Wind will keep the boom lift down until ${quand}.`,
       toitVent: (jour, quand) => `Wind will push ${jour}’s roofing to ${quand}.`,
       toitPluie: (jour, quand) => `Rain will push ${jour}’s roofing to ${quand}.`,
-      levage: (jour) => `${jour}’s crane work will have to wait for the wind to die down.`,
+      levage: (jour, quand) => `Wind will push ${jour}’s crane work to ${quand}.`,
     },
     graphe: { heure: (h) => (h === 12 ? 'noon' : `${h % 12}${NB}${h < 12 ? 'a.m.' : 'p.m.'}`), pasMini: 60, creneau: { coulage: 'Planned pour', nacelle: 'Planned boom lift work', couverture: 'Planned roofing', levage: 'Planned crane work' },
       trop: { coulage: 'Too much rain to pour', couverture: 'Too much rain for roofing' },
       tropVent: { nacelle: 'Too windy for the boom lift', couverture: 'Too windy for roofing', levage: 'Too windy for the crane' },
-      limite: (tache, v) => `Limit for ${{ coulage: 'pouring', nacelle: 'the boom lift', couverture: 'roofing', levage: 'the crane' }[tache]}, ${v}`,
-      parHeure: (n) => `${n}${NB}mm/h`, rafale: (n) => `${n}${NB}km/h`, jusqua: (v) => `, up to ${v}`, pic: (v) => `${v} at its heaviest`,
-      titre: (jour, ville) => `Rain forecast for ${jour} in ${ville}`, titreVent: (jour, ville) => `Gusts forecast for ${jour} in ${ville}`,
-      resume: (M, jour, ville, h, v, limite, fort) => (`${(M.vent ? T.graphe.titreVent : T.graphe.titre)(jour, ville)}, 6 a.m. to 8 p.m. ${T.graphe.creneau[M.tache]} from ${T.graphe.heure(M.de)} to ${T.graphe.heure(M.a)}. ${limite}. ` + (h ? `From ${T.graphe.heure(h[0])} to ${T.graphe.heure(h[1])}, ${(M.vent ? T.graphe.tropVent : T.graphe.trop)[M.tache].toLowerCase()}${T.graphe.jusqua(fort)}.` : `${T.graphe.pic(v)}. The pour goes ahead.`)).replace(/m\.\./g, 'm.') },
+      limite: (tache, v) => `${{ coulage: 'Pour', nacelle: 'Boom lift', couverture: 'Roofing', levage: 'Crane' }[tache]} limit: ${v}`,
+      parHeure: (v) => `${nombre(v, v % 1 ? 1 : 0)}${NB}mm/h (${v < 0.13 ? 'under 0.01' : nombre(v / 25.4, 2)}${NB}in/h)`, rafale: (v) => `${nombre(v)}${NB}km/h (${nombre(v / 1.609344)}${NB}mph)`, jusqua: (v) => `, up to ${v}`, pic: (v) => `${v} at its heaviest`, avant: ', before the pour', apres: ', after the pour',
+      titre: (jour, ville) => `Rain forecast for ${jour} in ${ville}`, titreVent: (jour, ville) => `Gust forecast for ${jour} in ${ville}`,
+      resume: (M, jour, ville, h, v, limite, fort) => (`${(M.vent ? T.graphe.titreVent : T.graphe.titre)(jour, ville)}, 6 a.m. to 8 p.m. ${T.graphe.creneau[M.tache]} from ${T.graphe.heure(M.de)} to ${T.graphe.heure(M.a)}. ${limite}. ` + (h ? `From ${T.graphe.heure(h[0])} to ${T.graphe.heure(h[1])}, ${(M.vent ? T.graphe.tropVent : T.graphe.trop)[M.tache].toLowerCase()}${T.graphe.jusqua(fort)}.` : `${T.graphe.pic(v)}. The rain stays under the limit during the pour.`)).replace(/m\.\./g, 'm.') },
     bulletin: {
-      lieuNantes: 'Les Bateliers, Nantes', lieu: (ville) => `Your job site, ${ville}`, auj: 'today',
-      coulage: (jour, h, quand) => `No pour ${jour}: too much rain from ${T.graphe.heure(h)} on. We’ll put up the first-floor partitions instead and pour ${quand ? `${quand} at 7${NB}a.m.` : 'next week.'}`,
-      nacelle: (jour, quand) => `No boom lift ${jour}: too much wind. We’ll put up the first-floor partitions instead.` + (quand ? ` The lift is back ${quand}.` : ''),
-      toiture: (jour, vent, quand) => `No roofing ${jour}: ${vent ? 'too much wind' : 'rain'}. We’ll put up the first-floor partitions instead.` + (quand ? ` Roofing is back on ${quand}.` : ''),
-      levage: (jour, quand) => `No crane work ${jour}: too much wind. We’ll put up the first-floor partitions instead.` + (quand ? ` The crane is back ${quand}.` : ''),
+      lieuNantes: 'Les Bateliers, Nantes', lieu: (ville) => `Your job site in ${ville}`, auj: 'today',
+      coulage: (jour, h, quand) => `No pour ${jour}: too much rain from ${T.graphe.heure(h)} on. We’ll put up the first-floor partitions instead and pour ${quand ? `${quand} at 7${NB}a.m.` : `${T.semaineProchaine}.`}`,
+      nacelle: (jour, quand) => `No boom lift ${jour}: too much wind. We’ll put up the first-floor partitions instead. The lift is back ${quand || T.semaineProchaine}.`,
+      toiture: (jour, vent, quand) => `No roofing ${jour}: ${vent ? 'too much wind' : 'rain'}. We’ll put up the first-floor partitions instead. Roofing is back on ${quand || T.semaineProchaine}.`,
+      levage: (jour, quand) => `No crane work ${jour}: too much wind. We’ll put up the first-floor partitions instead. The crane is back ${quand || T.semaineProchaine}.`,
       rien: (jour) => `Nothing changes this week: ${jour}’s pour is on for 7${NB}a.m.`,
       veillePluie: (jour, auj) => `Rain possible ${auj ? 'tomorrow' : jour} morning. We’ll confirm the pour ${auj ? '' : 'tomorrow '}at 6${NB}a.m.`,
       veilleToit: (jour, auj) => `Rain possible ${auj ? 'tomorrow' : jour}. We’ll confirm the roofing ${auj ? '' : 'tomorrow '}at 6${NB}a.m.`,
       veilleVent: (jour, auj) => `Strong wind possible ${auj ? 'tomorrow' : jour}. We’ll confirm the plan ${auj ? '' : 'tomorrow '}at 6${NB}a.m.`,
-      veilleRien: `A calm week ahead. We’ll confirm it tomorrow at 6${NB}a.m.`,
+      veilleRien: `Calm week ahead. We’ll confirm the pour tomorrow at 6${NB}a.m.`,
     },
-    telephone: { lu: 'Read. The office has been notified.', probleme: 'Your project manager will call you.' },
+    telephone: { lu: 'Read. The office has been notified.', probleme: 'Your superintendent will call you.' },
     essai: {
-      bouton: 'Try it for a month', envoi: 'Sending', fait: 'All set',
-      incomplet: 'This email address is incomplete. It should look like name@company.com.',
-      vide: 'Enter your email address to get your first morning update.',
-      merci: (ville) => `Your first morning update for ${ville} would arrive tomorrow at 6${NB}a.m. Nothing is actually sent: Auvent is a demo.`,
+      bouton: 'Try it for a month', envoi: 'Sending', fait: 'Thanks',
+      incomplet: 'This email address isn’t valid. Example: name@company.com',
+      vide: 'Enter your email address to start your trial.',
+      merci: (ville) => `Your first forecast for ${ville} would arrive tomorrow at 6${NB}a.m. Auvent is a fictional brand. Nothing was sent.`,
     },
-    nullePart: (lien) => `There is no “${lien}” page: Auvent is a demo brand.`,
   };
   // le squelette de l'artefact pose <html> sans langue : sans elle, un lecteur d'écran lit la page avec une voix anglaise
   if (FR) document.documentElement.lang = 'fr';
@@ -121,6 +119,7 @@
   const heros = $('#haut'), choixVille = $('#ville'), choixEssai = $('#essai-ville'), sortie = $('#sortie');
   const connue = (id) => C.VILLES.some((v) => v.id === id);
   let ville = 'nantes';
+  const CLE_VILLE = 'auvent-ville';                 // kept for the other language
   // Le verdict : la tâche que la météo bloque, le jour, et quand elle reprend. La cause est dite quand ce n'est pas la
   // pluie que mesure l'instrument (le vent, le froid du matin). Aucune mesure dans la phrase : elle est au-dessus.
   function verdictDe(b) {
@@ -130,12 +129,14 @@
       const froid = !b.types.coulage[b.jour].heures.some((t) => b.serie[t].pluie > 1);
       return froid ? T.verdict.froid(J, quand) : T.verdict.coulage(J, quand);
     }
-    if (b.cle === 'nacelle') return T.verdict.nacelle(J);
+    if (b.cle === 'nacelle') return T.verdict.nacelle(J, quand);
     if (b.cle === 'couverture') return auVent(b) ? T.verdict.toitVent(J, quand) : T.verdict.toitPluie(J, quand);
-    return T.verdict.levage(J);
+    return T.verdict.levage(J, quand);
   }
   // cause dominante d'une toiture arrêtée : ce qui dépasse sa limite pendant le plus d'heures, le vent ou la pluie
   const auVent = (b) => { const L = V.TRAVAUX.couverture.limite, h = b.types.couverture[b.jour].heures, n = (q) => h.filter((t) => b.serie[t][q] > L[q]).length; return n('rafales') > n('pluie'); };
+  // the name of a city never breaks at its hyphen
+  const enBloc = (texte, nom) => texte.replace(nom, `<span class="en-bloc">${nom}</span>`);
   const texteMm = (mm) => (mm < 1 ? T.moinsDunMm : T.mm(mm));
   const niveauDe = (b) => (b.mm < 1 ? 0 : Math.round(b.mm));       // la mesure et le niveau disent la même valeur
   // The number is what the water says at this instant: both move on the same spring, and it is written only when it changes.
@@ -148,7 +149,7 @@
   function choisirVille(id, anime = true) {
     const b = V.bilan(id), mm = niveauDe(b); ville = id;
     const verdict = $('.heros-verdict');
-    $('#verdict').textContent = verdictDe(b);
+    $('#verdict').innerHTML = enBloc(verdictDe(b), b.nom);
     // in the same frame as the new words, so they never show, leave and come back
     if (anime && !reduit()) { verdict.getAnimations().forEach((x) => x.cancel()); verdict.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.3, 0, .3, 1)' }); }
     mmVise = mm;                                     // the number is read off the water, all the way up (lireNiveau)
@@ -158,7 +159,9 @@
     if (anime) { eau.aller(mm); if (averse) averse(3000); eau.pleuvoir(mm > 0 ? [0, 0.42, 0.95, 1.7] : []); } else eau.poser(mm);
     bulletin(b); releve(b, anime);
   }
-  choixVille.addEventListener('change', () => choisirVille(choixVille.value));
+  choixVille.addEventListener('change', () => { choisirVille(choixVille.value); try { sessionStorage.setItem(CLE_VILLE, ville); } catch (e) { /* the city is only lost with the language */ } });
+  // back on the page: the browser may put the last choice back in the lists after the script has read them
+  addEventListener('pageshow', () => { const e = choixEssai.value; if (choixVille.value !== ville) { choisirVille(choixVille.value, false); choixEssai.value = e; } });
 
   // ---------- Héros : l'eau de l'instrument (landing/eau.js) ----------
   // Les repères de l'image, en fractions de la hauteur, placent aussi la mesure en CSS (landing.css, .heros-sortie) : --mm
@@ -332,7 +335,7 @@
   // page. Ouvert : la page est inerte et ne défile plus, le focus va au premier lien et reste dans le menu (bouton,
   // liens, appel) ; Échap, le voile ou un lien le ferment. Mouvements réduits : il s'ouvre et se ferme d'un coup.
   const btnMenu = $('#tete-menu'), feuille = $('#tete-feuille'), voile = $('#tete-voile');
-  const horsMenu = ['#contenu', '#pied', '.evitement', '.tete-marque', '.lang', '.tete-appel'].map((s) => $(s)).filter(Boolean);
+  const horsMenu = ['#contenu', '#pied', '.evitement'].map((s) => $(s)).filter(Boolean);
   let menuOuvert = false, animMenu = null;
   const COURBE_STD = 'cubic-bezier(.2,0,0,1)';
   function ouvrirMenu() {
@@ -369,12 +372,12 @@
   }
   btnMenu.addEventListener('click', () => (menuOuvert ? fermerMenu() : ouvrirMenu()));
   voile.addEventListener('click', () => fermerMenu());
-  feuille.addEventListener('click', (e) => { if (e.target.closest('a')) fermerMenu(false); });
+  tete.addEventListener('click', (e) => { if (e.target.closest('a')) fermerMenu(false); });
   addEventListener('keydown', (e) => {
     if (!menuOuvert) return;
     if (e.key === 'Escape') { e.preventDefault(); fermerMenu(); return; }
     if (e.key !== 'Tab') return;
-    const f = [btnMenu, ...$$('a', feuille)], i = f.indexOf(document.activeElement);
+    const f = $$('a, button', tete).filter((x) => x.getClientRects().length), i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
   });
@@ -391,7 +394,7 @@
     return { tache, vent, quoi: vent ? 'rafales' : 'pluie', limite: vent ? K.limite.rafales : K.limite.pluie, de: K.de, a: K.a };
   }
   const hote = $('#releve-graphe'), legende = $('#releve-limite');
-  hote.innerHTML = `<div class="tubes"><canvas></canvas><p class="tubes-limite"><span></span></p><p class="tubes-trop"></p>${HEURES.map((h, i) => `<span class="tubes-heure" data-h="${h}" style="left:calc(var(--pas) * ${i + 0.5})">${T.graphe.heure(h)}</span>`).join('')}<p class="tubes-creneau"></p></div>`;
+  hote.innerHTML = `<div class="tubes"><canvas></canvas><div class="tubes-limite"><span></span></div><div class="tubes-trop"></div>${HEURES.map((h, i) => `<span class="tubes-heure" data-h="${h}" style="left:calc(var(--pas) * ${i + 0.5})">${T.graphe.heure(h)}</span>`).join('')}<div class="tubes-creneau"></div></div>`;
   const tubes = (() => {
     const cv = hote.querySelector('canvas'), ctx = cv.getContext('2d'), serie15 = () => new Float64Array(15);
     // two readings, each with its own values and springs, in shares of the height; m: 0 the rain is shown, 1 the wind
@@ -551,16 +554,16 @@
     const M = mesure(b), G = T.graphe, J = T.jours[b.jour], valeurs = HEURES.map((h) => b.serie[V.tDe(b.jour, h)][M.quoi]);
     // the hours of the work that are over the limit; the chart only blames them when they are what stops it
     const trop = HEURES.map((h, i) => !!b.cle && h >= M.de && h < M.a && valeurs[i] > M.limite), i0 = trop.indexOf(true), i1 = trop.lastIndexOf(true);
-    const pic = Math.max(...valeurs), iPic = valeurs.indexOf(pic), dire = (v) => (M.vent ? G.rafale(nombre(v)) : G.parHeure(nombre(v, 1)));
+    const pic = Math.max(...valeurs), iPic = valeurs.indexOf(pic), dire = (v) => (M.vent ? G.rafale(v) : G.parHeure(+v.toFixed(1)));
     const [a, z] = i0 >= 0 ? [i0, i1] : [iPic, iPic], fort = Math.max(...valeurs.slice(a, z + 1));
-    const limite = G.limite(M.tache, M.vent ? G.rafale(M.limite) : G.parHeure(nombre(M.limite, M.limite < 1 ? 1 : 0)));
-    $('#releve-tete').textContent = (M.vent ? G.titreVent : G.titre)(J, b.nom);
-    legende.textContent = hote.querySelector('.tubes-limite span').textContent = limite;
+    const limite = G.limite(M.tache, dire(M.limite));
+    $('#releve-tete').innerHTML = `<span>${enBloc((M.vent ? G.titreVent : G.titre)(J, b.nom), b.nom)}</span>`;
+    legende.innerHTML = hote.querySelector('.tubes-limite span').innerHTML = limite.split(' ').map((mot) => `<span class="en-bloc">${mot}</span>`).join(' ');
     hote.style.setProperty('--limite', (1 - part[M.quoi](M.limite)).toFixed(4));
     const creneau = hote.querySelector('.tubes-creneau'); creneau.textContent = G.creneau[M.tache]; creneau.style.left = `calc(var(--pas) * ${M.de - 6})`; creneau.style.width = `calc(var(--pas) * ${M.a - M.de})`;
     const el = hote.querySelector('.tubes-trop');
     el.hidden = pic < 0.05;
-    el.innerHTML = i0 >= 0 ? `<span>${(M.vent ? G.tropVent : G.trop)[M.tache]}<span class="tubes-pic">${G.jusqua(dire(fort))}</span></span>` : `<span>${G.pic(dire(pic))}</span>`;
+    el.innerHTML = i0 >= 0 ? `<span>${(M.vent ? G.tropVent : G.trop)[M.tache]}<span class="tubes-pic">${G.jusqua(dire(fort))}</span></span>` : `<span>${(pic > M.limite ? G.pic(dire(pic)).replace(/ \(.*\)/, '<span class="tubes-pic">$&</span>') : G.pic(dire(pic)))}${pic > M.limite ? (HEURES[iPic] < M.de ? G.avant : G.apres) : ''}</span>`;   // over the limit, but not during the pour: said, since nothing stops
     el.style.left = `calc(var(--pas) * ${a})`; el.style.width = `calc(var(--pas) * ${z - a + 1})`;
     portee = [a, z]; placerTrop();
     hote.setAttribute('aria-label', G.resume(M, J, b.nom, i0 >= 0 ? [HEURES[i0], HEURES[i1] + 1] : null, dire(pic), limite, dire(fort)));
@@ -572,8 +575,8 @@
   // étiquettes : toutes les 2 h, toutes les 4 h si la place manque
   function heuresVisibles() { const w = hote.clientWidth / 15, tous = w * 2 >= T.graphe.pasMini ? 2 : 4; const vues = $$('.tubes-heure', hote).filter((e) => !(e.hidden = (e.dataset.h - 6) % tous !== 0));
     // a label is centred under its hour, but never leaves the chart
-    const L = vues.map((e) => e.offsetWidth / 2), W = hote.clientWidth;
-    vues.forEach((e, i) => { const c = (e.dataset.h - 5.5) * w, d = clamp(c, L[i], W - L[i]) - c; e.style.marginLeft = Math.abs(d) > 0.4 ? d.toFixed(1) + 'px' : ''; });
+    const L = vues.map((e) => e.offsetWidth / 2), W = hote.clientWidth, pas = hote.querySelector('canvas').clientWidth / 15;
+    vues.forEach((e, i) => { const c = (e.dataset.h - 5.5) * pas, d = clamp(c, L[i], W - L[i]) - c; e.style.marginLeft = Math.abs(d) > 0.4 ? d.toFixed(1) + 'px' : ''; });
     placerTrop();
   }
   new ResizeObserver(heuresVisibles).observe(hote);
@@ -583,7 +586,8 @@
     const auj = b.jour === 0, J = auj ? T.bulletin.auj : T.jours[b.jour], suite = b.cle ? b.prochain(b.cle) : null, quand = suite !== null ? T.jours[suite] : null;
     const heures = b.types.coulage[b.jour].heures.filter((t) => b.serie[t].pluie > 1), B = T.bulletin;
     const lieu = b.id === 'nantes' ? B.lieuNantes : B.lieu(b.nom);
-    $('#notif-lieu').textContent = $('#veille-lieu').textContent = lieu;
+    $('#notif-lieu').innerHTML = $('#veille-lieu').innerHTML = enBloc(lieu, b.nom);
+    ['#notif-ok', '#notif-pb'].forEach((q) => $(q).setAttribute('aria-pressed', 'false')); retour.textContent = ''; retour.classList.remove('visible');   // another message: it has not been read yet
     const de = heures.length ? ((heures[0] + 6) % 24) : 7;
     $('#notif-texte').textContent = b.cle === 'coulage' ? B.coulage(J, de, quand) : b.cle === 'nacelle' ? B.nacelle(J, quand) : b.cle === 'couverture' ? B.toiture(J, auVent(b), quand) : b.cle === 'levage' ? B.levage(J, quand) : B.rien(J, auj);
     $('#veille-texte').textContent = b.cle === 'coulage' ? B.veillePluie(J, auj) : b.cle === 'couverture' && !auVent(b) ? B.veilleToit(J, auj) : b.cle ? B.veilleVent(J, auj) : B.veilleRien;
@@ -622,19 +626,18 @@
   // The proposal waits for an answer, and the visitor can give it: the button lives in the window, next to "waiting for your
   // approval". A press answers in the same frame: the outlines fill, line after line, and the receipts come back.
   // It answers at every step, and its words say what the press does: before the proposal it brings it (nothing is approved
-  // unseen), on the proposal it approves, once approved it takes the approval back. It is never disabled.
+  // unseen), on the proposal it approves. Once approved it has nothing left to do: the steps are the way back.
   const valider = $('#app-valider'), main = $('#app-curseur');
   let donne = false;                                 // approved by the visitor: it stays so while the proposal is on the reading line
-  let accord = -1e4;                                 // when it was approved: the second tap of a double tap is not a change of mind
   function bouton(i) {
     valider.classList.toggle('pret', i >= 2); valider.classList.toggle('fait', i === 3);
-    [['.app-valider-o', i < 2], ['.app-valider-a', i === 2], ['.app-valider-b', i === 3]].forEach(([q, on]) => valider.querySelector(q).toggleAttribute('aria-hidden', !on));
+    if (i === 3) valider.setAttribute('aria-disabled', 'true'); else valider.removeAttribute('aria-disabled');
+    [['.app-valider-o', i < 2], ['.app-valider-a', i === 2], ['.app-valider-b', i === 3]].forEach(([q, on]) => { const f = valider.querySelector(q); if (on) f.removeAttribute('aria-hidden'); else f.setAttribute('aria-hidden', 'true'); });
   }
   valider.addEventListener('click', () => {
     arreterLecture();
     if (!valider.classList.contains('pret')) versEtape(2);
-    else if (!valider.classList.contains('fait')) { accord = performance.now(); donne = true; allerEtape(3); }
-    else if (performance.now() - accord > 900) versEtape(2);
+    else if (!valider.classList.contains('fait')) { donne = true; allerEtape(3); }
   });
   // A visitor who scrolls on to the last step without pressing sees it done: a hand comes in, presses, leaves.
   let mains = null;
@@ -648,12 +651,13 @@
     }, 600)];
   }
 
-  // Sur écran étroit, la grille défile : on l'ouvre sur mercredi, le jour du front (colonne des chantiers collée à gauche)
+  // Sur écran étroit, la grille défile : elle s'ouvre sur le jour de l'étape lue (colonne des chantiers collée à gauche), et
+  // le clavier peut la faire défiler. De même quand une rotation la rend étroite.
   const grille = $('#app-grille');
-  function ouvrirSurMercredi() {
-    if (grille.scrollWidth <= grille.clientWidth) return;
-    const c = $('.pg-jour:nth-of-type(3)'), site = $('.pg-coin');
-    if (c && site) grille.scrollLeft = c.offsetLeft - site.offsetWidth;
+  let etroite = false;
+  function ouvrirSurLeJour() {
+    const e = grille.scrollWidth > grille.clientWidth + 2;
+    if (e !== etroite) { etroite = e; if (e) { grille.tabIndex = 0; suivreRepli(Math.max(0, lue), { anime: false }); } else grille.removeAttribute('tabindex'); }
     auBout();
   }
   // Au téléphone, une seule colonne de jour est visible : après le repli (« Proposé », « Envoyé »), la grille glisse
@@ -810,25 +814,20 @@
     if (!MAIL.test(v)) {
       mail.setAttribute('aria-invalid', 'true');
       erreurEssai.textContent = v ? T.essai.incomplet : T.essai.vide;
+      erreurEssai.style.minHeight = ''; erreurEssai.style.minHeight = erreurEssai.offsetHeight + 'px';   // its place stays: the button does not move under the first letter typed
       mail.focus();
       return;
     }
     const nom = C.VILLES.find((x) => x.id === choixEssai.value).nom;
     retourEssai.textContent = erreurEssai.textContent = '';
     envoi.setAttribute('aria-busy', 'true'); texteEnvoi.textContent = T.essai.envoi;
+    if (document.activeElement === mail && matchMedia('(pointer: coarse)').matches) envoi.focus({ preventScroll: true });   // the keyboard of the phone closes
     minuterieEssai = setTimeout(() => {
       envoi.removeAttribute('aria-busy'); envoi.setAttribute('aria-disabled', 'true'); envoi.classList.add('fait'); flecheEnvoi.setAttribute('d', COCHE); texteEnvoi.textContent = T.essai.fait;
-      retourEssai.textContent = T.essai.merci(nom);
+      retourEssai.innerHTML = enBloc(T.essai.merci(nom), nom);
+      retourEssai.scrollIntoView({ block: 'nearest', behavior: reduit() ? 'instant' : 'smooth' });
     }, reduit() ? 300 : 1100);
   });
-
-  // ---------- Pied : les liens d'une vraie marque ne mènent nulle part, et le disent ----------
-  const notePied = $('#pied-note');
-  $$('[data-nulle-part]').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    notePied.textContent = T.nullePart(a.textContent.trim());
-    notePied.classList.add('visible');
-  }));
 
   // ---------- Défilement : une seule boucle pour tout ce qui suit la lecture ----------
   // While the page scrolls, only scrollY is read; every height comes from mesurerPage().
@@ -845,7 +844,9 @@
   addEventListener('resize', remesurer);
 
   // ---------- Démarrage ----------
-  const villeInit = connue(q.get('ville')) ? q.get('ville') : connue(choixVille.value) ? choixVille.value : 'nantes';   // the browser may bring back the last choice
+  let gardee = null;
+  if (document.documentElement.classList.contains('is-twin')) try { gardee = sessionStorage.getItem(CLE_VILLE); } catch (e) { /* the page opens on Nantes */ }
+  const villeInit = connue(q.get('ville')) ? q.get('ville') : connue(gardee) ? gardee : connue(choixVille.value) ? choixVille.value : 'nantes';   // the browser may bring back the last choice
   const premiereVille = V.bilan(villeInit);
   choixVille.value = choixEssai.value = villeInit; ville = villeInit;
   bulletin(premiereVille); releve(premiereVille);
@@ -857,20 +858,17 @@
   const etapeInit = q.has('etape') ? clamp(+q.get('etape'), 0, 3) : 0;
   if (q.has('etape')) modeManuel = true;
   allerEtape(etapeInit, { anime: false });
-  ouvrirSurMercredi();
+  new ResizeObserver(ouvrirSurLeJour).observe(grille);
+  ouvrirSurLeJour();
   A.verre.monter();
   suivre();
   new ResizeObserver(remesurer).observe($('#contenu'));
   // First visit of « À 6 h », when half of the tubes are on screen (the water is in the lower half: sooner, nobody would see
   // it rise): the day comes up to its level in 700 ms, then the message arrives (at 900 ms).
   if (!reduit()) $('#tel').classList.add('attente');
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    if (e.target.id === 'tel') arriveeBulletin(innerWidth >= 800 ? 900 : 300);
-    else { releveVu = true; releve(V.bilan(ville), true); }
-  }), { threshold: 0.5 });
-  io.observe(hote.querySelector('canvas')); io.observe($('#tel'));
+  const premierRegard = (el, part, f) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); f(); } }, { threshold: part }).observe(el);
+  premierRegard(hote.querySelector('canvas'), 0.5, () => { releveVu = true; releve(V.bilan(ville), true); });
+  premierRegard($('#notif'), 0.1, () => arriveeBulletin(innerWidth >= 800 ? 900 : 300));      // its own place: a phone lying down never shows half of the phone
   document.fonts && document.fonts.ready.then(() => { remesurer(); A.verre.monter(); });
 
   // The rain and the first drops wait for the page to be seen: at once on its own, when its curtain lifts inside the
@@ -913,13 +911,19 @@
         const f = e.lastElementChild.cloneNode(true); f.className = 'face face--' + ['menacee', 'bloquee', 'deplacee', 'validee', 'surveiller', 'abri'][j % 6];
         e.append(f); f.animate({ clipPath: ['polygon(0 0, 0 0, 12px 100%, 0 100%)', 'polygon(0 0, 100% 0, 112% 100%, 0 100%)'] }, 160);
       });
-      b.append(n); document.body.append(b); copie = b;
+      // Two drawings the sections never meet: a glass button coming up over the lower edge of the screen (on the page itself, not in
+      // the unseen copy: the blur is cut otherwise), a group inside a rounded window.
+      const v = $('.bouton--verre').cloneNode(true), plein = 'position:absolute;inset:0;', calque = `<i style="${plein}background:#fff;will-change:transform"></i>`;
+      const monterVerre = (k) => { v.style.transform = `translateY(${-3 * (4 * i + k)}px)`; };
+      v.setAttribute('aria-hidden', 'true'); v.inert = true; v.style.cssText += ';position:fixed;left:16px;bottom:33px;opacity:0.004;pointer-events:none;z-index:-1;transition:none'; monterVerre(0);
+      b.append(n); b.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:24px;top:24px;width:96px;height:96px;border-radius:14px;overflow:hidden"><div style="${plein}clip-path:polygon(0 0,100% 0,100% 100%,0 90%);will-change:opacity">${calque}${calque}</div></div>`);
+      copie = document.createElement('div'); copie.append(b, v); document.body.append(copie);
       n.querySelectorAll('.tubes canvas').forEach((e) => {                              // water half way to its blue, cut between two pixels
         const x = e.getContext('2d'); x.globalAlpha = 0.5; x.beginPath(); x.rect(3, 3.4, 90, 60); x.clip(); x.drawImage($('.tubes canvas'), 0, 0);
       });
       const cale = n.querySelector('.app-defile, .notif--neuve'); if (cale) n.style.top = -dy - (cale.getBoundingClientRect().top % 1) + 'px';   // first right on the pixels
-      let k = 0; const image = () => { if (fini) return; if (++k < 5) { n.style.transform = `translateY(${[0, -173, -346.4, -519, -692.4][k]}px)`; requestAnimationFrame(image); }   // on and between the pixels, as a real scroll
-         else { b.remove(); requestAnimationFrame(() => peindre(i + 1)); } }; requestAnimationFrame(image);
+      let k = 0; const image = () => { if (fini) return; if (++k < 5) { monterVerre(k); n.style.transform = `translateY(${[0, -173, -346.4, -519, -692.4][k]}px)`; requestAnimationFrame(image); }   // on and between the pixels, as a real scroll
+         else { copie.remove(); requestAnimationFrame(() => peindre(i + 1)); } }; requestAnimationFrame(image);
     };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => peindre(0)));
   }

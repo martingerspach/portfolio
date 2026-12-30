@@ -853,7 +853,7 @@
     const REST = 420, WAKE = 0.5;            // ms at rest before the film is asked for, s for it to come in
     function dropFilm() {
       if (!film) return;
-      film.v.pause(); film.v.removeAttribute('src'); film.v.load();
+      film.v.pause(); film.v.removeAttribute('src'); film.v.load(); film.v.parentNode.remove();
       film = null;
       R.film(-1);
     }
@@ -865,11 +865,13 @@
       if (!film && still && now - restT > REST && LIVE[P[i].id] && !REDUCE && !playPaused) {
         const v = document.createElement('video');
         v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+        // in the page, out of sight and at its own size: Safari gives black pictures for a film that is not in the page
+        const box = document.createElement('div'); box.className = 'reel-film'; box.setAttribute('aria-hidden', 'true'); box.append(v); document.body.append(box);
         const f = film = { i, v, k: 0, on: false };
         const pic = () => { if (film !== f) return; R.live.fresh = true; f.on = true; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(pic); };
         if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(pic);
         else v.addEventListener('timeupdate', () => { f.on = true; });
-        v.addEventListener('error', () => { if (film === f) { film = null; R.film(-1); LIVE[P[i].id] = ''; } }, { once: true });
+        v.addEventListener('error', () => { if (film === f) { film = null; box.remove(); R.film(-1); LIVE[P[i].id] = ''; } }, { once: true });
         v.src = LIVE[P[i].id];
         R.film(i, v);
         v.play().catch(() => { /* a phone saving power: the still stays */ });
@@ -1280,7 +1282,7 @@
     }
     return out;
   }
-  const WALL_NOTE = 'Heroes, footers and films from my projects, and smaller pieces made along the way. New work lands here first.';
+  const WALL_NOTE = 'Home pages, footers and films from my projects, plus some style experiments. New work shows up here first.';
   function renderPlayground() {
     const items = window.PLAY;
     if (playPaused === null) playPaused = saveData();

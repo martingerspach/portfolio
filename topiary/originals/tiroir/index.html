@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiroir</title>
-<meta name="description" content="Tiroir répond à vos questions en citant le passage exact de vos fichiers.">
+<meta name="description" content="Tiroir répond aux questions de votre équipe à partir de vos documents et montre la page d’où vient chaque réponse. Marque fictive conçue par Topiary.">
 <meta property="og:locale" content="fr_FR">
 <link rel="alternate" hreflang="en" href="en.html">
 <link rel="alternate" hreflang="fr" href="index.html">
@@ -16,11 +16,11 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/karla.woff2" crossorigin>
 <link rel="preload" as="image" type="image/avif" imagesrcset="img/colline-1680.avif 1680w, img/colline-2400.avif 2400w, img/colline-3840.avif 3840w" imagesizes="(max-width: 879px) max(1040px, 158vw), (max-width: 1239px) 137vw, 112vw" fetchpriority="high">
-<link rel="stylesheet" href="tiroir.css?v=9">
-<script>(function(d){d.classList.remove('no-js');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.classList.contains('is-twin')&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
+<link rel="stylesheet" href="tiroir.css?v=14">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');if((performance.getEntriesByType('navigation')[0]||{}).type!=='navigate')d.style.scrollBehavior='auto';if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.classList.contains('is-twin')&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
 </head>
 <body>
-<a class="skip" href="#demo">Aller à la démonstration</a>
+<a class="skip" href="#demo">Aller à la démo</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!--logo--><symbol id="logo" viewBox="-9.6 -23.8 76.2 42.1"><path class="lp" fill="currentColor" fill-rule="evenodd" d="M-5.28 -19.50h67.56v24.45h-67.56zM3.21 0V-0.18H5.41V-14.82H3.84Q3.01 -14.82 2.42 -14.48Q1.84 -14.14 1.46 -13.52Q1.08 -12.91 0.88 -12.09Q0.67 -11.27 0.6 -10.32H0.42V-15H13.01V-10.32H12.83Q12.76 -11.27 12.56 -12.09Q12.35 -12.91 11.97 -13.52Q11.59 -14.14 11 -14.48Q10.42 -14.82 9.58 -14.82H8.03V-0.18H10.23V0ZM16.51 -12.18Q15.89 -12.18 15.45 -12.62Q15.01 -13.06 15.01 -13.68Q15.01 -14.32 15.45 -14.75Q15.89 -15.19 16.51 -15.19Q17.15 -15.19 17.58 -14.75Q18.01 -14.32 18.01 -13.68Q18.01 -13.06 17.58 -12.62Q17.15 -12.18 16.51 -12.18ZM17.71 -9.2V-0.18H19V0H14.02V-0.18H15.31V-9.02H14.02V-9.2ZM23.72 -4.37Q23.72 -5.35 23.86 -6.25Q24 -7.15 24.33 -7.86Q24.65 -8.57 25.2 -8.98Q25.74 -9.4 26.54 -9.4Q27.17 -9.4 27.62 -9.13Q28.07 -8.86 28.3 -8.43Q28.53 -8 28.53 -7.51Q28.53 -6.89 28.14 -6.44Q27.74 -5.99 27.08 -5.99Q26.41 -5.99 26.01 -6.39Q25.6 -6.79 25.6 -7.35Q25.6 -8.02 26.03 -8.42Q26.47 -8.81 27.07 -8.81Q27.48 -8.81 27.81 -8.63Q28.14 -8.45 28.33 -8.15Q28.52 -7.86 28.52 -7.51H28.35Q28.35 -7.96 28.12 -8.34Q27.9 -8.73 27.49 -8.97Q27.08 -9.21 26.52 -9.21Q25.79 -9.21 25.28 -8.82Q24.77 -8.42 24.45 -7.74Q24.13 -7.05 23.98 -6.19Q23.84 -5.32 23.84 -4.37ZM23.84 -9.2V-0.18H25.25V0H20.16V-0.18H21.45V-9.02H20.16V-9.2ZM34.73 0.2Q33.26 0.2 32.19 -0.46Q31.12 -1.12 30.54 -2.21Q29.96 -3.3 29.96 -4.6Q29.96 -5.9 30.54 -6.99Q31.12 -8.08 32.19 -8.74Q33.26 -9.4 34.73 -9.4Q36.2 -9.4 37.26 -8.74Q38.33 -8.08 38.91 -6.99Q39.48 -5.9 39.48 -4.6Q39.48 -3.3 38.91 -2.21Q38.33 -1.12 37.26 -0.46Q36.2 0.2 34.73 0.2ZM34.73 0.02Q35.38 0.02 35.8 -0.39Q36.22 -0.8 36.45 -1.47Q36.68 -2.15 36.77 -2.97Q36.86 -3.79 36.86 -4.6Q36.86 -5.42 36.77 -6.24Q36.68 -7.05 36.45 -7.73Q36.22 -8.4 35.8 -8.81Q35.38 -9.22 34.73 -9.22Q34.07 -9.22 33.65 -8.81Q33.23 -8.4 33 -7.73Q32.77 -7.05 32.68 -6.24Q32.59 -5.42 32.59 -4.6Q32.59 -3.79 32.68 -2.97Q32.77 -2.15 33 -1.47Q33.23 -0.8 33.65 -0.39Q34.07 0.02 34.73 0.02ZM43.65 -12.18Q43.03 -12.18 42.59 -12.62Q42.15 -13.06 42.15 -13.68Q42.15 -14.32 42.59 -14.75Q43.03 -15.19 43.65 -15.19Q44.29 -15.19 44.72 -14.75Q45.15 -14.32 45.15 -13.68Q45.15 -13.06 44.72 -12.62Q44.29 -12.18 43.65 -12.18ZM44.85 -9.2V-0.18H46.14V0H41.16V-0.18H42.45V-9.02H41.16V-9.2ZM50.86 -4.37Q50.86 -5.35 51 -6.25Q51.14 -7.15 51.47 -7.86Q51.79 -8.57 52.34 -8.98Q52.88 -9.4 53.68 -9.4Q54.31 -9.4 54.76 -9.13Q55.21 -8.86 55.44 -8.43Q55.67 -8 55.67 -7.51Q55.67 -6.89 55.28 -6.44Q54.88 -5.99 54.22 -5.99Q53.55 -5.99 53.15 -6.39Q52.74 -6.79 52.74 -7.35Q52.74 -8.02 53.17 -8.42Q53.61 -8.81 54.21 -8.81Q54.62 -8.81 54.95 -8.63Q55.28 -8.45 55.47 -8.15Q55.66 -7.86 55.66 -7.51H55.49Q55.49 -7.96 55.26 -8.34Q55.04 -8.73 54.63 -8.97Q54.22 -9.21 53.66 -9.21Q52.93 -9.21 52.42 -8.82Q51.91 -8.42 51.59 -7.74Q51.27 -7.05 51.12 -6.19Q50.98 -5.32 50.98 -4.37ZM50.98 -9.2V-0.18H52.39V0H47.3V-0.18H48.59V-9.02H47.3V-9.2Z"/><path d="M66.59 -23.82H-9.6V9.27H19.64Q19.8 10.74 20.37 12.1Q21.06 13.77 22.28 15.04Q23.51 16.33 25.08 17.03Q26.71 17.76 28.49 17.76Q30.28 17.76 31.91 17.03Q33.48 16.33 34.71 15.04Q35.93 13.77 36.62 12.1Q37.19 10.74 37.35 9.27H66.59V-23.82ZM-8 -22.22V7.67H21.16L21.19 8.44Q21.24 10.04 21.84 11.49Q22.43 12.88 23.44 13.94Q24.45 15 25.73 15.57Q27.06 16.16 28.49 16.16Q29.93 16.16 31.26 15.57Q32.54 15 33.55 13.94Q34.56 12.88 35.15 11.49Q35.75 10.04 35.8 8.44L35.83 7.67H64.99V-22.22H-8Z" style="opacity:var(--logo-frame,1)" fill="currentColor" fill-rule="evenodd"/></symbol><!--/logo-->
@@ -34,8 +34,7 @@
   <div class="head-in">
     <nav class="head-nav" aria-label="Sections de la page">
       <ul>
-        <li><a class="nav-link" href="#demo"><span class="trait">La démo</span></a></li>
-        <li><a class="nav-link" href="#dossiers"><span class="trait">Vos dossiers</span></a></li>
+        <li><a class="nav-link" href="#dossiers"><span class="trait">La démo</span></a></li>
         <li><a class="nav-link" href="#tarif"><span class="trait">Tarif</span></a></li>
       </ul>
     </nav>
@@ -53,8 +52,7 @@
 
 <div class="menu" id="menu" hidden>
   <ul class="menu-list">
-    <li><a class="menu-link" href="#demo"><span class="trait">La démo</span></a></li>
-    <li><a class="menu-link" href="#dossiers"><span class="trait">Vos dossiers</span></a></li>
+    <li><a class="menu-link" href="#dossiers"><span class="trait">La démo</span></a></li>
     <li><a class="menu-link" href="#tarif"><span class="trait">Tarif</span></a></li>
   </ul>
   <div class="menu-foot">
@@ -69,16 +67,16 @@
       <h1 id="titre">La réponse est déjà <span class="nw">dans vos dossiers.</span></h1>
       <div class="hero-row">
         <div class="hero-copy">
-          <p class="lede"><span class="cite" id="p-comment">Posez votre question. Tiroir cherche dans vos fichiers et vous montre le passage exact.</span></p>
+          <p class="lede"><span class="cite" id="p-comment">Posez votre question. Tiroir vous répond et vous montre le document où c’est&nbsp;écrit.</span></p>
           <a class="btn btn--sheet" href="#tarif">Essayer avec vos dossiers</a>
         </div>
         <div class="sheet ask" aria-hidden="true">
-          <p class="ask-q"><span>Quel est notre délai de préavis pour le bail de Lyon&nbsp;?</span></p>
-          <p class="ask-a ruled">Au moins six mois avant la fin de chaque période de trois ans.</p>
-          <p class="ask-src"><svg class="i"><use href="#i-file"/></svg>Bail commercial Lyon 3e.pdf, page 3</p>
+          <p class="ask-q"><span>Quel est le préavis pour résilier le bail de&nbsp;Lyon&nbsp;?</span></p>
+          <p class="ask-a ruled">Au moins six mois avant la&nbsp;fin d’une période de trois ans.</p>
+          <p class="ask-src"><svg class="i"><use href="#i-file"/></svg>Bail commercial Lyon 3e.pdf, page&nbsp;3</p>
           <p class="ask-p ruled">« …<mark>à l’expiration de chaque période triennale, en respectant un préavis de six mois</mark>… »</p>
         </div>
-        <p class="sr-only">Exemple&nbsp;: à la question «&nbsp;Quel est notre délai de préavis pour le bail de Lyon&nbsp;?&nbsp;», Tiroir répond «&nbsp;Au moins six mois avant la fin de chaque période de trois ans.&nbsp;» et cite le bail commercial de Lyon, page 3.</p>
+        <p class="sr-only">Exemple&nbsp;: à la question «&nbsp;Quel est le préavis pour résilier le bail de Lyon&nbsp;?&nbsp;», Tiroir répond «&nbsp;Au moins six mois avant la fin d’une période de trois ans.&nbsp;» et montre la page 3 du bail commercial.</p>
       </div>
     </div>
     <div class="hill" aria-hidden="true">
@@ -90,21 +88,22 @@
 
   <section class="demo" id="demo" aria-labelledby="demo-titre">
     <div class="demo-head">
-      <h2 class="wrap" id="demo-titre"><span class="cite">Choisissez une&nbsp;question. <span class="nw-l">Tiroir&nbsp;répond, preuve&nbsp;à&nbsp;l’appui.</span></span></h2>
+      <h2 class="wrap" id="demo-titre"><span class="cite">Choisissez une&nbsp;question <span class="nw-l">et&nbsp;voyez d’où&nbsp;vient la&nbsp;réponse.</span></span></h2>
     </div>
 
     <div class="scene" id="dossiers">
       <div class="scene-in wrap">
-        <div class="qs" role="group" aria-label="Questions d’exemple">
-          <button type="button" class="q" data-q="0" aria-pressed="false"><span class="crayon">Quel est notre délai de préavis pour le bail de&nbsp;Lyon&nbsp;?</span></button>
+        <div class="qs" role="group" aria-label="Exemples de questions">
+          <button type="button" class="q" data-q="0" aria-pressed="false"><span class="crayon">Quel est le préavis pour résilier le bail de&nbsp;Lyon&nbsp;?</span></button>
           <button type="button" class="q" data-q="1" aria-pressed="true"><span class="crayon">Qui peut signer un devis de plus de&nbsp;5&nbsp;000&nbsp;€&nbsp;?</span></button>
-          <button type="button" class="q" data-q="2" aria-pressed="false"><span class="crayon">Notre assurance couvre-t-elle le matériel prêté aux&nbsp;clients&nbsp;?</span></button>
+          <button type="button" class="q" data-q="2" aria-pressed="false"><span class="crayon">Le matériel prêté aux clients est-il&nbsp;assuré&nbsp;?</span></button>
           <button type="button" class="q" data-q="3" aria-pressed="false"><span class="crayon">Quel est le code du portail de&nbsp;l’entrepôt&nbsp;?</span></button>
         </div>
         <p class="reply-q" aria-hidden="true"><span class="crayon"></span></p>
-        <p class="reply" aria-hidden="true">La directrice générale, ou le directeur administratif et financier en son absence.</p>
-        <p class="scene-note"><span class="cite" id="p-acces">Tiroir ne lit que les dossiers que vous lui ouvrez.</span> <span class="cite" id="p-sources">Vous les choisissez dans Google&nbsp;Drive, SharePoint ou&nbsp;Dropbox.</span> <span class="cite" id="p-preuve">Chaque réponse cite son passage.</span></p>
+        <p class="reply" aria-hidden="true">La directrice générale ou&nbsp;le&nbsp;directeur administratif et financier en son absence.</p>
+        <p class="scene-note"><span class="cite" id="p-acces">Tiroir ne lit que les dossiers que vous lui ouvrez.</span> <span class="cite" id="p-sources">Vous les choisissez dans Google&nbsp;Drive, SharePoint ou&nbsp;Dropbox.</span> <span class="cite" id="p-preuve">Vous pouvez vérifier chaque réponse sur la page&nbsp;du&nbsp;document.</span></p>
       </div>
+      <button type="button" class="btn btn--sheet btn--s tour-btn" aria-label="Mettre en pause la démo" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="tour-pause" d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"/><path class="tour-play" d="M4 2l9.6 6L4 14z"/></svg><span class="btn-label">Mettre en pause</span></button>
       <div class="face" aria-hidden="true">
         <div class="face-photo">
           <picture><source type="image/avif" srcset="img/face-1400.avif?v=2 1400w, img/face-2300.avif?v=2 2300w, img/face-2760.avif?v=2 2760w, img/face-3450.avif?v=2 3450w, img/face-4600.avif?v=2 4600w" sizes="(max-width: 599px) 1150px, (max-width: 1239px) 2000px, max(107vw, min(150vw, 2560px))">
@@ -135,12 +134,12 @@
         <span class="offer-num cite">15<span class="offer-cur"><span>€</span> <small>HT</small></span></span></span>
       </h2>
       <div class="offer-side">
-      <p class="offer-unit"><span class="cite" id="p-unit">par mois <br>et par personne, <br>pour tous <br>vos dossiers.</span></p>
+      <p class="offer-unit"><span class="cite" id="p-unit">par mois <br>et par personne <br><span class="nw">pour tous <br>vos&nbsp;dossiers.</span></span></p>
       <form class="signup" id="essai" novalidate>
         <p class="offer-gift"><span class="gift cite" id="p-essai">Le premier mois est offert.</span></p>
         <label class="field-label" for="email">Votre adresse e-mail</label>
         <div class="signup-row">
-          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nom@entreprise.fr" aria-describedby="signup-msg" required>
+          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="nom@entreprise.fr" aria-describedby="signup-msg" required>
           <button class="btn btn--sky" type="submit"><span class="btn-label">Commencer l’essai</span></button>
         </div>
         <p class="signup-msg" id="signup-msg" role="status"></p>
@@ -154,7 +153,7 @@
   <section class="faq wrap" aria-labelledby="faq-titre">
     <div>
       <h2 class="faq-title" id="faq-titre">Une question sur&nbsp;Tiroir&nbsp;?</h2>
-      <p class="faq-lede">Tiroir cherche la réponse dans cette page et vous montre le&nbsp;passage.</p>
+      <p class="faq-lede">Tiroir cherche la réponse sur cette page et vous montre le&nbsp;passage.</p>
     </div>
     <form class="faq-form" role="search" novalidate>
       <label class="sr-only" for="faq-q">Votre question sur Tiroir</label>
@@ -167,9 +166,10 @@
         <p class="faq-ex-row"><span class="faq-ex-lead">Exemples&nbsp;:</span>
           <button type="button" class="faq-ex"><span class="trait">Combien ça coûte&nbsp;?</span></button>
           <button type="button" class="faq-ex"><span class="trait">Quels dossiers Tiroir lit-il&nbsp;?</span></button>
-          <button type="button" class="faq-ex"><span class="trait">Comment vérifier une réponse&nbsp;?</span></button>
+          <button type="button" class="faq-ex"><span class="trait">Et si Tiroir se trompe&nbsp;?</span></button>
         </p>
         <div class="sheet card is-off">
+          <p class="card-q" aria-hidden="true" hidden></p>
           <p class="card-a ruled" aria-hidden="true"></p>
           <p class="card-src"><span class="card-where"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="faq-where"></span></span><a class="faq-src" href="#haut"><span class="trait">Lire le passage</span></a></p>
         </div>
@@ -185,15 +185,15 @@
   <div class="end-bar wrap">
     <nav class="end-nav" aria-label="Pied de page">
       <ul>
-        <li><a class="end-link" href="#demo"><span class="trait">La démo</span></a></li>
+        <li><a class="end-link" href="#dossiers"><span class="trait">La démo</span></a></li>
         <li><a class="end-link" href="#tarif"><span class="trait">Tarif</span></a></li>
         <li><a class="end-link" href="#haut"><span class="trait">Haut de page</span></a></li>
       </ul>
     </nav>
-    <p class="credit"><span class="cite" id="p-fictif">Marque fictive, conçue par Topiary.</span></p>
+    <p class="credit"><span class="cite" id="p-fictif">Marque fictive conçue par Topiary.</span></p>
   </div>
 </footer>
 
-<script src="tiroir.js?v=11"></script>
+<script src="tiroir.js?v=17"></script>
 </body>
 </html>

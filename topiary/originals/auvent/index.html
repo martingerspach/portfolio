@@ -6,9 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Auvent</title>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Auvent surveille la météo de vos chantiers et vous prévient trois jours à l’avance quand une tâche risque d’être bloquée. Démonstration d’une marque fictive conçue par Topiary.">
+<meta name="description" content="Auvent surveille la météo de vos chantiers et vous prévient trois jours à l’avance quand une tâche risque d’être bloquée. Marque fictive conçue par Topiary.">
 <meta property="og:locale" content="fr_FR">
 <link rel="alternate" hreflang="en" href="en.html">
 <link rel="alternate" hreflang="fr" href="index.html">
@@ -19,8 +17,8 @@
 <link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="images/pluviometre-15.webp" imagesrcset="images/pluviometre-15-680.webp 680w, images/pluviometre-15.webp 1360w" imagesizes="(max-width: 899px) 300px, 600px" fetchpriority="high">
 <link rel="stylesheet" href="tokens/tokens.css">
-<link rel="stylesheet" href="lib/verre.css">
-<link rel="stylesheet" href="landing/landing.css?v=26">
+<link rel="stylesheet" href="lib/verre.css?v=28">
+<link rel="stylesheet" href="landing/landing.css?v=36">
 </head>
 <body>
 <a class="evitement" href="#contenu" lang="fr">Aller au contenu</a>
@@ -66,10 +64,10 @@
   <section class="heros av-nuit" id="haut" aria-labelledby="titre" data-contexte="nuit">
     <canvas class="heros-pluie" id="pluie" aria-hidden="true"></canvas>
     <h1 class="heros-titre" id="titre">Vous savez trois jours à&nbsp;l’avance ce que la&nbsp;météo va bloquer.</h1>
-    <p class="heros-chapeau">Auvent surveille la météo de vos chantiers et vous propose un autre planning avant les intempéries.</p>
+    <p class="heros-chapeau">Auvent surveille la météo de vos chantiers et vous propose un nouveau planning avant les&nbsp;intempéries.</p>
     <figure class="heros-objet" id="objet">
       <div class="heros-instrument">
-        <img class="heros-image" src="images/pluviometre-15.webp" srcset="images/pluviometre-15-680.webp 680w, images/pluviometre-15.webp 1360w" sizes="(max-width: 899px) 300px, 600px" fetchpriority="high" width="1360" height="2048" alt="Un pluviomètre en chrome et en verre, qui recueille et mesure la pluie.">
+        <img class="heros-image" src="images/pluviometre-15.webp" srcset="images/pluviometre-15-680.webp 680w, images/pluviometre-15.webp 1360w" sizes="(max-width: 899px) 300px, 600px" fetchpriority="high" width="1360" height="2048" alt="Un pluviomètre en chrome et en verre où monte l’eau de pluie.">
         <canvas class="eau" id="eau" aria-hidden="true"></canvas>
       </div>
     </figure>
@@ -79,10 +77,10 @@
     </div>
     <div class="heros-sortie" id="sortie" style="--mm:15">
       <p class="heros-mesure"><b id="cote-mm">15&nbsp;mm<span class="pouces"></span></b> <span class="heros-quand" id="cote-quand">de pluie mercredi</span><span class="sr" id="cote-ou"> à Nantes.</span></p>
-      <p class="heros-verdict" aria-live="polite"><span id="verdict">Mercredi, le coulage de la dalle attendra jeudi.</span></p>
+      <p class="heros-verdict" aria-live="polite"><span id="verdict">Le coulage de la dalle attendra jeudi.</span></p>
     </div>
     <div class="heros-actions">
-      <a class="bouton bouton--verre" href="#traduction" data-verre="bord:12"><span class="bouton-texte">Voir comment ça marche</span></a>
+      <a class="bouton bouton--verre" href="#traduction" data-verre="bord:12"><span class="bouton-texte">Comment ça marche</span></a>
     </div>
   </section>
 
@@ -91,14 +89,14 @@
     <div class="cadre trad">
       <div class="trad-texte">
         <h2 id="t-trad">À 6&nbsp;h, vos chefs de chantier savent quoi faire.</h2>
-        <p>Chaque nuit, Auvent compare la météo à votre planning. Le matin, chaque chef de chantier reçoit sa consigne sur son téléphone, et vous voyez sa réponse.</p>
+        <p>Auvent compare chaque jour votre planning aux prévisions. Chaque chef de chantier reçoit la consigne sur son téléphone et vous répond.</p>
       </div>
 
       <figure class="releve" id="releve">
         <div class="releve-carte">
           <p class="releve-tete" id="releve-tete">Pluie prévue mercredi à Nantes</p>
-          <p class="releve-legende" id="releve-legende"><span class="releve-trait" aria-hidden="true"></span><span id="releve-limite">Limite du coulage, 1&nbsp;mm/h</span></p>
-          <div class="releve-graphe" id="releve-graphe" role="img" aria-label="Pluie prévue mercredi à Nantes, de 6 h à 20 h. Le coulage est prévu de 7 h à 13 h. De 9 h à 13 h, la pluie dépasse la limite du coulage."></div>
+          <p class="releve-legende" id="releve-legende"><span class="releve-trait" aria-hidden="true"></span><span id="releve-limite">Limite pour couler&nbsp;: 1&nbsp;mm/h</span></p>
+          <div class="releve-graphe" id="releve-graphe" role="img" aria-label="Pluie prévue mercredi à Nantes, de 6 h à 20 h. Coulage prévu de 7 h à 13 h. De 9 h à 13 h, trop de pluie pour couler."></div>
         </div>
       </figure>
 
@@ -109,7 +107,7 @@
             <div class="tel-statut" aria-hidden="true"><span class="tel-icones"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke-width="1"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6"/><path d="M24 4.2v3.6a1.9 1.9 0 0 0 0-3.6z"/></svg></span></div>
             <p class="tel-date">mardi 13 octobre</p>
             <p class="tel-horloge" aria-hidden="true">06:02</p>
-            <div class="tel-notifs" id="tel-notifs" aria-live="polite">
+            <div class="tel-notifs" id="tel-notifs">
               <div class="notif-place" id="notif-place">
               <div class="notif notif--neuve" id="notif" data-verre="bord:16 lentille:0">
                 <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">maintenant</span></div>
@@ -122,9 +120,9 @@
               </div>
               </div>
               <div class="notif notif--veille" data-verre="bord:16 lentille:0">
-                <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">hier, 17&nbsp;h</span></div>
+                <div class="notif-tete"><span class="notif-app" aria-hidden="true"></span><span class="notif-nom">Auvent</span><span class="notif-quand">hier à 17&nbsp;h</span></div>
                 <p class="notif-titre" id="veille-lieu">Les Bateliers, Nantes</p>
-                <p class="notif-texte" id="veille-texte">Pluie possible mercredi matin. On vous confirme le coulage demain à 6&nbsp;h.</p>
+                <p class="notif-texte" id="veille-texte">Pluie possible mercredi matin. On vous dit demain à 6&nbsp;h si on coule.</p>
               </div>
             </div>
             <p class="tel-retour" id="tel-retour" role="status"></p>
@@ -139,29 +137,29 @@
   <section class="planning av-jour" id="planning" aria-labelledby="t-plan" data-contexte="nuit">
     <div class="cadre plan">
       <div class="plan-texte">
-        <h2 id="t-plan">Votre planning change avant la pluie.</h2>
-        <p class="plan-chapeau">Mercredi, la pluie et le vent passent sur cinq chantiers de l’Ouest. Rien ne bouge sans votre accord.</p>
+        <h2 id="t-plan">Votre planning est refait avant la pluie.</h2>
+        <p class="plan-chapeau">La pluie et le vent arrivent mercredi sur cinq chantiers de l’Ouest. Rien ne change sans votre accord.</p>
         <ol class="etapes" id="etapes">
           <li class="etape" data-etape="0">
-            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Samedi soir</span><span class="etape-titre">La pluie s’annonce pour mercredi</span></button>
-            <p class="etape-texte">Trois tâches sont menacées et deux coulages sont à suivre. Vous prévenez la centrale à béton sans rien annuler.</p>
+            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Samedi soir</span><span class="etape-titre">Pluie annoncée mercredi</span></button>
+            <p class="etape-texte">Trois tâches sont à risque et deux coulages à surveiller. Vous prévenez la centrale à béton dès lundi sans rien annuler.</p>
           </li>
           <li class="etape" data-etape="1">
-            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi, 6&nbsp;h</span><span class="etape-titre">La pluie est confirmée</span></button>
-            <p class="etape-texte">Quatre tâches sont bloquées mercredi.</p>
+            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi à 6&nbsp;h</span><span class="etape-titre">La pluie est confirmée</span></button>
+            <p class="etape-texte">La pluie et le vent bloquent quatre tâches mercredi.</p>
           </li>
           <li class="etape" data-etape="2">
-            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi, 6&nbsp;h&nbsp;01</span><span class="etape-titre">Auvent propose un autre planning</span></button>
-            <p class="etape-texte">Chaque tâche bloquée passe au premier jour possible. Une tâche que la météo ne gêne pas prend sa place.</p>
+            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi à 6&nbsp;h&nbsp;01</span><span class="etape-titre">Auvent refait le planning</span></button>
+            <p class="etape-texte">Chaque tâche bloquée est reportée au premier jour possible. Une tâche que la météo ne gêne pas prend sa place.</p>
           </li>
           <li class="etape" data-etape="3">
-            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi, 6&nbsp;h&nbsp;02</span><span class="etape-titre">Vos équipes sont prévenues</span></button>
-            <p class="etape-texte">Vous validez d’un clic. Chaque chef de chantier reçoit son planning, et vous voyez qui l’a lu.</p>
+            <button class="etape-bouton" type="button" aria-controls="app"><span class="etape-quand">Mardi à 6&nbsp;h&nbsp;02</span><span class="etape-titre">Vos équipes sont prévenues</span></button>
+            <p class="etape-texte">Vous validez d’un clic. Chaque chef de chantier reçoit son planning et vous voyez qui l’a lu.</p>
           </li>
         </ol>
       </div>
       <div class="plan-scene">
-        <div class="onglets" role="group" aria-label="Les quatre temps du planning">
+        <div class="onglets" role="group" aria-label="Les quatre étapes du planning">
           <button type="button" class="onglet" data-etape="0">Samedi</button>
           <button type="button" class="onglet" data-etape="1">Mardi</button>
           <button type="button" class="onglet" data-etape="2">Proposé</button>
@@ -169,18 +167,18 @@
         </div>
         <div class="app" id="app" role="region" aria-label="Démonstration du planning d’Auvent" aria-describedby="app-etat">
           <div class="app-barre">
-            <p class="app-titre">Semaine du 13 octobre <span class="app-sous">5 chantiers, 20 tâches</span></p>
-            <p class="app-emis fondu" id="app-emis">Météo de samedi soir</p>
+            <p class="app-titre">Semaine du 12 octobre <span class="app-sous">5 chantiers, 20 tâches</span></p>
+            <p class="app-emis fondu" id="app-emis"><span class="etiquette" style="opacity: 1;">Prévisions de samedi soir</span><span class="etiquette" aria-hidden="true" style="opacity: 0;">Prévisions de mardi 6&nbsp;h</span><span class="etiquette" aria-hidden="true" style="opacity: 0;">Planning proposé</span><span class="etiquette" aria-hidden="true" style="opacity: 0;">Envoyé à 6&nbsp;h&nbsp;02</span></p>
           </div>
-          <div class="app-defile"><div class="app-grille" id="app-grille"></div></div>
+          <div class="app-defile"><div class="app-grille" id="app-grille" role="group" aria-label="Planning de la semaine, à faire défiler jour par jour"><div class="pg"><div class="pg-coin">Chantier</div><div class="pg-jour"><b>mar. 13</b></div><div class="pg-jour"><b>mer. 14</b><span class="pg-jour-suf">, pluie et vent</span></div><div class="pg-jour"><b>jeu. 15</b></div><div class="pg-jour"><b>ven. 16</b></div><div class="pg-ligne" role="group" aria-label="Quai Ouest, Saint-Nazaire"><div class="pg-site" data-site="nazaire" style="--d: 0ms;"><b>Quai Ouest</b><span class="pg-ville"><i class="long">Saint</i><i class="court">St</i>-Nazaire</span><span class="vu">Lu à 6&nbsp;h&nbsp;03</span></div><div class="pg-ligne" role="list"><div class="pg-case" role="listitem" data-site="nazaire" data-jour="0"><div class="barre" data-tache="t0" title="Charpente métallique&nbsp;: prévue" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Charpente métallique</span><span class="barre-nom-court" aria-hidden="true">Charpente</span></span><span class="barre-etat">Prévue<span class="sr">, mardi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="nazaire" data-jour="1"><div class="barre barre--deux" data-tache="t1" title="Bardage façade nord&nbsp;: à risque (vent)" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--menacee"><span class="barre-nom"><span class="barre-nom-long">Bardage façade nord</span><span class="barre-nom-court" aria-hidden="true">Bardage nord</span></span><span class="barre-etat">À risque<span class="etat-suf"> (vent)</span><span class="sr">, mercredi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="nazaire" data-jour="2"><div class="barre" data-tache="t2" title="Ferraillage du dallage&nbsp;: prévu" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Ferraillage du dallage</span><span class="barre-nom-court" aria-hidden="true">Ferraillage</span></span><span class="barre-etat">Prévu<span class="sr">, jeudi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="nazaire" data-jour="3"><div class="barre" data-tache="t3" title="Bardage façade sud&nbsp;: prévu" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Bardage façade sud</span><span class="barre-nom-court" aria-hidden="true">Bardage sud</span></span><span class="barre-etat">Prévu<span class="sr">, vendredi</span></span></div></div></div></div></div><div class="pg-ligne" role="group" aria-label="Les Bateliers, Nantes"><div class="pg-site" data-site="bateliers" style="--d: 0ms;"><b>Les Bateliers</b><span class="pg-ville">Nantes</span><span class="vu">Lu à 6&nbsp;h&nbsp;04</span></div><div class="pg-ligne" role="list"><div class="pg-case" role="listitem" data-site="bateliers" data-jour="0"><div class="barre" data-tache="t4" title="Prédalles du plancher R+2&nbsp;: prévues" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Prédalles du plancher R+2</span><span class="barre-nom-court" aria-hidden="true">Prédalles</span></span><span class="barre-etat">Prévues<span class="sr">, mardi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="bateliers" data-jour="1"><div class="barre" data-tache="t5" title="Coulage de la dalle R+2&nbsp;: à surveiller" style="width: max(92px, 60% - 6px); left: calc(0% + 5px);"><div class="face face--surveiller"><span class="barre-nom"><span class="barre-nom-long">Coulage de la dalle R+2</span><span class="barre-nom-court" aria-hidden="true">Coulage</span></span><span class="barre-etat">À surveiller<span class="sr">, mercredi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="bateliers" data-jour="2"><div class="barre" data-tache="t6" title="Cloisons du RDC&nbsp;: à l’abri" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--abri"><span class="barre-nom"><span class="barre-nom-long">Cloisons du RDC</span><span class="barre-nom-court" aria-hidden="true">Cloisons</span></span><span class="barre-etat">À l’abri<span class="sr">, jeudi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="bateliers" data-jour="3"><div class="barre" data-tache="t7" title="Ferraillage des voiles R+2&nbsp;: prévu" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Ferraillage des voiles R+2</span><span class="barre-nom-court" aria-hidden="true">Ferraillage</span></span><span class="barre-etat">Prévu<span class="sr">, vendredi</span></span></div></div></div></div></div><div class="pg-ligne" role="group" aria-label="Résidence du Parc, Laval"><div class="pg-site" data-site="laval" style="--d: 0ms;"><b>Résidence du Parc</b><span class="pg-ville">Laval</span><span class="vu">Lu à 6&nbsp;h&nbsp;04</span></div><div class="pg-ligne" role="list"><div class="pg-case" role="listitem" data-site="laval" data-jour="0"><div class="barre" data-tache="t16" title="Fouilles des semelles&nbsp;: prévues" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Fouilles des semelles</span><span class="barre-nom-court" aria-hidden="true">Fouilles</span></span><span class="barre-etat">Prévues<span class="sr">, mardi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="laval" data-jour="1"><div class="barre" data-tache="t17" title="Coulage des semelles&nbsp;: à surveiller" style="width: max(92px, 50% - 5px); left: calc(10% + 4px);"><div class="face face--surveiller"><span class="barre-nom"><span class="barre-nom-long">Coulage des semelles</span><span class="barre-nom-court" aria-hidden="true">Coulage</span></span><span class="barre-etat">À surveiller<span class="sr">, mercredi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="laval" data-jour="2"><div class="barre" data-tache="t18" title="Ferraillage des longrines&nbsp;: prévu" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Ferraillage des longrines</span><span class="barre-nom-court" aria-hidden="true">Ferraillage</span></span><span class="barre-etat">Prévu<span class="sr">, jeudi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="laval" data-jour="3"><div class="barre" data-tache="t19" title="Coulage des longrines&nbsp;: prévu" style="width: max(92px, 50% - 5px); left: calc(0% + 5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Coulage des longrines</span><span class="barre-nom-court" aria-hidden="true">Coulage</span></span><span class="barre-etat">Prévu<span class="sr">, vendredi</span></span></div></div></div></div></div><div class="pg-ligne" role="group" aria-label="Halle B, Cholet"><div class="pg-site" data-site="cholet" style="--d: 0ms;"><b>Halle B</b><span class="pg-ville">Cholet</span><span class="vu">Lu à 6&nbsp;h&nbsp;07</span></div><div class="pg-ligne" role="list"><div class="pg-case" role="listitem" data-site="cholet" data-jour="0"><div class="barre" data-tache="t8" title="Terrassement VRD&nbsp;: prévu" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Terrassement VRD</span><span class="barre-nom-court" aria-hidden="true">VRD</span></span><span class="barre-etat">Prévu<span class="sr">, mardi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="cholet" data-jour="1"><div class="barre" data-tache="t9" title="Enduit façade ouest&nbsp;: à risque (pluie)" style="width: max(92px, 80% - 8px); left: calc(10% + 4px);"><div class="face face--menacee"><span class="barre-nom"><span class="barre-nom-long">Enduit façade ouest</span><span class="barre-nom-court" aria-hidden="true">Enduit</span></span><span class="barre-etat">À risque<span class="etat-suf"> (pluie)</span><span class="sr">, mercredi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="cholet" data-jour="2"><div class="barre" data-tache="t10" title="Plomberie intérieure&nbsp;: à l’abri" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--abri"><span class="barre-nom"><span class="barre-nom-long">Plomberie intérieure</span><span class="barre-nom-court" aria-hidden="true">Plomberie</span></span><span class="barre-etat">À l’abri<span class="sr">, jeudi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="cholet" data-jour="3"><div class="barre" data-tache="t11" title="Électricité intérieure&nbsp;: à l’abri" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--abri"><span class="barre-nom"><span class="barre-nom-long">Électricité intérieure</span><span class="barre-nom-court" aria-hidden="true">Électricité</span></span><span class="barre-etat">À l’abri<span class="sr">, vendredi</span></span></div></div></div></div></div><div class="pg-ligne" role="group" aria-label="Groupe scolaire, Angers"><div class="pg-site" data-site="angers" style="--d: 0ms;"><b>Groupe scolaire</b><span class="pg-ville">Angers</span><span class="vu">Lu à 6&nbsp;h&nbsp;11</span></div><div class="pg-ligne" role="list"><div class="pg-case" role="listitem" data-site="angers" data-jour="0"><div class="barre" data-tache="t12" title="Échafaudage, aile B&nbsp;: prévu" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Échafaudage, aile&nbsp;B</span><span class="barre-nom-court" aria-hidden="true">Échafaudage</span></span><span class="barre-etat">Prévu<span class="sr">, mardi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="angers" data-jour="1"><div class="barre barre--deux" data-tache="t13" title="Pose du zinc, aile B&nbsp;: à risque (vent)" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--menacee"><span class="barre-nom"><span class="barre-nom-long">Pose du zinc, aile&nbsp;B</span><span class="barre-nom-court" aria-hidden="true">Pose du zinc</span></span><span class="barre-etat">À risque<span class="etat-suf"> (vent)</span><span class="sr">, mercredi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="angers" data-jour="2"><div class="barre" data-tache="t14" title="Menuiseries intérieures&nbsp;: à l’abri" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--abri"><span class="barre-nom"><span class="barre-nom-long">Menuiseries intérieures</span><span class="barre-nom-court" aria-hidden="true">Menuiseries</span></span><span class="barre-etat">À l’abri<span class="sr">, jeudi</span></span></div></div></div><div class="pg-case" role="listitem" data-site="angers" data-jour="3"><div class="barre" data-tache="t15" title="Étanchéité toiture-terrasse&nbsp;: prévue" style="width: max(92px, 85% - 8.5px); left: calc(5% + 4.5px);"><div class="face face--prevue"><span class="barre-nom"><span class="barre-nom-long">Étanchéité toiture-terrasse</span><span class="barre-nom-court" aria-hidden="true">Étanchéité</span></span><span class="barre-etat">Prévue<span class="sr">, vendredi</span></span></div></div></div></div></div></div></div></div>
           <div class="app-pied">
-            <div class="app-etat fondu" id="app-etat-vu" aria-hidden="true"></div>
+            <div class="app-etat fondu" id="app-etat-vu" aria-hidden="true"><span class="etiquette" style="opacity: 1;">3 tâches à risque, 2 à surveiller</span><span class="etiquette" aria-hidden="true" style="opacity: 0;">4 tâches bloquées mercredi, 1 à surveiller</span><span class="etiquette" aria-hidden="true" style="opacity: 0;">4 tâches reportées, 4 avancées. En attente de votre accord.</span><span class="etiquette" aria-hidden="true" style="opacity: 0;">Envoyé aux 5 chefs de chantier. <span class="etat-tous">Tous l’ont lu.</span></span></div>
             <button class="bouton bouton--plein app-valider" id="app-valider" type="button"><span class="bouton-texte"><span class="app-valider-o">Voir la proposition</span><span class="app-valider-a" aria-hidden="true">Valider le planning</span><span class="app-valider-b" aria-hidden="true">Validé</span></span><span class="bouton-fleche" aria-hidden="true"><svg viewBox="0 0 16 16"><path class="av-fl" d="M3 8h10M9 4l4 4-4 4"/><path class="av-co" d="M3.2 8.4l3.2 3.2 6.4-7.2"/></svg></span></button>
           </div>
           <svg class="app-curseur" id="app-curseur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2.2 1.6v17.2l4.5-4.1 2.9 6.6 3.2-1.4-2.9-6.5h6.2z"/></svg>
           <p class="sr" id="app-etat" aria-live="polite"></p>
         </div>
-        <p class="onglet-texte" id="onglet-texte"></p>
+        <p class="onglet-texte" id="onglet-texte"><span class="actif"><b>Pluie annoncée mercredi</b>Trois tâches sont à risque et deux coulages à surveiller. Vous prévenez la centrale à béton dès lundi sans rien annuler.</span><span><b>La pluie est confirmée</b>La pluie et le vent bloquent quatre tâches mercredi.</span><span><b>Auvent refait le planning</b>Chaque tâche bloquée est reportée au premier jour possible. Une tâche que la météo ne gêne pas prend sa place.</span><span><b>Vos équipes sont prévenues</b>Vous validez d’un clic. Chaque chef de chantier reçoit son planning et vous voyez qui l’a lu.</span></p>
       </div>
     </div>
   </section>
@@ -191,13 +189,13 @@
       <div class="prix">
         <h2 id="t-tarif" class="prix-montant"><span class="prix-v">49&nbsp;€</span> <span class="prix-u">HT par chantier et par mois</span></h2>
         <ul class="prix-liste">
-          <li>Tous vos chefs de chantier sont inclus.</li>
-          <li>Un chantier terminé ne se paie plus.</li>
-          <li>Le premier mois est offert, sans carte bancaire.</li>
+          <li>Vous ajoutez vos chefs de chantier sans supplément.</li>
+          <li>Vous ne payez que les chantiers en cours.</li>
+          <li>Le premier mois est gratuit et sans carte bancaire.</li>
         </ul>
       </div>
       <form class="essai" id="essai" data-verre="bord:20 lentille:0" aria-labelledby="t-essai" novalidate>
-        <h3 class="essai-titre" id="t-essai">Essayez sur votre prochain chantier.</h3>
+        <h3 class="essai-titre" id="t-essai">Essayez Auvent sur un de vos chantiers.</h3>
         <div class="essai-champs">
           <div class="champ">
             <label class="champ-libelle" for="essai-ville">Ville du chantier</label>
@@ -205,7 +203,7 @@
           </div>
           <div class="champ">
             <label class="champ-libelle" for="essai-mail">Adresse e-mail</label>
-            <input class="saisie" id="essai-mail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="nom@entreprise.fr" aria-describedby="essai-erreur">
+            <input class="saisie" id="essai-mail" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" required spellcheck="false" autocapitalize="off" placeholder="nom@entreprise.fr" aria-describedby="essai-erreur">
             <p class="champ-erreur" id="essai-erreur" role="alert"></p>
           </div>
         </div>
@@ -218,21 +216,21 @@
           <div class="faq-colonne">
             <details class="faq-item">
               <summary><span>Qui décide d’arrêter un chantier&nbsp;?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-              <p>Vous. Auvent vous prévient et vous propose un autre planning, puis attend votre accord.</p>
+              <p>Vous. Auvent vous prévient, vous propose un nouveau planning et attend votre accord.</p>
             </details>
             <details class="faq-item">
               <summary><span>Peut-on régler les limites de vent et de pluie&nbsp;?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-              <p>Oui. Auvent part des limites habituelles du métier, par exemple 45&nbsp;km/h de vent pour une nacelle. Vous les ajustez tâche par tâche, selon votre matériel.</p>
+              <p>Oui. Auvent part de limites courantes, par exemple 45&nbsp;km/h de vent pour une nacelle. Vous les réglez tâche par tâche d’après la notice de l’engin ou vos propres règles.</p>
             </details>
           </div>
           <div class="faq-colonne">
             <details class="faq-item">
-              <summary><span>D’où vient la météo&nbsp;?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-              <p>De Météo-France. Auvent la met à jour pour chaque chantier plusieurs fois par jour.</p>
+              <summary><span>D’où viennent les prévisions&nbsp;?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>De Météo-France. Auvent les met à jour plusieurs fois par jour pour chaque chantier.</p>
             </details>
             <details class="faq-item">
               <summary><span>Et pour déclarer le chômage intempéries&nbsp;?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-              <p>Auvent garde la météo heure par heure de chaque jour d’arrêt. Vous la joignez à votre déclaration.</p>
+              <p>Auvent garde le relevé météo heure par heure de chaque jour d’arrêt. Vous le joignez à votre déclaration.</p>
             </details>
           </div>
         </div>
@@ -241,53 +239,32 @@
   </section>
 </main>
 
-<!-- 5 · Pied : les liens de la page, ceux d'une vraie marque (qui ne mènent nulle part, et le disent), le nom au vent -->
+<!-- 5 · Pied : les sections de la page, la mention, le nom au vent -->
 <footer lang="fr" class="pied av-nuit" id="pied" aria-labelledby="t-pied" data-contexte="nuit">
   <h2 class="sr" id="t-pied">Pied de page</h2>
-  <nav class="cadre pied-grille" aria-label="Pied de page">
-    <div class="pied-col">
-      <p class="pied-h">Auvent</p>
-      <ul>
+  <div class="cadre pied-ligne">
+    <nav aria-label="Liens du pied de page">
+      <ul class="pied-liens">
         <li><a href="#traduction">Comment ça marche</a></li>
         <li><a href="#planning">Le planning</a></li>
         <li><a href="#tarif">Tarif</a></li>
         <li><a href="#questions">Questions</a></li>
       </ul>
-    </div>
-    <div class="pied-col">
-      <p class="pied-h">Aide</p>
-      <ul>
-        <li><a href="#aide" data-nulle-part>Centre d’aide</a></li>
-        <li><a href="#etat" data-nulle-part>État du service</a></li>
-        <li><a href="#ecrire" data-nulle-part>Nous écrire</a></li>
-        <li><a href="#linkedin" data-nulle-part>LinkedIn</a></li>
-      </ul>
-    </div>
-    <div class="pied-col">
-      <p class="pied-h">Légal</p>
-      <ul>
-        <li><a href="#mentions" data-nulle-part>Mentions légales</a></li>
-        <li><a href="#confidentialite" data-nulle-part>Confidentialité</a></li>
-        <li><a href="#conditions" data-nulle-part>Conditions d’utilisation</a></li>
-      </ul>
-    </div>
-  </nav>
-  <div class="cadre pied-ligne">
-    <p>Marque fictive, conçue par Topiary.</p>
-    <p class="pied-note" id="pied-note" role="status"></p>
+    </nav>
+    <p>Marque fictive conçue par Topiary.</p>
   </div>
   <div class="pied-mot" aria-hidden="true"><span class="logo logo--geant" data-logo></span></div>
 </footer>
 
 <script src="lib/carte.js?v=26"></script>
-<script src="lib/scenario.js?v=26"></script>
+<script src="lib/scenario.js?v=30"></script>
 <script src="lib/ville.js?v=26"></script>
 <script src="lib/verre.js?v=26"></script>
 <script src="marque/mot-ciel-data.js?v=26"></script>
 <script src="marque/logo-ciel.js?v=27"></script>
 <script src="marque/vent-pied.js?v=26"></script>
 <script src="landing/eau.js?v=26"></script>
-<script src="landing/planning.js?v=26"></script>
-<script src="landing/landing.js?v=26"></script>
+<script src="landing/planning.js?v=31"></script>
+<script src="landing/landing.js?v=33"></script>
 </body>
 </html>

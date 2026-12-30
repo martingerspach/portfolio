@@ -38,6 +38,8 @@
     inset calc(var(--verre-lx) * var(--verre-b) * -0.66) calc(var(--verre-ly) * var(--verre-b) * -0.66) calc(var(--verre-b) * 0.19) calc(var(--verre-b) * -0.04) rgb(255 255 255 / calc(var(--verre-k, 1) * 0.03));
 }
 .av-nuit [data-verre], [data-verre].av-nuit { --verre-k: 0.9; }
+/* Firefox rounds the sub-pixel spreads up: the same shadows come out twice as bright (measured on the pixels) */
+@supports (-moz-appearance: none) { .av-nuit [data-verre], [data-verre].av-nuit { --verre-k: 0.38; } }
 /* La lumière suit le pointeur : un halo doux sous le contenu, au-dessus du liseré */
 [data-verre]::after {
   content: '';

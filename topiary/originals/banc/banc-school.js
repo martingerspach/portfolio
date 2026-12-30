@@ -378,9 +378,9 @@ export function createSchool(canvas, opts = {}) {
 
   /* A mill: an ellipse seen from above and in front. Its near side passes low on the screen, large and dark; its far
      side passes behind the text, small and pale. { cx cy rx ry rz thick far size speed dir } move smoothly to their targets.
-     far: how thin the far side is, next to the near one. */
-  const KEYS = ['cx', 'cy', 'rx', 'ry', 'rz', 'z', 'thick', 'far', 'size', 'speed', 'sq', 'drift', 'bank'];
-  const DEF = { rz: 300, z: 0, thick: 1, far: 1, size: 1, speed: 1, sq: 1, drift: 0, bank: P('bank', 1.5) };
+     far: how thin the far side is, next to the near one. flank: how wide the lanes are on the left and on the right */
+  const KEYS = ['cx', 'cy', 'rx', 'ry', 'rz', 'z', 'thick', 'far', 'size', 'speed', 'sq', 'drift', 'bank', 'flank'];
+  const DEF = { rz: 300, z: 0, thick: 1, far: 1, size: 1, speed: 1, sq: 1, drift: 0, bank: P('bank', 1.5), flank: 1 };
   const pow = (c, q) => (q === 1 ? c : Math.sign(c) * Math.pow(Math.abs(c), q));
   // the fish keep even distances along the way, whatever its shape: a share of the lap (0 to 1) gives an angle
   const LAP = 96;
@@ -419,7 +419,7 @@ export function createSchool(canvas, opts = {}) {
     const c = pow(Math.cos(a), m.sq), s = pow(Math.sin(a), m.sq), thick = m.thick * (m.far + (1 - m.far) * (0.5 + 0.5 * s));
     const lane = f.r + 0.12 * Math.sin(t * 0.33 + f.seed * 57), e = st.entry ? st.entry.k : 0;
     // the lanes are as far apart at the sides as above and below: a wide ring does not get fat flanks
-    const wide = 0.27 * lane * thick, rho = e * (1.05 + 0.55 * f.seed), rim = Math.min(m.rx, m.ry * 1.5);
+    const wide = 0.27 * lane * thick, rho = e * (1.05 + 0.55 * f.seed), rim = Math.min(m.rx, m.ry * 1.5) * m.flank;
     out[0] = m.cx + (m.rx * (1 + rho) + rim * wide) * c + Math.sin(t * 0.31 + m.i) * m.drift;
     out[1] = m.cy + m.ry * (1 + rho + wide) * s + f.q * 0.16 * m.ry * thick + Math.cos(t * 0.23 + m.i) * m.drift * 0.6;
     out[2] = m.z + m.rz * (1 + rho + wide) * s + f.q * 170 * m.thick;
@@ -463,9 +463,9 @@ export function createSchool(canvas, opts = {}) {
     f.phase += dt * TAU * (1.15 + 0.75 * Math.min(4, f.u / f.base));
     f.amp = 0.62 + 0.3 * Math.min(1.4, f.u / f.base);
   }
-  function step(dt) {
+  function step(dt, real = dt) {
     if (!mills.length || !N) return;
-    tune(dt); glide(dt);
+    tune(dt); glide(real);
     st.t += dt;
     const t = st.t;
     if (st.entry) { st.entry.t += dt; const x = clamp(st.entry.t / st.entry.d, 0, 1); st.entry.k = 1 - ease(x); if (x >= 1) st.entry = null; }

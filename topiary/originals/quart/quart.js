@@ -1,5 +1,5 @@
 /* Quart : planches isométriques dessinées en code, démo de la nuit. */
-(() => {
+(async () => {
   'use strict';
 
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,22 +30,22 @@
       time: (h, m) => h + NB + 'h' + NB + mm(m),
       logTime: (h, m) => String(h).padStart(2, '0') + ':' + mm(m),
       noteAgent: ['l’agent', 'travaille'],
-      notePr: ['une PR', 'vous attend'],
+      notePr: ['une PR', 'est prête'],
       noteKeys: ['vos clés', 'restent ici'],
-      noteGone: ['la machine', 'est effacée'],
-      off: 'éteinte', working: 'travaille', waiting: 'attend votre réponse',
-      starting: 'Machines en route',
+      noteGone: ['la machine', 'est supprimée'],
+      off: 'démarrage', working: 'en' + NB + 'cours', waiting: 'attend votre réponse',
+      starting: 'Démarrage des machines',
       facts: (f, n) => '<span class="pr__fich">' + f + NB + (f > 1 ? 'fichiers' : 'fichier') + ', </span>' + n + NB + 'tests passent',
       added: 'Ajoutée au coffre',
       span: (m) => Math.floor(m / 60) + NB + 'h' + NB + mm(m % 60),
       dort: 'en' + NB + 'veille',
       money: (c) => Math.floor(c / 100) + ',' + mm(c % 100) + NB + '€',
-      count: (n) => (n === 0 ? 'Aucune machine au travail' : n === 1 ? '1 machine au travail' : n + ' machines au travail'),
+      count: (n) => (n === 0 ? 'Aucune machine active' : n === 1 ? '1 machine active' : n + ' machines actives'),
       asleep: ', 1' + NB + 'en' + NB + 'veille',
-      play: 'Lire la nuit', pause: 'Mettre la nuit en pause', replay: 'Rejouer la nuit',
-      emailError: 'Indiquez une adresse e-mail complète, par exemple nom@domaine.fr.',
+      play: 'Lancer la démo', pause: 'Mettre la démo en pause', replay: 'Rejouer la démo',
+      emailError: 'Indiquez une adresse e-mail complète, par exemple nom@entreprise.fr.',
       thanks: 'Merci',
-      sent: 'Quart est une marque fictive, conçue par Topiary' + NB + ': aucun e-mail n’a été envoyé.',
+      sent: 'Rien n’a été envoyé' + NB + ': Quart est une marque fictive conçue par Topiary.',
     },
     en: {
       allHours: 720,
@@ -56,7 +56,7 @@
       notePr: ['a PR', 'is waiting'],
       noteKeys: ['your keys', 'stay here'],
       noteGone: ['the machine', 'is gone'],
-      off: 'off', working: 'working', waiting: 'waiting on you',
+      off: 'starting up', working: 'working', waiting: 'waiting on you',
       starting: 'Machines starting up',
       facts: (f, n) => '<span class="pr__fich">' + f + NB + (f > 1 ? 'files' : 'file') + ', </span>' + n + NB + 'tests passed',
       added: 'Added to vault',
@@ -65,10 +65,10 @@
       money: (c) => '$' + Math.floor(c / 100) + '.' + mm(c % 100),
       count: (n) => (n === 0 ? 'No machines running' : n === 1 ? '1 machine running' : n + ' machines running'),
       asleep: ', 1 asleep',
-      play: 'Play the night shift', pause: 'Pause the night shift', replay: 'Replay the night shift',
+      play: 'Play the demo', pause: 'Pause the demo', replay: 'Replay the demo',
       emailError: 'Enter a full email address, like name@company.com.',
       thanks: 'Thank you',
-      sent: 'Quart is a fictional brand, designed by Topiary. No email was sent.',
+      sent: 'Nothing was sent. Quart is a fictional brand designed by Topiary.',
     },
   }[LANG];
   const unlock = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('q-load')));
@@ -394,6 +394,7 @@
     const ctx = cv.getContext('2d', { willReadFrequently: !!cpu });
     ctx.setTransform(d, 0, 0, d, -x * d, -y * d);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const v of ['1px', '0px']) ctx.letterSpacing = ctx.wordSpacing = v; // l'espacement forcé par le lecteur entre dans un dessin et y coupe les mots
     return ctx;
   }
   function wipe(ctx) {
@@ -592,7 +593,8 @@
     const side = matchMedia('(min-width: 1024px)').matches, framed = innerWidth > 760;
     const cs0 = getComputedStyle(fixe), pose = parseFloat(cs0.marginTop);
     const text = q('.hero__text'), max = parseFloat(getComputedStyle(text).maxWidth) || 1312;
-    const gutter = parseFloat(getComputedStyle(text).paddingLeft);
+    const gutter = parseFloat(getComputedStyle(text).paddingLeft), lead = q('.lead');
+    q('.hero').style.setProperty('--texte', side ? Math.round(lead.offsetTop + lead.offsetHeight - 0.3 * parseFloat(getComputedStyle(q('#crepuscule'), '::after').height)) + 'px' : '0px');
     const fx = framed ? Math.floor(Math.max(gutter / 2, (W - max) / 2)) : 0;
     const X1 = framed ? W - fx - 26 : W - 14, X0 = framed ? fx + 26 : 14;
     const Z0 = SLAB.z, w = SLAB.w, d = SLAB.d;
@@ -769,10 +771,23 @@
       Hero.e += Math.min(34, dt);
       if (Hero.e >= INTRO) Hero.e = Infinity;
       paintHero(Hero.e);
-      if (Hero.e !== Infinity) requestAnimationFrame(step);
+      if (Hero.e !== Infinity) requestAnimationFrame(step); else repos();
     };
     requestAnimationFrame(step);
   }
+  // La carte graphique met 200 à 300 ms à apprendre le survol d'un bouton. Elle le répète au repos, sur un double caché derrière
+  // le bouton du héros : le premier clic part sans accroc.
+  const repos = () => {
+    if (RM.matches || !matchMedia('(hover: hover)').matches) return;
+    setTimeout(() => {
+      const b = q('.hero__actions .btn'), d = b.cloneNode(true);
+      d.inert = true; d.setAttribute('aria-hidden', 'true');
+      d.style.cssText = 'position:absolute;z-index:-1;left:0;top:0';
+      b.after(d);
+      requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('is-hover')));
+      setTimeout(() => d.remove(), 900);
+    }, 200);
+  };
   // Quand la nuit atteint une machine, son agent se met au travail : le quart tourne d'un cran (et revient au jour).
   function wakeHero() {
     const on = [false, false, false], from = [0, 0, 0], t0 = [0, 0, 0];
@@ -842,6 +857,13 @@
      légende est reliée à son objet par un trait d'équerre. Sous 1 024 px, le dessin porte des numéros, la liste est dessous. */
   const Coupe = { cle: '' };
   const CP = { w: 6.2, d: 6.8, h: 1.8, bas: 0.5, t: 0.24, z: -0.3 };
+  const hautCoupe = (s) => (CP.w + CP.d) / 2 * s + (CP.h - CP.z) * s;
+  // Empilé : au téléphone, le dessin déborde dans les marges de la page. Rend sa largeur, son échelle et sa hauteur.
+  function tailleCoupe(W) {
+    const fen = HTML.clientWidth, large = fen > 760 ? W : fen - 20; // la largeur de la page, pas innerWidth : après une rotation, Android l'élargit au dessin d'avant
+    const k = Math.floor(Math.min((large - 2) / (CP.w + CP.d), Math.max(260, innerHeight - 200) * C / hautCoupe(1))); // entière dans la fenêtre, titre compris
+    return [large, k, Math.ceil(hautCoupe(k / C)) + 16];
+  }
   function drawCoupe() {
     const box0 = q('#coupe'), cv = q('#plan-coupe'), notes = q('#coupe-notes'), h2 = q('#machine-titre');
     const lis = Object.fromEntries([...notes.children].map((li) => [li.dataset.k, li]));
@@ -854,18 +876,15 @@
     const o0 = box0.getBoundingClientRect();
     const boite = (el, m) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return { x0: b.left - o0.left, y0: b.top - o0.top, x1: b.right - o0.left, y1: b.bottom - o0.top, m }; };
     const rects = empile ? [] : [boite(h2, 26), ...Object.values(lis).map((li) => boite(q('.coupe__txt', li), 26))];
-    const haut = (s) => (w + d) / 2 * s + (h - Z0) * s;
     // La plus grande machine qui tient entre les textes, au plus près du milieu.
     let P, k, s, H = box0.clientHeight, large = W;
     const vise = (kk, ox, oy) => { k = kk; s = k / C; P = (x, y, z = 0) => [ox + (x - y) * k, oy + ((x + y) * 0.5 - z) * s]; };
     if (empile) {
-      // Au téléphone, le dessin déborde dans les marges de la page.
-      large = innerWidth > 760 ? W : innerWidth - 20;
-      k = Math.floor(Math.min((large - 2) / (w + d), Math.max(260, innerHeight - 200) * C / haut(1))); s = k / C; H = Math.ceil(haut(s)) + 16; // entière dans la fenêtre, titre compris
+      [large, k, H] = tailleCoupe(W); s = k / C;
       vise(k, Math.round((W - (w + d) * k) / 2 + d * k) + 0.5, Math.round(h * s) + 2);
     } else {
       trouve: for (let kk = 170; kk >= 30; kk -= 1) {
-        const ss = kk / C, L = (w + d) * kk, T = haut(ss);
+        const ss = kk / C, L = (w + d) * kk, T = hautCoupe(ss);
         if (L > W || T > H) continue;
         for (let i = 0; i <= 24; i++) for (const sg of i ? [1, -1] : [1]) {
           const x0 = (W - L) / 2 + sg * i * 8;
@@ -1008,56 +1027,56 @@
 
   const LOG = [
     [0, '', { fr: 'quart › 4 tâches, 4 machines', en: 'quart › 4 tickets, 4 machines' }],
-    [2, 1, { fr: 'machine prête, acme/boutique cloné', en: 'machine ready, cloned acme/storefront' }],
+    [2, 1, { fr: 'machine prête, dépôt acme/boutique cloné', en: 'machine ready, cloned acme/storefront' }],
     [3, 2, { fr: 'machine prête, branche quart/pagination', en: 'machine ready, branch quart/pagination' }],
     [4, 3, { fr: 'machine prête, npm ci', en: 'machine ready, npm ci' }],
     [5, 4, { fr: 'machine prête, branche quart/stripe', en: 'machine ready, branch quart/stripe' }],
-    [9, 1, { fr: 'claude › lit src/forms, 38 fichiers', en: 'claude › read src/forms, 38 files' }],
-    [12, 2, { fr: 'codex › reproduit le bug : page 2 vide', en: 'codex › reproduced the bug: page 2 empty' }],
-    [16, 4, { fr: 'aider › lit src/payments/webhook.ts', en: 'aider › read src/payments/webhook.ts' }],
-    [19, 3, { fr: 'vitest › 12 tests, 12 passent', en: 'vitest › 12 tests, 12 passed' }],
-    [25, 2, { fr: 'codex › offset calculé avant le filtre', en: 'codex › offset computed before the filter' }],
+    [9, 1, { fr: 'claude › 38 fichiers lus dans src/forms', en: 'claude › read src/forms, 38 files' }],
+    [12, 2, { fr: 'codex › bug reproduit, page\u00a02 vide', en: 'codex › reproduced the bug: page\u00a02\u00a0empty' }],
+    [16, 4, { fr: 'aider › src/payments/webhook.ts lu', en: 'aider › read src/payments/webhook.ts' }],
+    [19, 3, { fr: 'vitest › 12 tests passent', en: 'vitest › 12 tests passed' }],
+    [25, 2, { fr: 'codex › cause : offset avant le filtre', en: 'codex › cause: offset before filter' }],
     [33, 1, { fr: 'claude › contact.tsx migré', en: 'claude › migrated contact.tsx' }],
-    [41, 2, { fr: 'codex › correctif écrit, 1 fichier', en: 'codex › fix written, 1 file changed' }],
-    [48, 3, { fr: 'claude › écrit cart.add.test.ts', en: 'claude › wrote cart.add.test.ts' }],
+    [41, 2, { fr: 'codex › 1 fichier corrigé', en: 'codex › fixed 1\u00a0file' }],
+    [48, 3, { fr: 'claude › cart.add.test.ts écrit', en: 'claude › wrote cart.add.test.ts' }],
     [56, 1, { fr: 'claude › devis.tsx migré', en: 'claude › migrated quote.tsx' }],
-    [64, 4, { fr: 'aider › STRIPE_WEBHOOK_SECRET introuvable', en: 'aider › STRIPE_WEBHOOK_SECRET not found' }],
+    [64, 4, { fr: 'aider › STRIPE_WEBHOOK_SECRET introuvable', en: 'aider › STRIPE_WEBHOOK_SECRET not\u00a0found' }],
     [72, 4, { fr: 'aider › aucune valeur dans le coffre', en: 'aider › no value for it in the vault' }],
-    [82, 4, { fr: 'quart › tâche en attente, machine en veille', en: 'quart › ticket on hold, machine asleep' }, 'k'],
-    [96, 2, { fr: 'vitest › 31 tests, 31 passent', en: 'vitest › 31 tests, 31 passed' }],
+    [82, 4, { fr: 'quart › tâche en attente, machine\u00a0en\u00a0veille', en: 'quart › waiting on you, machine\u00a0asleep' }, 'k'],
+    [96, 2, { fr: 'vitest › 31 tests passent', en: 'vitest › 31 tests passed' }],
     [112, 1, { fr: 'claude › inscription.tsx migré', en: 'claude › migrated signup.tsx' }],
-    [128, 3, { fr: 'vitest › 24 tests, 2 échouent', en: 'vitest › 24 tests, 2 failed' }],
+    [128, 3, { fr: 'vitest › 2 tests sur 24 échouent', en: 'vitest › 2 of 24 tests failed' }],
     [141, 3, { fr: 'claude › arrondi de la TVA corrigé', en: 'claude › fixed sales tax rounding' }],
     [152, 2, { fr: 'git › push quart/pagination', en: 'git › push quart/pagination' }],
-    [168, 2, { fr: 'quart › PR #213 ouverte, machine effacée', en: 'quart › PR #213 opened, machine deleted' }, 'o'],
+    [168, 2, { fr: 'quart › PR #213 ouverte, machine\u00a0supprimée', en: 'quart › PR #213 opened, machine\u00a0deleted' }, 'o'],
     [186, 1, { fr: 'claude › adresse.tsx migré', en: 'claude › migrated address.tsx' }],
-    [205, 3, { fr: 'vitest › 33 tests, 33 passent', en: 'vitest › 33 tests, 33 passed' }],
+    [205, 3, { fr: 'vitest › 33 tests passent', en: 'vitest › 33 tests passed' }],
     [227, 1, { fr: 'claude › paiement.tsx migré', en: 'claude › migrated payment.tsx' }],
     [249, 1, { fr: 'claude › retour.tsx migré', en: 'claude › migrated returns.tsx' }],
     [266, 1, { fr: 'tsc › aucune erreur', en: 'tsc › no errors' }],
-    [283, 1, { fr: 'vitest › 58 tests, 58 passent', en: 'vitest › 58 tests, 58 passed' }],
+    [283, 1, { fr: 'vitest › 58 tests passent', en: 'vitest › 58 tests passed' }],
     [300, 1, { fr: 'git › push quart/formulaires', en: 'git › push quart/forms' }],
-    [312, 1, { fr: 'quart › PR #214 ouverte, machine effacée', en: 'quart › PR #214 opened, machine deleted' }, 'o'],
+    [312, 1, { fr: 'quart › PR #214 ouverte, machine\u00a0supprimée', en: 'quart › PR #214 opened, machine\u00a0deleted' }, 'o'],
     [331, 3, { fr: 'claude › cas limite : panier vide', en: 'claude › edge case: empty cart' }],
-    [358, 3, { fr: 'claude › cas limite : code promo expiré', en: 'claude › edge case: expired promo code' }],
-    [386, 3, { fr: 'vitest › 47 tests, 47 passent', en: 'vitest › 47 tests, 47 passed' }],
+    [358, 3, { fr: 'claude › cas limite : code promo expiré', en: 'claude › edge case: expired promo\u00a0code' }],
+    [386, 3, { fr: 'vitest › 47 tests passent', en: 'vitest › 47 tests passed' }],
     [411, 3, { fr: 'claude › couverture du panier : 91 %', en: 'claude › cart coverage: 91%' }],
     [433, 3, { fr: 'git › push quart/tests-panier', en: 'git › push quart/cart-tests' }],
-    [455, 3, { fr: 'quart › PR #215 ouverte, machine effacée', en: 'quart › PR #215 opened, machine deleted' }, 'o'],
-    [470, '', { fr: 'quart › plus rien à faire cette nuit', en: 'quart › nothing left to do tonight' }],
-    [538, '', { fr: 'quart › résumé envoyé, 3 PR, 1 question', en: 'quart › summary sent, 3 PRs, 1 question' }, 'k'],
+    [455, 3, { fr: 'quart › PR #215 ouverte, machine\u00a0supprimée', en: 'quart › PR #215 opened, machine\u00a0deleted' }, 'o'],
+    [470, '', { fr: 'quart › plus aucune tâche en\u00a0cours', en: 'quart › no tickets in\u00a0progress' }],
+    [538, '', { fr: 'quart › résumé envoyé : 3 PR, 1 en attente', en: 'quart › summary sent: 3 PRs, 1 waiting' }, 'k'],
   ];
 
   const SAY = [
-    [0, { fr: 'Vous confiez quatre tâches. Quatre machines s’allument.', en: 'You hand off four tickets. Four machines start up.' }],
+    [0, { fr: 'Vous lancez quatre tâches et quatre machines démarrent.', en: 'You hand off four tickets and four machines start up.' }],
     [42, { fr: 'Quatre agents travaillent, chacun sur sa machine.', en: 'Four agents are working, each on its own machine.' }],
-    [82, { fr: 'La tâche Stripe attend une variable. Sa machine se met en veille.', en: 'The Stripe ticket needs an\u00a0env\u00a0var. Its machine goes to sleep.' }],
-    [168, { fr: 'La pagination est corrigée. Sa PR vous attend.', en: 'Pagination is fixed. The\u00a0PR\u00a0is ready for review.' }],
-    [312, { fr: 'Les formulaires sont migrés. Deux PR vous attendent.', en: 'The forms are migrated. Two\u00a0PRs\u00a0are ready for review.' }],
-    [455, { fr: 'Les tests du panier sont écrits. Trois PR sur quatre sont prêtes.', en: 'The cart tests are written. Three of four PRs are ready.' }],
-    [539.5, { fr: 'Il est 7\u00a0h. Trois PR sont prêtes, une tâche attend une variable.', en: 'It’s 7\u00a0AM. Three PRs are ready, and one ticket still needs an env\u00a0var.' }],
-    [null, { fr: 'La variable est dans le coffre. La machine 4 se réveille.', en: 'The env\u00a0var is in the vault. Machine\u00a04 wakes up.' }],
-    [null, { fr: 'Quatre PR vous attendent.', en: 'Four PRs are ready for review.' }],
+    [82, { fr: 'Il manque une variable pour\u00a0Stripe. La machine se met en veille.', en: 'The Stripe ticket needs an\u00a0env\u00a0var. Its machine goes to sleep.' }],
+    [168, { fr: 'La pagination est corrigée. La première PR est prête.', en: 'Pagination is fixed. The\u00a0PR\u00a0is ready for review.' }],
+    [312, { fr: 'Les formulaires sont migrés. Deux PR sont prêtes.', en: 'The forms are migrated. Two\u00a0PRs\u00a0are ready for review.' }],
+    [455, { fr: 'Les tests du panier sont\u00a0écrits. Trois PR sont prêtes.', en: 'The cart tests are written. Three of four PRs are ready.' }],
+    [539.5, { fr: 'Il est 7\u00a0h. Trois PR sont prêtes et une tâche attend votre réponse.', en: 'It’s 7\u00a0AM. Three PRs are ready and one ticket is waiting on you.' }],
+    [null, { fr: 'La variable est dans le coffre et la machine\u00a04 sort de veille.', en: 'The env\u00a0var is in the vault. Machine\u00a04 wakes up.' }],
+    [null, { fr: 'Les quatre PR sont prêtes.', en: 'Four PRs are ready for review.' }],
   ];
 
   // Instants où chaque machine écrit dans le journal : à chaque ligne, le quart de son agent tourne d'un cran.
@@ -1327,6 +1346,7 @@
       sayIdx = idx;
       if (first || RM.matches || !say.animate) say.textContent = SAY[idx][1][LANG];
       else swapSay(SAY[idx][1][LANG]);
+      setAttr(q('#aller'), 'la', SAY[idx][0] === 539.5); // empilée, la fenêtre a la question sous l'écran : un lien y mène
     }
   }
 
@@ -1337,9 +1357,23 @@
     show(v) {
       if (v === this.on || !this.app) return;
       this.on = v;
-      this.app.classList.toggle('is-matin', v);
+      // Fenêtre très basse : la première PR reste repliée, les trois lignes et la question tiennent sans défiler.
+      if (v && !Night.ans && matchMedia('(min-width: 1024px) and (max-height: 632px)').matches) { const f = this.list.firstElementChild; if (!q('.pr__corps', f).hidden) this.open(f, false); }
+      this.volet(v);
       this.box.inert = !v;
       if (!v && Night.ans) this.reset();
+    },
+    // Sous 1 024 px, le volet du matin est plus haut que le journal : la fenêtre s'ouvre, la suite de la page glisse avec son bord.
+    volet(v) {
+      const side = q('#cote'), h = side.offsetHeight;
+      HTML.style.overflowAnchor = 'none'; // la scène reste où elle est : le navigateur ne rattrape pas ce qui bouge dessous
+      this.app.classList.toggle('is-matin', v);
+      const d = side.offsetHeight - h, fin = () => { HTML.style.overflowAnchor = ''; Page.measure(); };
+      if (!d || RM.matches || !this.app.animate) { requestAnimationFrame(fin); return; }
+      const o = { duration: 460, easing: TRAIT }, fond = `0 ${-d}px 0 var(--night)`;
+      if (d > 0) this.app.animate([{ clipPath: `inset(-1px -1px ${d}px)` }, { clipPath: 'inset(-1px)' }], o);
+      else q('#nuit').animate([{ boxShadow: fond }, { boxShadow: fond }], o); // refermée, la nuit garde le fond jusqu'à la suite qui remonte
+      for (const el of [q('#machine'), q('#tarif')]) el.animate([{ transform: `translateY(${-d}px)` }, { transform: 'none' }], o).onfinish = fin;
     },
     reset() {
       Night.ans = false; Night.a = 0; this.ask.hidden = false;
@@ -1353,7 +1387,7 @@
       const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const kind = { '+': 'plus', '-': 'moins', ' ': '' };
       li.innerHTML = `<button class="pr__tete" type="button" aria-expanded="false" aria-controls="${id}"><span class="pr__n">${T.n}</span><span class="pr__nom">${T.name[LANG]}</span><span class="pr__faits">${TXT.facts(T.files, T.tests)}</span><span class="pr__signe" aria-hidden="true"></span></button>`
-        + `<div class="pr__corps" id="${id}" hidden><p class="pr__fichier">${T.path}</p><code class="diff" translate="no">${T.diff.map((l) => `<span${kind[l[0]] ? ` class="${kind[l[0]]}"` : ''}>${esc(l[0].replace('-', '−') + ' ' + l.slice(1))}</span>`).join('')}</code></div>`;
+        + `<div class="pr__corps" id="${id}" hidden><p class="pr__fichier">${T.path}</p><code class="diff" translate="no">${T.diff.map((l) => `<span${kind[l[0]] ? ` class="${kind[l[0]]}"` : ''}>${esc(l[0].replace('-', '−') + ' ' + l.slice(1)).replace(/[\w.]{22,}/g, (w) => w.replace(/\./g, '.<wbr>'))}</span>`).join('')}</code></div>`;
       return li;
     },
     // Une seule PR dépliée à la fois. Les lignes voisines glissent à leur nouvelle place (transform seulement).
@@ -1451,16 +1485,16 @@
     logList = q('#log-list');
     appCount = q('#app-count');
     logList.innerHTML = LOG.map(([t, m, x, c]) => {
-      // « outil › action » reste d'un tenant ; les deux-points et le pour cent gardent leur espace insécable.
+      // « outil › action » reste d'un tenant ; les deux-points, le pour cent et les nombres gardent leur espace insécable.
       // Les noms de fichiers et de branches ne se coupent jamais (passage à la ligne entre les mots seulement).
       const txt = x[LANG].replace(/ › (?=\S{18})/, NB + '› ').replace(' › ', NB + '›' + NB) // un très long nom peut passer à la ligne, entier
-       .replace(' : ', NB + ': ').replace(' %', NB + '%')
+       .replace(' : ', NB + ': ').replace(' %', NB + '%').replace(/((?:[,›:]|\b(?:et|sur|of|and))\s\d+) /g, '$1' + NB)
         .replace(/(\S*[\/._-]\S*)/g, (w) => (/[a-z]/i.test(w) && w.length > 2 ? `<span class="nw">${w.replace(/\//g, '/</span><wbr><span class="nw">')}</span>` : w));
       return `<li${m ? ` data-k="${m}"` : ''}><span class="t">${hmLog(t)}</span><span class="m">${m}</span><span class="x${c ? ' ' + c : ''}">${txt}</span></li>`;
     }).join('');
     logEls = [...logList.children];
     measureLog();
-    new ResizeObserver(() => { measureLog(); renderNight(true); }).observe(q('.app__log'));
+    new ResizeObserver(() => { measureLog(); if (Night.ctx) Aube.mesurer(); renderNight(true); }).observe(q('.app__log'));
   }
   function measureLog() {
     const v = q('.app__log');
@@ -1495,19 +1529,21 @@
     t: 540, suite: 0, rows: [], raf: 0,
     init() {
       const box = q('#note-liste');
-      box.innerHTML = TASKS.map((T, i) => `<div data-k="${i + 1}"><dt>${T.name[LANG]}</dt><dd class="note__bande" aria-hidden="true"><canvas></canvas><span class="note__mot">${T.pr != null ? 'PR' + NB + T.n : TXT.dort}</span></dd><dd class="note__duree"></dd></div>`).join('');
-      this.rows = [...box.children].map((el) => ({ el, cv: q('canvas', el), mot: q('.note__mot', el), duree: q('.note__duree', el) }));
+      box.innerHTML = TASKS.map((T, i) => `<div data-k="${i + 1}"><dt>${T.name[LANG]}</dt><dd class="note__bande" aria-hidden="true"><canvas></canvas><span class="note__mot">${T.pr != null ? 'PR' + NB + T.n : TXT.dort}</span></dd><dd class="note__duree"><span aria-hidden="true"></span><span class="sr"></span></dd></div>`).join('');
+      this.rows = [...box.children].map((el) => ({ el, cv: q('canvas', el), mot: q('.note__mot', el), duree: q('.note__duree span', el), dit: q('.note__duree .sr', el) }));
       this.somme = q('#somme-duree'); this.total = q('#somme-total');
+      // Les nombres qui se comptent sont pour l'œil ; un lecteur d'écran lit tout de suite leur valeur finale.
+      this.dits = [this.somme, this.total].map((b) => { const s = document.createElement('span'); s.className = 'sr'; b.setAttribute('aria-hidden', 'true'); b.after(s); return s; });
       this.ecrire(540);
       const bande = this.rows[0].cv.parentNode;
       const mesurer = () => {
         // Les nombres de l'addition gardent la place de leur valeur finale pendant qu'ils se comptent. Elle est en em : les bandes
         // se calent dessus (une seule grille) et suivent la fenêtre d'un trait.
         const t = this.t, nb = [this.somme, this.total];
-        for (const b of nb) b.style.width = '';
-        this.ecrire(540);
+        for (const b of nb) b.style.minWidth = '';
+        this.ecrire(540); this.dire();
         const larg = nb.map((b) => b.getBoundingClientRect().width / parseFloat(getComputedStyle(b).fontSize));
-        nb.forEach((b, i) => { b.style.width = (Math.ceil(larg[i] * 200) / 200) + 'em'; });
+        nb.forEach((b, i) => { b.style.minWidth = (Math.ceil(larg[i] * 200) / 200) + 'em'; });
         this.ecrire(t);
         this.w = bande.clientWidth; this.h = bande.clientHeight; if (!this.w || !this.h) return;
         this.e = innerWidth <= 640 ? 22 : Math.round(Math.min(32, this.h * 0.46) / 2) * 2; // épaisseur d'une bande
@@ -1520,7 +1556,7 @@
       if (RM.matches || TWIN || !('IntersectionObserver' in window)) return;
       this.t = 0; this.ecrire(0);
       // Le total compte aussi si l'on arrive droit sur le formulaire, sans passer par les bandes.
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); this.jouer(); } }, { threshold: 0.6 });
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); this.jouer(); } }, { threshold: innerWidth <= 640 ? 0.3 : 0.6 });
       io.observe(q('#note')); io.observe(q('#somme'));
     },
     jouer() {
@@ -1533,6 +1569,7 @@
       };
       requestAnimationFrame(step);
     },
+    dire() { for (const r of this.rows) r.dit.textContent = r.duree.textContent; this.dits[0].textContent = this.somme.textContent; this.dits[1].textContent = this.total.textContent; },
     ecrire(t) {
       let sum = 0; const suite = t >= 540 ? this.suite : 0;        // the minutes of the resumed ticket come with its block, once the night is over
       TASKS.forEach((T, i) => { const m = Math.floor(minutes(T, t, suite) + 1e-6); sum += m; setAttr(this.rows[i].duree, 'text', TXT.span(m)); });
@@ -1726,6 +1763,8 @@
       Rule.x = xs;
       Rule.thumb.style.transform = `translate3d(${xs}px,0,0)`;
       Rule.fill.style.transform = `scaleX(${p.toFixed(5)})`;
+      const debut = p * Rule.w < 27; // le bout de piste derrière le curseur serait plus court que son écart
+      if (debut !== Rule.debut) { Rule.debut = debut; Rule.el.classList.toggle('is-debut', debut); }
       if (Rule.tipAt === 'thumb') Rule.tip.style.transform = `translate3d(${xs}px,0,0)`;
     }
     const suite = Night.ans ? clamp(Night.a / REPRISE.pr) : 0, mn = Math.round(u) + Math.floor(TASKS[3].reprise * suite); // arrondi : 7 h s'affiche avec sa phrase
@@ -1736,11 +1775,11 @@
       const du = TXT.money(centimes(Math.round(u), suite));
       if (du !== Rule.du) { Rule.du = du; cout.textContent = du; }
       if (Rule.tipAt === 'thumb') Rule.tipIn.textContent = hm(mn);
-      input.value = String(Math.round(u));
       for (const h of hourEls) { const past = u >= h.m - 0.5; if (past !== h.past) { h.past = past; h.el.classList.toggle('is-past', past); } }
     }
-    const vt = suite ? hm(mn) : hm(Math.round(u / 15) * 15);
-    if (vt !== Rule.vt) { Rule.vt = vt; input.setAttribute('aria-valuetext', vt + ', ' + TXT.money(centimes(Math.round(u / 15) * 15, suite))); }
+    // Un lecteur d'écran lit l'heure choisie dès le geste, pas celles que le curseur traverse pour y aller.
+    const v = Math.round((Night.playing || Night.rewind ? u : clamp(Night.target, 0, 540)) / 15) * 15, vt = suite ? hm(mn) : hm(v);
+    if (vt !== Rule.vt) { Rule.vt = vt; input.value = String(v); input.setAttribute('aria-valuetext', vt + ', ' + TXT.money(centimes(v, suite))); }
   }
   function initRule() {
     const track = q('#rule');
@@ -1761,23 +1800,27 @@
       if (Night.playing) setPlaying(false);
     };
     let id = null, sx = 0, sy = 0, off = 0, bas = false, armed = false, moved = false, fromPointer = false;
+    const bord = (v) => (v < 9 ? 0 : v > 531 ? 540 : v); // au ras d'un bout de la piste, l'heure est celle du bout
     const seek = (cx) => {
-      const v = valAt(cx - off);
+      const v = bord(valAt(cx - off));
       Night.target = bas && !Rule.drag ? Math.round(v / 60) * 60 : v; // clic sur un libellé d'heure : cette heure, pile
       syncPlay();
       kick();
+    };
+    const saisir = () => {
+      track.classList.remove('is-focus');
+      fromPointer = true; input.focus({ preventScroll: true }); fromPointer = false;
+      // Saisi sur le curseur : il ne saute pas sous le doigt (on garde l'écart). Ailleurs sur la piste : il glisse jusqu'au point.
+      const thumbX = track.getBoundingClientRect().left + 11 + clamp(Night.u, 0, 540) / 540 * Rule.w;
+      off = Math.abs(sx - thumbX) <= 16 ? sx - thumbX : 0;
+      interact();
     };
     track.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || id !== null) return;
       bas = e.clientY > q('.rule__rail', track).getBoundingClientRect().bottom + 6;
       id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
-      track.classList.remove('is-focus');
-      fromPointer = true; input.focus({ preventScroll: true }); fromPointer = false;
-      // Saisi sur le curseur : il ne saute pas sous le doigt (on garde l'écart). Ailleurs sur la piste : il glisse jusqu'au point.
-      const thumbX = track.getBoundingClientRect().left + 11 + clamp(Night.u, 0, 540) / 540 * Rule.w;
-      off = Math.abs(e.clientX - thumbX) <= 16 ? e.clientX - thumbX : 0;
-      interact();
-      if (e.pointerType === 'touch') { armed = true; return; } // au toucher, on attend de savoir si le geste est horizontal
+      if (e.pointerType === 'touch') { armed = true; return; } // au toucher, on attend de savoir si le geste est horizontal : la page qui défile n'arrête pas la nuit
+      saisir();
       e.preventDefault();
       track.setPointerCapture(id);
       track.classList.add('is-press');
@@ -1789,14 +1832,14 @@
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (armed) {
         if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
-        armed = false; track.setPointerCapture(id); showTip('thumb');
+        armed = false; saisir(); track.setPointerCapture(id); showTip('thumb');
       }
       if (!moved && Math.abs(dx) > 2) { moved = true; Rule.drag = true; track.classList.add('is-drag'); }
       seek(e.clientX);
     });
     const end = (e, tap) => {
       if (e.pointerId !== id) return;
-      if (armed && tap) seek(e.clientX); // toucher bref : le curseur glisse jusqu'au point
+      if (armed && tap) { saisir(); seek(e.clientX); } // toucher bref : le curseur glisse jusqu'au point
       armed = false; id = null; Rule.drag = false;
       track.classList.remove('is-drag', 'is-press');
       kick();
@@ -1825,11 +1868,15 @@
     if (v) { Night.last = 0; kick(); }
   }
 
+  // Sous 1 024 px, les quatre boutons de la légende sont posés avant la première image : ils prennent leur place dans la page.
+  function poserLegende() {
+    q('#legend').innerHTML = TASKS.map((T, i) => `<li><button class="suivre" type="button" aria-pressed="false" data-k="${i + 1}"><span class="n">${i + 1}</span><span class="nm">${T.name[LANG]}</span><span class="st">${stateWord(i, 0)}</span></button></li>`).join('');
+  }
   function initNight() {
     clock = q('#clock'); cout = q('#cout'); say = q('#say'); input = q('#heure'); play = q('#play');
     // Suivre une tâche : les quatre boutons de la légende (survol, toucher, clavier) ; au survol, une ligne du journal ou une PR.
     const lg = q('#legend'), app = q('.app');
-    lg.innerHTML = TASKS.map((T, i) => `<li><button class="suivre" type="button" aria-pressed="false" data-k="${i + 1}"><span class="n">${i + 1}</span><span class="nm">${T.name[LANG]}</span><span class="st"></span></button></li>`).join('');
+    if (!lg.firstChild) poserLegende();
     Night.legend = [...lg.querySelectorAll('.st')];
     const btns = [...lg.querySelectorAll('.suivre')];
     let held = null;
@@ -1847,7 +1894,8 @@
     }));
     for (const z of [lg, q('#log-list'), q('#matin-liste')]) {
       // pointermove : seul un vrai geste compte, pas une ligne qui arrive sous un pointeur immobile.
-      z.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const el = e.target.closest('[data-k]'); follow(el ? +el.dataset.k : held); } });
+      // Sans survol possible, une « souris » n'est que l'écho d'un toucher.
+      z.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && matchMedia('(any-hover: hover)').matches) { const el = e.target.closest('[data-k]'); follow(el ? +el.dataset.k : held); } });
       z.addEventListener('pointerleave', () => follow(held));
     }
     Matin.init();
@@ -1855,7 +1903,9 @@
     drawTicks();
     sizeSay();
     let sayW = say.clientWidth;
-    new ResizeObserver(() => { if (say.clientWidth !== sayW) { sayW = say.clientWidth; sizeSay(); } }).observe(say);
+    const place = () => { if (say.clientWidth !== sayW) { sayW = say.clientWidth; sizeSay(); } };
+    addEventListener('resize', place); // avant l'observateur : il ne change plus la hauteur de la page pendant qu'il la mesure
+    new ResizeObserver(place).observe(say);
     const host = q('#plan-nuit');
 
     const fixed = params.get('t');
@@ -1872,6 +1922,7 @@
       if (Night.playing) setPlaying(false);
       Night.target = +input.value;
       syncPlay();
+      renderRule();
       kick();
     });
     input.addEventListener('keydown', (e) => {
@@ -1888,6 +1939,7 @@
       if (Night.playing) setPlaying(false);
       Night.target = clamp(to, 0, 540);
       syncPlay();
+      renderRule();
       kick();
     });
     play.addEventListener('click', () => {
@@ -1906,10 +1958,11 @@
       setPlaying(true);
     });
 
-    // La nuit démarre quand la scène elle-même est à l'écran, pas la section.
+    // La nuit démarre quand la scène elle-même est à l'écran, pas la section. Téléphone couché, un tiers suffit : la phrase prend le haut.
+    Night.lancer = () => { if (Night.interacted) return; Night.interacted = true; setTimeout(() => { if (Night.playing) return; play.classList.add('is-net'); setPlaying(true); setTimeout(() => play.classList.remove('is-net'), 100); }, 350); };
     new IntersectionObserver(([e]) => {
       Night.visible = e.isIntersecting;
-      if (e.intersectionRatio >= 0.6 && !Night.interacted) { Night.interacted = true; setTimeout(() => { if (Night.playing) return; play.classList.add('is-net'); setPlaying(true); setTimeout(() => play.classList.remove('is-net'), 100); }, 350); }
+      if (e.intersectionRatio >= (innerHeight < 500 ? 0.3 : 0.6)) Night.lancer();
       if (Night.visible) { Night.last = 0; kick(); }
     }, { threshold: [0, 0.3, 0.6, 0.9] }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { Night.last = 0; kick(); } });
@@ -1936,6 +1989,12 @@
       msg.classList.toggle('is-error', kind === 'error');
       msg.classList.toggle('is-ok', kind === 'ok');
     };
+    // Clavier du téléphone ouvert, le message est sous lui : la page remonte juste assez pour qu'il se lise.
+    const montrer = () => {
+      const v = window.visualViewport, bas = msg.getBoundingClientRect().bottom + 12 - (v ? v.offsetTop + v.height : innerHeight);
+      if (bas > 0) scrollBy({ top: bas, behavior: RM.matches ? 'instant' : 'smooth' });
+    };
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (msg.textContent && document.activeElement === email) montrer(); });
     const label = q('.btn__label', btn);
     const LABEL = label.textContent;
     const reset = () => {
@@ -1957,6 +2016,7 @@
         email.setAttribute('aria-invalid', 'true');
         champ.classList.remove('is-ok');
         email.focus();
+        montrer();
         return;
       }
       email.removeAttribute('aria-invalid');
@@ -1977,6 +2037,7 @@
         label.textContent = TXT.thanks;
         btn.classList.add('is-done'); btn.setAttribute('aria-disabled', 'true');
         setMsg(TXT.sent, 'ok');
+        montrer();
       }, RM.matches ? 0 : 900);
     });
   }
@@ -1987,7 +2048,7 @@
   const Page = { h: 64, vh: 0, dusk: [0, 1], dawn: [0, 1], tops: [], measure: null };
 
   function initHead() {
-    const head = q('#tete'), fond = q('#tete-fond'), nuit = q('#nuit'), machine = q('#machine'), crep = q('#crepuscule');
+    const head = q('#tete'), fond = q('#tete-fond'), nuit = q('#nuit'), machine = q('#machine'), crep = q('#crepuscule'), acces = q('#acces');
     const links = [...document.querySelectorAll('.lien-nav')];
     const MARK = { '#nuit': '#say', '#machine': '#machine-titre' };
     const secs = links.map((a) => { const h = a.getAttribute('href'); return { s: q(h), m: q(MARK[h] || h) }; });
@@ -2044,6 +2105,9 @@
       if (!fond.firstChild) fond.append(...['var(--night)', 'linear-gradient(to bottom, var(--fondu))', 'linear-gradient(to top, var(--fondu))'].map((bg) => { const el = document.createElement('i'); el.style.background = bg; return el; }));
       [[n0 - 1, m[0] - n0 + 2], [c[0], dh], [m[0], mh]].forEach(([y, h], i) => { Object.assign(fond.children[i].style, { top: y + 'px', height: h + 'px' }); });
       fond.style.setProperty('--course', Math.max(0, total - innerHeight) + 'px');
+      // « Demander une invitation » s'arrête où le formulaire est entier, message compris : le titre reste, sauf si l'écran est trop bas.
+      const [f0] = box(acces), bas = box(q('.btn--submit', acces))[1] - f0 + Page.h - innerHeight, titre = box(q('h2', acces))[0] - f0 - 12;
+      acces.style.scrollMarginTop = -Math.max(0, bas + 16 <= titre ? Math.min(titre, bas + 56) : bas + 56) + 'px';
       update();
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -2058,7 +2122,16 @@
     q('.hero__actions .btn').addEventListener('click', (e) => {
       if (RM.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      glide(() => nuit.getBoundingClientRect().top + scrollY - Page.h, () => { nuit.tabIndex = -1; nuit.classList.add('is-quiet'); nuit.focus({ preventScroll: true }); });
+      glide(() => nuit.getBoundingClientRect().top + scrollY - Page.h, () => { nuit.tabIndex = -1; nuit.classList.add('is-quiet'); nuit.focus({ preventScroll: true }); Night.lancer(); });
+    });
+
+    // Sous la phrase de 7 h : la page descend sur « Ce matin », question et bouton à l'écran.
+    q('#aller a').addEventListener('click', (e) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const cote = q('#cote'), y = () => { const c = cote.getBoundingClientRect(); return scrollY + Math.max(c.top - Page.h, c.bottom - innerHeight); };
+      const fin = () => (e.detail === 0 ? q('#coffre').focus({ preventScroll: true }) : quiet(q('#matin')));
+      if (RM.matches) { scrollTo({ top: y(), behavior: 'instant' }); fin(); } else glide(y, fin, 900);
     });
 
     // Menu du téléphone : dialogue modal (focus gardé dedans, Échap ferme), aria-expanded tenu à jour.
@@ -2142,8 +2215,8 @@
     mount(host, S.toString(), W, H);
   }
 
-  // Descente en 2,7 s, à vitesse constante : la nuit traverse la dalle sans hâte, puis la démo arrive et se pose.
-  function glide(where, then, T = 2700) {
+  // Descente en 1,7 s, à vitesse constante : la nuit traverse la dalle, puis la démo arrive et se pose.
+  function glide(where, then, T = 1700) {
     const y0 = scrollY, y1 = where(), d = y1 - y0;
     const EV = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
     let on = true, last = 0, e = 0;
@@ -2177,20 +2250,38 @@
     setTimeout(() => { if (!held) done(); }, 150);
   });
 
+  // Safari peut lancer ce script avant que la feuille de style soit arrivée : tout ce qui suit se mesure dans la page, on l'attend.
+  // Toutes les feuilles comptent : tant qu'il en manque une, Safari rend des mesures fausses (3 s au plus, une police lente ne retient pas la page).
+  const feuilles = [...document.querySelectorAll('link[rel="stylesheet"]')].filter((l) => !l.sheet && matchMedia(l.media || 'all').matches);
+  if (feuilles.length) await Promise.race([new Promise((ok) => setTimeout(ok, 3000)), Promise.all(feuilles.map((l) => new Promise((ok) => { l.addEventListener('load', ok, { once: true }); l.addEventListener('error', ok, { once: true }); })))]);
+
   const intro = !RM.matches && !TWIN && !params.has('t') && params.get('intro') !== '0' && !location.hash && scrollY < 40;
   Hero.e = intro ? 0 : Infinity;
-  new ResizeObserver(buildHero).observe(q('.passage__fixe'));
+  const place = new ResizeObserver(buildHero);
+  place.observe(q('.passage__fixe')); place.observe(q('.hero__text')); // un texte espacé par le lecteur prend plus de place : la dalle s'écarte
   buildHero();
+  // La légende et la machine en coupe prennent leur place dès la première image : rien ne descend quand elles se montent.
+  if (matchMedia('(max-width: 1023px)').matches) { poserLegende(); Object.assign(q('#plan-coupe').style, { width: '1px', height: tailleCoupe(q('#coupe').clientWidth)[2] + 'px' }); }
   initForm();
   initHead();
   Note.init();
-  if (intro) cue.then(playHero);
+  if (intro) cue.then(playHero); else repos();
   // Les notes à la plume se placent sur la largeur réelle de leur police : redessinées quand elle arrive.
   if (document.fonts) Promise.all([document.fonts.ready, document.fonts.load('400 15px "Fragment Mono"').catch(() => {})]).then(() => { buildHero(); if (Night.ctx) buildNight(q('#plan-nuit')); if (Fin.ctx) { Fin.cle = ''; buildFin(); } if (Coupe.cle) { Coupe.cle = ''; drawCoupe(); } });
   // Le reste se monte une fois la première image partie, une planche par image : rien ne la retarde.
   const reste = [initNight,
-    () => new ResizeObserver(drawCoupe).observe(q('#coupe')),
+    () => { drawCoupe(); addEventListener('resize', drawCoupe); new ResizeObserver(drawCoupe).observe(q('#coupe')); },
     initFin];
   const monter = () => requestAnimationFrame(() => setTimeout(() => { reste.shift()(); if (reste.length) monter(); }, 0));
   monter();
+  // Ouverte sur une ancre : la section reprend sa place quand la police et le chargement ont fini de bouger la page, sauf si
+  // le visiteur a déjà pris la main.
+  const nav = performance.getEntriesByType('navigation')[0], but = !TWIN && nav && nav.type === 'navigate' && location.hash && document.getElementById(location.hash.slice(1));
+  if (but) {
+    let libre = true;
+    for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => { libre = false; }, { passive: true, once: true });
+    const viser = () => { if (libre) but.scrollIntoView({ behavior: 'instant' }); };
+    if (document.fonts) document.fonts.ready.then(viser);
+    if (document.readyState === 'complete') viser(); else addEventListener('load', () => requestAnimationFrame(viser), { once: true });
+  }
 })();

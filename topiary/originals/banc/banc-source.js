@@ -2,7 +2,7 @@
 // the words, which take their ink behind it, and closes its ring around them; then it swims there for as long as the
 // passage is read. Same matter as the other schools (banc-school.js), but the fish follow one line, one after the other:
 // the ring always closes, and no one crosses the words. Two groups: one leaves while the other arrives.
-import { createSchool, whenMono, P } from './banc-school.js?v=5';
+import { createSchool, whenMono, P } from './banc-school.js?v=6';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const TAU = Math.PI * 2, CRUISE = 46, GONE = 0.34;      // px a second once in the ring ; s the former ring takes to go
@@ -92,7 +92,7 @@ export function mountSource(sec, canvas, { canSwim }) {
   // spot: { ring: { cx, cy, rx, ry, sq, rz, wide, fish }, from: the middle of the number, words: what stays free, ink(x): how far the
   // ink has come, wait }. still: the ring is there at once (a pause, less motion, another size of window). Returns false without a school
   function show(spot, { still = false } = {}) {
-    if (!school || !W) { spot.ink(1e5); return false; }
+    if (!school || !W || !canvas.clientHeight) { spot.ink(1e5); return false; }      // no size: hidden by forced colours
     if (sec.clientWidth !== W || canvas.clientHeight !== H) fit();
     if (!still && !(canSwim() && school.prepare())) still = true;
     if (groups[now] && !still) { groups[now].gone = 0; now ^= 1; }

@@ -9,6 +9,8 @@
    Contrastes calculés (_outils/palette.json) : light 17,6:1, mist 9,8:1, ash 6,2:1 sur night ; encre 16,7:1 sur papier. */
 
 @font-face { font-family: "Archivo Iris"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+/* la chasse étroite du canevas de Safari (iris.js, NARROW) */
+@font-face { font-family: "Archivo Iris C"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 75%; font-display: swap; }
 @font-face { font-family: "Atkinson Mono Iris"; src: url("fonts/atkinson-mono.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
 @property --hl { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -62,6 +64,8 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 a { color: inherit; }
 code, pre { font-family: var(--f-mono); }
 .vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* au clavier, ce que la page amène à l'écran s'arrête sous l'en-tête */
+:is(a, button, input, label, .steps) { scroll-margin-block: calc(var(--hdr) + 4px) 24px; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--light); outline-offset: 4px; border-radius: 6px; }
 .paper :focus-visible, .top.on-paper :focus-visible { outline-color: var(--ink); }
@@ -128,7 +132,16 @@ code, pre { font-family: var(--f-mono); }
 @media (forced-colors: active) {
   [data-glass] { background: Canvas !important; backdrop-filter: none !important; border: 1px solid CanvasText; }
   [data-glass]::before, .seg-thumb { display: none; }
-  .seg label:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  :is(.seg, .runs) label:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  /* les fonds peints s'en vont ; les barres et la scène, qui sont des dessins, gardent leurs teintes */
+  body { background: Canvas; }
+  .lumiere, .paper-light, .paper::before, .paper .cx, .hush { visibility: hidden; }
+  .btn:not(:focus-visible), .copy:not(:focus-visible), .ctl:not(:focus-visible) { outline: 1px solid ButtonBorder; outline-offset: -1px; }
+  .tool::before { border: 1px solid CanvasText; }
+  .st-bar, .st-wait, .st-slab, .scene { forced-color-adjust: none; }
+  .scene :is(.seg, .ctl) { forced-color-adjust: auto; }
+  .steps .st.is-on { outline: 1px solid CanvasText; }
+  .scene .film-stage { background: #0a0a0b; }
 }
 
 /* ---------- Boutons : une lumière bombée, et une clarté qui suit le pointeur puis s'éteint lentement ---------- */
@@ -203,8 +216,10 @@ code, pre { font-family: var(--f-mono); }
 }
 .top.is-scrolled .bar { --c-mid: rgb(14 14 17 / 0.9); --c-rim: rgb(14 14 17 / 0.34); -webkit-backdrop-filter: blur(22px) saturate(1.15) !important; backdrop-filter: blur(22px) saturate(1.15) !important;
   /* v12 : la lentille (filtre SVG) ne se fond pas dans le flou ; en descendant, elle cède sa place une fois la teinte
-     dense (380 ms), en remontant elle revient tout de suite, sous une teinte encore dense qui s'éclaircit */
-  transition: --c-mid var(--out) var(--ease), --c-rim var(--out) var(--ease), box-shadow var(--out) var(--ease), backdrop-filter 0s linear 380ms allow-discrete, -webkit-backdrop-filter 0s linear 380ms allow-discrete; }
+     dense, en remontant elle revient tout de suite, sous une teinte encore dense qui s'éclaircit */
+  transition: --c-mid var(--veil, var(--out)) var(--ease), --c-rim var(--out) var(--ease), box-shadow var(--out) var(--ease), backdrop-filter 0s linear 120ms allow-discrete, -webkit-backdrop-filter 0s linear 120ms allow-discrete; }
+/* en quittant le haut de la page, la teinte arrive avant le titre qui passe dessous */
+.top.is-scrolled:not(.near-paper, .on-paper) .bar { --veil: 120ms; }
 /* pendant que l'arc de la planche passe dessous, le bord de la barre se densifie : le papier clair ne perce plus */
 .top.near-paper .bar { --c-rim: rgb(14 14 17 / 0.85); }
 /* au-dessus du papier, le verre devient clair et l'encre prend le relais */
@@ -280,13 +295,14 @@ code, pre { font-family: var(--f-mono); }
 /* sans WebGL2, pas de canvas : le fond du body (grain et nuit) suffit, pas de second grain */
 .lumiere:empty { display: none; }
 .lumiere > canvas, .ft-bg > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; }
+/* un plancher, pas une hauteur : zoomé à 400 % ou espacé par le lecteur, le titre pousse le héros au lieu de sortir par le haut */
+.hero { position: relative; display: grid; min-height: max(560px, 100vh); min-height: max(560px, 100svh); }
 /* v11 : la baseline au centre, vers le tiers inférieur ; la lumière tient le haut et les côtés et tombe sur elle */
-.hero-in { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: calc(var(--hdr) + 6vh) var(--m) clamp(44px, 10vh, 104px); }
+.hero-in { position: relative; z-index: 2; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: calc(var(--hdr) + 6vh) var(--m) clamp(44px, 10vh, 104px); }
 /* Le titre à l'échelle de l'image : 9,4 % de la largeur (180 px à 1920), borné par la hauteur. Au-dessus de 1180 px, la
    phrase et le bouton forment une seule ligne exactement aussi large que lui (--tw : sa ligne la plus longue, en em), la
-   phrase calée sur le « s » de « split », le bouton sur le point final. En dessous, une colonne centrée. */
-.hero { --th: clamp(50px, min(9.4vw, 18.2vh), 250px); --tw: 5.33; }
+   phrase calée sur la première lettre, le bouton sur la dernière. En dessous, une colonne centrée. */
+.hero { --th: clamp(50px, min(9.4vw, 18.2vh), 250px); --tw: 7.73; }
 .hero .h1 { font-size: var(--th); letter-spacing: -0.022em; line-height: 0.95; max-width: 9.6em; }
 .hero-foot { display: grid; gap: 30px; justify-items: center; margin-top: clamp(26px, 3.6vh, 38px); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -298,14 +314,16 @@ code, pre { font-family: var(--f-mono); }
 /* tablette : le titre prend 70 % de la largeur, puis attend le bureau */
 @media (min-width: 481px) and (max-width: 1179px) { .hero { --th: clamp(50px, 10.6vw, 112px); } }
 /* téléphone : la ligne la plus longue va d'une marge à l'autre */
-@media (max-width: 480px) { .hero { --th: min(64px, calc((100vw - 2 * var(--m)) / 5.9)); } }
-/* la ligne la plus longue du titre français : « Suivez vos agents IA » */
-:lang(fr) .hero { --tw: 6.33; }
+@media (max-width: 480px) { .hero { --th: min(64px, calc((100vw - 2 * var(--m)) / 6.3)); } }
+/* la ligne la plus longue du titre français : « Trouvez l’étape où votre » */
+:lang(fr) .hero { --tw: 7.3; }
 .fonts-wait .hero-in, .fonts-wait .hush, .fonts-wait .bar { visibility: hidden; }
 /* la pause de la lumière : dans l'angle du héros, sur l'axe du bouton, au bord de la colonne */
 /* dans l'angle de la fenêtre : au bord de la colonne, il touchait le bouton de la page française */
 .hush { position: absolute; z-index: 2; right: var(--m); bottom: clamp(44px, 10vh, 104px); width: 44px; height: 44px; margin-bottom: 4px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 13px; cursor: pointer; color: var(--mist); background: rgb(12 12 14 / 0.62); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); transition: color var(--out) var(--ease), background-color var(--out) var(--ease); }
 .hush[hidden] { display: none; }
+/* la phrase française prend trois lignes, le bouton se centre dessus : la pause suit son axe */
+@media (min-width: 1180px) { :lang(fr) .hush { margin-bottom: 18px; } }
 .hush svg { width: 15px; height: 15px; }
 @media (hover: hover) { .hush:hover { color: var(--light); background: rgb(30 30 35 / 0.7); transition-duration: var(--in); } }
 
@@ -348,6 +366,7 @@ code, pre { font-family: var(--f-mono); }
 .runs:has(label:first-of-type input:checked) .seg-thumb::before, .runs:has(label:last-of-type input:checked) .seg-thumb::after { opacity: 0; transition-delay: 0s; }
 
 .film-stage { position: relative; }
+.steps, .runs label, .seg label { -webkit-tap-highlight-color: transparent; }
 .steps { position: absolute; z-index: 2; left: 0; right: 0; top: 0; font: 400 var(--mono, 15px)/20px var(--f-mono); color: var(--mist); font-variant-numeric: tabular-nums; }
 .st { position: absolute; left: 0; right: 0; cursor: pointer; opacity: var(--swap, 1); }
 .st > * { position: absolute; white-space: nowrap; }
@@ -373,6 +392,7 @@ code, pre { font-family: var(--f-mono); }
 .st-in { position: absolute; line-height: 20px; font-weight: 500; font-style: normal; color: #17110a; white-space: nowrap; }
 /* une étape serrée : ses mots en retrait (≥ 4,5:1 sur le panneau, calculé) */
 .st > :is(.st-name, .st-type, .st-dur, .st-word) { opacity: var(--dim, 1); }
+.st > .st-type.is-mute { opacity: 0; }
 /* la barre fautive s'ouvre sur la largeur du panneau : la barre garde sa durée, la plaque pend dessous, d'un seul tenant */
 .st-slab { border-radius: var(--r); background: #eeaa4e; }
 .st-slab[hidden] { display: none; }
@@ -383,7 +403,7 @@ code, pre { font-family: var(--f-mono); }
 .st-slab b { position: absolute; font-family: var(--f-sans); font-weight: 400; font-style: normal; font-stretch: 75%; font-variant-numeric: normal; letter-spacing: -0.012em; color: #17110a; }
 .st-wait { height: 2px; border-radius: 1px; background: rgb(182 182 186 / 0.34); }
 /* le détail d'une étape : son nom sous les noms, ses valeurs à l'aplomb du temps */
-.detail { position: relative; z-index: 1; transition: opacity 200ms linear; padding: 16px var(--pad, 24px) 17px; border-radius: 0 0 var(--r) var(--r); background: #1c1c1f; font: 400 var(--mono, 15px)/22px var(--f-mono); color: var(--mist); display: flex; }
+.detail { position: relative; z-index: 1; transition: opacity 200ms linear; padding: 16px var(--pad, 24px) 17px; border-radius: 0 0 var(--r) var(--r); background: rgb(28 28 31 / var(--op, 1)); font: 400 var(--mono, 15px)/22px var(--f-mono); color: var(--mist); display: flex; }
 .detail > * { opacity: var(--op, 1); }
 .detail b { flex: none; width: calc(var(--dx, 200px) - var(--pad, 24px)); font-weight: 500; color: var(--light); }
 .detail span { margin-right: 44px; white-space: nowrap; }
@@ -415,6 +435,7 @@ code, pre { font-family: var(--f-mono); }
 .verdict { margin: clamp(18px, 2.9vh, 34px) var(--pad, 24px) clamp(10px, 1.7vh, 22px); opacity: var(--swap, 1); }
 .v-big { display: grid; align-items: end; min-height: calc(var(--lines, 1) * 1.02em); font: 300 var(--v)/1.02 var(--f-sans); --v: clamp(31px, calc(var(--cw) * 0.049), 84px); font-stretch: 74%; letter-spacing: -0.018em; color: var(--light); }
 .v-big > span { grid-area: 1 / 1; text-wrap: balance; }
+.v-big .nb { white-space: nowrap; }
 /* un seul front de lumière, un vide derrière la phrase qui s'en va : le fait s'éteint 10 % devant le front, la cause paraît
    derrière lui. Les deux phrases ne se touchent jamais */
 .v-big { --e: calc(var(--k, 0) * 130% - 30%); }
@@ -447,9 +468,9 @@ code, pre { font-family: var(--f-mono); }
 .is-cam .scene .film-stage { visibility: visible; }
 .is-pinned .scene-in > *, .is-pinned .scene .film-stage { pointer-events: none; }
 .is-on .scene-in > *, .is-on .scene .film-stage { pointer-events: auto; }
-.is-cam .steps .st { visibility: hidden; }
-/* la bande de l'étape ouverte reste au panneau : elle s'éteint avec lui */
-.is-cam .steps .st::before { visibility: visible; }
+/* éteintes, pas retirées : la liste garde ses options pour un lecteur d'écran. La bande de l'étape ouverte reste au
+   panneau : elle s'éteint avec lui */
+.is-cam:not(.is-cross) .steps .st > * { opacity: 0 !important; }
 /* tout s'éteint ensemble. Le cadre ne se rallume qu'une fois la trace revenue dedans : jamais deux textes l'un sur l'autre */
 .is-pinned :is(.runs, .verdict, .detail), .is-pinned .tool::before { transition: opacity 260ms linear; }
 .is-pinned .sec-head { transition: opacity 260ms linear 140ms; }
@@ -457,9 +478,9 @@ code, pre { font-family: var(--f-mono); }
 .is-on .sec-head { opacity: 0; transition: opacity 120ms linear; }
 .is-on .read, .is-cam .read { pointer-events: none; }
 /* les deux images diffèrent : elles se fondent */
-.is-cross .steps .st { transition: opacity 260ms linear, visibility 0s linear; }
+.is-cross .steps .st { transition: opacity 260ms linear; }
 /* l'une sort, puis l'autre entre : leurs mots ne se croisent pas */
-.is-cross.is-cam .steps .st { opacity: 0; transition: opacity 110ms linear, visibility 0s linear 110ms; }
+.is-cross.is-cam .steps .st { opacity: 0; transition: opacity 110ms linear; }
 .is-cross.is-cam .scene .film-stage { animation: cross-in 180ms linear 100ms both; }
 @keyframes cross-in { from { opacity: 0; } }
 /* le titre s'écrit avec le même front de lumière que le verdict, à la place que celui de la lecture vient de quitter ; il
@@ -478,6 +499,7 @@ code, pre { font-family: var(--f-mono); }
 /* le titre sur toute la colonne ; dessous, la phrase à gauche et les commandes à droite, dans la même case */
 .scene-in > * { grid-area: 1 / 1; }
 .scene-head .lead { margin-top: clamp(12px, 1.7vh, 20px); max-width: min(44rem, 100% - 460px); text-wrap: balance; }
+@media (min-width: 1180px) { .scene-head .more { display: block; } }   /* une phrase par ligne */
 .dock { display: flex; align-items: center; gap: 10px; align-self: end; justify-self: end; }
 .tally { position: absolute; left: var(--num-x, 24px); bottom: var(--num-b, 40px); height: calc(var(--num, 180px) * 0.7); pointer-events: none; }
 .tally p { position: absolute; left: 0; bottom: 0; width: max-content; display: flex; align-items: flex-end; gap: max(14px, calc(var(--num, 180px) * 0.055)); }
@@ -493,11 +515,8 @@ code, pre { font-family: var(--f-mono); }
 /* le sélecteur : une rainure de verre et un pouce de lumière qui s'étire vers l'option choisie */
 .seg { display: inline-flex; padding: 5px; border-radius: 16px; }
 .seg label { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 11px 16px 12px; border-radius: 11px; cursor: pointer; color: var(--mist); font-size: 17px; white-space: nowrap; transition: color 320ms var(--ease); }
-.seg label small { font: 400 15px/1 var(--f-mono); color: var(--ash); transition: color 320ms var(--ease); }
-.seg .ss { display: none; }
 .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .seg label:has(input:checked) { color: var(--night); }
-.seg label:has(input:checked) small { color: #3a3a3f; }
 @media (hover: hover) { .seg label:not(:has(input:checked)):hover { color: var(--light); } }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--light); outline-offset: 3px; }
 .seg-thumb { position: absolute; z-index: 0; left: 0; width: 0; will-change: transform, width; }
@@ -555,7 +574,7 @@ code, pre { font-family: var(--f-mono); }
 .paper .cx-b { bottom: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q500 200 1000 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0Q500 200 1000 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 /* le liseré : hors du masque, au même endroit que la bande de l'arc */
 .paper .cx.cx-l { background: none; -webkit-mask: none; mask: none; }
-@media (forced-colors: active) { .paper .cx-l, .ft-bg { display: none; } .tally { forced-color-adjust: none; } .detail { border-top: 1px solid CanvasText; } }
+@media (forced-colors: active) { .ft-bg { display: none; } .tally { forced-color-adjust: none; } .detail { border-top: 1px solid CanvasText; } }
 .paper-in { width: min(100%, var(--col)); margin: 0 auto; }
 .paper .display { color: var(--ink); }
 /* le code est l'affiche : à même le papier, la seconde ligne (17 signes) prend exactement la colonne */
@@ -582,7 +601,10 @@ code, pre { font-family: var(--f-mono); }
 
 /* ---------- Formulaire ---------- */
 .signup { position: relative; margin-top: 40px; max-width: 34rem; }
-.signup-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; padding: 0 2px; font-size: 16px; color: var(--mist); }
+.signup-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; padding: 0 18px; font-size: 16px; color: var(--mist); }
+.signup-row span { text-align: right; }
+@media (max-width: 374px) { .signup-row { padding-inline: 2px; } }
+@media (min-width: 701px) { .signup .form-msg { margin-right: -28px; padding: 0 0 0 18px; } }
 .signup label { display: block; }
 .field { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 18px; }
 /* un champ de saisie a besoin d'un fond calme : teinte dense au centre, la lumière ne se voit que dans le biseau */
@@ -614,6 +636,8 @@ code, pre { font-family: var(--f-mono); }
    « L'horizon » (fonds/f-horizon.js), choisi par l'utilisateur. La lumière du héros finit ici : elle se rassemble à gauche
    en une ligne, traverse le champ (son axe est à 58 % de la fenêtre) et ressort en couleurs jusqu'au bord droit. */
 .ft { --sag: clamp(18px, 4.2vw, 64px); --price: calc(var(--cw) * 0.1036); position: relative; isolation: isolate; overflow-x: clip; display: grid; min-height: calc(100vh + 4px); min-height: calc(100svh + 4px); }
+/* au pixel entier : le masque et le liseré s'arrondissaient chacun de leur côté, un filet noir passait entre eux */
+@supports (width: round(1.5px, 1px)) { .paper, .ft { --sag: round(clamp(18px, 4.2vw, 64px), 1px); } }
 /* le fond monte derrière l'arc de la planche (même flèche que .paper) */
 .ft-bg { position: absolute; inset: calc(-1 * var(--sag)) 0 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ft-in { position: relative; z-index: 2; width: min(100% - 2 * var(--m), var(--col)); margin: 0 auto; display: grid; grid-template-rows: 1fr auto; gap: 40px; }
@@ -643,21 +667,20 @@ code, pre { font-family: var(--f-mono); }
   .ft-nav { margin-left: auto; }
   .ft-bar p { flex-basis: 100%; margin-left: 0; }
 }
+/* le coût ne tient pas à côté de la durée : il passe dessous */
+@media (min-width: 701px) and (max-width: 960px) { .runs label .r-facts { flex-wrap: wrap; row-gap: 0; } .runs .r-cost { flex-basis: 100%; } }
 @media (max-width: 900px) {
   .runs small { display: none; }
   .runs .r-name { white-space: nowrap; }
   .runs .r-facts { gap: 10px; }
   .runs label { padding-right: 8px; }
   :lang(fr) .runs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr); }
-  /* les mots courts du sélecteur : la phrase garde sa place à côté */
-  .dock .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .dock .ss { display: inline; }
-  .scene-head .lead { max-width: calc(100% - 340px); }
+  /* la phrase garde sa place à côté du sélecteur */
+  .scene-head .lead { max-width: calc(100% - 372px); }
 }
 @media (min-width: 701px) and (max-width: 1080px) and (orientation: portrait) { main:not(.is-pinned) .scene { height: min(100svh, 116vw); } }
 /* tablette debout : le prix suit la planche, sans demi-écran noir au-dessus */
 @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) { .ft { min-height: 0; } .ft-cta { padding-top: 168px; } .ft-in { gap: 240px; } }
-@media (min-width: 701px) and (max-width: 767px) { .runs .r-facts { font-size: 14px; gap: 7px; } }
 @media (max-width: 700px) {
   :root { --hdr: 76px; }
   .top { top: 10px; left: 12px; right: 12px; }
@@ -686,9 +709,7 @@ code, pre { font-family: var(--f-mono); }
   .dock { justify-self: stretch; margin-bottom: 16px; }
   .scene-head .lead { max-width: none; text-wrap: pretty; }
   .dock .seg { flex: 1 1 auto; }
-  .dock .seg label { flex: 1 1 0; justify-content: center; }
-  .seg .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .seg .ss { display: inline; }
+  .dock .seg label { flex: 1 1 0; justify-content: center; padding-inline: 8px; }
   .works, :lang(fr) .works { font-size: 19px; line-height: 27px; letter-spacing: 0; text-wrap: pretty; }
   .poster { margin-top: 28px; }
   /* une ligne de code assez haute pour le bouton, posé au bout de la première */
@@ -711,36 +732,57 @@ code, pre { font-family: var(--f-mono); }
   .ft-nav { margin: 0; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
 }
 /* téléphone bas : la scène tient dans la vue, la première phrase (dite par le titre) lui laisse la place */
-@media (max-width: 700px) and (max-height: 739px) { .is-pinned .scene-head .more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 374px) and (prefers-reduced-motion: reduce) { :lang(fr) .scene-head .more { display: block; } }
+@media (max-width: 700px) { .is-pinned.is-low .scene-head .more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 /* les quatre liens ne tiennent plus sur un rang : les sections ensemble, le retour en haut dessous */
 @media (max-width: 359px) {
   .runs label { padding-inline: 10px 9px; }
   .runs .r-name { font-size: 16px; }
-  /* « 8f2c » laisse sa place aux deux mots du sélecteur */
-  .seg label small { display: none; }
+  .dock .seg label { font-size: 15px; padding-inline: 4px; }
   .ft-nav { display: grid; grid-template-columns: repeat(3, auto); }
   .ft-nav a:last-child { grid-column: 1 / -1; justify-self: center; }
 }
+@media (min-width: 360px) and (max-width: 380px) { :lang(en) .ft-nav { column-gap: 18px; } }
 @media (max-width: 420px) {
   :lang(fr) .ft-nav { display: grid; grid-template-columns: repeat(3, auto); }
   :lang(fr) .ft-nav a:last-child { grid-column: 1 / -1; justify-self: center; }
 }
 /* 2026-11-05, cibles tactiles (téléphone, debout ou couché) : les logos (22 à 25 px de haut) et les boutons de 40 px
    gagnent une zone de 44 px invisible, sans rien déplacer */
-@media (max-width: 700px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .top .brand { padding-block: 11px; margin-block: -11px; }
+@media (max-width: 700px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px), (pointer: coarse) {
+  :is(.top, .ft-bar) .brand { padding-block: 11px; margin-block: -11px; }
   .top .btn--sm::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
+  .nav a { position: relative; }
+  .nav a::after { content: ""; position: absolute; inset: -2px 0; }
 }
+@media (min-width: 701px) and (pointer: coarse) { .lang .lang__to { position: relative; } .lang .lang__to::after { content: ""; position: absolute; inset: -2px -3px; } }
 /* téléphone en paysage : le héros (560 px au moins) coupait le titre au bas du premier écran. Il tient dans la vue :
    titre plus petit, phrase et bouton côte à côte comme le bloc justifié du bureau */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .hero { min-height: 0; }
+  .hero { min-height: 100vh; min-height: 100svh; }
   .hush { bottom: clamp(18px, 6svh, 32px); }
   .hero-in { padding: calc(var(--hdr) + 4px) var(--m) clamp(18px, 6svh, 32px); }
   .hero { --th: clamp(36px, 11svh, 56px); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 481px) and (max-width: 1000px) {
   .hero-foot { width: min(100% - 132px, 640px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; margin-top: 18px; text-align: left; }
   .hero-foot p { max-width: none; }
 }
+/* le bouton descend sur la dernière ligne de la phrase, à hauteur de la pause */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) and (max-width: 1000px) { .hero-foot { align-items: end; } }
+
+/* espacement de texte forcé par le lecteur (iris.js, AIR) : les lignes d'un seul tenant passent à la ligne au lieu de sortir de l'écran */
+.is-air .top .btn--sm { flex: 0 1 auto; height: auto; min-height: 40px; white-space: normal; }
+.is-air .ft .h2 { white-space: normal; }
+.is-air .poster .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.is-air .poster .code::before { content: ""; float: right; width: 140px; height: 1.36em; }
+.is-air .runs .r-facts { flex-wrap: wrap; }
+@media (max-width: 1000px) { .is-air .runs .r-name { white-space: normal; } }
+@media (max-width: 700px) {
+  .is-air .poster .code::before { width: 90px; }
+  .is-air .runs label { padding-inline: 8px 0; }
+}
+@media (max-width: 359px) { .is-air .runs label { padding-left: 6px; } .is-air .runs .r-name { font-size: 15px; } }
 
 /* ---------- La page française (fr.html) : la même mise en page, réglée pour des mots plus longs ---------- */
 :lang(fr) .v-big { --v: clamp(29px, calc(var(--cw) * 0.0434), 74px); }
@@ -749,7 +791,7 @@ code, pre { font-family: var(--f-mono); }
 @media (max-width: 700px) { :lang(fr) .ft { --price: calc(var(--cw) * 0.13); } }
 /* le bouton de l'en-tête y perd sa flèche : le choix de la langue se détache du logo */
 @media (max-width: 359px) { .copy svg { display: none; } .copy { padding: 0 12px; } }
-@media (max-width: 359px) { :lang(fr) .top .btn--sm svg { display: none; } :lang(fr) .top .btn--sm { padding-inline: 15px; } }
+@media (max-width: 380px) { :lang(fr) .top .btn--sm svg { display: none; } :lang(fr) .top .btn--sm { padding-inline: 15px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }

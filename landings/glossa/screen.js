@@ -201,7 +201,10 @@
   /* the tone map, decoded away from the main thread when the browser can */
   function load(src) {
     if (!window.createImageBitmap || !window.fetch || location.protocol === 'file:') return viaImage(src);
-    return fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    /* the hero's map is asked for in the head of the page (Safari would load a preloaded one twice) */
+    var early = window.glossaEarly && window.glossaEarly[src];
+    if (early) delete window.glossaEarly[src];
+    return (early || fetch(src)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
       .then(function (b) { return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); })
       .catch(function () { return viaImage(src); });
   }
@@ -279,6 +282,11 @@
         p.iw = img.naturalWidth || img.width; p.ih = img.naturalHeight || img.height;
         p.tex = E.texture(img);
         resize(true);
+        /* Safari loses what is printed before the canvas has had a frame of its own: printed again, then shown */
+        return painted();
+      }).then(function () {
+        if (!p.tex) return;
+        draw();
         el.classList.add('is-live');
         opts.mend(el);
       });

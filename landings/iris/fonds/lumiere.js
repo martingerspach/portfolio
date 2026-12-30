@@ -199,6 +199,7 @@ export default {
     const PC = prog(CV, CF), PQ = prog(QV, paper ? QP : QF);
     // un programme refusé : la nuit le dit à mount() ; la planche retire son canevas et garde son papier uni
     let ok = false, dead = false;
+    let wiped = 0;
     const ready = () => {
       if (ok || dead) return ok;
       if (gl.isContextLost()) return false;
@@ -295,7 +296,12 @@ export default {
           const up = (sc.cut ?? vh) + m > 0, low = sc.foot && sc.cut2 - m < vh;
           a = up ? 0 : Math.max(0, sc.cut2 - m); b = low ? Math.min(vh, sc.cut2 + sc.foot + 80 + (sc.lead || 0)) : Math.min(vh, (sc.cut ?? vh) + m);
         }
-        if (b <= a) return;
+        // rien à peindre : la dernière image s'efface (elle resterait sous le pied quand aucune autre ne la suit)
+        if (b <= a) {
+          if (!paper && wiped < 2) { wiped++; gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0.031, 0.031, 0.035, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+          return;
+        }
+        wiped = 0;
         const foot = !paper && sc.foot && sc.cut2 - sc.under < vh;
         const sa = Math.floor(a), sb = Math.ceil(b);
         gl.enable(gl.SCISSOR_TEST); gl.scissor(0, bh - sb, bw, sb - sa);

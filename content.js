@@ -129,7 +129,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Tiroir, animated cover",
-   "note": "The sky is a wall, and the wall has a drawer. It closes into the blue, opens again, and the answer comes up highlighted. Tiroir is a fictional tool that searches a company’s files.",
+   "note": "The sky is a blue wall with a drawer in it. The drawer closes, opens again, and the answer comes up highlighted. Tiroir is a fictional tool that searches a company’s files.",
    "project": "tiroir"
   },
   {
@@ -144,7 +144,7 @@ window.CONTENT = {
    "h": 778,
    "kind": "site",
    "title": "Weft, woven name",
-   "note": "A thread drops into green satin and weaves the name in apricot, drawn live in WebGL. Weft is a fictional platform for AI agents.",
+   "note": "A thread drops into green satin and weaves the name in apricot. Everything is drawn live in WebGL. Weft is a fictional platform for AI agents.",
    "project": "weft",
    "videoS": "media/play/weft-nom-s.mp4",
    "endS": "media/play/weft-nom-end-s.webp"
@@ -163,7 +163,7 @@ window.CONTENT = {
    "endS": "media/play/glossa-hero-end-s.webp",
    "once": true,
    "title": "Glossa, home page",
-   "note": "The plain of Babel spreads out from a distant tower in halftone dots, until it reaches the orator who faces it. Glossa is a fictional localization tool.",
+   "note": "A plain drawn in halftone dots stretches from the Tower of Babel to an orator facing it. Glossa is a fictional localization tool.",
    "project": "glossa"
   },
   {
@@ -177,7 +177,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Banc, animated cover",
-   "note": "The fish of the logo is a school of 665 smaller fish, each written in text characters. The one at the front turns, and the others follow. Banc is a fictional AI search tool.",
+   "note": "The fish in the logo is a school of 665 smaller fish, each drawn in text characters. The one in front turns and the others follow. Banc is a fictional AI search tool.",
    "project": "banc"
   },
   {
@@ -220,7 +220,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Aleau, animated cover",
-   "note": "A drop falls from the name, and the ring it opens on the river breaks up the logo’s reflection. The landscape is an AI image; the drop and the waves are computed.",
+   "note": "A drop falls from the name and its ripples break up the logo’s reflection on the river. The landscape is an AI image. The drop and the ripples are drawn in code.",
    "project": "aleau"
   },
   {
@@ -233,7 +233,7 @@ window.CONTENT = {
    "h": 1032,
    "kind": "site",
    "title": "Auvent, rain gauge",
-   "note": "Pick a city, and the water moves to the level of the rain forecast there, with the verdict beside it. Auvent is a fictional weather tool for builders.",
+   "note": "Pick a city and the water moves to the level of the rain forecast there. The line beside it says if a job has to be postponed. Auvent is a fictional weather tool for builders.",
    "project": "auvent",
    "videoS": "media/play/auvent-pluviometre-s.mp4"
   },
@@ -248,7 +248,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Weft, animated cover",
-   "note": "Shuttles cross the cloth and turn it over row by row. The name goes from light on dark to dark on light, and you can read it the whole time.",
+   "note": "Shuttles cross the cloth and turn it over row by row. The name goes from light to dark and stays readable the whole time.",
    "project": "weft"
   },
   {
@@ -282,7 +282,7 @@ window.CONTENT = {
    "endS": "media/play/quart-machines-end-s.webp",
    "once": true,
    "title": "Quart, four tickets",
-   "note": "A night in twelve seconds: four machines start up, one falls asleep for want of a key, another turns into a pull request. Quart is a fictional service that runs coding agents overnight.",
+   "note": "A night’s work in twelve seconds. Four machines start up, one goes to sleep because a key is missing and another makes way for a pull request. Quart is a fictional service that runs coding agents overnight.",
    "project": "quart"
   },
   {
@@ -295,7 +295,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Méthode, launch film",
-   "note": "Topiary’s way of working in thirty seconds: from a brief typed at night to a live site. Every frame is computed in code.",
+   "note": "How Topiary works, in thirty seconds: a brief typed at night becomes a live site. Every frame is computed in code.",
    "project": "topiary",
    "full": "media/methode/methode-1920.mp4",
    "videoS": "media/play/methode-methode-1600-s.mp4"
@@ -357,7 +357,7 @@ window.CONTENT = {
    "endS": "media/play/banc-desaccord-end-s.webp",
    "once": true,
    "title": "Banc, when sources disagree",
-   "note": "Two answers, two circles of fish. The answer from outdated pages loses its fish, and they join the other one.",
+   "note": "Each of the two answers has its own circle of fish. The one based on outdated pages loses its fish to the other.",
    "project": "banc"
   },
   {
@@ -371,7 +371,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Redline, animated cover",
-   "note": "The red line under the name slips out of true. A cursor picks it up and straightens it, and the wet street reflects the fix.",
+   "note": "The red line under the name tilts. A cursor picks it up and straightens it, and the wet street reflects the fix.",
    "project": "redline"
   },
   {
@@ -388,7 +388,7 @@ window.CONTENT = {
    "endS": "media/play/iris-pied-end-s.webp",
    "once": true,
    "title": "Iris, footer",
-   "note": "White lines of light run into the sign-up field and leave it in color, sorted into model calls, reads and writes. Iris is a fictional tool that traces AI agents.",
+   "note": "White lines of light run into the sign-up field and come out in three colors: one for model calls, one for reads, one for writes. Iris is a fictional tool that traces AI agents.",
    "project": "iris"
   },
   {
@@ -402,7 +402,7 @@ window.CONTENT = {
    "sw": 640,
    "mw": 1280,
    "title": "Glossa, price",
-   "note": "Hermes, the messenger god, next to a bill for one month of words. The engraving is screened in halftone dots, white on crimson.",
+   "note": "Hermes, the messenger god, stands beside the bill for a month of translation. The engraving is screened in halftone dots, white on crimson.",
    "project": "glossa"
   },
   {
@@ -416,7 +416,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Auvent, animated cover",
-   "note": "The striped cloth of an awning, auvent in French, moves in the wind. Its shadow follows on the wall, and the name leans the same way.",
+   "note": "A striped awning (auvent in French) moves in the wind. Its shadow follows on the wall and the name leans the same way.",
    "project": "auvent"
   },
   {
@@ -429,7 +429,7 @@ window.CONTENT = {
    "kind": "brand",
    "title": "Aleau, logo construction",
    "alt": "The Aleau emblem drawn on a grid: ring, rays, A, crescent, two waves and the sprout, with their radii, angles and widths marked in g.",
-   "note": "The company’s original logo, redrawn: an A stands inside the ring of the sun, above two waves, the first ending in a sprout. Everything is built on one module, g, equal to one-fifteenth of the circle’s radius, and the shapes sit one g apart.",
+   "note": "The company’s original logo, redrawn on a grid: an A inside the ring of the sun, above two waves, the first ending in a sprout. One module, g, is a fifteenth of the circle’s radius and sets the gap between the shapes.",
    "project": "aleau",
    "sw": 768,
    "mw": 1536
@@ -444,7 +444,7 @@ window.CONTENT = {
    "h": 936,
    "kind": "site",
    "title": "Quart, night falls",
-   "note": "Night climbs over the plan as the page scrolls, and the closed machines turn transparent to show the agents at work.",
+   "note": "Night climbs over the plan as the page scrolls. The machines turn transparent and show the agents at work.",
    "project": "quart",
    "videoS": "media/play/quart-nuit-s.mp4"
   },
@@ -459,7 +459,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Topiary, animated cover",
-   "note": "The dot of the i is a square until a blade clips it into a ball. The corners fall on the letters, then the square grows back.",
+   "note": "The dot on the i grows into leaves and fills a square. A blade cuts a ball out of it and the ball drops back onto the i.",
    "project": "topiary"
   },
   {
@@ -476,7 +476,7 @@ window.CONTENT = {
    "endS": "media/play/understudy-acte2-end-s.webp",
    "once": true,
    "title": "Understudy, Act II",
-   "note": "The old order screen stands on stage in front of an empty house, and the software fills it in alone. Every keystroke comes from the script.",
+   "note": "An old order screen stands on stage in front of an empty house. Understudy fills it in by itself, following the script.",
    "project": "understudy"
   },
   {
@@ -513,7 +513,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "brand",
    "title": "Brayer, brand identity",
-   "note": "A fictional prepress tool. The mark is three halftone dots, two of them bridged the way dots join on press, and the scene prints it in two spot colors, screened in a shader. The mark, the wordmark and the scene are all rendered in code.",
+   "note": "Brayer is a fictional prepress tool. Its mark is three halftone dots, two of them joined the way ink dots join on press. A shader prints it large in two spot colors. The mark, the wordmark and the scene are all drawn in code.",
    "project": null,
    "sw": 640
   },
@@ -545,7 +545,7 @@ window.CONTENT = {
    "endS": "media/play/weft-hero-end-s.webp",
    "once": true,
    "title": "Weft, home page",
-   "note": "Satin moves behind the headline while the agents’ Monday goes by. One job stops to ask for approval before it sends anything.",
+   "note": "Satin moves behind the headline while the agents do Monday’s work. One of them stops to ask for approval before it sends anything.",
    "project": "weft"
   },
   {
@@ -577,7 +577,7 @@ window.CONTENT = {
    "endS": "media/play/topiary-pied-end-s.webp",
    "once": true,
    "title": "Topiary, footer",
-   "note": "Three see-through squares slide over one another and mix their colors, and an ellipse is drawn around the social links.",
+   "note": "Three see-through squares slide over one another and mix their colors. An ellipse is drawn around the social links.",
    "project": "topiary"
   },
   {
@@ -637,7 +637,7 @@ window.CONTENT = {
    "h": 1080,
    "kind": "motion",
    "title": "Iris, animated cover",
-   "note": "The disc of the logo is a screen for moving water. Its three parts play as one, then each stops on its own moment.",
+   "note": "Moving water plays inside the disc of the logo. Its three parts run together, then each stops on a different frame.",
    "project": "iris"
   },
   {
@@ -682,7 +682,7 @@ window.CONTENT = {
    "endS": "media/play/tiroir-pied-end-s.webp",
    "once": true,
    "title": "Tiroir, footer",
-   "note": "The drawer slides shut and the page asks one last question: yours. Tiroir looks for the answer in its own page.",
+   "note": "The drawer slides shut and you can ask one last question. Tiroir answers it with the text of its own page.",
    "project": "tiroir"
   },
   {
@@ -699,7 +699,7 @@ window.CONTENT = {
    "endS": "media/play/weft-etoffe-end-s.webp",
    "once": true,
    "title": "Weft, three fabrics",
-   "note": "Each price has its own cloth, and the weave gets tighter from one plan to the next. A cord drops down the page and passes behind them.",
+   "note": "Each plan has its own fabric, and the weave gets tighter from one plan to the next. A cord runs down the page and passes behind them.",
    "project": "weft"
   },
   {
@@ -730,7 +730,7 @@ window.CONTENT = {
    "endS": "media/play/topiary-hero-end-s.webp",
    "once": true,
    "title": "Topiary, home page",
-   "note": "The home page as it opens: the name settles, takes on depth, and a compass line is drawn around it. The relief is drawn live in WebGL.",
+   "note": "As the home page opens, the name takes on depth and a compass line is drawn around it. The relief is drawn live in WebGL.",
    "project": "topiary"
   },
   {
@@ -741,7 +741,7 @@ window.CONTENT = {
    "h": 900,
    "kind": "brand",
    "title": "Heed, brand identity",
-   "note": "A fictional maker of AI inference chips. The H is a chip floorplan: two compute blocks joined by a routed bus. Behind it lies a wafer in raking light, its thin-film colors computed in a shader. The mark, the wordmark and the scene are all rendered in code.",
+   "note": "Heed is a fictional maker of AI inference chips. The H is a chip floorplan: two compute blocks joined by a bus. Behind it lies a silicon wafer in raking light, and a shader computes its shifting colors. The mark, the wordmark and the scene are all drawn in code.",
    "project": null,
    "sw": 640
   },
@@ -776,7 +776,7 @@ window.CONTENT = {
    "endS": "media/play/auvent-matin-end-s.webp",
    "once": true,
    "title": "Auvent, 6 a.m.",
-   "note": "Fifteen tubes fill with the rain forecast for each hour. The tallest cross the limit for pouring concrete, and the foreman gets the new plan on their phone.",
+   "note": "Fifteen tubes show the rain forecast hour by hour. The fullest pass the limit for pouring concrete, and the foreman gets the new plan on their phone.",
    "project": "auvent"
   },
   {
@@ -889,7 +889,7 @@ window.CONTENT = {
    "h": 800,
    "kind": "site",
    "title": "Iris, light through water",
-   "note": "Light bends as it passes through water and gathers into bright lines around the headline, computed live in WebGL.",
+   "note": "Light bends as it passes through water and gathers into bright lines around the headline. It is all computed live in WebGL.",
    "project": "iris",
    "videoS": "media/play/iris-caustiques-s.mp4"
   },
@@ -967,7 +967,7 @@ window.CONTENT = {
    "h": 732,
    "kind": "motion",
    "title": "Topiary, engraved landscape",
-   "note": "A walker stops by a lake, and the seven cubes that follow him bunch up behind him. The landscape is drawn in code for the footer of the first Topiary site.",
+   "note": "A walker stops by a lake, and the seven cubes following behind bunch up. The landscape is drawn in code for the footer of the first Topiary site.",
    "project": "topiary",
    "videoS": "media/play/topiary-gravure-s.mp4",
    "endS": "media/play/topiary-gravure-end-s.webp"
@@ -1012,7 +1012,7 @@ window.CONTENT = {
    "endS": "media/play/tiroir-commode-end-s.webp",
    "once": true,
    "title": "Tiroir, the proof",
-   "note": "Pick a question, and the page that answers it rises out of the right drawer with the passage highlighted.",
+   "note": "Pick a question and the page that answers it rises out of its drawer with the passage highlighted.",
    "project": "tiroir"
   },
   {
@@ -1101,7 +1101,7 @@ window.CONTENT = {
    "h": 912,
    "kind": "site",
    "title": "Iris, a refund sent twice",
-   "note": "An AI agent sends the same $49.00 refund twice. A line of light replays the run with the fix, and the second refund is not sent.",
+   "note": "An AI agent sends the same $49.00 refund twice. Iris replays the run with the fix, and the second refund is not sent.",
    "project": "iris",
    "videoS": "media/play/iris-double-s.mp4"
   },

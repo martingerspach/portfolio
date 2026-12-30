@@ -20,28 +20,28 @@ const TX = {
     /* the billboard: the banned word, its replacement (typed at the pace of the gaps, one per letter), what follows it */
     board: { bad: 'Unleash', good: 'Start', rest: 'the weekend', gaps: [0, .12, .085, .15, .095], name: 'Duskrail billboard, 400 × 110 cm', ready: 'Ready to print' },
     hero: {
-      tone: ['Your tone guide bans “Unleash.”', 'Changed it to “Start.”'],
-      color: ['Your guide wants Lamp orange flat, no gradients.', 'Set it to Lamp, F09A3A.'],
-      layout: [`The logo needs 7${NB}cm of clear space. It has 3${NB}cm.`, `Now 15${NB}cm from both edges.`],
+      tone: ['Your brand book bans “Unleash.”', 'Changed it to “Start.”'],
+      color: ['This gradient is off brand. Lamp orange is always flat.', 'Set to flat Lamp orange, F09A3A.'],
+      layout: [`The logo needs 7${NB}cm of clear space. It has 3${NB}cm.`, `Now 15${NB}cm from the edges.`],
     },
     /* the agents' small panels */
     panel: { fill: 'Fill', gradient: 'Linear', solid: 'Solid', case: 'Type', font: 'Font', docColors: 'Document colors', selColors: 'Selection colors', night: 'Night', lamp: 'Lamp' },
     poster: {
       caps: ['WAKE UP', 'IN BERLIN.'], set: ['Wake up', 'in Berlin.'],
-      type: ['The headline is in capitals.', 'Set in sentence case, as your guide asks.'],
-      layout: [`The logo is 138${NB}mm. Posters need 300${NB}mm.`, `Now it is 331${NB}mm wide.`],
-      image: [`This photo is 44${NB}px wide, far too small to print.`, `Found the original in your library. It prints at 300${NB}ppi.`],
+      type: ['The headline is in all caps.', 'Changed it to sentence case.'],
+      layout: [`The logo is 138${NB}mm wide. Posters need 300${NB}mm.`, `Scaled up to 331${NB}mm.`],
+      image: [`This photo is 44${NB}px wide, far too small to${NB}print.`, `Found the original in your library. It prints at 300${NB}ppi.`],
     },
     post: {
       book: 'Book tonight', bang: '!!', stop: '.',
       layout: ['The logo is stretched to 118%.', 'Back to its true proportions.'],
       color: ['Contrast is 1.4:1. Your minimum is 4.5:1.', 'Set in Night. Contrast is now 13.7:1.'],
-      tone: ['Your guide bans “!”.', 'Changed to a period.'],
+      tone: ['Your brand book bans exclamation marks.', 'Replaced with a period.'],
     },
     slide: {
-      type: ['The title fell back to Arial.', 'Set in Fraunces, your display face.'],
-      color: ['The chart uses the app’s default colors.', 'Night and Lamp, from your palette.'],
-      layout: [`The caption runs past the right margin by 36${NB}px.`, 'Moved back inside the grid.'],
+      type: ['The headline fell back to Arial.', 'Set in Fraunces, your display face.'],
+      color: [`The chart still has its default${NB}colors.`, 'Now in Night and Lamp, from your palette.'],
+      layout: [`The caption runs 36${NB}px past the right${NB}margin.`, 'Moved back inside the grid.'],
     },
     /* the inspector: names, then values */
     ins: {
@@ -49,66 +49,66 @@ const TX = {
       res: 'Resolution', ppi: n => `${n}${NB}ppi`, scaleX: 'Logo scale X', pct: n => `${n}%`, contrast: 'Contrast', low: '1.4:1', high: '13.7:1',
       ends: 'Ends with', period: 'Period', font: 'Font', series: 'Chart', past: 'Past margin',
     },
-    ctl: { pause: 'Pause', play: 'Play', replay: 'Replay', hero: 'the agents on the billboard', demo: 'the agents on the file', aria: (what, where) => `${what} ${where}` },
+    ctl: { pause: 'Pause', play: 'Play', replay: 'Replay', hero: 'the billboard demo', demo: 'the file demo', aria: (what, where) => `${what} ${where}` },
     /* the open file: its name and true format, the client's photo library, what is said once it is right */
     file: {
-      poster: { name: `Poster, 120 × 176${NB}cm`, done: ['Ready to print', 'Three fixes. Ready to print.'] },
-      post: { name: `Post, 1080 × 1080${NB}px`, done: ['Ready to post', 'Three fixes. Ready to post.'] },
-      slide: { name: `Slide, 800 × 450${NB}px`, done: ['Ready to present', 'Three fixes. Ready to present.'] },
+      poster: { name: `Poster, 120 × 176${NB}cm`, done: ['Ready to print', 'Three fixes and the poster is ready.'] },
+      post: { name: `Post, 1080 × 1080${NB}px`, done: ['Ready to post', 'Three fixes and the post is ready.'] },
+      slide: { name: `Slide, 800 × 450${NB}px`, done: ['Ready to present', 'Three fixes and the slide is ready.'] },
     },
     lib: ['Duskrail library', '4 photos'],
     /* the client's book, open at the rule each fix comes from */
     book: { head: 'Duskrail brand book',
-      poster: { image: ['300 ppi', 'The least a printed photo needs.'], type: ['Aa', 'Headlines in sentence case.'], layout: [`300${NB}mm`, 'Minimum logo width on a poster.'] },
-      post: { layout: ['', 'Never stretch the logo.'], color: ['4.5:1', 'Minimum contrast for text.'], tone: ['Unleash, epic, !', 'We never say these.'] },
-      slide: { type: ['Aa', 'Titles in Fraunces Soft.'], color: [['Night', 'Lamp', 'Dusk'], 'Charts use our colors.'], layout: ['', 'Nothing runs past the margins.'] } },
+      poster: { image: ['300 ppi', 'Minimum for a printed photo.'], type: ['Aa', 'Headlines in sentence case.'], layout: [`300${NB}mm`, 'Minimum logo width on a poster.'] },
+      post: { layout: ['', 'Never stretch the logo.'], color: ['4.5:1', 'Minimum contrast for text.'], tone: ['Unleash, epic, !', 'We never write these.'] },
+      slide: { type: ['Aa', 'Headlines in Fraunces Soft.'], color: [['Night', 'Lamp', 'Dusk'], 'Charts use our colors.'], layout: ['', 'Nothing runs past the margins.'] } },
     colon: ': ',
-    form: { ok: 'Thanks. This is a fictional product, so nothing was sent.', bad: 'Please enter a work email.' },
+    form: { ok: 'Thanks. This is a fictional product, so nothing was sent.', bad: 'Enter a valid email address.' },
   },
   fr: {
-    who: { tone: 'Rédaction', color: 'Couleur', layout: 'Mise en page', type: 'Typo', image: 'Image' },
-    board: { bad: 'Boostez', good: 'Passez', rest: 'votre', gaps: [0, .12, .085, .1, .15, .095], name: `Affiche Duskrail, 400 × 110${NB}cm`, ready: 'Prêt à imprimer' },
+    who: { tone: 'Rédaction', color: 'Couleur', layout: 'Mise en page', type: 'Typographie', image: 'Image' },
+    board: { bad: 'Boostez', good: 'Passez', rest: 'votre', gaps: [0, .12, .085, .1, .15, .095], name: `Affiche Duskrail, 400 × 110${NB}cm`, ready: 'Prête à imprimer' },
     hero: {
-      tone: [`Votre charte interdit «${NB}Boostez${NB}».`, `Remplacé par «${NB}Passez${NB}».`],
-      color: ['Votre charte veut l’orange Lampe en aplat.', 'Dégradé remplacé par l’aplat Lampe, F09A3A.'],
-      layout: [`Zone de protection du logo${NB}: 7${NB}cm. Ici, 3${NB}cm.`, `Logo replacé à 15${NB}cm des deux bords.`],
+      tone: [`«${NB}Boostez${NB}» est interdit par la charte.`, `Remplacé par «${NB}Passez${NB}».`],
+      color: [`Ce dégradé est hors charte${NB}: il${NB}faut un aplat.`, `Soleil remis en orange${NB}Lampe.`],
+      layout: [`Le logo est à 3${NB}cm du bord. Il en faut au moins${NB}7.`, `Logo replacé à 15${NB}cm des bords.`],
     },
     panel: { fill: 'Remplissage', gradient: 'Dégradé', solid: 'Aplat', case: 'Casse', font: 'Police', docColors: 'Couleurs du document', selColors: 'Couleurs de la sélection', night: 'Nuit', lamp: 'Lampe' },
     poster: {
       caps: ['RÉVEIL', 'À BERLIN.'], set: ['Réveil', 'à Berlin.'],
-      type: ['L’accroche est en capitales.', 'Passée en minuscules, avec une capitale initiale.'],
-      layout: [`Le logo fait 138${NB}mm. Sur une affiche, il en faut${NB}300.`, `Agrandi à 331${NB}mm.`],
-      image: [`Cette photo fait 44${NB}px de large, bien trop peu pour l’impression.`, `Original retrouvé dans votre photothèque. Il s’imprime à 300${NB}ppp.`],
+      type: ['Le titre est en capitales.', `Passé en${NB}minuscules.`],
+      layout: [`Le logo est trop petit${NB}: 138${NB}mm au lieu de${NB}300.`, `Agrandi à 331${NB}mm.`],
+      image: [`Cette photo de 44${NB}px de large sera floue à${NB}l’impression.`, `L’original était dans la photothèque. Il${NB}s’imprime à 300${NB}dpi.`],
     },
     post: {
-      book: 'Réservez ce soir', bang: `${NB}!!`, stop: '.',
+      book: 'Réservez votre nuit', bang: `${NB}!!`, stop: '.',
       layout: [`Le logo est étiré à 118${NB}%.`, 'Proportions d’origine rétablies.'],
-      color: ['Contraste de 1,4:1. Votre minimum est de 4,5:1.', 'Texte passé en Nuit, contraste de 13,7:1.'],
-      tone: ['Points d’exclamation interdits.', 'Remplacés par un point.'],
+      color: [`Ce texte se lit mal${NB}: contraste de 1,4:1 au lieu de${NB}4,5:1.`, 'Le contraste passe à 13,7:1 en bleu Nuit.'],
+      tone: ['La charte interdit les points d’exclamation.', `Un point${NB}suffit.`],
     },
     slide: {
-      type: ['Le titre s’affiche en Arial, la police de substitution.', 'Remis en Fraunces, votre police de titrage.'],
-      color: ['Le graphique a gardé ses couleurs par défaut.', 'Passé en Nuit et Lampe, deux couleurs de votre charte.'],
-      layout: [`Ce texte dépasse la marge de droite de 36${NB}px.`, 'Replacé dans la grille.'],
+      type: ['La police a sauté et le titre s’affiche en Arial.', 'Titre remis en Fraunces.'],
+      color: [`Le graphique a gardé les couleurs par${NB}défaut.`, 'Passé en bleu Nuit et orange Lampe.'],
+      layout: [`Ce texte dépasse de 36${NB}px dans la marge de droite.`, 'Recalé sur la grille.'],
     },
     ins: {
       case: 'Casse', upper: 'Capitales', sentence: 'Capitale initiale', width: 'Largeur du logo',
-      res: 'Résolution', ppi: n => `${n}${NB}ppp`, scaleX: 'Échelle X du logo', pct: n => `${n}${NB}%`, contrast: 'Contraste', low: '1,4:1', high: '13,7:1',
+      res: 'Résolution', ppi: n => `${n}${NB}dpi`, scaleX: 'Échelle X du logo', pct: n => `${n}${NB}%`, contrast: 'Contraste', low: '1,4:1', high: '13,7:1',
       ends: 'Ponctuation', period: 'Point', font: 'Police', series: 'Graphique', past: 'Dépassement',
     },
-    ctl: { pause: 'Pause', play: 'Lecture', replay: 'Rejouer', hero: 'les agents sur l’affiche', demo: 'les agents sur le fichier', aria: (what, where) => `${what}${NB}: ${where}` },
+    ctl: { pause: 'Pause', play: 'Lecture', replay: 'Rejouer', hero: 'correction de l’affiche', demo: 'correction du fichier', aria: (what, where) => `${what}${NB}: ${where}` },
     file: {
-      poster: { name: `Affiche, 120 × 176${NB}cm`, done: ['Prêt à imprimer', 'Trois corrections. Prêt à imprimer.'] },
-      post: { name: `Post, 1080 × 1080${NB}px`, done: ['Prêt à publier', 'Trois corrections. Prêt à publier.'] },
-      slide: { name: `Diapo, 800 × 450${NB}px`, done: ['Prêt à présenter', 'Trois corrections. Prêt à présenter.'] },
+      poster: { name: `Affiche, 120 × 176${NB}cm`, done: ['Prête à imprimer', `Trois corrections et l’affiche est${NB}prête.`] },
+      post: { name: `Post, 1080 × 1080${NB}px`, done: ['Prêt à publier', `Trois corrections et le post est${NB}prêt.`] },
+      slide: { name: `Présentation, 800 × 450${NB}px`, done: ['Prête à projeter', `Trois corrections et la présentation est${NB}prête.`] },
     },
     lib: ['Photothèque Duskrail', '4 photos'],
     book: { head: 'Charte Duskrail',
-      poster: { image: [`300${NB}ppp`, 'Le minimum pour une photo imprimée.'], type: ['Aa', 'Une seule capitale initiale.'], layout: [`300${NB}mm`, 'Largeur minimale du logo sur une affiche.'] },
-      post: { layout: ['', 'Ne jamais étirer le logo.'], color: ['4,5:1', 'Contraste minimal pour un texte.'], tone: [`Boostez, épique,${NB}!`, 'On ne le dit jamais.'] },
-      slide: { type: ['Aa', 'Titres en Fraunces Soft.'], color: [['Nuit', 'Lampe', 'Crépuscule'], 'Les graphiques prennent nos couleurs.'], layout: ['', 'Rien ne dépasse les marges.'] } },
+      poster: { image: [`300${NB}dpi`, 'Le minimum pour une photo imprimée.'], type: ['Aa', 'Pas de titre en capitales.'], layout: [`300${NB}mm`, 'Largeur minimale du logo sur une affiche.'] },
+      post: { layout: ['', 'Ne jamais étirer le logo.'], color: ['4,5:1', 'Contraste minimal des textes.'], tone: [`Boostez, épique,${NB}!`, 'Interdits.'] },
+      slide: { type: ['Aa', 'Titres en Fraunces Soft.'], color: [['Nuit', 'Lampe', 'Crépuscule'], 'Les graphiques reprennent nos couleurs.'], layout: ['', 'Rien ne dépasse dans les marges.'] } },
     colon: `${NB}: `,
-    form: { ok: `Merci. Ce produit est fictif${NB}: rien n’a été envoyé.`, bad: 'Saisissez votre e-mail professionnel.' },
+    form: { ok: `Merci. Ce produit est fictif${NB}: rien n’a été envoyé.`, bad: 'Indiquez une adresse e-mail valide.' },
   },
 }[H.lang === 'fr' ? 'fr' : 'en'];
 
@@ -239,10 +239,11 @@ class Track {
     for (const p of this.pr) press = Math.max(press, clamp((t - p + .02) / .02) * (1 - clamp((t - p - .07) / .03)));
     for (const [a, b] of this.holds) if (t >= a && t <= b) press = Math.max(press, clamp((t - a) / .03) * (1 - clamp((t - b + .03) / .03)));
     let shape = 'arrow'; for (const [a, s] of this.sh) if (t >= a) shape = s;
-    const pos = this.pos(t), B = this.box;
+    const pos = this.pos(t), B = this.box, foot = this.low && t >= this.low[0] ? this.low[1] : B?.[1];
     let vis = clamp((t - this.tIn) / .18) * (1 - clamp((t - this.tOut) / .3));
-    /* a hand belongs to its file: on the way in and out it fades over the frame, never on the wall behind */
-    if (B) vis *= clamp(1 + Math.min(pos[0], pos[1], B[0] - pos[0], B[1] - pos[1]) / 14);
+    /* a hand belongs to its file: on the way in and out it fades over the frame, never on the wall behind; it follows its
+       picker where that one lies under the board (low: from when, down to where) */
+    if (B) vis *= clamp(1 + Math.min(pos[0], pos[1], B[0] - pos[0], foot - pos[1]) / 14);
     return { pos, press, shape, vis, born: t - this.tIn };
   }
 }
@@ -265,7 +266,7 @@ function readChat(A, say, maxW) {
   A.lab.style.width = A.msg.style.width = ''; A.msg.style.maxWidth = maxW + 'px'; A.msg.style.display = say ? '' : 'none';
   const lw1 = sp => { const r = document.createRange(); r.selectNodeContents(sp); let a = 1e9, b = -1e9; for (const q of r.getClientRects()) { a = Math.min(a, q.left); b = Math.max(b, q.right); } return b > a ? b - a : 0; };
   const wa = say ? Math.ceil(lw1(A.ca)) : 0, wb = say ? Math.ceil(lw1(A.cb)) : 0, bare = !(wa || wb);
-  const mw = bare ? 0 : Math.max(wa, wb) + 23; if (mw) A.msg.style.width = mw + 'px';
+  const mw = bare ? 0 : Math.max(wa, wb) + 23; if (mw) { maxW = Math.max(maxW, mw); A.msg.style.maxWidth = maxW + 'px'; A.msg.style.width = mw + 'px'; }
   const tw = A.nm.offsetWidth, th = A.nm.offsetHeight, W = A.lab.offsetWidth, Hh = A.lab.offsetHeight, ha = A.ca.offsetHeight, hb = A.cb.offsetHeight, hm = Math.max(ha, hb);
   return { say, maxW, mw, bare, tw, th, W, Hh, Wa: Math.max(tw, wa + 23), Wb: Math.max(tw, wb + 23), Ha: Hh - (hm - ha), Hb: Hh - (hm - hb) };
 }
@@ -312,6 +313,7 @@ function drawAgent(A, st, x, y, chat) {
   const u = A.left ? `${f2(iy)}px 0 0 ${f2(ix)}px` : `${f2(iy)}px ${f2(ix)}px 0 0`;
   ss(A.lab, 'clipPath', ix < .2 && iy < .2 ? 'none' : `inset(${A.up ? u : r} round 4px)`);
   ss(A.lab, 'transform', born < .999 ? `scale(${born.toFixed(3)})` : '');
+  ss(A.nm, 'transform', A.left && Wc > A.tw ? `translateX(${f2((A.tw - Wc) * o)}px)` : '');
   ss(A.msg, 'transform', A.left && Wc < A.W - .5 ? `translateX(${f2(A.W - Wc)}px)` : '');
   ss(A.msg, 'opacity', (chat.shut ? o : clamp((o - .45) / .55)).toFixed(3));
   ss(A.lab, 'opacity', (chat.tag ?? 1).toFixed(3));
@@ -354,13 +356,13 @@ function pace(steps, k, S) {
    line: where there is little room, the colours and the value on one line */
 const PK = { w: 228, pad: 14, head: 20, gap: 12, row: 30, sw: 26, swg: 10, cap: 18 };
 function pickerLayout(spec) {
-  const items = {}, w = spec.w || PK.w;
+  const items = {}, w = spec.w || PK.w, pad = spec.pad || PK.pad;
   if (spec.line) { spec.rows[0].items.forEach((it, i) => { items[it.id] = [12 + i * (PK.sw + 8), 12, PK.sw, PK.sw]; }); return { w: 258, h: 50, items }; }
   if (spec.two) {
-    let y = 12 + PK.head + 8; const cw = (w - 2 * PK.pad + 8) / 2;
-    spec.rows.filter(r => r.type === 'val').forEach((r, i) => { r.y = y; items[r.id] = [PK.pad - 6 + i * (cw + 4), y, cw, PK.row]; });
+    let y = 12 + PK.head + 8; const cw = (w - 2 * pad + 8) / 2;
+    spec.rows.filter(r => r.type === 'val').forEach((r, i) => { r.y = y; items[r.id] = [pad - 6 + i * (cw + 4), y, cw, PK.row]; });
     if (spec.rows[0].type === 'val') y += PK.row + 8;
-    spec.rows.forEach(r => r.items?.forEach((it, i) => { items[it.id] = r.type === 'sw' ? [PK.pad + i * (PK.sw + PK.swg), y, PK.sw, PK.sw] : [PK.pad - 6 + i * (cw + 4), y, cw, 32]; }));
+    spec.rows.forEach(r => r.items?.forEach((it, i) => { items[it.id] = r.type === 'sw' ? [pad + i * (PK.sw + PK.swg), y, PK.sw, PK.sw] : [pad - 6 + i * (cw + 4), y, cw, 32]; }));
     return { w, h: y + (spec.rows.some(r => r.type === 'sw') ? PK.sw : 32) + 12, items };
   }
   let y = PK.pad + PK.head + PK.gap;
@@ -381,7 +383,7 @@ class Picker {
     const key = spec.key + (spec.w || '') + (spec.line ? 'l' : '');
     if (key !== this.key) {
       this.key = key; const L = pickerLayout(spec); this.L = L; let h = spec.line ? '' : `<p class="pk-head" style="top:${spec.two ? 12 : PK.pad}px">${spec.head}</p>`;
-      this.el.classList.toggle('is-dock', !!spec.dock); this.el.classList.toggle('is-two', !!spec.two); this.el.classList.toggle('is-tight', !!spec.two && spec.w < 316); ss(this.el, 'width', L.w + 'px');
+      this.el.classList.toggle('is-dock', !!spec.dock); this.el.classList.toggle('is-two', !!spec.two); this.el.classList.toggle('is-tight', !!spec.two && spec.w < 316); ss(this.el, 'width', L.w + 'px'); this.el.style.setProperty('--pp', (spec.pad || PK.pad) + 'px');
       if (spec.hv) h += `<p class="pk-hv" data-i="${spec.hv}" style="top:${spec.line ? 15 : PK.pad}px"><span class="pk-sw"></span><span class="pk-a"></span></p>`;
       spec.rows.forEach(r => {
         if (r.type === 'val') h += `<div class="pk-val" data-i="${r.id}" style="left:${L.items[r.id][0]}px;top:${r.y}px;width:${L.items[r.id][2]}px;height:${PK.row}px"><span class="pk-sw"></span><span class="pk-a"></span><span class="pk-b"></span></div>`;
@@ -393,9 +395,9 @@ class Picker {
       this.el.querySelectorAll('[data-i]').forEach(n => { this.n[n.dataset.i] = n; });
     }
     ss(this.el, 'visibility', 'visible');
-    ss(this.el, 'opacity', p.a.toFixed(3));
+    ss(this.el, 'opacity', spec.dock ? '1' : p.a.toFixed(3));
     /* docked, it rises out of the foot of the canvas, cut at its edge */
-    const up = (1 - p.a) * (spec.dock ? 18 : 6);
+    const up = (1 - p.a) * (spec.dock ? this.L.h : 6);
     ss(this.el, 'transform', `translate3d(${p.x.toFixed(1)}px,${(p.y + up).toFixed(1)}px,0)`);
     ss(this.el, 'clipPath', spec.dock ? `inset(-2px 0 ${up.toFixed(1)}px)` : '');
     for (const id in this.n) { const n = this.n[id]; n.classList.toggle('is-hover', p.hover === id); n.classList.toggle('is-sel', (p.sel || []).includes(id)); }
@@ -428,10 +430,10 @@ class Overlay {
     this.name = el('text', { class: 'ui-name' }, g);
   }
   rect(n, b, a) { if (!b || !a) { ss(n, 'opacity', '0'); return; } sa(n, 'x', f2(b[0])); sa(n, 'y', f2(b[1])); sa(n, 'width', f2(Math.max(0, b[2]))); sa(n, 'height', f2(Math.max(0, b[3]))); ss(n, 'opacity', (+a).toFixed(3)); }
-  label(n, text, cx, cy, fs, kk, cls, anchor = 'c') {
+  label(n, text, cx, cy, fs, kk, cls, anchor = 'c', side = 8) {
     let r = n.firstChild, tx = n.lastChild;
     if (!r) { r = el('rect', {}, n); tx = el('text', {}, n); }
-    const pad = 8 / kk, w = this.em(String(text), cls) * fs + 2 * pad, x = anchor === 'l' ? cx : anchor === 'r' ? cx - w : cx - w / 2;
+    const pad = side / kk, w = this.em(String(text), cls) * fs + 2 * pad, x = anchor === 'l' ? cx : anchor === 'r' ? cx - w : cx - w / 2;
     if (tx.textContent !== String(text)) tx.textContent = text;
     sa(n, 'class', 'ui-lab ' + (cls || ''));
     sa(tx, 'font-size', f2(fs)); sa(r, 'x', f2(x)); sa(r, 'y', f2(cy - fs * .78)); sa(r, 'width', f2(w)); sa(r, 'height', f2(fs * 1.55)); sa(r, 'rx', f2(2 / kk));
@@ -443,11 +445,11 @@ class Overlay {
     this.rect(this.hov, s.hover, s.hover ? 1 : 0);
     this.rect(this.mq, s.mq, s.mq ? 1 : 0);
     this.rect(this.hl, s.hl, s.hl ? 1 : 0);
-    const sel = s.sel, pad = 2 / kk;
+    const sel = s.sel, tiny = sel && sel.box[2] * kk < 72, pad = (tiny ? 5 : 2) / kk;   /* around a small logo the frame stands off and its handles shrink: they never cover it */
     if (sel) {
       const b = sel.box, X = [b[0] - pad, b[0] + b[2] / 2, b[0] + b[2] + pad], Y = [b[1] - pad, b[1] + b[3] / 2, b[1] + b[3] + pad];
       this.rect(this.sel, [X[0], Y[0], X[2] - X[0], Y[2] - Y[0]], sel.a ?? 1);
-      const hs = 7 / kk * (.5 + .5 * (sel.hp ?? 1));
+      const hs = (tiny ? 5 : 7) / kk * (.5 + .5 * (sel.hp ?? 1));
       [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]].forEach(([i, j], n) => {
         const h = this.hs[n];
         if (!sel.handles || ((sel.corners || b[2] * kk < 52 || b[3] * kk < 30) && (i === 1 || j === 1))) { ss(h, 'opacity', '0'); return; }
@@ -473,7 +475,7 @@ class Overlay {
     });
     [...this.labs.childNodes].forEach((n, i) => {
       const r = R[i];
-      if (r) { this.label(n, r.label, r.lx ?? (r.x1 + r.x2) / 2, r.ly ?? (r.y1 + r.y2) / 2, fs, kk, r.ok ? 'ok' : '', r.anchor); ss(n, 'opacity', String(r.a ?? 1)); }
+      if (r) { this.label(n, r.label, r.lx ?? (r.x1 + r.x2) / 2, r.ly ?? (r.y1 + r.y2) / 2, fs, kk, r.ok ? 'ok' : '', r.anchor, r.pad); ss(n, 'opacity', String(r.a ?? 1)); }
       else if (i === R.length && s.size) { this.label(n, s.size.text, s.size.x, s.size.y, fs, kk, 'size ' + (s.size.cls || ''), s.size.anchor); ss(n, 'opacity', String(s.size.a ?? 1)); }
       else ss(n, 'opacity', '0');
     });
@@ -602,9 +604,13 @@ class Scene {
       const plan = pinned ? null : this.planOf(s, t);
       if (A.step !== (pinned ? null : s) || A.plan !== plan) setChat(A, pinned ? null : s, plan);
       const chat = pinned ? { o: 0, fix: 0 } : chatOf(s, t);
-      if (plan?.quiet) { chat.o = 0; chat.shut = false; if (plan.hide && t >= (s.ev.sel ?? 0) && t < s.ev.shut) chat.tag = 0; }
+      if (plan?.quiet) { chat.o = 0; chat.shut = false; if (plan.hide && t >= (s.ev.sel ?? 0) && t < s.ev.shut) chat.tag = 0; if (t > s.ev.shut) chat.tag = (chat.tag ?? 1) * (1 - clamp((t - s.ev.shut) / .16));
+        /* one name at a time on the small canvas */
+        const before = this.steps[this.steps.indexOf(s) - 1]; if (before?.ev?.shut) chat.tag = (chat.tag ?? 1) * clamp((t - before.ev.shut - .16) / .12); }
       if (s?.seen && !pinned && (chat.o < .1 || chat.shut)) chat.tag = (chat.tag ?? 1) * s.seen(t);
       if (this.roof && !pinned && plan && (chat.o < .1 || chat.shut)) chat.tag = (chat.tag ?? 1) * clamp((labRect(x, y, plan.at || {}, plan.d.tw, plan.d.th)[1] - this.roof()) / 14);
+      /* a name shows whole or not at all as its hand comes in and goes out */
+      if (plan && PHONE.matches && chat.o < .1) { const r = labRect(x, y, plan.at || {}, plan.d.tw, plan.d.th); chat.tag = (chat.tag ?? 1) * clamp(1 + Math.min(r[0], this.lw - r[2], this.lh - r[3])); }
       drawAgent(A, st, x, y, chat);
     }
     this.onRender?.(t, pinned);
@@ -622,6 +628,8 @@ function heroSteps(board, S) {
   const bb = bad.getBBox(), b2 = l2.getBBox(), dep = board.querySelector('.dr-text text').getBBox();
   const layer = n => { const w1 = (n < 0 ? wBad : W[n]) + sp + wRest; return [x0, bb.y, Math.max(w1, b2.x + b2.width - x0), b2.y + b2.height - bb.y]; };
   const narrow = S.lw < 700;
+  /* on a phone the first view holds the whole headline and its frame */
+  const home = narrow ? Math.max(260, x0 + Math.max(wBad, W[N]) + sp + wRest + 18 - S.lw / 2 / S.k) : 260;
   const steps = [];
   if (!board._lines) board._lines = W.map((_, n) => {
     const ln = el('g', { 'aria-hidden': 'true' }, g); ln.style.opacity = 0;
@@ -633,6 +641,7 @@ function heroSteps(board, S) {
   /* Tone: selects the headline, double-clicks the banned word, moves the hand away (its bubble clears the departure
      time under the headline) and retypes it */
   {
+    S.look?.(home);
     const tr = new Track([-70, 380], 0);
     tr.go([bb.x + bb.width * .62, bb.y + bb.height * .64], bb.height).click('sel', .1).wait(.12).dbl('edit').shape('ibeam', tr.ev.edit).wait(.1);
     /* everything the headline will be while it is retyped */
@@ -671,11 +680,12 @@ function heroSteps(board, S) {
        headline reaches its place */
     const under = [985 - pw / 2, (Math.min(foot, S.lh - 6 - L.h) - S.oy) / S.ky], off = S.words.map(b => S.pxBox(b)).concat(S.keepOff());
     const hides = (x, y) => { const r = S.pxBox([x, y, pw, ph]); return off.reduce((n, b) => n + hit(r, b), 0); };
-    if (narrow || S.k < .62 || hides(ax, ay) > hides(...under)) [ax, ay] = under;
+    const below = narrow || S.k < .62 || hides(ax, ay) > hides(...under); if (below) [ax, ay] = under;
     const it = L.items.lamp, lamp = [ax + (it[0] + it[2] / 2) / S.k, ay + (it[1] + it[3] / 2) / S.ky];
     const a2 = S.speak(lamp, TX.who.color, ['', TX.hero.color[1]], { clear: [sun], side: narrow ? 'r' : 'l' });
     tr.go(lamp, 26, { T: .46 }).wait(.24).click('pick', 0).wait(.3).mark('pclose').wait(.12).to(a2).mark('say1').wait(.62).mark('shut').wait(.14).mark('desel').wait(.05).leave([1250, 430]);
     const e = tr.ev;
+    if (below) tr.low = [0, ay + ph];
     steps.push({ agent: TX.who.color, tr, ev: e, say: TX.hero.color, talk: [a1, a2],
       edit(t) { const a = clamp((t - e.pick) / .1); if (this._a === a) return; this._a = a; sunBad.style.opacity = a >= 1 ? 0 : 1; sunGood.style.opacity = a; },
       ui(t, p) {
@@ -739,15 +749,15 @@ function heroSteps(board, S) {
         return { hover: (t < e.sel && inBox(p, box)) || touching ? box : null, mq, sel: selS(t, e.sel, e.desel, box), red, guides, cols: [44, 0, 1109, 330.4, 12, 16], gridA };
       } });
   }
-  pace(steps, undefined, S); steps.forEach(s => { s.tr.box = [1197, 330.4]; });
+  pace(steps, undefined, S); steps.forEach(s => { s.tr.box = [1197, 330.4]; if (s.tr.low) s.tr.low[0] = s.ev.hush0; });
   /* the camera on a phone moves only once the last bubble has closed */
-  steps[0].focus = [0, 260]; steps[1].focus = [steps[0].ev.shut, 985]; steps[2].focus = [steps[1].ev.shut, 1060];
+  steps[0].focus = [0, home]; steps[1].focus = [steps[0].ev.shut, 985]; steps[2].focus = [steps[1].ev.shut, 1060];
   /* the file is approved: the whole frame is selected and marked ready to print; on a phone the camera comes back to the title */
   {
-    const t0 = steps[2].ev.desel + .12, frame = [0, 0, 1197, 330.4]; S.look?.(260);
+    const t0 = steps[2].ev.desel + .12, frame = [0, 0, 1197, 330.4]; S.look?.(home);
     const ok = S.labAt(TX.board.ready, true, [{ lx: narrow ? 330 : 598.5, ly: 330.4 + 20 / S.ky }, { lx: 1197, ly: 330.4 + 20 / S.ky, anchor: 'r' }, { lx: 1197, ly: -20 / S.ky, anchor: 'r' }]);
     S.fin = t0;
-    steps.push({ agent: null, tr: { t: t0 + 2.1, at: () => ({}), pos: () => null }, ev: { fin: t0 }, end: t0 + 2.1, focus: [t0, 260],
+    steps.push({ agent: null, tr: { t: t0 + 2.1, at: () => ({}), pos: () => null }, ev: { fin: t0 }, end: t0 + 2.1, focus: [t0, home],
       ui(t) {
         const a = clamp((t - t0) / .12) * (1 - clamp((t - t0 - 1.75) / .35));
         if (a <= 0) return {};
@@ -762,7 +772,7 @@ const HERO_FILL = () => ({ key: 'fill', head: TX.panel.fill, hv: 'fill', rows: [
 const DOC = [{ id: 'night', c: '#1C2045' }, { id: 'lamp', c: '#F09A3A' }, { id: 'dusk', c: '#8F90B6' }, { id: 'linen', c: '#F4EFE5' }];
 /* a picker placed beside a box, inside the work area; returns its origin in file units and item centres */
 function placePicker(S, box, spec, prefer = 'r') {
-  if (spec.dock) spec.w = Math.round(S.lw);
+  if (spec.dock) { spec.w = Math.round(S.lw); spec.pad = Math.round(parseFloat(getComputedStyle(S.layer).getPropertyValue('--tx'))) || PK.pad; }
   const L = pickerLayout(spec), pw = L.w, ph = L.h, m = 14, p0 = S.toPx([box[0], box[1]]), p1 = S.toPx([box[0] + box[2], box[1] + box[3]]), words = S.words.map(b => S.pxBox(b));
   const X = v => clamp(v, 8, S.lw - pw - 8), Y = v => clamp(v, 8, S.lh - ph - 8), mx = (p0[0] + p1[0]) / 2 - pw / 2;
   /* beside the element, over it or under it: the place that hides the fewest words, and never the element itself */
@@ -836,8 +846,9 @@ const DEMO = {
       const tr = new Track([500, 690], 2.95);
       /* the measure reads left of the logo, or where it hides no word of the poster */
       const spots = (w, h) => { const y = 556 - h - 12 / S.k; return [{ lx: 376 - w - 16 / S.k, ly: 556 - h / 2, anchor: 'r' }, { lx: 376 - w / 2, ly: y - 16 / S.k }, { lx: 376 + 8 / S.k, ly: y - 16 / S.k, anchor: 'r' }, { lx: 376 + 8 / S.k, ly: 556 + 18 / S.k, anchor: 'r' }]; };
-      /* the same side for both sizes: the one that suits the large logo suits the small one */
-      const big = spots(w1, h1), i0 = big.indexOf(S.labAt('331 mm', false, big)), marks = (w, h) => spots(w, h)[i0], m0 = marks(46, 7.8), m1 = marks(w1, h1), keep = (w, h, m) => [[376 - w, 556 - h - 18 / S.k, w, h + 18 / S.k], S.labBox('000 mm', false, m.lx, m.ly, m.anchor)];
+      /* the same side for both sizes: the one that suits the large logo suits the small one. On a phone,
+         between the title and the edge of the poster */
+      const big = spots(w1, h1), i0 = big.indexOf(S.labAt('331 mm', false, big)), marks = (w, h) => PHONE.matches ? { lx: 376 + 6 / S.k, ly: 556 - h - 28 / S.k, anchor: 'r', pad: 4 } : spots(w, h)[i0], m0 = marks(46, 7.8), m1 = marks(w1, h1), keep = (w, h, m) => [[376 - w, 556 - h - 18 / S.k, w, h + 18 / S.k], S.labBox('000 mm', false, m.lx, m.ly, m.anchor)];
       const a1 = S.speak([374, 557], TX.who.layout, [TX.poster.layout[0]], { clear: keep(46, 7.8, m0), soft: [photo, route] });
       tr.go([374, 557], 12).click('sel', .1).to(a1).mark('say0').wait(.12).mark('hush0').go([L0[0] - 1.5, L0[1] - 1.5], 7, { T: .46 }).shape('nwse').wait(.22);
       const grab = tr.p;
@@ -868,7 +879,7 @@ const DEMO = {
       const s0 = 1.18;
       const tr = new Track([620, 640], .35);
       const lab = w => { const cx = 500 - w / 2, t = `${Math.round(w * 2)} × 50`; return S.labAt(t, false, [{ lx: cx, ly: 492.4 - 16 / S.k }, { lx: cx, ly: 517.5 + 18 / S.k }, { lx: 500, ly: 492.4 - 16 / S.k, anchor: 'r' }, { lx: 500, ly: 517.5 + 18 / S.k, anchor: 'r' }]); };
-      const l0 = lab(148 * s0), l1 = lab(148), keep = (w, l) => [[500 - w, 492.4, w, 25.1], S.labBox('000 × 50', false, l.lx, l.ly, l.anchor)];
+      const beside = { lx: 500 - 148 * s0 - 20 / S.k, ly: 505, anchor: 'r' }, l0 = PHONE.matches ? beside : lab(148 * s0), l1 = PHONE.matches ? beside : lab(148), keep = (w, l) => [[500 - w, 492.4, w, 25.1], S.labBox('000 × 50', false, l.lx, l.ly, l.anchor)];
       const from = [486, 515], a1 = S.speak(from, TX.who.layout, [C.layout[0]], { clear: keep(148 * s0, l0) });
       tr.go(from, 32).click('sel', .1).to(a1).mark('say0').wait(.12).mark('hush0').go([500 - 148 * s0 - 2, 505], 8, { T: .44 }).shape('ew').wait(.4);
       const grab = tr.p;
@@ -881,7 +892,7 @@ const DEMO = {
         inspect: t => ({ k: TX.ins.scaleX, v: TX.ins.pct(Math.round(sx(t) * 100)), ok: sx(t) <= 1.001 }),
         edit(t) { const s = sx(t).toFixed(4); if (this._s === s) return; this._s = s; logo.style.transform = `scaleX(${s})`; },
         ui(t, p) { const w = 148 * sx(t), box = [500 - w, 492.4, w, 25.1];
-          return { hover: t < e.sel && inBox(p, box) ? box : null, sel: selS(t, e.sel, e.desel, box), size: win(t, e.sel, e.desel) ? { text: `${Math.round(w * 2)} × 50`, x: l0.anchor ? 500 : 500 - w / 2, y: l0.ly, anchor: l0.anchor } : null }; } });
+          return { hover: t < e.sel && inBox(p, box) ? box : null, sel: selS(t, e.sel, e.desel, box), size: win(t, e.sel, e.desel) ? { text: `${Math.round(w * 2)} × 50`, x: l0.anchor ? l0.lx : 500 - w / 2, y: l0.ly, anchor: l0.anchor } : null }; } });
     }
     {
       const FILL = PHONE.matches ? { key: 'pfill', line: true, hv: 'fill', rows: [{ type: 'sw', items: DOC }] } : { key: 'pfill', head: TX.panel.fill, rows: [{ type: 'val', id: 'fill' }, { type: 'sw', cap: TX.panel.docColors, items: DOC }] };
@@ -1086,7 +1097,8 @@ class Library {
     const a = out3(clamp((t - o.open) / .34)) * (1 - in2((t - o.close) / .24)), on = t >= o.open && a > .001;
     ss(this.el, 'visibility', on ? 'visible' : 'hidden');
     const lib = t >= o.open && t < o.close; if (this.shown !== lib) { this.shown = lib; this.side.classList.toggle('has-lib', lib); }
-    if (on) { ss(this.el, 'opacity', clamp(a * 1.6).toFixed(3)); ss(this.el, 'transform', `translate3d(0,${f2((1 - a) * 26)}px,0)`); }
+    /* docked, it rises whole out of the foot of the canvas: nothing reads through it */
+    if (on) { ss(this.el, 'opacity', this.wide ? clamp(a * 1.6).toFixed(3) : '1'); ss(this.el, 'transform', this.wide ? `translate3d(0,${f2((1 - a) * 26)}px,0)` : `translate3d(0,${f2((1 - a) * 100)}%,0)`); }
     const p = on ? o.pos(t) : null, L = this.box;
     if (p && !L) this.box = this.cards.map(c => { const [x, y] = this.at(c); return [x - c.offsetWidth / 2, y - c.offsetHeight * .56, c.offsetWidth, c.offsetHeight]; });
     this.cards.forEach((c, i) => { c.classList.toggle('is-hover', !!p && t < o.drop && (i === this.hit && t >= o.grab ? false : inBox(p, this.box[i]) && t < o.grab + .01)); c.classList.toggle('is-out', i === this.hit && t >= o.grab && t < o.close + .3); });
@@ -1109,7 +1121,7 @@ class Player {
     this.scene = null; this.t = 0; this.running = false; this.paused = false; this.visible = false; this.raf = 0; this.done = false; this.busy = false;
     ctl?.addEventListener('click', () => this.toggle());
   }
-  load(scene) { this.scene = scene; this.t = 0; this.done = false; this.paused = false; this.running = false; if (RM.matches) { scene.render(scene.total, true); this.done = true; } else scene.render(0); this.setCtl(); }
+  load(scene) { this.scene = scene; this.t = 0; this.done = false; if (!this.fresh) this.paused = false; this.running = false; if (RM.matches) { scene.render(scene.total, true); this.done = true; } else scene.render(0); this.setCtl(); }
   play() { if (!this.scene || RM.matches) return; this.running = true; this.kick(); this.setCtl(); }
   kick() { if (!this.raf && this.running && !this.paused && this.visible) { this.last = performance.now(); this.raf = requestAnimationFrame(n => this.frame(n)); } }
   frame(now) {
@@ -1130,13 +1142,14 @@ class Player {
   }
   seek(t) { this.paused = true; this.t = t; this.onTick?.(t, 0); this.scene.render(t); this.setCtl(); }
   setVisible(v) { this.visible = v; this.kick(); }
-  toggle() { if (this.busy) return; if (this.done) { this.replay(); return; } this.paused = !this.paused; this.setCtl(); this.kick(); }
+  toggle() { if (this.busy && !this.fresh) return; if (this.done) { this.onReplay?.(); this.replay(); return; } this.paused = !this.paused; this.setCtl(); this.kick(); }
   /* no rewind: the fixed file leaves, the faulty one comes back, the agents start again */
   replay(next) {
     if (this.busy) { if (next) this.queued = next; return; }   // a second choice during the change: shown right after
     this.busy = true; this.running = false;
+    this.fresh = !!next; if (next) { this.done = this.paused = false; this.setCtl(); }   // another file: a pause asked while it comes in is kept
     const reset = () => { if (next) next(); else { this.t = 0; this.onTick?.(0, 0); this.scene.render(0); } };
-    const resume = () => { this.busy = false; const q = this.queued; if (q) { this.queued = null; this.replay(q); return; } this.done = false; this.paused = false; if (RM.matches) { this.done = true; this.setCtl(); } else this.play(); };
+    const resume = () => { this.busy = false; const q = this.queued; if (q) { this.queued = null; this.replay(q); return; } if (!this.fresh) this.paused = false; this.fresh = this.done = false; if (RM.matches) { this.done = true; this.setCtl(); } else this.play(); };
     if (this.swap) { this.swap(reset).then(resume); return; }
     const els = this.fadeEls().filter(Boolean);
     const outs = els.map(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }));
@@ -1337,10 +1350,9 @@ async function boot() {
       } };
     });
   });
-  /* beside the book, a rule under the pointer or the focus lights the frame it came from */
-  const beside = matchMedia('(min-width: 1000px)'), reach = () => ruleEls.forEach(n => { if (beside.matches) n.tabIndex = 0; else n.removeAttribute('tabindex'); });
-  ruleEls.forEach((n, i) => { const lit = () => reads[i].classList.toggle('is-lit', beside.matches && (n.matches(':hover') || n === document.activeElement)); for (const k of ['pointerenter', 'pointerleave', 'focus', 'blur']) n.addEventListener(k, lit); });
-  reach(); beside.addEventListener('change', reach);
+  /* beside the book, a rule under the pointer lights the frame it came from */
+  const beside = matchMedia('(min-width: 1000px)');
+  ruleEls.forEach((n, i) => { const lit = () => reads[i].classList.toggle('is-lit', beside.matches && n.matches(':hover')); for (const k of ['pointerenter', 'pointerleave']) n.addEventListener(k, lit); });
   /* Layout measures with the page's own six columns; the others do not need them */
   const colsG = el('g', { class: 'pg-cols' }), first = book.querySelector('.reads'); first.parentNode.insertBefore(colsG, first);
   const cols = [0, 1, 2, 3, 4, 5].map(c => el('rect', { x: 40 + c * 62, y: 0, width: 50, height: 560 }, colsG));
@@ -1440,6 +1452,8 @@ async function boot() {
   let listW = '';
   const evenList = () => { const w = list.offsetWidth + '|' + tight(); if (w === listW) return; listW = w; const old = list.innerHTML; list.style.height = ''; list.style.minHeight = '0'; let h = 0; for (const k in TEAM) { fill(k); const c = [...list.children]; h = Math.max(h, tight() ? Math.max(...c.slice(0, -1).map(li => li.offsetHeight), c[c.length - 1].offsetTop + c[c.length - 1].offsetHeight - c[c.length - 2].offsetTop) : list.offsetHeight); } list.innerHTML = old; list._first = null; list.style.minHeight = h + 'px'; if (tight()) list.style.height = h + 'px'; };
   const demoPlayer = new Player(document.querySelector('[data-ctl="demo"]'), () => [proof.querySelector('.sheet.is-on'), dlayer], TX.ctl.demo);
+  /* on a phone on its side the button may be read with the file already above the screen: replayed, the file comes back in sight */
+  demoPlayer.onReplay = () => { if (!demoPlayer.visible) scrollBy({ top: proof.parentNode.getBoundingClientRect().top - (parseFloat(getComputedStyle(H).scrollPaddingTop) || 0), behavior: RM.matches ? 'instant' : 'smooth' }); };
   const thumb = k => { const span = document.querySelector(`[data-thumb="${k}"]`), c = svgOf(k).cloneNode(true);
     c.removeAttribute('data-visual'); c.querySelector('[data-el="grid"]')?.remove(); c.querySelectorAll('[data-el]').forEach(n => n.removeAttribute('data-el')); span.replaceChildren(c); };
   ['post', 'slide'].forEach(thumb);
@@ -1490,15 +1504,26 @@ async function boot() {
       draw(cls, T) { path.setAttribute('class', cls); cancelAnimationFrame(raf); if (RM.matches) { u = 1; paint(); return; }
         let last = performance.now(); u = .001; const go = now => { u = Math.min(1, u + clamp((now - last) / 1000, 0, .064) / T); last = now; paint(); if (u < 1) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); } };
   };
+  /* the words of the poster are set to the size of the box; where the reader spaces letters and lines out, they are drawn smaller
+     instead of running out of it */
+  const words = bill.querySelector('.bill-title'), price = bill.querySelector('.bill-price'), [figure, per] = price.children;
+  const share = () => { const W = bill.clientWidth, h = bill.clientHeight * .96, under = price.offsetTop > words.offsetTop + h * .3, x = words.offsetLeft, y = words.offsetTop, w = words.offsetWidth;
+    return Math.min(1, (h - price.offsetTop) / (figure.offsetHeight + per.offsetHeight), ((under ? price.offsetTop : h) - y) / words.offsetHeight,
+      under ? Math.min((W - x) / w, (W - price.offsetLeft) / Math.max(figure.offsetWidth, per.offsetWidth)) : (price.offsetLeft + price.offsetWidth - x) / (w + price.offsetWidth));
+  };
+  const fitWords = () => { bill.classList.remove('is-tight'); let f = share(); if (f > .97) return;
+    bill.classList.add('is-tight');
+    for (let i = 0; i < 9; i++) { bill.style.setProperty('--fit', f.toFixed(3)); const g = share(); if (g > f - .004) break; f = g; } };   // the small line keeps its 15 px: it takes a little more each time
+  fitWords(); [words, figure, per].forEach(n => onSize(n, fitWords));
   const rl = bill.querySelector('.rl');
   const line = pen(rl, () => { const fs = parseFloat(getComputedStyle(rl).fontSize), h = fs * .085; return { x0: fs * .02, x1: rl.offsetWidth, y: rl.offsetHeight + fs * (H.lang === 'fr' ? .1 : .02), h }; });
   const mark = pen(field, () => ({ x0: mail.offsetLeft, x1: field.offsetWidth - (PHONE.matches ? mail.offsetLeft : 4), y: field.offsetHeight - 7, h: 4 }));
   const fitStreet = () => fit(sStage, [bill, sOff], PHONE.matches ? STREET.tall : STREET.wide);
   fitStreet(); onSize(sStage, fitStreet);
   if (RM.matches) { street.classList.add('is-on'); line.draw('r', 0); }
-  else { const io = new IntersectionObserver((es, o) => es.forEach(e => { if (e.intersectionRatio < .6) return; o.disconnect();
+  else { const io = new IntersectionObserver((es, o) => es.forEach(e => { if (e.intersectionRatio < .3) return; o.disconnect();
     const photo = sStage.querySelector('img'), go = () => { street.classList.add('is-lit'); setTimeout(() => line.draw('r', .95), 900); };
-    if (photo.complete) go(); else { photo.addEventListener('load', go, { once: true }); photo.addEventListener('error', go, { once: true }); } }), { threshold: .6 }); io.observe(bill); io.observe(form); }
+    if (photo.complete) go(); else { photo.addEventListener('load', go, { once: true }); photo.addEventListener('error', go, { once: true }); } }), { threshold: .3 }); io.observe(bill); io.observe(form); }
 
   /* the form answers honestly, and the line answers with it */
   out.id = 'mail-out'; mail.setAttribute('aria-describedby', 'mail-out');
@@ -1507,6 +1532,8 @@ async function boot() {
     if (k) out.scrollIntoView({ block: 'nearest' }); };                 // the answer is read without having to look for it
   form.addEventListener('submit', e => { e.preventDefault(); const ok = okMail(); say(ok ? 'ok' : 'bad'); mark.draw(ok ? 'k' : 'r', .45); if (!ok) mail.focus(); });
   mail.addEventListener('input', () => { if (out.textContent && (!mail.getAttribute('aria-invalid') || okMail())) { say(''); mark.at(0); } });
+  /* back to the price on a phone, with an answer already given: the answer stays in sight */
+  document.querySelector('.top-nav a[href="#pricing"]').addEventListener('click', () => requestAnimationFrame(() => { const over = out.getBoundingClientRect().bottom - innerHeight; if (PHONE.matches && out.textContent && over > 0) scrollBy({ top: over, behavior: 'instant' }); }));
   RM.addEventListener?.('change', () => location.reload());
   setUp();
   /* frame-exact review: holds the scene of the book at a given time */

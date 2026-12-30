@@ -7,7 +7,8 @@
   var reduced = !!(mq && mq.matches);
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
-  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  /* reduced motion turned on during the visit: what was playing goes straight to its end */
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, reduced ? 0 : ms); }); };
   var ease = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 
   /* ---------------------------------------------------------------------------------------------------------- */
@@ -16,8 +17,8 @@
     en: {
       menu: 'Menu', close: 'Close',
       draft: 'Draft', drafting: 'Drafting',
-      draftingOf: function (n) { return 'Drafting ' + n + ' of 6'; },
-      drafted: '6 of 6 drafted',
+      draftingOf: function (n) { return 'Drafting ' + n + ' of 24'; },
+      drafted: '24 of 24 drafted',
       terms: function (n) { return n + ' terms'; },
       after: [
         'Pull request #482 adds 3 strings and changes 1.',
@@ -26,31 +27,39 @@
       ],
       found: function (n) { return n + (n === 1 ? ' string found' : ' strings found'); },
       approved: function (n) { return n + ' of 24 approved'; },
+      wall: function () { return 'of 24 languages approved'; },
       pause: 'Pause the walkthrough', play: 'Play the walkthrough',
-      emailWrong: 'Please enter a work email address, like name@company.com.',
+      emailWrong: 'Enter a valid email address, such as you@company.com.',
       emailDone: 'Thanks. Glossa is a fictional product, so nothing was sent.',
       files: ['src/checkout/Cart.tsx', 'Release 4.2', 'Release 4.2'], ready24: '24 languages approved', merged: 'Merged into main'
     },
     fr: {
       menu: 'Menu', close: 'Fermer',
-      draft: 'Brouillon', drafting: 'En cours',
-      draftingOf: function (n) { return 'Brouillon\u00a0' + n + ' sur\u00a06'; },
-      drafted: '6\u00a0brouillons prêts',
+      draft: 'À\u00a0relire', drafting: 'En cours',
+      draftingOf: function (n) { return 'Traduction\u00a0' + n + ' sur\u00a024'; },
+      drafted: '24\u00a0traductions à\u00a0relire',
       terms: function (n) { return n + '\u00a0termes'; },
       after: [
-        'La pull request\u00a0#482 ajoute 3\u00a0chaînes et en modifie une.',
-        '21\u00a0langues validées sur\u00a024. Le coréen, le thaï et l’hébreu sont en relecture.',
+        'La pull request\u00a0#482 ajoute 3\u00a0textes et en modifie\u00a0un.',
+        '21\u00a0langues prêtes sur\u00a024. Le coréen, le thaï et l’hébreu sont en relecture.',
         'Tout est fusionné 98\u00a0minutes après l’ouverture de la pull request.'
       ],
       /* in French, 0 and 1 are both singular */
-      found: function (n) { return n + (n < 2 ? '\u00a0chaîne trouvée' : '\u00a0chaînes trouvées'); },
-      approved: function (n) { return n + (n < 2 ? '\u00a0validée sur\u00a024' : '\u00a0validées sur\u00a024'); },
+      found: function (n) { return n + (n < 2 ? '\u00a0texte trouvé' : '\u00a0textes trouvés'); },
+      approved: function (n) { return n + (n < 2 ? '\u00a0langue prête' : '\u00a0langues prêtes'); },
+      wall: function (n) { return (n < 2 ? 'langue prête' : 'langues prêtes') + ' sur\u00a024'; },
       pause: 'Mettre la démonstration en pause', play: 'Reprendre la démonstration',
-      emailWrong: 'Saisissez une adresse e-mail professionnelle, par exemple prenom@entreprise.fr.',
-      emailDone: 'Merci. Comme Glossa est un produit fictif, rien n’a été envoyé.',
-      files: ['src/checkout/Cart.tsx', 'Version\u00a04.2', 'Version\u00a04.2'], ready24: '24\u00a0langues validées', merged: 'Fusionnée dans main'
+      emailWrong: 'Saisissez une adresse e-mail valide (exemple\u00a0: prenom@entreprise.fr).',
+      emailDone: 'Merci. Glossa est un produit fictif\u00a0: rien\u00a0n’a été envoyé.',
+      files: ['src/checkout/Cart.tsx', 'Version\u00a04.2', 'Version\u00a04.2'], ready24: '24\u00a0langues prêtes', merged: 'Pull request fusionnée'
     }
   }[root.lang === 'fr' ? 'fr' : 'en'];
+
+  /* a page opened at an anchor starts there: Safari would travel down to it, and could stop short */
+  if (location.hash) {
+    root.style.scrollBehavior = 'auto';
+    addEventListener('load', function () { setTimeout(function () { root.style.scrollBehavior = ''; }, 400); }, { once: true });
+  }
 
   /* ---------------------------------------------------------------------------------------------------------- */
   /* plates (WebGL halftone, image fallback) */
@@ -101,6 +110,13 @@
   if (window.glossaHero) {
     window.addEventListener('resize', window.glossaHero);
     if (document.fonts) document.fonts.ready.then(window.glossaHero);
+    /* a reader may space the text out: the picture follows the words down */
+    if (window.ResizeObserver) (function () {
+      var cta = $('.hero__cta'), at = cta.offsetTop, ro = new ResizeObserver(function () {
+        if (cta.offsetTop !== at) { at = cta.offsetTop; requestAnimationFrame(window.glossaHero); }
+      });
+      $$('.hero__title, .hero__lede').forEach(function (el) { ro.observe(el); });
+    })();
   }
 
   (function () {
@@ -151,7 +167,9 @@
     var side = window.innerWidth > 760, s = side ? Math.max(0.8, Math.min(1.02, (w - 460) / 354)) : Math.max((top - 34) / 470, w / 1150);
     /* the plain always reaches both edges of the card */
     var c = side ? w - 24 - 172 * s : Math.min(786 * s, Math.max(w * 0.55, w - 370 * s));
-    return { x: c - 786 * s, y: Math.max((side ? 40 : 18) - 31 * s, side ? h - 816 * s : -h), s: s, fade: side ? [copy - 110, copy - 16, 456, 560] : [copy - 90, copy - 14] };
+    /* on a phone the picture ends beside the drafts: it goes out in the dots there */
+    var end = Math.min(copy - 14, 16 + 785 * s);
+    return { x: c - 786 * s, y: Math.max((side ? 40 : 18) - 31 * s, side ? h - 816 * s : -h), s: s, fade: side ? [copy - 110, copy - 16, 456, 560] : [end - 76, end] };
   } });
   /* the sage sits beside the screen he reads, whole down to the hand that writes; nothing is printed under the words */
   scene('sage', { v: '?v=2', from: [0.36, 0.42], frame: function (w, h, top, copy) {
@@ -165,11 +183,11 @@
   /* the stone and its name, whole. The glossary stands beside it, or on the lines that time has worn out */
   scene('stele', { from: [0.48, 0.22], frame: function (w, h, top, copy) {
     var side = w > 860, room = side ? $('.ui--glossary').offsetLeft + $('#card-glossary .card__stage').offsetLeft : w;
-    var s = side ? Math.min(1.12, (room - 72) / 640) : Math.min((w - 28) / 650, (top + 150) / 480);
-    return { x: (side ? room * 0.5 : w * 0.5) - 412 * s, y: (side ? 44 : 22) - 28 * s, s: s, fade: side ? [h - 96, h - 4, room - 30, room - 10] : [copy - 110, copy - 16] };
+    var s = side ? Math.min(1.12, (room - 72) / 640) : Math.min((w - 28) / 650, (top + 150) / 480), end = Math.min(copy - 16, 20 + 1162 * s);
+    return { x: (side ? room * 0.5 : w * 0.5) - 412 * s, y: (side ? 44 : 22) - 28 * s, s: s, fade: side ? [h - 96, h - 4, room - 30, room - 10] : [end - 94, end] };
   } });
   /* the aqueduct crosses the window and comes out of the paper; the light goes further along it at each step */
-  scene('aqueduct', { light: reduced ? null : [0.34, 0.1, 0.4, 1], from: [0.0, 0.3], ratio: 0.2, frame: function (w, h) {
+  scene('aqueduct', { light: reduced ? null : [0.34, 0.1, 0.4, 1], from: [0.0, 0.3], ratio: 0.08, frame: function (w, h) {
     var phone = w < 700, up = -parseFloat(getComputedStyle($('.flow__plate')).top) || 0, words = $('.flow__title').getBoundingClientRect().top - $('.flow__plate').getBoundingClientRect().top;
     var s = Math.max(w / 1408, (words + 30) / (phone ? 600 : 560));
     return { x: phone ? -60 * s : 0, y: 0, s: s, top: up, fade: phone ? [words - 110, words - 8] : [words - 170, words + 40] };
@@ -182,7 +200,8 @@
   /* Hermes looks at the bill, whole: his nose starts right of it, and the bust gets smaller before the bill reaches it */
   scene('hermes', { from: [0.45, 0.45], bg: '#ce0f3d', ink: '#fffafb', frame: function (w, h) {
     var bill = $('.bill'), beside = bill && getComputedStyle(bill).position === 'absolute', s = h / (w < 560 ? 900 : 1060);
-    if (!beside) return { x: w < 560 ? w * 0.5 - 436 * s : w - 868 * s - Math.max(0, (w - 760) / 3), y: 14, s: s };
+    /* under it the bill hides the end of the bust; what passes on its sides goes out in the dots */
+    if (!beside) return { x: w < 560 ? w * 0.5 - 436 * s : w - 868 * s - Math.max(0, (w - 760) / 3), y: 14, s: s, fade: [h - 34, h - 4] };
     var edge = bill.offsetLeft + bill.offsetWidth + 20;
     s = Math.min(h / 1060, Math.max(0.5, (w - edge) / 500));
     return { x: Math.max(edge - 208 * s, w - 868 * s - Math.max(0, (w - 760) / 3)), y: Math.max(14, h - 1170 * s), s: s };
@@ -306,7 +325,7 @@
       state.textContent = T.draftingOf(FROM);
     }
     async function play() {
-      if (reduced) return;
+      if (reduced) { store.forEach(function (r) { r.li.className = ''; }); state.textContent = T.drafted; return; }
       for (var i = FROM; i < store.length; i++) {
         var r = store[i];
         r.li.className = 'is-typing';
@@ -417,7 +436,7 @@
     dd.appendChild(text);
     if (!reduced) { text.nodeValue = ''; count.textContent = T.terms(47); }
     async function play() {
-      if (reduced) return;
+      if (reduced) { text.nodeValue = word; count.textContent = T.terms(48); return; }
       await wait(100);
       row.classList.add('is-lit');
       dd.appendChild(caret);
@@ -442,6 +461,9 @@
     var scenes = $$('[data-scene]', stage), live = $('[data-live]', stage), panel = $('#flow-panel');
     var pauseBtn = $('[data-pause]', stage), pauseLabel = $('[data-pause-label]', stage), file = $('[data-file]', stage), result = $('[data-result]', stage), key = $('[data-key]', stage), ui = $('.flow__ui', stage);
     var idx = 0, timer = 0, paused = false, inView = false, run = 0, over = false;
+    /* the pause holds the scene where it is */
+    var held = [];
+    function beat(ms) { return wait(ms).then(function () { if (paused) return new Promise(function (go) { held.push(go); }); }); }
     var READ = 2600, SWAP = 240;   // a scene stays READ after its last change; it leaves in 180 ms, 60 ms of white, then the next one
 
     /* 24 languages x 4 strings */
@@ -467,7 +489,7 @@
       if (n === 0) { lit.forEach(function (b) { b.classList.remove('is-lit'); }); result.textContent = T.found(0); }
       /* the first languages are drafted when the scene opens: never an empty grid */
       if (n === 1) { cells.forEach(function (c, i) { c.q.className = i < 32 ? 'sq sq--draft' : 'sq sq--empty'; }); result.textContent = T.approved(0); }
-      if (n === 2) { logs.forEach(function (l) { l.classList.add('is-next'); }); result.textContent = T.ready24; }
+      if (n === 2) { logs.forEach(function (l) { l.classList.add('is-next'); }); result.textContent = T.approved(21); }
     }
     function settle(n) {
       file.textContent = T.files[n];
@@ -477,10 +499,11 @@
     }
     async function animate(n, token) {
       var alive = function () { return token === run; };
-      await wait(620);
+      await beat(620);
+      if (!alive()) return;
       if (n === 0) {
         for (var i = 0; i < lit.length && alive(); i++) {
-          if (i) await wait(520);
+          if (i) await beat(520);
           if (!alive()) return;
           lit[i].classList.add('is-lit');
           result.textContent = T.found(i + 1);
@@ -489,22 +512,23 @@
       if (n === 1) {
         for (var k = 32; k < cells.length && alive(); k += 4) {
           for (var j = 0; j < 4; j++) cells[k + j].q.className = 'sq sq--draft';
-          await wait(28);
+          await beat(28);
         }
-        await wait(420);
+        await beat(420);
         var done = 0;
         for (var L = 0; L < codes.length && alive(); L++) {
           for (var m = 0; m < 4; m++) cells[L * 4 + m].q.className = finalOf(cells[L * 4 + m]);
           if (!waiting[codes[L]]) done++;
           result.textContent = T.approved(done);
-          await wait(90);
+          await beat(90);
         }
       }
       if (n === 2) {
         for (var a = 0; a < logs.length && alive(); a++) {
-          if (a) await wait(620);
+          if (a) await beat(620);
           if (!alive()) return;
           logs[a].classList.remove('is-next');
+          if (a === 2) result.textContent = T.ready24;
         }
         result.textContent = T.merged;
       }
@@ -526,10 +550,12 @@
       if (reduced) { turn(); settle(n); live.textContent = T.after[n]; }
       else {
         if (user) live.textContent = T.after[n];
-        if (n === from) { turn(); open(n); animate(n, token); }
+        /* a step picked during the pause shows its result */
+        function begin() { if (paused) { settle(n); over = true; } else { open(n); animate(n, token); } }
+        if (n === from) { turn(); begin(); }
         else {
           ui.classList.add('is-turning');
-          setTimeout(function () { if (token !== run) return; open(n); turn(); animate(n, token); }, SWAP);
+          setTimeout(function () { if (token !== run) return; begin(); turn(); }, SWAP);
         }
       }
     }
@@ -556,6 +582,7 @@
       paused = !paused;
       pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
       pauseLabel.textContent = paused ? T.play : T.pause;
+      if (!paused) held.splice(0).forEach(function (go) { go(); });
       schedule();
     });
     if (reduced) { pauseBtn.hidden = true; settle(0); return; }
@@ -572,7 +599,9 @@
   /* a cell turns to paper: the front is a strip of the page's own dots that moves by whole cells of the screen (6 px), so each
      dot grows where it stands; it follows the way the language is read (`back`: from right to left). The style sheet hangs
      the strip on the edge of the cell, so it moves exactly like the paper behind it, whatever the width of the cell */
+  var finals = [];
   function toPaper(li, name, ms, back) {
+    if (reduced) { li.classList.add('is-ok'); return Promise.resolve(); }
     var ok = document.createElement('span'), inside = document.createElement('span'), copy = name.cloneNode(true), front = document.createElement('i');
     ok.className = 'tongue__ok'; inside.className = 'tongue__in'; front.className = 'tongue__front' + (back ? ' is-back' : '');
     inside.appendChild(copy); ok.appendChild(inside); li.append(front, ok);
@@ -588,11 +617,13 @@
   /* the wall: every language waits in crimson, then turns to paper as it is approved. Three languages still wait when the
      wall comes to rest */
   (function () {
-    var wall = $('[data-wall]'), count = $('[data-count-wall]');
+    var wall = $('[data-wall]'), count = $('[data-count-wall]'), said = $('[data-count-said]');
     if (!wall || reduced || twin || !wall.animate) return;
     var tongues = $$('.tongue.is-ok', wall), total = tongues.length;
     tongues.forEach(function (li) { li.classList.remove('is-ok'); });
-    count.textContent = '0';
+    function tell(n) { if (reduced) n = total; count.textContent = n; said.textContent = T.wall(n); }
+    tell(0);
+    finals.push(function () { tongues.forEach(function (li) { li.classList.add('is-ok'); }); tell(total); });
     function approve(li) { return toPaper(li, $('.tongue__name', li), 620, /^(ar|he)$/.test(li.dataset.code)); }
     /* not in reading order: approvals come in as reviewers answer */
     var order = tongues.map(function (li, i) { return { li: li, k: (i * 0.618034) % 1 + i / total * 0.9 }; }).sort(function (a, b) { return a.k - b.k; });
@@ -600,7 +631,7 @@
       var n = 0;
       await wait(200);
       for (var i = 0; i < order.length; i++) {
-        approve(order[i].li).then(function () { count.textContent = ++n; });
+        approve(order[i].li).then(function () { tell(++n); });
         await wait(i < 3 ? 260 : 110);
       }
     }, window.innerWidth < 700 ? 0.22 : 0.45);
@@ -616,6 +647,7 @@
     function merge(i) { says[i].classList.add('is-said'); return toPaper(ends[i], $('b', ends[i]), 380); }
     /* one week of waiting, at the pace of the days it holds */
     function passes(bar) {
+      if (reduced) return Promise.resolve();
       var w = bar.offsetWidth, run = document.createElement('b'), go = Math.ceil((w + 72) / 6) * 6;
       run.className = 'cal__run';
       bar.appendChild(run);
@@ -663,7 +695,7 @@
     /* the buttons of the page lead here: the field takes the focus on arrival, and the action that was asked for leads */
     $$('a[href="#demo"]').forEach(function (a) {
       a.addEventListener('click', function () {
-        form.classList.toggle('wants-demo', a.classList.contains('btn--second'));
+        form.classList.toggle('wants-demo', a.matches('.btn--second, .link'));
         var ok = false;
         function arrive() { if (ok) return; ok = true; removeEventListener('scrollend', arrive); input.focus({ preventScroll: true }); }
         addEventListener('scrollend', arrive);
@@ -677,6 +709,8 @@
         input.setAttribute('aria-invalid', 'true');
         msg.textContent = T.emailWrong;
         input.focus();
+        /* over an open keyboard, the answer may be off the screen */
+        msg.scrollIntoView({ block: 'nearest' });
         return;
       }
       input.removeAttribute('aria-invalid');
@@ -696,6 +730,7 @@
       reduced = e.matches;
       root.classList.toggle('reduced', reduced);
       screens.forEach(function (s) { s.reduced = reduced; });
+      if (reduced) finals.forEach(function (end) { end(); });
     });
   }
 })();

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiroir</title>
-<meta name="description" content="Tiroir answers your questions by quoting the exact passage from your own files.">
+<meta name="description" content="Tiroir answers your team’s questions from your own files and shows the page each answer comes from. A fictional brand designed by Topiary.">
 <meta property="og:locale" content="en_US">
 <link rel="alternate" hreflang="en" href="en.html">
 <link rel="alternate" hreflang="fr" href="index.html">
@@ -16,8 +16,8 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/karla.woff2" crossorigin>
 <link rel="preload" as="image" type="image/avif" imagesrcset="img/colline-1680.avif 1680w, img/colline-2400.avif 2400w, img/colline-3840.avif 3840w" imagesizes="(max-width: 879px) max(1040px, 158vw), (max-width: 1239px) 137vw, 112vw" fetchpriority="high">
-<link rel="stylesheet" href="tiroir.css?v=9">
-<script>(function(d){d.classList.remove('no-js');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.classList.contains('is-twin')&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
+<link rel="stylesheet" href="tiroir.css?v=14">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');if((performance.getEntriesByType('navigation')[0]||{}).type!=='navigate')d.style.scrollBehavior='auto';if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.classList.contains('is-twin')&&!/[?&]apparitions=0/.test(location.search)){d.classList.add('rv');setTimeout(function(){d.classList.add('rv-open')},2600);}})(document.documentElement);</script>
 </head>
 <body>
 <a class="skip" href="#demo">Skip to the demo</a>
@@ -34,8 +34,7 @@
   <div class="head-in">
     <nav class="head-nav" aria-label="Page sections">
       <ul>
-        <li><a class="nav-link" href="#demo"><span class="trait">Demo</span></a></li>
-        <li><a class="nav-link" href="#dossiers"><span class="trait">Your folders</span></a></li>
+        <li><a class="nav-link" href="#dossiers"><span class="trait">Demo</span></a></li>
         <li><a class="nav-link" href="#tarif"><span class="trait">Pricing</span></a></li>
       </ul>
     </nav>
@@ -53,8 +52,7 @@
 
 <div class="menu" id="menu" hidden>
   <ul class="menu-list">
-    <li><a class="menu-link" href="#demo"><span class="trait">Demo</span></a></li>
-    <li><a class="menu-link" href="#dossiers"><span class="trait">Your folders</span></a></li>
+    <li><a class="menu-link" href="#dossiers"><span class="trait">Demo</span></a></li>
     <li><a class="menu-link" href="#tarif"><span class="trait">Pricing</span></a></li>
   </ul>
   <div class="menu-foot">
@@ -69,16 +67,16 @@
       <h1 id="titre">The answer is already <span class="nw">in your files.</span></h1>
       <div class="hero-row">
         <div class="hero-copy">
-          <p class="lede"><span class="cite" id="p-comment">Ask a question. Tiroir searches your files, opens the right drawer, and shows you the exact&nbsp;passage.</span></p>
+          <p class="lede"><span class="cite" id="p-comment">Ask a question. Tiroir finds the answer in your files and shows you the page it’s&nbsp;on.</span></p>
           <a class="btn btn--sheet" href="#tarif">Try it with your files</a>
         </div>
         <div class="sheet ask" aria-hidden="true">
           <p class="ask-q"><span>How much notice do we need to end the Denver lease?</span></p>
           <p class="ask-a ruled">At least six months before the end of the fifth or seventh year.</p>
-          <p class="ask-src"><svg class="i"><use href="#i-file"/></svg>Denver commercial lease.pdf, page 3</p>
+          <p class="ask-src"><svg class="i"><use href="#i-file"/></svg>Denver commercial lease.pdf, page&nbsp;3</p>
           <p class="ask-p ruled">“…<mark>effective at the end of the fifth or seventh year, by giving Landlord written notice at least six months before that date</mark>…”</p>
         </div>
-        <p class="sr-only">Example: asked “How much notice do we need to end the Denver lease?”, Tiroir answers “At least six months before the end of the fifth or seventh year.” and cites page 3 of the Denver lease.</p>
+        <p class="sr-only">Example: asked “How much notice do we need to end the Denver lease?”, Tiroir answers “At least six months before the end of the fifth or seventh year.” and shows page 3 of the Denver lease.</p>
       </div>
     </div>
     <div class="hill" aria-hidden="true">
@@ -90,7 +88,7 @@
 
   <section class="demo" id="demo" aria-labelledby="demo-titre">
     <div class="demo-head">
-      <h2 class="wrap" id="demo-titre"><span class="cite">Pick a&nbsp;question. Tiroir&nbsp;answers <span class="nw-l">and shows you the&nbsp;page to prove it.</span></span></h2>
+      <h2 class="wrap" id="demo-titre"><span class="cite">Pick a&nbsp;question and&nbsp;see <span class="nw-l">where the&nbsp;answer comes&nbsp;from.</span></span></h2>
     </div>
 
     <div class="scene" id="dossiers">
@@ -102,9 +100,10 @@
           <button type="button" class="q" data-q="3" aria-pressed="false"><span class="crayon">What’s the gate code for the&nbsp;warehouse?</span></button>
         </div>
         <p class="reply-q" aria-hidden="true"><span class="crayon"></span></p>
-        <p class="reply" aria-hidden="true">The CEO or, in the CEO’s absence, the CFO.</p>
-        <p class="scene-note"><span class="cite" id="p-acces">Tiroir only reads the folders you share with it.</span> <span class="cite" id="p-sources">You choose them in Google&nbsp;Drive, SharePoint, or&nbsp;Dropbox.</span> <span class="cite" id="p-preuve">Every answer cites the passage it comes from.</span></p>
+        <p class="reply" aria-hidden="true">The CEO, or the CFO if the CEO is away.</p>
+        <p class="scene-note"><span class="cite" id="p-acces">Tiroir only reads the folders you share with it.</span> <span class="cite" id="p-sources">You choose them in Google&nbsp;Drive, SharePoint, or&nbsp;Dropbox.</span> <span class="cite" id="p-preuve">You can check every answer on the page it&nbsp;comes&nbsp;from.</span></p>
       </div>
+      <button type="button" class="btn btn--sheet btn--s tour-btn" aria-label="Pause the demo" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="tour-pause" d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"/><path class="tour-play" d="M4 2l9.6 6L4 14z"/></svg><span class="btn-label">Pause</span></button>
       <div class="face" aria-hidden="true">
         <div class="face-photo">
           <picture><source type="image/avif" srcset="img/face-1400.avif?v=2 1400w, img/face-2300.avif?v=2 2300w, img/face-2760.avif?v=2 2760w, img/face-3450.avif?v=2 3450w, img/face-4600.avif?v=2 4600w" sizes="(max-width: 599px) 1150px, (max-width: 1239px) 2000px, max(107vw, min(150vw, 2560px))">
@@ -135,12 +134,12 @@
         <span class="offer-num cite"><span class="offer-cur">$</span>15</span></span>
       </h2>
       <div class="offer-side">
-      <p class="offer-unit"><span class="cite" id="p-unit">per person <br>per month, plus&nbsp;tax. <br>All your folders <br>included.</span></p>
+      <p class="offer-unit"><span class="cite" id="p-unit">per person <br>per month <br><span class="nw">for all your folders, <br>plus&nbsp;tax.</span></span></p>
       <form class="signup" id="essai" novalidate>
         <p class="offer-gift"><span class="gift cite" id="p-essai">Your first month is free.</span></p>
         <label class="field-label" for="email">Your email address</label>
         <div class="signup-row">
-          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@company.com" aria-describedby="signup-msg" required>
+          <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="name@company.com" aria-describedby="signup-msg" required>
           <button class="btn btn--sky" type="submit"><span class="btn-label">Start free trial</span></button>
         </div>
         <p class="signup-msg" id="signup-msg" role="status"></p>
@@ -170,6 +169,7 @@
           <button type="button" class="faq-ex"><span class="trait">How do I check an answer?</span></button>
         </p>
         <div class="sheet card is-off">
+          <p class="card-q" aria-hidden="true" hidden></p>
           <p class="card-a ruled" aria-hidden="true"></p>
           <p class="card-src"><span class="card-where"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="faq-where"></span></span><a class="faq-src" href="#haut"><span class="trait">Read the passage</span></a></p>
         </div>
@@ -185,15 +185,15 @@
   <div class="end-bar wrap">
     <nav class="end-nav" aria-label="Footer">
       <ul>
-        <li><a class="end-link" href="#demo"><span class="trait">Demo</span></a></li>
+        <li><a class="end-link" href="#dossiers"><span class="trait">Demo</span></a></li>
         <li><a class="end-link" href="#tarif"><span class="trait">Pricing</span></a></li>
         <li><a class="end-link" href="#haut"><span class="trait">Back to top</span></a></li>
       </ul>
     </nav>
-    <p class="credit"><span class="cite" id="p-fictif">A fictional brand, designed by Topiary.</span></p>
+    <p class="credit"><span class="cite" id="p-fictif">A fictional brand designed by Topiary.</span></p>
   </div>
 </footer>
 
-<script src="tiroir.js?v=11"></script>
+<script src="tiroir.js?v=17"></script>
 </body>
 </html>

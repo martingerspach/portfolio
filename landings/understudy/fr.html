@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Understudy</title>
-<meta name="description" content="Understudy regarde une tâche une fois, puis la refait tous les matins dans un logiciel sans API. Un produit fictif, conçu par Martin Gerspach.">
+<title>Understudy, l’agent IA qui fait vos saisies tous les matins</title>
+<meta name="description" content="Montrez votre tâche une fois à Understudy et il la refait tous les matins dans votre vieux logiciel sans API. Un produit fictif conçu par Martin Gerspach.">
 <meta property="og:locale" content="fr_FR">
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="fr" href="fr.html">
@@ -17,9 +17,9 @@
 <link rel="preload" href="fonts/courier-prime-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/cover-2400.webp" imagesrcset="img/cover-1200.webp 1200w, img/cover-2400.webp 2400w" imagesizes="(max-width: 760px) 250vw, 100vw">
 <script>document.documentElement.classList.add('js', 'preload')</script>
-<link rel="stylesheet" href="understudy.css?v=20261227b">
+<link rel="stylesheet" href="understudy.css?v=20261230f">
 <script>(function (d) { var h = d.documentElement; if (!d.fonts || !d.fonts.load) return; h.classList.add('fonts-wait'); var done = function () { h.classList.remove('fonts-wait'); }; /* the empty chair, asked for with the photo: if it is here with the fonts (or a quarter of a second later), the page opens on the empty room */ var pic = new Image(), chair = new Promise(function (ok) { if (h.classList.contains('is-twin') || matchMedia('(prefers-reduced-motion: reduce)').matches) return ok(); pic.onload = function () { if (h.classList.contains('fonts-wait')) h.classList.add('room'); ok(); }; pic.onerror = ok; d.fonts.load('400 16px "Caslon Text"').then(function () { setTimeout(ok, 250); }, ok); pic.sizes = '(max-width: 760px) 138vw, 55vw'; pic.srcset = 'img/chair-1200.webp 660w, img/chair-2400.webp 1320w'; }); Promise.all(['400 16px "Caslon Display"', '400 16px "Caslon Text"', '400 16px "Courier Prime"', '700 16px "Courier Prime"'].map(function (f) { return d.fonts.load(f); }).concat(chair)).then(done, done); setTimeout(done, 3000); })(document)</script>
-<script src="understudy.js?v=20261226h" defer></script>
+<script src="understudy.js?v=20261230g" defer></script>
 <script src="light.js?v=20261226c" defer></script>
 <script src="house.js?v=20261226f" defer></script>
 </head>
@@ -42,7 +42,7 @@
   <a class="mast-logo" href="#top" aria-label="Understudy, retour en haut de la page"><svg viewBox="0 0 5884 1090" aria-hidden="true"><use href="#us-word-sm"/></svg></a>
   <div class="mast-end">
     <div class="mast-nav mast-nav--r">
-      <a class="btn btn--small" href="#tickets">Réserver une répétition</a>
+      <a class="btn btn--small" href="#tickets">Réserver un essai</a>
     </div>
     <div class="lang" role="group" aria-label="Langue">
       <a class="lang__to" href="index.html" data-lang="en" hreflang="en" lang="en" aria-label="View this page in English">EN</a>
@@ -65,7 +65,7 @@
         <li><a href="#tickets"><span>Billets</span><span>Tarif et réservation</span></a></li>
       </ol>
     </nav>
-    <a class="btn" href="#tickets" data-prog-link>Réserver une répétition</a>
+    <a class="btn" href="#tickets" data-prog-link>Réserver un essai</a>
   </div>
 </dialog>
 
@@ -75,10 +75,10 @@
 <section class="cover" id="top" aria-labelledby="cover-title">
   <div class="cover-fold">
   <div class="bill">
-    <h1 id="cover-title"><span class="l">Montrez-lui la&nbsp;tâche une&nbsp;fois.</span> <span class="l">Il la refait tous&nbsp;les&nbsp;matins.</span></h1>
+    <h1 id="cover-title"><span class="l">Montrez-lui la&nbsp;tâche une&nbsp;fois.</span> <span class="l">Il la refait tous&nbsp;les matins.</span></h1>
     <div class="bill-row">
-      <p class="cover-sub">Understudy apprend une tâche répétitive dans un logiciel sans API, puis la rejoue avant l’arrivée de l’équipe.</p>
-      <a class="btn" href="#morning">Voir une matinée</a>
+      <p class="cover-sub">Understudy est un agent IA qui travaille dans les vieux logiciels sans API. Il&nbsp;a&nbsp;fini quand l’équipe arrive.</p>
+      <a class="btn" href="#morning">Voir la démo</a>
     </div>
   </div>
   <div class="stage">
@@ -95,9 +95,9 @@
   </div>
   </div>
   <aside class="slip" aria-label="Encart du programme">
-    <p>Pour cette représentation, le rôle de</p>
-    <span class="typed">Gestionnaire achats</span>
-    <p>sera tenu par sa doublure,</p>
+    <p>Ce matin le rôle du</p>
+    <span class="typed">gestionnaire des achats</span>
+    <p>sera interprété par sa doublure</p>
     <span class="typed" data-name>Understudy</span>
   </aside>
 </section>
@@ -107,7 +107,7 @@
   <div class="lesson" data-lesson>
   <header class="act-head">
     <h2 id="a1-title"><span class="act-no">Acte&nbsp;I</span> <span class="act-name">Le script</span></h2>
-    <p class="act-lead">Vous faites la tâche une fois. Understudy en écrit le script, et vous l’approuvez ligne par ligne.</p>
+    <p class="act-lead">Vous faites la tâche une fois. Understudy en tire un script que vous approuvez ligne&nbsp;par&nbsp;ligne.</p>
   </header>
   <div class="tube" aria-hidden="true"><canvas data-glass></canvas></div>
   <div class="script">
@@ -117,22 +117,22 @@
       <div class="typo">
         <p class="slug">Scène 1. Service&nbsp;achats, 6&nbsp;h.</p>
         <p class="cue">UNDERSTUDY</p>
-        <p class="par" data-tick>(au menu, tape&nbsp;1, <span class="nw">puis Entrée)</span></p>
+        <p class="par" data-tick>(au menu, tape&nbsp;1 <span class="nw">puis Entrée)</span></p>
         <p class="cue">L’ÉCRAN</p>
         <p class="par" data-tick>Saisie des commandes fournisseurs.</p>
         <p class="cue">UNDERSTUDY</p>
         <p class="par" data-tick>(dans N°&nbsp;de commande) <b>4471-0201.</b></p>
         <p class="par" data-tick>(Tab, Fournisseur) <b>20417.</b></p>
         <p class="par" data-tick>(Tab, Date de livraison) <b>05/11/26.</b></p>
-        <p class="par" data-tick>(une ligne par article, <span class="nw">puis F10)</span></p>
+        <p class="par" data-tick>(une ligne par article <span class="nw">puis F10)</span></p>
         <p class="cue">L’ÉCRAN</p>
         <p class="par" data-tick>Commande <span class="nw">4471-0201</span> validée.</p>
-        <p class="dir" data-tick>UNDERSTUDY rejoue la scène pour chaque commande à&nbsp;saisir.</p>
-        <p class="dir" data-tick>Si l’écran refuse une commande, UNDERSTUDY la met en attente et pose la question à&nbsp;Marie.</p>
+        <p class="dir" data-tick>UNDERSTUDY refait la scène pour chaque commande à&nbsp;saisir.</p>
+        <p class="dir" data-tick>Si l’écran refuse une commande, UNDERSTUDY la met en attente et écrit à&nbsp;Marie.</p>
       </div>
     </article>
   </div>
-    <button class="cue-key lesson-key" type="button" data-lesson-key aria-label="Jouer la démonstration">Jouer</button>
+    <button class="cue-key lesson-key" type="button" data-lesson-key aria-label="Lecture de la démonstration">Lecture</button>
     <div class="hand hand--you" aria-hidden="true" data-you>
       <svg class="arrow" viewBox="-1 -1 14 21" width="14" height="21"><path d="M0 0V16.2L4 12.4L6.7 18.6L9.3 17.4L6.7 11.4H11.7Z"/></svg>
       <p class="tag"><b>Vous</b></p>
@@ -144,7 +144,7 @@
 <section class="act act--2" id="act-2" aria-labelledby="a2-title">
   <header class="act-head">
     <h2 id="a2-title"><span class="act-no">Acte&nbsp;II</span> <span class="act-name">La représentation</span></h2>
-    <p class="act-lead">Tous les matins à 6&nbsp;h, le script se joue dans le vrai logiciel.</p>
+    <p class="act-lead">Understudy joue ce script dans votre logiciel tous les matins à&nbsp;6&nbsp;h.</p>
   </header>
   <div class="perf" id="morning">
     <p class="surtitle" aria-hidden="true" data-surtitle><span><span class="who" data-who></span><span data-line>Scène 1. Service&nbsp;achats, 6&nbsp;h.</span></span></p>
@@ -152,7 +152,7 @@
       <canvas aria-hidden="true" data-screen width="1008" height="650"></canvas>
       <div class="wings" aria-hidden="true" data-wings>
         <canvas class="trail" data-trail></canvas>
-        <div class="ask" data-ask><p class="ask-to">À Marie, 6&nbsp;h&nbsp;14</p><p>J’ai mis la commande <span class="nw">4471-0231</span> en&nbsp;attente.</p><p>Le fournisseur 20981 n’a pas de numéro de&nbsp;TVA. Je&nbsp;valide quand même&nbsp;?</p></div>
+        <div class="ask" data-ask><p class="ask-to">À Marie, 6&nbsp;h&nbsp;14</p><p>J’ai mis la commande <span class="nw">4471-0231</span> en&nbsp;attente.</p><p>Le fournisseur 20981 n’a pas de numéro de&nbsp;TVA. Vous&nbsp;l’avez&nbsp;?</p></div>
         <div class="postit" data-postit><svg class="scrawl" viewBox="-5.9 3.8 205.1 143.4"><!--postit--><defs><linearGradient id="pw0g" gradientUnits="userSpaceOnUse" x1="-11.93" x2="0.07" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw0" maskUnits="userSpaceOnUse" x="-5.93" y="3.78" width="205.06" height="143.43"><rect x="-5.93" y="3.78" width="205.06" height="143.43" fill="url(#pw0g)"/></mask><linearGradient id="pw1g" gradientUnits="userSpaceOnUse" x1="-10.47" x2="1.53" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw1" maskUnits="userSpaceOnUse" x="-5.93" y="3.78" width="205.06" height="143.43"><rect x="-5.93" y="3.78" width="205.06" height="143.43" fill="url(#pw1g)"/></mask><linearGradient id="pw2g" gradientUnits="userSpaceOnUse" x1="-5.82" x2="6.18" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw2" maskUnits="userSpaceOnUse" x="-5.93" y="3.78" width="205.06" height="143.43"><rect x="-5.93" y="3.78" width="205.06" height="143.43" fill="url(#pw2g)"/></mask><linearGradient id="pw3g" gradientUnits="userSpaceOnUse" x1="138.28" x2="150.28" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw3" maskUnits="userSpaceOnUse" x="-5.93" y="3.78" width="205.06" height="143.43"><rect x="-5.93" y="3.78" width="205.06" height="143.43" fill="url(#pw3g)"/></mask></defs><g mask="url(#pw0)" data-x="0.07 152.05"><image href="img/note-fr-0.webp" x="-5.9" y="3.8" width="205.1" height="143.4"/></g><g mask="url(#pw1)" data-x="1.53 104.76"><image href="img/note-fr-1.webp" x="-5.9" y="3.8" width="205.1" height="143.4"/></g><g mask="url(#pw2)" data-x="6.18 138.89"><image href="img/note-fr-2.webp" x="-5.9" y="3.8" width="205.1" height="143.4"/></g><g mask="url(#pw3)" data-x="150.28 193.13"><image href="img/note-fr-3.webp" x="-5.9" y="3.8" width="205.1" height="143.4"/></g><!--/postit--></svg></div>
         <div class="hand" data-hand>
           <svg class="arrow" viewBox="-1 -1 14 21" width="14" height="21"><path d="M0 0V16.2L4 12.4L6.7 18.6L9.3 17.4L6.7 11.4H11.7Z"/></svg>
@@ -161,9 +161,9 @@
       </div>
     </div>
     <div class="desk">
-      <button class="cue-key" type="button" data-go aria-label="Jouer la matinée" aria-describedby="journal-live">Jouer</button>
+      <button class="cue-key" type="button" data-go aria-label="Lecture de la représentation" aria-describedby="journal-live">Lecture</button>
     </div>
-    <p class="sr" id="journal-live" aria-live="polite" data-live>À 6&nbsp;h, la boîte de réception contient 38&nbsp;commandes fournisseurs à&nbsp;saisir.</p>
+    <p class="sr" id="journal-live" aria-live="off" data-live>Il est 6&nbsp;h et il y a 38&nbsp;commandes fournisseurs à&nbsp;saisir.</p>
   </div>
 </section>
 
@@ -171,22 +171,22 @@
 <section class="morning" id="tickets" aria-labelledby="t-title">
   <figure class="still">
     <img src="img/morning-fr-2400.webp?v=2" srcset="img/morning-fr-1200.webp?v=2 1200w, img/morning-fr-1600.webp?v=2 1600w, img/morning-fr-2400.webp?v=2 2400w" sizes="(max-width: 999px) 150vh, max(100vw, 220vh)" width="2400" height="976" fetchpriority="low" decoding="async"
-      alt="Le même bureau plus tard dans la matinée, dans une lumière froide. L’écran affiche la liste des commandes en vert, celle en attente en surbrillance. Sur le mot jaune collé à son coin, on lit&nbsp;: «&nbsp;Attends, je les appelle. M.&nbsp;»">
+      alt="Le même bureau plus tard dans la matinée, dans une lumière froide. L’écran vert affiche la liste des commandes et celle qui est en attente est en surbrillance. Un mot jaune collé au coin de l’écran dit&nbsp;: «&nbsp;Attends, je les appelle. M.&nbsp;»">
   </figure>
   <form class="ticket" data-form novalidate>
     <div class="ticket-body">
       <h2 id="t-title">Montrez-lui <span class="nw">une tâche</span> cette semaine.</h2>
-      <p class="price" id="price">390&nbsp;€ par mois et par&nbsp;tâche, première séance de&nbsp;répétition gratuite.</p>
+      <p class="price" id="price">390&nbsp;€&nbsp;HT par mois et par&nbsp;tâche. L’essai est&nbsp;gratuit.</p>
       <div class="field">
         <label for="email">E-mail professionnel</label>
-        <input id="email" name="email" type="email" autocomplete="email" required spellcheck="false" aria-describedby="price reply">
-        <button class="btn" type="submit">Réserver une répétition</button>
+        <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="send" required spellcheck="false" aria-describedby="price reply">
+        <button class="btn" type="submit">Réserver un essai</button>
       </div>
       <p class="reply" id="reply" role="status" data-reply></p>
     </div>
     <div class="ticket-stub" aria-hidden="true">
       <svg viewBox="0 0 48 48"><use href="#us-mark"/></svg>
-      <p>Une entrée</p>
+      <p>Une place</p>
       <p class="no">N°&nbsp;004471</p>
       <p class="stub-date" data-date></p>
     </div>
@@ -197,9 +197,9 @@
       <div><dt>Understudy</dt><dd>Dans son propre rôle</dd></div>
       <div><dt>Marie</dt><dd>Comptabilité fournisseurs</dd></div>
       <div><dt>Et avec</dt><dd><span class="nw">SAP GUI</span>, <span class="nw">Sage 100</span>, Citrix, <span class="nw">Oracle Forms</span></dd></div>
-      <div><dt>Lieu</dt><dd>Une machine <span class="nw">de votre réseau</span></dd></div>
+      <div><dt>Lieu</dt><dd>Un poste <span class="nw">de votre réseau</span></dd></div>
     </dl>
-    <p class="credits-end">Un produit fictif, conçu par <span class="nw">Martin Gerspach.</span> <a class="link" href="#top">Retour en haut</a></p>
+    <p class="credits-end">Un produit fictif conçu par <span class="nw">Martin Gerspach.</span> <a class="link" href="#top">Retour en haut</a></p>
   </footer>
 </section>
 

@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iris</title>
-<meta name="description" content="Iris traces every agent run step by step, and tells you in one sentence why a run failed.">
+<title>Iris, tracing and debugging for AI agents</title>
+<meta name="description" content="Iris records every call your AI agents make, explains each failure in one sentence and replays the run with your fix.">
 <meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0b'/%3E%3Cpath fill='%23f2f2ee' d='M9 0.566V15.434C8.673 15.478 8.339 15.5 8 15.5C3.858 15.5 0.5 12.142 0.5 8C0.5 3.858 3.858 0.5 8 0.5C8.339 0.5 8.673 0.522 9 0.566ZM15.5 8C15.5 10.672 14.103 13.017 12 14.345V1.655C14.103 2.983 15.5 5.328 15.5 8ZM11 1.124V14.876C10.678 15.017 10.344 15.135 10 15.23V0.77C10.344 0.865 10.678 0.983 11 1.124Z'/%3E%3C/svg%3E">
@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="fr" href="fr.html">
 <script src="../../lang.js"></script>
-<link rel="stylesheet" href="iris.css?v=aaa7">
+<link rel="stylesheet" href="iris.css?v=v4">
 <script>
 (function () {
   var d = document.documentElement;
@@ -55,18 +55,18 @@
       <span class="lang__on" aria-current="true" lang="en">EN</span>
       <a class="lang__to" href="fr.html" data-lang="fr" hreflang="fr" lang="fr" aria-label="Voir cette page en français">FR</a>
     </div>
-    <a class="btn btn--light btn--sm" href="#start" data-focus="#email">Start tracing<svg aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
+    <a class="btn btn--light btn--sm" href="#start" data-focus="#email">Create account<svg aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
   </div>
 </header>
 
 <main>
   <section class="hero" id="top" aria-labelledby="h1">
     <div class="hero-in">
-      <h1 class="display h1" id="h1">Every agent run, split into its steps.</h1>
+      <h1 class="display h1" id="h1">Find the step where your&nbsp;AI&nbsp;agent went&nbsp;wrong</h1>
       <div class="hero-foot">
-        <p>Iris records each model call and tool call with its time and cost. When a run fails, it tells you why in one sentence.</p>
+        <p>Iris records every model and tool call, explains each failure in one sentence and replays the run with your fix.</p>
         <div class="cta">
-          <a class="btn btn--glass" href="#read" data-glass="edge:14 force:1 frost:1.6 sat:1.3">Watch a run<svg aria-hidden="true"><use href="#i-arrow-d"/></svg></a>
+          <a class="btn btn--glass" href="#read" data-glass="edge:14 force:1 frost:1.6 sat:1.3">Read a run<svg aria-hidden="true"><use href="#i-arrow-d"/></svg></a>
         </div>
       </div>
     </div>
@@ -75,8 +75,8 @@
 
   <section class="sec read" id="read" aria-labelledby="h-read">
     <div class="sec-head">
-      <h2 class="display h2" id="h-read">Read a run, step by step.</h2>
-      <p class="lead">Each row is a step, drawn as long as it took. <span class="k-model">Blue</span> calls a model, <span class="k-read">green</span> reads, <span class="k-write">amber</span> writes.</p>
+      <h2 class="display h2" id="h-read">Read a run step by step</h2>
+      <p class="lead">Each row is a step and its bar shows how long it took. Model calls are <span class="k-model">blue</span>, reads are <span class="k-read">green</span> and writes are <span class="k-write">amber</span>.</p>
     </div>
     <figure class="tool" data-film="read">
       <fieldset class="runs">
@@ -91,7 +91,7 @@
         <p class="v-fix"></p>
       </div>
       <div class="film-stage"></div>
-      <p class="answer vh" aria-live="polite"><span class="as">Run 8f2c failed.</span> <span class="as"><code>refund_order</code> timed out after the refund had gone through, so the retry refunded it a&nbsp;second time.</span> <span class="as">Make the tool idempotent.</span></p>
+      <p class="answer vh" aria-live="polite"><span class="as">Run 8f2c failed.</span> <span class="as"><code>refund_order</code> sent the refund but didn’t answer in time. The agent tried again and refunded the order a&nbsp;second time.</span> <span class="as">Make the tool idempotent.</span></p>
     </figure>
   </section>
 
@@ -99,23 +99,23 @@
     <figure class="scene" data-film="replay">
       <div class="scene-in">
         <div class="scene-head">
-          <h2 class="display h2" id="h-replay">Replay it with the fix.</h2>
-          <p class="lead"><span class="more">Iris reruns 8f2c from the same input, with the tool made idempotent.</span> The timeout still happens, and the retry refunds nothing.</p>
+          <h2 class="display h2" id="h-replay">Replay the&nbsp;run with&nbsp;the&nbsp;fix</h2>
+          <p class="lead"><span class="more">Test the fix on the same request before you ship it.</span> The timeout still happens, but only one refund goes&nbsp;through.</p>
         </div>
         <div class="dock">
           <fieldset class="seg" data-glass="edge:12 force:1 frost:1.2 sat:1.3">
-          <legend class="vh">Compare the run with its replay</legend>
+          <legend class="vh">Compare the run with and without the fix</legend>
           <span class="seg-thumb" aria-hidden="true"></span>
-          <label><input type="radio" name="side" value="run" checked><span>Run</span><small>8f2c</small></label>
-          <label><input type="radio" name="side" value="replay"><span><span class="sl">Replay with the fix</span><span class="ss" aria-hidden="true">Replay</span></span></label>
+          <label><input type="radio" name="side" value="run" checked><span>Without the fix</span></label>
+          <label><input type="radio" name="side" value="replay"><span>With the fix</span></label>
         </fieldset>
           <button class="ctl" type="button" data-glass="edge:12 force:1 frost:1.2 sat:1.3" aria-label="Pause the demo"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
         </div>
       </div>
       <div class="film-stage">
         <div class="tally">
-          <p><span class="vh">Run 8f2c: </span><span class="w"><span class="n">2</span></span><span class="t">refunds in total</span></p>
-          <p><span class="vh">Replay with the fix: </span><span class="w"><span class="n"><span class="vh">1</span><svg viewBox="37 -687.2 194 687.2" aria-hidden="true" focusable="false"><path transform="scale(1 -1)" d="M173.1 0V589.8H36.8V626.9Q64.6 628.9 94.3 634.2 124 639.4 152.5 651.9 181.1 664.4 206.1 687.2H230.3V0Z"/></svg></span></span><span class="t">refund in total</span></p>
+          <p><span class="vh">Without the fix: 2 refunds in total</span><span class="w" aria-hidden="true"><span class="n">2</span></span><span class="t" aria-hidden="true">refunds in total</span></p>
+          <p><span class="vh">With the fix: 1 refund in total</span><span class="w" aria-hidden="true"><span class="n"><svg viewBox="37 -687.2 194 687.2" focusable="false"><path transform="scale(1 -1)" d="M173.1 0V589.8H36.8V626.9Q64.6 628.9 94.3 634.2 124 639.4 152.5 651.9 181.1 664.4 206.1 687.2H230.3V0Z"/></svg></span></span><span class="t" aria-hidden="true">refund in total</span></p>
         </div>
       </div>
     </figure>
@@ -126,14 +126,14 @@
     <div class="cx cx-t" aria-hidden="true"></div>
     <div class="cx cx-l cx-t" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="lz-t" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="rgb(124 150 255)"/><stop offset="0.16" stop-color="rgb(124 150 255)"/><stop offset="0.5" stop-color="#f6f6f2"/><stop offset="0.84" stop-color="rgb(255 166 84)"/><stop offset="1" stop-color="rgb(255 166 84)"/></linearGradient></defs><path d="M0 100Q500 -100 1000 100" fill="none" stroke="url(#lz-t)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="paper-in">
-      <h2 class="display h2" id="h-setup">Two lines in your agent.</h2>
+      <h2 class="display h2" id="h-setup">Set up Iris in&nbsp;two&nbsp;lines of&nbsp;code</h2>
       <div class="poster">
 <pre class="code"><code><span class="k">import</span> iris
 iris.trace(agent)</code></pre>
         <button class="copy" type="button" data-copy="import iris&#10;iris.trace(agent)"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-l">Copy</span></button>
         <p class="vh" role="status" aria-live="polite"></p>
       </div>
-      <p class="works">Works with LangGraph, Claude&nbsp;Agent&nbsp;SDK, OpenAI&nbsp;Agents&nbsp;SDK<span class="sp"> </span>and any agent that emits OpenTelemetry&nbsp;spans.</p>
+      <p class="works">Iris works with LangGraph, Claude&nbsp;Agent&nbsp;SDK, OpenAI&nbsp;Agents&nbsp;SDK<span class="sp"> </span>and any agent that emits OpenTelemetry&nbsp;spans.</p>
     </div>
     <div class="cx cx-b" aria-hidden="true"></div>
     <div class="cx cx-l cx-b" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="lz-b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="rgb(124 150 255)"/><stop offset="0.16" stop-color="rgb(124 150 255)"/><stop offset="0.5" stop-color="#f6f6f2"/><stop offset="0.84" stop-color="rgb(255 166 84)"/><stop offset="1" stop-color="rgb(255 166 84)"/></linearGradient></defs><path d="M0 0Q500 200 1000 0" fill="none" stroke="url(#lz-b)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
@@ -145,13 +145,13 @@ iris.trace(agent)</code></pre>
   <div class="ft-bg" aria-hidden="true"></div>
   <div class="ft-in">
     <div class="ft-cta">
-      <h2 class="display h2" id="h-start">Free for 50,000 steps a month.</h2>
-      <p class="lead">Then $8 for every 100,000 steps. Traces are kept for 30 days.</p>
+      <h2 class="display h2" id="h-start">Free for 50,000&nbsp;steps a&nbsp;month</h2>
+      <p class="lead">After that, you pay $8 per 100,000&nbsp;steps. Traces are kept for 30 days.</p>
       <form class="signup" novalidate>
-        <div class="signup-row"><label for="email">Work email</label><span>No card needed.</span></div>
+        <div class="signup-row"><label for="email">Work email</label><span>No card needed</span></div>
         <div class="field" data-glass="edge:16 force:1.1 frost:0.5 sat:1.4">
           <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="you@company.com" required aria-describedby="email-msg">
-          <button class="btn btn--light" type="submit">Start tracing<svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+          <button class="btn btn--light" type="submit">Create account<svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         </div>
         <p class="form-msg" id="email-msg" role="status"><svg class="i-err" aria-hidden="true"><use href="#i-alert"/></svg><svg class="i-ok" aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
       </form>
@@ -164,11 +164,11 @@ iris.trace(agent)</code></pre>
         <a href="#setup">Setup</a>
         <a href="#top">Back to top</a>
       </nav>
-      <p>A fictional product, designed by Martin&nbsp;Gerspach.</p>
+      <p>A fictional product designed by Martin&nbsp;Gerspach.</p>
     </div>
   </div>
 </footer>
 
-<script type="module" src="iris.js?v=aaa9"></script>
+<script type="module" src="iris.js?v=v4"></script>
 </body>
 </html>

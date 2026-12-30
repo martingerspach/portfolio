@@ -327,10 +327,20 @@ void main(){
       this.o = Object.assign({ hold: [1200, -400, 2, 1400], fold: [250, 46, 26, 1], lamp: [900, -200, 620], yarn: [-.24, 1.6, .3, .9],
         tone: [.34, 1, 1, 0], dark: [0, 1, 1, 0], fade: [1, 1, 0, 0], pull: [0, 0, 1, 0], mask: null, maxDpr: 2, maxPx: 5.4e6, reach: [150, 90] }, opts);
       this.ok = false;
-      const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
-      const float_ = gl && gl.getExtension('EXT_color_buffer_float');
-      if (!gl || !float_) { this.off(); return; }
+      const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance',
+        preserveDrawingBuffer: !!this.o.still || reduce.matches });      // drawn once: Safari would drop that one picture before it is shown
+      if (!gl) { this.off(); return; }
       this.gl = gl;
+      this.rects = []; this.fs = 0; this.fTarget = 0; this.pk = 0;
+      this.RB = new Float32Array(24); this.BA = new Float32Array(12); this.BC = new Float32Array(12); this.RW = new Float32Array(6);
+      this.build();
+      // a phone takes the context back when it needs memory: the picture under the cloth shows, then the loom starts over
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.ok = this.ready = this.shown = false; this.W = 0; canvas.classList.remove('is-on'); canvas.style.visibility = 'hidden'; });
+      canvas.addEventListener('webglcontextrestored', () => { canvas.style.visibility = ''; this.build(); this.draw(clock + this.o.t0); });
+    }
+    build() {
+      const gl = this.gl;
+      if (!gl.getExtension('EXT_color_buffer_float')) { this.off(); return; }
       this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
       this.pext = gl.getExtension('KHR_parallel_shader_compile');
       this.py = program(gl, FS_YARN); this.pd = program(gl, FS_DRAPE); this.pe = program(gl, FS_SHADE); this.ps = program(gl, this.o.bands ? FS_BOLT : FS_SILK);
@@ -341,8 +351,6 @@ void main(){
       this.th = gl.createTexture(); this.tf = gl.createTexture(); this.ty = gl.createTexture(); this.tm = gl.createTexture(); this.fb = gl.createFramebuffer();
       gl.bindTexture(gl.TEXTURE_2D, this.tm);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-      this.rects = []; this.fs = 0; this.fTarget = 0; this.pk = 0;
-      this.RB = new Float32Array(24); this.BA = new Float32Array(12); this.BC = new Float32Array(12); this.RW = new Float32Array(6);
       this.ok = true;
       this.size();
     }
@@ -356,6 +364,7 @@ void main(){
     isReady() {
       if (this.ready) return true;
       const gl = this.gl, ext = this.pext, all = [this.py, this.pd, this.pe, this.ps];
+      if (gl.isContextLost()) return false;
       if (ext && !all.every((p) => gl.getProgramParameter(p.p, ext.COMPLETION_STATUS_KHR))) return false;
       try { all.forEach((p) => finish(gl, p)); } catch (e) { console.warn('[loom]', e); this.off(); return false; }
       // the weave, once
@@ -459,7 +468,7 @@ void main(){
       gl.uniform3fv(u.uDeep, c.deep); gl.uniform3fv(u.uSage, c.sage); gl.uniform3fv(u.uCream, c.cream);
       gl.uniform3fv(u.uApri, c.apri); gl.uniform3fv(u.uBg, c.bg);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!this.shown) { this.shown = true; requestAnimationFrame(() => { this.c.classList.add('is-on'); this.c.dispatchEvent(new Event('loom:shown')); }); }
+      if (!this.shown) { this.shown = true; requestAnimationFrame(() => { this.c.classList.add('is-on'); this.c.dispatchEvent(new Event('loom:shown')); if (o.still || !raf) requestAnimationFrame(() => requestAnimationFrame(() => this.draw(t))); }); }
     }
   }
 

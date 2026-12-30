@@ -4,9 +4,9 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Weft, AI agents for the work that repeats</title>
+<title>Weft, AI agents for recurring work</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Weft plans each recurring job, splits it between AI agents that work in your tools, and asks before anything it can’t undo.">
+<meta name="description" content="Weft hands your recurring jobs to AI agents that work in your own tools. You decide what they do on their own and what needs your approval.">
 <meta property="og:locale" content="en_US">
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="fr" href="fr.html">
@@ -14,7 +14,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/host-grotesk-latin.woff2">
 <link rel="preload" as="image" type="image/avif" href="silk.avif" media="(min-width: 901px)">
 <link rel="preload" as="image" type="image/avif" href="silk-s.avif" media="(max-width: 900px)">
-<link rel="stylesheet" href="weft.css?v=11">
+<link rel="stylesheet" href="weft.css?v=15">
 <script>
 /* the first screen waits for its typeface, 450 ms at most, so its lines never break twice; and its entrance for the first
    picture to be on the screen, or a slow start would eat it */
@@ -93,7 +93,7 @@
   <div class="wrap hero__grid">
     <div class="hero__text">
       <h1 id="hero-title" class="display"><span>Describe a job once.</span> <span class="tone">Weft runs it weekly.</span></h1>
-      <p class="lede">AI agents that work in your tools, ask before anything they can’t undo, and learn from every fix.</p>
+      <p class="lede">Its AI agents work in your tools, ask before doing anything they can’t undo, and learn from every correction.</p>
       <button class="weave hero__cta" type="button" data-demo><span>Book a 30-minute demo</span><span class="weave__eye" aria-hidden="true"><svg><use href="#arrow"/></svg><svg><use href="#arrow"/></svg></span></button>
     </div>
     <div class="hero__stage" id="run">
@@ -103,7 +103,7 @@
             <div class="sheet-clip sheet-clip--up">
               <div class="sheet sheet--skill is-out" data-skill>
                 <svg aria-hidden="true"><use href="#mark"/></svg>
-                <p>Saved skill <b data-skill-name>Invoice matching, version&nbsp;6</b></p>
+                <p>Saved skill <b data-skill-name>Invoice matching, version&nbsp;7</b></p>
               </div>
             </div>
             <div class="card board">
@@ -120,15 +120,15 @@
 
           <div class="dock">
             <div class="card now" aria-live="off">
-              <div class="now__top"><span class="now__label" data-label>Now running</span><span class="now__end"><span class="now__step" data-step>Step 4 of 4</span><button class="btn-icon btn-icon--sm frame__pause" type="button" data-pause aria-label="Pause the animation" aria-pressed="false"><svg aria-hidden="true"><use href="#pause"/></svg></button></span></div>
+              <div class="now__top"><span class="now__label" data-label>Now running</span><span class="now__end"><span class="now__step" data-step>Step 4 of 4</span><button class="btn-icon btn-icon--sm frame__pause" type="button" data-pause aria-label="Pause the animation"><svg aria-hidden="true"><use href="#pause"/></svg></button></span></div>
               <p class="now__job"><b data-job>Weekly churn review</b> <span data-doing>Waiting for your approval</span></p>
               <div class="track" aria-hidden="true"><span data-bar><i></i></span></div>
             </div>
             <div class="sheet-clip sheet-clip--down">
               <div class="sheet sheet--ask is-out" data-ask>
                 <div class="sheet__text">
-                  <p class="sheet__q" data-ask-q>Send 4 win-&#8288;back offers?</p>
-                  <p class="sheet__who" data-ask-who>Asked Jo at 8:40&nbsp;AM</p>
+                  <div class="sheet__q" data-ask-q>Send 4 win-&#8288;back offers?</div>
+                  <div class="sheet__who" data-ask-who>Asked Jo at 8:40&nbsp;AM</div>
                 </div>
                 <button class="mini mini--apricot" type="button" data-ask-btn>Approve</button>
               </div>
@@ -161,7 +161,7 @@
 <section class="block product" id="product" aria-labelledby="product-title">
   <div class="wrap">
     <header class="head">
-      <h2 id="product-title" class="h2">One agent team <span>for the work that repeats</span></h2>
+      <h2 id="product-title" class="h2">How Weft runs <span>your recurring jobs</span></h2>
       <div class="seg seg--big" role="tablist" aria-label="Team" data-teams>
         <button role="tab" id="tt-finance" aria-selected="true" aria-controls="scene" data-team="finance">Finance</button>
         <button role="tab" id="tt-support" aria-selected="false" aria-controls="scene" data-team="support" tabindex="-1">Support</button>
@@ -172,9 +172,9 @@
 
     <div class="scene" id="scene" role="tabpanel" aria-labelledby="tt-finance">
       <article class="act act--plan" id="how-plan" data-flow>
-        <p class="said" data-node="msg"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><span><b data-k="who">Dana</b> <span data-k="ask">Match this week’s invoices to their purchase orders. Flag anything off by more than 2%.</span></span></p>
+        <p class="said" data-node="msg"><svg class="ico" aria-hidden="true"><use href="#i-slack"/></svg><span><b data-k="who">Dana</b> <span data-k="ask">Every Monday, match invoices to purchase orders. Pay the matches and flag any variance over&nbsp;2%.</span></span></p>
         <div class="act__title">
-          <h3>One plan, then one agent per step</h3>
+          <h3>Weft gives each step to an agent</h3>
           <button class="btn-icon btn-icon--sm" type="button" data-replay aria-label="Pause the demo" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
         </div>
         <ol class="ranks">
@@ -186,8 +186,8 @@
 
       <article class="act act--ask" id="how-ask">
         <div class="act__text">
-          <h3>Asks before anything it can’t undo</h3>
-          <p>Payments, refunds, emails to customers: you set a limit for each tool. Above it, Weft waits for a person.</p>
+          <h3>You decide when Weft asks first</h3>
+          <p>Set a limit for payments, refunds, and emails to customers. Above&nbsp;it, Weft waits for your approval.</p>
         </div>
         <div class="approve" data-approve>
           <div class="approve__say">
@@ -200,8 +200,8 @@
             <div><dt>Asked</dt><dd data-k="atime">Dana at 7:02&nbsp;AM</dd></div>
           </dl>
           <div class="approve__end">
-            <div class="approve__btns"><button class="mini" type="button" data-change aria-expanded="false">Change</button><button class="mini mini--apricot" type="button" data-approve-btn>Approve</button></div>
-            <p class="approve__done" data-k="done" role="status">Approved by Dana at 7:03&nbsp;AM, with one correction.</p>
+            <div class="approve__btns"><button class="mini" type="button" data-change aria-expanded="false">Change the limit</button><button class="mini mini--apricot" type="button" data-approve-btn>Approve</button></div>
+            <p class="approve__done" data-k="done" role="status">Approved by Dana at 7:03&nbsp;AM. A new step was added to the skill.</p>
             <span class="eyelet" data-eye="ask" aria-hidden="true"></span>
           </div>
           <svg class="pointer" data-pointer aria-hidden="true"><use href="#cursor"/></svg>
@@ -210,26 +210,26 @@
 
       <article class="act act--skill" id="how-skill">
         <div class="act__text">
-          <h3>Keeps every finished job as a skill</h3>
-          <p>When you correct a run, Weft adds the fix to the job’s skill. The next run starts from&nbsp;it.</p>
+          <h3>Every job becomes a skill</h3>
+          <p>Weft adds your corrections to the skill for all future runs.</p>
         </div>
         <div class="skill" data-skillcard>
           <div class="skill__head"><code data-k="skill">invoice-matching</code><span>version <b data-k="ver">7</b></span></div>
           <ol class="skill__steps">
             <li data-k="s1">Read new invoices sent to finance@</li>
-            <li data-k="s2">Find each purchase order in QuickBooks</li>
-            <li class="skill__new" data-new><span class="skill__slot">Your next correction goes here</span><span class="skill__win"><span class="skill__fix"><span data-k="s3">Skip card payments under $50</span></span></span><span class="skill__sew" aria-hidden="true"><i></i></span></li>
-            <li data-k="s4">Compare totals with a 2% tolerance</li>
-            <li data-k="s5">Post exceptions in #finance</li>
+            <li data-k="s2">Match them to purchase orders in QuickBooks</li>
+            <li class="skill__new" data-new><span class="skill__slot">A new step will go here</span><span class="skill__win"><span class="skill__fix"><span data-k="s3">Group the payments into one batch</span></span></span><span class="skill__sew" aria-hidden="true"><i></i></span></li>
+            <li data-k="s4">Pay the invoices that match</li>
+            <li data-k="s5">Flag any variance over&nbsp;2% in #finance</li>
           </ol>
-          <p class="skill__note" data-k="note">Added at 7:03&nbsp;AM, by&nbsp;Dana.</p>
+          <p class="skill__note" data-k="note">Added by Dana at 7:03&nbsp;AM.</p>
         </div>
       </article>
 
       <article class="hem" id="how-report" data-hem data-loom-host>
         <canvas class="loom hem__cloth" data-loom="hem" aria-hidden="true"></canvas>
         <div class="hem__when">
-          <h3>Runs on schedule, reports where you work</h3>
+          <h3>Weft runs on schedule and reports back</h3>
           <p data-k="when">Every Monday at 7:00&nbsp;AM</p>
           <p>In Slack, Teams, or email</p>
         </div>
@@ -250,8 +250,8 @@
 <section class="block pricing" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <header class="head">
-      <h2 id="pricing-title" class="h2">Priced by the work, <span>not by the seat</span></h2>
-      <p class="sub">Every plan starts with a free 14-day trial on your own tools. A run is one job from start to finish, however many agents it uses.</p>
+      <h2 id="pricing-title" class="h2">You never pay per&nbsp;seat</h2>
+      <p class="sub">Every plan starts with a free 14-&#8288;day trial in your own tools. A run is one job from start to finish, however many agents it uses.</p>
     </header>
   </div>
   <div class="bolts" data-loom-host>
@@ -261,7 +261,7 @@
         <div class="bolt__price">
           <h3>Team</h3>
           <p class="price"><b>$420</b><span>a month</span></p>
-          <button class="link bolt__go" type="button" data-demo="trial">Start a 14-day trial</button>
+          <button class="link bolt__go" type="button" data-demo="trial">Start a 14-&#8288;day trial</button>
         </div>
         <div class="bolt__what">
           <p>For one team handing off its first jobs.</p>
@@ -285,9 +285,9 @@
           <p>For several teams that share skills.</p>
           <ul>
             <li>Unlimited jobs</li>
-            <li>15,000 runs a month, then $0.04 a run</li>
+            <li>15,000 runs a month, then $0.04 per extra run</li>
             <li>Shared skills with roles and reviews</li>
-            <li>SSO and a full audit log</li>
+            <li>SSO and audit log export</li>
           </ul>
         </div>
       </div>
@@ -316,12 +316,12 @@
 <section class="qa" id="faq" aria-labelledby="faq-title" data-loom-host>
   <canvas class="loom" data-loom="reverse" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h2 id="faq-title" class="sr">Questions teams ask first</h2>
+    <h2 id="faq-title" class="sr">Frequently asked questions</h2>
     <dl class="faq__list">
-      <div><dt>How is this different from Zapier or n8n?</dt><dd>Those tools run the fixed steps you draw. Weft writes the steps from your description, adjusts them when an input changes, and asks when it’s unsure. You can still lock any step.</dd></div>
-      <div><dt>Which AI models does it use?</dt><dd>You choose per job: Claude, GPT, or Gemini through us, or your own keys and open models. You can switch models without losing the job, its approvals, or its skill.</dd></div>
-      <div id="faq-data"><dt>Where does our data go?</dt><dd>Weft runs in our EU or US region, or inside your own cloud on Enterprise. Your data never trains a model, and every action stays in a log you can export.</dd></div>
-      <div><dt>What happens when a run fails?</dt><dd>It retries the steps that are safe to retry. If that fails too, it stops and posts what it tried and where it stopped, so a person can pick it up.</dd></div>
+      <div><dt>How is this different from Zapier or n8n?</dt><dd>Zapier and n8n run fixed steps that you build yourself. Weft writes the steps from your description, adjusts them when the data format changes, and asks you when it’s unsure. You can still lock any step.</dd></div>
+      <div><dt>Which AI models does it use?</dt><dd>Claude, GPT, or Gemini. You choose the model for each job and can switch without redoing the skill. On Enterprise, you can also use your own models and API keys.</dd></div>
+      <div id="faq-data"><dt>Where is our data hosted?</dt><dd>You choose between the EU and the US. On Enterprise, everything stays in your own cloud. Your data is never used to train AI, and every action Weft takes goes in a log.</dd></div>
+      <div><dt>What happens when a run fails?</dt><dd>Weft retries the steps that are safe to retry. If they fail again, it tells you where it stopped and what it tried so someone can take over.</dd></div>
     </dl>
   </div>
 </section>
@@ -334,8 +334,8 @@
   <div class="wrap">
     <div class="close">
       <div class="close__text">
-        <h2 class="foot__say">Your Monday report, <span class="tone">done before you sit&nbsp;down.</span></h2>
-        <p class="foot__sub">Bring one job your team repeats every week. We set it up with you during the call.</p>
+        <h2 class="foot__say">Your Monday report <span class="tone">will be done before you sit&nbsp;down.</span></h2>
+        <p class="foot__sub">Bring one job your team repeats every week. We’ll set it up with you on the call.</p>
       </div>
       <div class="foot__ctas">
         <button class="weave" type="button" data-demo><span>Book a 30-minute demo</span><span class="weave__eye" aria-hidden="true"><svg><use href="#arrow"/></svg><svg><use href="#arrow"/></svg></span></button>
@@ -345,7 +345,7 @@
   </div>
   </div>
   <div class="wrap foot__base">
-    <p>A fictional product, designed by Martin&nbsp;Gerspach.</p>
+    <p>A fictional product designed by Martin&nbsp;Gerspach.</p>
     <nav aria-label="Footer"><a href="#product">Product</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#main">Back to top</a></nav>
   </div>
 </footer>
@@ -356,22 +356,23 @@
       <h2 id="demo-title">Book a 30-minute demo</h2>
       <button class="btn-icon" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <p class="demo__intro" data-intro>Bring one job you repeat every week. We set it up with you during the call.</p>
+    <div class="demo__body">
+    <p class="demo__intro" data-intro>Bring one job you repeat every week. We’ll set it up with you on the call.</p>
     <ol class="stepper" aria-label="Steps">
       <li aria-current="step"><span>1</span>About you</li>
       <li><span>2</span>Your tools</li>
-      <li><span>3</span>A time</li>
+      <li><span>3</span>Time</li>
     </ol>
 
     <fieldset class="demo__step" data-dstep="0">
       <legend class="sr">About you</legend>
-      <div class="field"><label for="d-name">Full name</label><input id="d-name" name="name" autocomplete="name" placeholder="Dana Reyes" required><p class="field__err" id="d-name-err"></p></div>
-      <div class="field"><label for="d-mail">Work email</label><input id="d-mail" name="email" type="email" autocomplete="email" placeholder="dana@northmill.com" required><p class="field__err" id="d-mail-err"></p></div>
-      <div class="field"><label for="d-co">Company</label><input id="d-co" name="company" autocomplete="organization" placeholder="Northmill" required><p class="field__err" id="d-co-err"></p></div>
+      <div class="field"><label for="d-name">Full name</label><input id="d-name" enterkeyhint="next" name="name" autocomplete="name" placeholder="Dana Reyes" required><p class="field__err" id="d-name-err"></p></div>
+      <div class="field"><label for="d-mail">Work email</label><input id="d-mail" enterkeyhint="next" name="email" type="email" autocomplete="email" placeholder="dana@northmill.com" required><p class="field__err" id="d-mail-err"></p></div>
+      <div class="field"><label for="d-co">Company</label><input id="d-co" enterkeyhint="next" name="company" autocomplete="organization" placeholder="Northmill" required><p class="field__err" id="d-co-err"></p></div>
     </fieldset>
 
     <fieldset class="demo__step" data-dstep="1" hidden>
-      <legend>Which tools should Weft work in?</legend>
+      <legend>Which tools should we connect?</legend>
       <div class="picks">
         <label class="pick"><input type="checkbox" name="tools" value="Slack" checked><svg aria-hidden="true"><use href="#i-slack"/></svg>Slack</label>
         <label class="pick"><input type="checkbox" name="tools" value="Gmail"><svg aria-hidden="true"><use href="#i-gmail"/></svg>Gmail</label>
@@ -382,11 +383,11 @@
         <label class="pick"><input type="checkbox" name="tools" value="Zendesk"><svg aria-hidden="true"><use href="#i-zendesk"/></svg>Zendesk</label>
         <label class="pick"><input type="checkbox" name="tools" value="Notion"><svg aria-hidden="true"><use href="#i-notion"/></svg>Notion</label>
       </div>
-      <div class="field"><label for="d-job">A job you would hand off first <span class="opt">(optional)</span></label><textarea id="d-job" name="job" rows="2" placeholder="Every Monday, list last week’s cancellations and why they left"></textarea></div>
+      <div class="field"><label for="d-job">First job for Weft <span class="opt">(optional)</span></label><textarea id="d-job" name="job" rows="2" placeholder="Every Monday, list last week’s cancellations"></textarea></div>
     </fieldset>
 
     <fieldset class="demo__step" data-dstep="2" hidden>
-      <legend data-when>Pick a time, in your time zone</legend>
+      <legend data-when>Pick a time in your time zone</legend>
       <div class="slots">
         <label class="slot"><input type="radio" name="slot" value="Tuesday at 10:00&nbsp;AM" checked><b>Tuesday</b><span>10:00&nbsp;AM</span></label>
         <label class="slot"><input type="radio" name="slot" value="Tuesday at 2:30&nbsp;PM"><b>Tuesday</b><span>2:30&nbsp;PM</span></label>
@@ -398,7 +399,9 @@
     <div class="demo__done" data-done hidden tabindex="-1">
       <svg aria-hidden="true"><use href="#mark"/></svg>
       <p class="demo__ok" data-done-text>Thanks. If Weft were real, you would now get a confirmation email.</p>
-      <p class="demo__fine">Weft is a fictional product, so nothing left your browser.</p>
+      <p class="demo__fine">Nothing left your browser.</p>
+    </div>
+
     </div>
 
     <div class="demo__foot">
@@ -408,8 +411,8 @@
   </form>
 </dialog>
 
-<script src="loom.js?v=9"></script>
-<script src="thread.js?v=9"></script>
-<script src="weft.js?v=12"></script>
+<script src="loom.js?v=10"></script>
+<script src="thread.js?v=10"></script>
+<script src="weft.js?v=18"></script>
 </body>
 </html>

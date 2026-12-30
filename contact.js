@@ -165,7 +165,7 @@
     let s;
     if (L.mode === 'day') s = say('The light on this page follows the sun over Metz.') + say(' It sets at{0}.', hm(L.ev.set));
     else if (L.mode === 'night') s = say('It’s dark in Metz, so I’ve turned on the desk lamp.') + up;
-    else s = t < L.ev.rise ? say('The sun is about to rise over Metz, at{0}.', hm(L.ev.rise)) : say('The sun has just set over Metz.') + up;
+    else s = t < L.ev.rise ? say('The sun rises over Metz at{0}.', hm(L.ev.rise)) : say('The sun has just set over Metz.') + up;
     // a visitor on another clock: theirs and mine, side by side
     if (offsetMin(t) !== -new Date(t).getTimezoneOffset()) {
       const d = new Date(t);
@@ -1084,7 +1084,7 @@ void main() {
         <div class="pe-sealed wrap" hidden>
           <div class="pe-packet" aria-hidden="true"></div>
           <div class="pe-side">
-            <p class="pe-lead" tabindex="-1" data-sealed>${word('Sealed, but not sent yet.')} ${word('Open it in your mail app, or copy it and send it however you like.')}</p>
+            <p class="pe-lead" tabindex="-1" data-sealed>${word('Your letter is sealed but not sent yet.')} ${word('Open it in your mail app, or copy it and send it however you like.')}</p>
             <p class="pe-acts pe-acts--row">
               <a class="btn btn--accent pe-send" href="${esc(CK.mailto())}">${word('Open in your mail app')}</a>
               <button class="btn btn--line pe-copyletter" type="button"><span data-label>${say('Copy the letter')}</span></button>
@@ -1781,12 +1781,12 @@ void main() {
     function showSealed() {
       sec.classList.remove('is-folding');
       form.inert = false;
-      sealedLead.innerHTML = lead('Sealed, but not sent yet.', 'Open it in your mail app, or copy it and send it however you like.');
+      sealedLead.innerHTML = lead('Your letter is sealed but not sent yet.', 'Open it in your mail app, or copy it and send it however you like.');
       send.href = mailHref();
       setState('sealed');
       const p = $('[data-sealed]');
       p.focus({ preventScroll: true });
-      live.textContent = say('Letter sealed, not sent yet.');
+      live.textContent = say('Your letter is sealed but not sent yet.');
     }
     function seal() {
       if (state !== 'letter' || moving) return;

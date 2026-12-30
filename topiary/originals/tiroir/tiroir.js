@@ -11,93 +11,95 @@
      ========================================================= */
   const TEXTS = {
     fr: {
-      menu: 'Menu', close: 'Fermer',
+      menu: 'Menu', close: 'Fermer', pause: 'Mettre en pause', play: 'Reprendre', tour: 'la démo',
       spoken: (q) => (q.none ? q.a : `${q.a} Source${NB}: ${q.file}, ${q.page}.`),
       drawers: ['Contrats', 'Comptabilité', 'Assurances', 'Direction', 'RH', 'Baux', 'Paie', 'Entrepôt'],
       qa: [
         {
-          d: 5, a: 'Au moins six mois avant la fin de chaque période de trois ans.',
-          l: ['Au moins six mois', 'avant la fin de chaque', 'période de trois ans.'],
-          file: 'Bail commercial Lyon 3e.pdf', path: 'Drive, Juridique, Baux', page: 'page 3', h: 'Article 4. Durée',
+          d: 5, a: 'Au moins six mois avant la fin d’une période de trois ans.',
+          l: ['Au moins six mois', 'avant la fin d’une', 'période de trois ans.'],
+          file: 'Bail commercial Lyon 3e.pdf', path: 'Drive/Juridique/Baux', page: 'page 3', h: 'Article 4. Durée',
           nh: 'Article 5. Loyer', next: `Le présent bail est consenti et accepté moyennant un loyer annuel hors taxes et hors charges, payable par trimestre et d’avance.`,
           body: [`Le présent bail est consenti pour neuf années entières et consécutives. Le Preneur pourra donner congé `, `à${NB}l’expiration de chaque période triennale, en respectant un préavis de six mois`, `, par lettre recommandée avec demande d’avis de réception ou par acte de commissaire de justice.`],
         },
         {
-          d: 3, a: `La directrice générale, ou le directeur administratif et financier en son absence.`,
-          l: ['La directrice générale,', 'ou le directeur', 'administratif et financier', 'en son absence.'],
-          file: 'Délégations de signature 2026.docx', path: 'SharePoint, Direction', page: 'page 2', h: 'Article 3. Engagements de dépenses',
-          nh: 'Article 4. Contrats de prestation', next: `Les contrats conclus pour plus d’un an sont signés par la directrice générale, après avis du directeur administratif et financier.`,
-          body: [`Les devis et bons de commande d’un montant supérieur à 5${NB}000${NB}€${NB}HT sont `, `signés par la directrice générale ou, en son absence, par le directeur administratif et financier`, `. En deçà, le responsable du service concerné signe seul.`],
+          d: 3, a: `La directrice générale ou${NB}le${NB}directeur administratif et financier en son absence.`,
+          l: ['La directrice générale', `ou${NB}le${NB}directeur`, 'administratif et financier', 'en son absence.'],
+          file: 'Délégations de signature 2026.docx', path: 'SharePoint/Direction', page: 'page 2', h: 'Article 3. Devis et commandes',
+          nh: 'Article 4. Contrats de prestation', next: `Les contrats conclus pour plus d’un an sont signés par la directrice générale après avis du directeur administratif et financier.`,
+          body: [`Les devis et bons de commande d’un montant supérieur à 5${NB}000${NB}€${NB}HT sont `, `signés par la directrice générale ou, en son absence, par le directeur administratif et financier`, `. En deçà, le responsable du service concerné signe${NB}seul.`],
         },
         {
-          d: 2, a: `Oui, même hors de vos locaux, jusqu’à 15${NB}000${NB}€ par sinistre, après franchise.`,
-          l: ['Oui, même hors', 'de vos locaux, jusqu’à', `15${NB}000${NB}€ par sinistre,`, 'après franchise.'],
-          file: 'Multirisque professionnelle 2025.pdf', path: 'Drive, Assurances', page: 'page 12', h: 'Article 7. Matériel prêté',
+          d: 2, a: `Oui, jusqu’à 15${NB}000${NB}€ par sinistre après franchise, même hors de vos locaux.`,
+          l: [`Oui, jusqu’à 15${NB}000${NB}€`, 'par sinistre après', 'franchise, même hors', 'de vos locaux.'],
+          file: 'Multirisque professionnelle 2026.pdf', path: 'Drive/Assurances', page: 'page 12', h: 'Article 7. Matériel prêté',
           nh: 'Article 8. Exclusions', next: `Ne sont pas garantis les dommages dus à l’usure normale des biens ou à un défaut d’entretien.`,
           body: [``, `Est garanti le matériel appartenant à l’assuré et prêté temporairement à ses clients, y${NB}compris hors des locaux assurés, dans la limite de 15${NB}000${NB}€ par sinistre, après application de la franchise`, ` prévue aux conditions particulières.`],
         },
-        { d: 7, none: true, a: 'Je ne trouve pas cette information dans les dossiers que vous m’avez ouverts.', l: ['Je ne trouve pas', 'cette information', 'dans les dossiers que', 'vous m’avez ouverts.'] },
+        { d: 7, none: true, a: 'Je n’ai pas trouvé ce code dans les dossiers que vous m’avez ouverts.', l: ['Je n’ai pas trouvé', 'ce code dans', 'les dossiers que', 'vous m’avez ouverts.'] },
       ],
       signup: {
         empty: 'Indiquez votre adresse e-mail.',
-        wrong: 'Cette adresse est incomplète. Elle doit ressembler à nom@entreprise.fr.',
+        wrong: `Cette adresse n’est pas valide. Exemple${NB}:${NB}nom@entreprise.fr.`,
         busy: 'Un instant', done: 'C’est noté',
-        thanks: `Merci. Tiroir est une marque de démonstration du studio Topiary${NB}: vous ne recevrez aucun${NB}e-mail.`,
+        thanks: `Merci. Tiroir est une marque fictive${NB}: vous ne recevrez aucun${NB}e-mail.`,
       },
       faq: {
         examples: `Exemples${NB}:`, instead: `Essayez plutôt${NB}:`,
-        empty: 'Écrivez votre question dans le champ.',
-        none: 'Je ne trouve pas cette information sur cette page.',
+        empty: 'Écrivez d’abord votre question.',
+        none: 'Je n’ai pas trouvé la réponse sur cette page.',
         quote: (t) => `«${NB}${t}${NB}»`,
         near: ['combien', 'comment', 'gratuit', 'essai', 'tarif', 'dossiers', 'fichiers', 'securite', 'fiable', 'preuve', 'verifier', 'reponse', 'google', 'sharepoint', 'dropbox'],
         index: [
-          { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer', 'commenc', 'inscri', 'premier'], w: ['mois', 'version', 'duree'], ids: ['p-essai'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
-          { s: ['prix', 'cout', 'tarif', 'cher', 'chere', 'euro', 'paye', 'paya', 'paie', 'ttc', 'tva', 'taxe', 'mensuel', 'abonn', 'facture', 'facturat', 'budget', 'personne', 'utilisateur'], w: ['combien'], ids: ['p-prix', 'p-unit'], where: `Sur cette page, section «${NB}Tarif${NB}»` },
-          { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'confidenti', 'acces', 'prive', 'autoris', 'permission', 'ouvr', 'brancher', 'connect', 'compatib', 'lit', 'lire', 'lis', 'lisez', 'chois', 'lesquel', 'dossier', 'voit', 'voyez', 'logiciel', 'outil', 'accord', 'proteg'], w: ['fichier', 'voir', 'donnee', 'document', 'contrat', 'factur', 'pdf', 'mail', 'mails'], ids: ['p-acces', 'p-sources'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
-          { s: ['tromp', 'erreur', 'fiable', 'invent', 'verifi', 'preuve', 'cite', 'citation', 'sourc', 'halluc', 'faux', 'fauss', 'passage', 'juste', 'exactes', 'viennent', 'confiance', 'origin'], w: ['repons', 'voir', 'vient', 'sur', 'indiqu', 'affich', 'montr', 'vrai', 'vraie'], ids: ['p-preuve'], where: `Sur cette page, section «${NB}Vos dossiers${NB}»` },
-          { s: ['demo', 'exemple'], w: ['voir'], ids: ['demo-titre'], where: `Sur cette page, section «${NB}La démo${NB}»` },
-          { s: ['fonctionn', 'marche', 'sert', 'utilis', 'cherch'], w: ['comment', 'quoi', 'question', 'repond', 'repons'], ids: ['p-comment'], where: 'Sur cette page, en haut' },
-          { s: ['fictif', 'fictive', 'vrai', 'vraie', 'reel', 'existe', 'topiary', 'demonstration', 'studio', 'entreprise', 'societe', 'marque', 'derriere', 'concu', 'createur', 'cree', 'fabriqu', 'developp', 'site'], w: [], ids: ['p-fictif'], where: 'Sur cette page, en bas' },
+          { s: ['essai', 'gratuit', 'offert', 'tester', 'essayer', 'commenc', 'inscri', 'premier'], w: ['mois', 'version', 'duree'], ids: ['p-essai'], where: `Dans la section «${NB}Tarif${NB}»` },
+          { s: ['prix', 'cout', 'tarif', 'cher', 'chere', 'euro', 'paye', 'paya', 'paie', 'ttc', 'tva', 'taxe', 'mensuel', 'abonn', 'facture', 'facturat', 'budget', 'personne', 'utilisateur'], w: ['combien'], ids: ['p-prix', 'p-unit'], where: `Dans la section «${NB}Tarif${NB}»` },
+          { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'confidenti', 'acces', 'prive', 'autoris', 'permission', 'ouvr', 'branch', 'connect', 'compatib', 'lit', 'lire', 'lis', 'lisez', 'chois', 'lesquel', 'dossier', 'voit', 'voyez', 'logiciel', 'outil', 'accord', 'proteg'], w: ['fichier', 'voir', 'donnee', 'document', 'contrat', 'factur', 'pdf', 'mail', 'mails', 'paie', 'respect'], ids: ['p-acces', 'p-sources'], where: `Dans la section «${NB}La démo${NB}»` },
+          { s: ['tromp', 'erreur', 'fiable', 'invent', 'verifi', 'preuve', 'cite', 'citation', 'sourc', 'halluc', 'faux', 'fauss', 'passage', 'juste', 'exactes', 'viennent', 'confiance', 'origin'], w: ['repons', 'voir', 'vient', 'sur', 'indiqu', 'affich', 'montr', 'vrai', 'vraie'], ids: ['p-preuve'], where: `Dans la section «${NB}La démo${NB}»` },
+          { s: ['demo', 'exemple'], w: ['voir'], ids: ['demo-titre'], where: `Dans la section «${NB}La démo${NB}»` },
+          { s: ['fonctionn', 'marche', 'sert', 'utilis', 'cherch'], w: ['comment', 'quoi', 'question', 'repond', 'repons'], ids: ['p-comment'], where: 'En haut de la page' },
+          { s: ['fictif', 'fictive', 'vrai', 'vraie', 'reel', 'existe', 'topiary', 'demonstration', 'studio', 'entreprise', 'societe', 'marque', 'derriere', 'concu', 'createur', 'cree', 'fabriqu', 'developp', 'site'], w: [], ids: ['p-fictif'], where: 'En bas de la page' },
         ],
-        stop: 'le la les un une des du de et ou est ce ca cela ceci que qui quoi quel quelle quels quelles comment combien pourquoi quand '
+        /* « Après le premier mois, combien ? » demande le prix ; « Quelle IA utilisez-vous ? », la page ne le dit pas */
+        after: /\b(apres|ensuite|au bout|une fois)\b/, ai: /\bia\b/, same: [],
+        stop: 'ensuite bout fois fini finie finis termine terminee le la les un une des du de et ou est ce ca cela ceci que qui quoi quel quelle quels quelles comment combien pourquoi quand '
           + 'il elle ils elles on je tu vous nous me te se mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs ya ai as avez avons ont '
           + 'en dans sur pour par avec sans pas ne plus tres tiroir peut peux pouvez puis puisje faire fait etre sont suis es avoir aux au si oui non '
           + 'petit petite petits petites grand grande possible toujours jamais souvent vraiment vraiement encore deja seulement avant debut fin hors rester reste restera acheter achat obtenir recevoir donner donne savez sait dire dit marcher aller va vais allez vont chaque plusieurs certaines autre autres meme memes chez entre depuis ici periode beaucoup nombre depend meme travaille travaillons offre offrez proposez dure temps veux voudrais aimerais deplacer ajouter garder limiter certains poser pose trouve trouver prevoir passe produit pendant apres cest faut faites restent mois an equipe savoir qu etes exact exacte exactement deux trois quatre cinq dix vingt cent donc mais alors aussi bien tout tous toute toutes cette cet ces lui elle eux moi toi il-y-a est-ce ils-elles a',
       },
     },
     en: {
-      menu: 'Menu', close: 'Close',
+      menu: 'Menu', close: 'Close', pause: 'Pause', play: 'Play', tour: 'the demo',
       spoken: (q) => (q.none ? q.a : `${q.a} Source: ${q.file}, ${q.page}.`),
       drawers: ['Contracts', 'Accounting', 'Insurance', 'Management', 'HR', 'Leases', 'Payroll', 'Warehouse'],
       qa: [
         {
           d: 5, a: 'At least six months before the end of the fifth or seventh year.',
           l: ['At least six months', 'before the end of the', 'fifth or seventh year.'],
-          file: 'Denver commercial lease.pdf', path: 'Drive, Legal, Leases', page: 'page 3', h: 'Section 4. Term',
-          nh: 'Section 5. Rent', next: 'Tenant shall pay annual base rent, exclusive of taxes and operating expenses, in equal monthly installments, in advance.',
-          body: ['The term of this Lease is ten years. Tenant may terminate it early, ', 'effective at the end of the fifth or seventh year, by giving Landlord written notice at least six months before that date', ', sent by certified mail, return receipt requested, or by overnight courier.'],
+          file: 'Denver commercial lease.pdf', path: 'Drive/Legal/Leases', page: 'page 3', h: 'Section 4. Term',
+          nh: 'Section 5. Rent', next: 'Tenant shall pay annual Base Rent, exclusive of taxes and operating expenses, in equal monthly installments in advance.',
+          body: ['The term of this Lease is ten years. Tenant may terminate early, ', 'effective at the end of the fifth or seventh year, by giving Landlord written notice at least six months before that date', ', sent by certified mail, return receipt requested, or by overnight courier.'],
         },
         {
-          d: 3, a: 'The CEO or, in the CEO’s absence, the CFO.',
-          l: ['The CEO or,', 'in the CEO’s absence,', 'the CFO.'],
-          file: 'Signing authority 2026.docx', path: 'SharePoint, Management', page: 'page 2', h: 'Section 3. Purchases',
-          nh: 'Section 4. Service Agreements', next: 'Agreements that run longer than one year must be signed by the CEO, after review by the CFO.',
-          body: ['Vendor quotes and purchase orders over $5,000, before tax, must be signed by ', 'the CEO or, in the CEO’s absence, the CFO', '. Department heads may sign for anything up to that amount.'],
+          d: 3, a: 'The CEO, or the CFO if the CEO is away.',
+          l: ['The CEO, or the CFO', 'if the CEO is away.'],
+          file: 'Signing authority 2026.docx', path: 'SharePoint/Management', page: 'page 2', h: 'Section 3. Purchases',
+          nh: 'Section 4. Service Agreements', next: 'Agreements that run longer than one year must be signed by the CEO after review by the CFO.',
+          body: ['Vendor quotes and purchase orders over $5,000 before tax must be signed by ', 'the CEO or, in the CEO’s absence, the CFO', '. Department heads may sign for anything up to that amount.'],
         },
         {
-          d: 2, a: 'Yes, up to $15,000 per occurrence, even away from your premises, after the deductible.',
-          l: ['Yes, up to $15,000', 'per occurrence, even', 'away from your premises,', 'after the deductible.'],
-          file: 'Business owners policy 2025.pdf', path: 'Drive, Insurance', page: 'page 12', h: 'Section 7. Property on Loan',
+          d: 2, a: 'Yes, up to $15,000 per occurrence after the deductible, even off your premises.',
+          l: ['Yes, up to $15,000', 'per occurrence after', 'the deductible, even', 'off your premises.'],
+          file: 'Business owners policy 2026.pdf', path: 'Drive/Insurance', page: 'page 12', h: 'Section 7. Property on Loan',
           nh: 'Section 8. Exclusions', next: 'We will not pay for loss or damage caused by wear and tear or by lack of maintenance.',
-          body: ['', 'We cover property you own while it is temporarily on loan to your customers, even away from your premises, up to $15,000 per occurrence, after the deductible', ' shown in the Declarations.'],
+          body: ['', 'We cover property you own while it is temporarily on loan to your customers, on or off your premises, up to $15,000 per occurrence, after the deductible', ' shown in the Declarations.'],
         },
         { d: 7, none: true, a: 'I can’t find that in the folders you’ve shared with me.', l: ['I can’t find that', 'in the folders you’ve', 'shared with me.'] },
       ],
       signup: {
         empty: 'Enter your email address.',
-        wrong: 'This address is incomplete. It should look like name@company.com.',
+        wrong: 'That address isn’t valid. It should look like name@company.com.',
         busy: 'One moment', done: 'Done',
-        thanks: 'Thank you. Tiroir is a fictional brand designed by Topiary, so you won’t get an email.',
+        thanks: 'Thank you. Tiroir is a fictional brand, so you won’t get an email.',
       },
       faq: {
         examples: 'Examples:', instead: 'Try one of these:',
@@ -106,15 +108,16 @@
         quote: (t) => `“${t}”`,
         near: ['much', 'price', 'pricing', 'trial', 'folders', 'files', 'secure', 'security', 'reliable', 'answers', 'google', 'sharepoint', 'dropbox'],
         index: [
-          { s: ['trial', 'free', 'try', 'test', 'start'], w: ['first', 'month', 'version'], ids: ['p-essai'], where: 'On this page, under “Pricing”' },
-          { s: ['pric', 'cost', 'fee', 'fees', 'expens', 'cheap', 'afford', 'dollar', 'pay', 'paid', 'payment', 'charg', 'monthly', 'subscri', 'billing', 'billed', 'budget', 'rate', 'plan', 'tax', 'taxes', 'person', 'people', 'user', 'seat'], w: ['much', 'many', 'month', 'per', 'extra', 'number', 'bill', 'invoic'], ids: ['p-prix', 'p-unit'], where: 'On this page, under “Pricing”' },
-          { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'safe', 'confidenti', 'access', 'privat', 'privacy', 'authoriz', 'permission', 'folder', 'cloud', 'connect', 'integrat', 'compatib', 'read', 'see', 'choose', 'tool', 'apps', 'protect'], w: ['share', 'sharing', 'file', 'document', 'data', 'which', 'invoic', 'bill', 'contract', 'support', 'pdf', 'pdfs', 'docs', 'open', 'email', 'emails'], ids: ['p-acces', 'p-sources'], where: 'On this page, under “Your folders”' },
-          { s: ['wrong', 'mistake', 'error', 'reliab', 'accura', 'trust', 'invent', 'verif', 'check', 'proof', 'prove', 'come', 'cite', 'citation', 'source', 'halluc', 'passage', 'right', 'correct', 'quote', 'quotes', 'original'], w: ['answer', 'see', 'file', 'document', 'where', 'up', 'show', 'true'], ids: ['p-preuve'], where: 'On this page, under “Your folders”' },
-          { s: ['demo', 'exampl'], w: ['see', 'watch'], ids: ['demo-titre'], where: 'On this page, under “Demo”' },
-          { s: ['work', 'function', 'use', 'uses', 'using', 'search'], w: ['how', 'what', 'question', 'answer'], ids: ['p-comment'], where: 'On this page, at the top' },
-          { s: ['fiction', 'fake', 'real', 'exist', 'topiary', 'demonstration', 'studio', 'company', 'brand', 'behind', 'design', 'made', 'creat', 'built', 'site', 'website'], w: ['who'], ids: ['p-fictif'], where: 'On this page, at the bottom' },
+          { s: ['trial', 'free', 'try', 'test', 'start'], w: ['first', 'month', 'version'], ids: ['p-essai'], where: 'In the “Pricing” section' },
+          { s: ['pric', 'cost', 'fee', 'fees', 'expens', 'cheap', 'afford', 'dollar', 'pay', 'paid', 'payment', 'charg', 'monthly', 'subscri', 'billing', 'billed', 'budget', 'rate', 'plan', 'tax', 'taxes', 'person', 'people', 'user', 'seat'], w: ['much', 'many', 'month', 'per', 'extra', 'number', 'bill', 'invoic', 'includ'], ids: ['p-prix', 'p-unit'], where: 'In the “Pricing” section' },
+          { s: ['drive', 'google', 'sharepoint', 'dropbox', 'secur', 'safe', 'confidenti', 'access', 'privat', 'privacy', 'authoriz', 'permission', 'folder', 'cloud', 'connect', 'integrat', 'compatib', 'read', 'see', 'choose', 'tool', 'apps', 'protect'], w: ['share', 'sharing', 'file', 'document', 'data', 'which', 'invoic', 'bill', 'contract', 'support', 'pdf', 'pdfs', 'docs', 'open', 'email', 'emails', 'respect'], ids: ['p-acces', 'p-sources'], where: 'In the “Demo” section' },
+          { s: ['wrong', 'mistake', 'error', 'reliab', 'accura', 'trust', 'invent', 'verif', 'check', 'proof', 'prove', 'come', 'cite', 'citation', 'source', 'halluc', 'passage', 'right', 'correct', 'quote', 'quotes', 'original'], w: ['answer', 'see', 'file', 'document', 'where', 'up', 'show', 'true'], ids: ['p-preuve'], where: 'In the “Demo” section' },
+          { s: ['demo', 'exampl'], w: ['see', 'watch'], ids: ['demo-titre'], where: 'In the “Demo” section' },
+          { s: ['work', 'function', 'use', 'uses', 'using', 'search'], w: ['how', 'what', 'question', 'answer'], ids: ['p-comment'], where: 'At the top of the page' },
+          { s: ['fiction', 'fake', 'real', 'exist', 'topiary', 'demonstration', 'studio', 'company', 'brand', 'behind', 'design', 'made', 'creat', 'built', 'site', 'website'], w: ['who'], ids: ['p-fictif'], where: 'At the bottom of the page' },
         ],
-        stop: 'the an and or of to in on at for from by with without is are was were be been am do does did don doesn didn isn aren wasn won '
+        after: /\b(after|afterwards|then|once)\b/, ai: /\bai\b/, same: [[/\bma(de?|kes?|king) (\w+ ){0,2}up\b/g, 'invent']],
+        stop: 'once afterwards happen happens offer offers the an and or of to in on at for from by with without is are was were be been am do does did don doesn didn isn aren wasn won '
           + 'wouldn couldn shouldn can could will would should may might must has have had having you he she it its we they me my mine your yours our '
           + 'ours us them their this that these those there here what which who whom whose when where why how much many if then so but not no yes '
           + 'any some all every each more most very just also too only about into out up down over under as than get gets got give make makes need '
@@ -160,6 +163,8 @@
   let hTarget = 0, hShown = 0, hMax = 84, lastDir = 0, idleT = 0, hLoop = false, hLast = 0, hTau = 55;
   /* arrivé de l'autre langue, la page se remet à sa place (lang.js) : ce défilement-là ne range pas l'en-tête */
   let settling = TWIN;
+  /* rechargée ou reprise par le bouton Retour, la page se rouvre à sa place d'un coup (index.html, tête) ; ses liens défilent ensuite en douceur */
+  addEventListener('load', () => setTimeout(() => { html.style.scrollBehavior = ''; }, 600));
   if (TWIN) {
     const free = () => { settling = false; };
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => addEventListener(n, free, { passive: true, once: true }));
@@ -196,7 +201,7 @@
     const dy = y - lastY;
     lastY = y;
     if (dy) lastDir = Math.sign(dy);
-    if (menuOpen || settling || head.contains(document.activeElement)) { setTarget(0); return; }
+    if (menuOpen || settling || (head.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) { setTarget(0); return; }
     /* l'en-tête ne se range qu'au-delà de 55 % de la hauteur d'écran, et jamais plus que la distance parcourue au-delà */
     const room = Math.max(0, y - innerHeight * 0.55);
     setTarget(Math.min(hTarget + dy, room));
@@ -210,11 +215,11 @@
 
   /* La section en cours, mise en avant dans la navigation (les autres liens s'effacent un peu, tiroir.css). */
   const navLinks = $$('.nav-link, .menu-link');
-  const secs = ['demo', 'dossiers', 'tarif'].map((id) => document.getElementById(id));
+  const secs = ['dossiers', 'tarif'].map((id) => document.getElementById(id));
   const seen = new Map();
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => seen.set(e.target.id, e.isIntersecting));
-    const cur = ['dossiers', 'demo', 'tarif'].map((id) => document.getElementById(id)).find((s) => seen.get(s.id));
+    const cur = secs.find((s) => seen.get(s.id));
     navLinks.forEach((a) => {
       const on = cur && a.getAttribute('href') === '#' + cur.id;
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
@@ -223,8 +228,8 @@
   secs.forEach((s) => io.observe(s));
 
   /* Menu de téléphone : le panneau sort comme un tiroir. Focus gardé dans le panneau, Échap ferme. */
-  const outside = [$('main'), $('.end'), $('.skip'), $('.brand', head), $('.head-cta', head)];
-  const trapList = () => [menuBtn, ...$$('.lang__to', head), ...$$('a, button', menu)];
+  const outside = [$('main'), $('.end'), $('.skip')];
+  const trapList = () => [menuBtn, ...$$('.brand, .lang__to, .head-cta', head), ...$$('a, button', menu)];
   let closeT = 0;
   function openMenu() {
     if (menuOpen) return;
@@ -249,7 +254,7 @@
     onScroll();
   }
   menuBtn.addEventListener('click', () => (menuOpen ? closeMenu(true) : openMenu()));
-  menu.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(false); });
+  [head, menu].forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(false); }));
   document.addEventListener('keydown', (e) => {
     if (!menuOpen) return;
     if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); return; }
@@ -259,6 +264,7 @@
     else if (!e.shiftKey && (i === list.length - 1 || i < 0)) { e.preventDefault(); list[0].focus(); }
   });
   matchMedia('(min-width: 880px)').addEventListener('change', (m) => { if (m.matches) closeMenu(false); });
+  addEventListener('popstate', () => closeMenu(true));          // the Back button: the page moves behind the panel
 
   /* Le survol des liens et des boutons : le libellé roule (tiroir.css, .roll). Deux copies du texte dans une fente ;
      la seconde est cachée aux lecteurs d'écran et à la recherche du pied de page (aria-hidden). */
@@ -620,7 +626,8 @@
   const DARK = '15, 17, 10';
   const LOCK = new Path2D('M3.6 .55Q2.98 .55 2.41 .79 1.87 1.02 1.44 1.44 1.02 1.87 .79 2.41 .55 2.98 .55 3.6V14.4Q.55 15.02 .79 15.59 1.02 16.13 1.44 16.56 1.87 16.98 2.41 17.21 2.98 17.45 3.6 17.45H10.4Q11.02 17.45 11.59 17.21 12.13 16.98 12.56 16.56 12.98 16.13 13.21 15.59 13.45 15.02 13.45 14.4V3.6Q13.45 2.98 13.21 2.41 12.98 1.87 12.56 1.44 12.13 1.02 11.59 .79 11.02 .55 10.4 .55ZM3.6 1.85H10.4Q10.76 1.85 11.08 1.99 11.39 2.12 11.64 2.36 11.88 2.61 12.01 2.92 12.15 3.24 12.15 3.6V14.4Q12.15 14.76 12.01 15.08 11.88 15.39 11.64 15.64 11.39 15.88 11.08 16.01 10.76 16.15 10.4 16.15H3.6Q3.24 16.15 2.92 16.01 2.61 15.88 2.36 15.64 2.12 15.39 1.99 15.08 1.85 14.76 1.85 14.4V3.6Q1.85 3.24 1.99 2.92 2.12 2.61 2.36 2.36 2.61 2.12 2.92 1.99 3.24 1.85 3.6 1.85ZM7 5.3A1.9 1.9 0 0 1 8 8.8L8.4 12.3H5.6L6 8.8A1.9 1.9 0 0 1 7 5.3Z');
   const under = matchMedia('(max-width: 1239px)');                // the dresser stands under the questions (tiroir.css)
-  const near = matchMedia('(max-width: 799px)');                  // a phone: the dresser is wider than the screen, a camera shows it whole, then goes to a drawer
+  const near = matchMedia('(max-width: 719px), (max-width: 879px) and (max-height: 520px)');      // a phone: the dresser is wider than the screen, a camera shows it whole, then goes to a drawer
+  const flat = matchMedia('(min-width: 600px) and (max-width: 879px) and (max-height: 520px)');      // the phone lies down: the answer and its page side by side
   const face = $('.face'), scene = $('.scene'), reply = $('.reply', scene), replyQ = $('.reply-q', scene), live = $('.reply-live'), qs = $$('.q', scene);
   const slot = $('.slot', face), fiche = $('.fiche', slot);
 
@@ -642,7 +649,7 @@
     let bmp = null, photo = null, bq = 1, k = 0, d = 1, ox = 0, oy = 0, src = '', cam = [0, 0, 1], aim = -1, camTurn = 0;
     const px = (x, s) => vx + (x - vx) * s, py = (y, s) => vy + (y - vy) * s;
     const edge = (i) => 900 * Math.min(z[i], 0.008);         // the top edge of a front
-    const replyFoot = () => reply.offsetTop + reply.offsetHeight - face.offsetTop;       // on a phone the answer is written in the sky of the dresser
+    const replyFoot = () => (flat.matches ? 0 : reply.offsetTop + reply.offsetHeight - face.offsetTop);       // on a phone the answer is written in the sky of the dresser
     const footY = () => Math.min(face.clientHeight - (face.clientHeight < 670 && innerHeight < 721 ? 78 : 92), replyFoot() + 16 + page.h);     // and the page stands under it, its drawer at the foot of the window
     /* a tall page of a high drawer stops under the edge of the section, or under the answer */
     const rest = (i) => {
@@ -660,7 +667,7 @@
       ox = (x - l) * d - Z[0] * k * d; oy = (y - t) * d - Z[1] * k * d;
       if (photo) {
         const r = Math.min(d, photo.width / w0), c = plate.getContext('2d'), h0 = box.offsetHeight, whole = near.matches ? framing(-1) : null;
-        const more = whole ? Math.max(0, (face.clientHeight - whole[1]) / whole[2] - h0) + 8 : under.matches ? 140 : 0;      // the grass goes on to the foot of the scene
+        const more = whole ? Math.max(0, (face.clientHeight - whole[1]) / whole[2] - h0) + 8 : under.matches ? Math.max(140, ...FACE.fronts.map((f, i) => face.clientHeight - box.offsetTop - framing(i)[1] - h0 + 8)) : 0;      // the grass goes on to the foot of the scene, wherever the view looks
         plate.width = Math.round(w0 * r); plate.height = Math.round((h0 + more) * r);
         c.imageSmoothingQuality = 'high'; c.drawImage(photo, 0, 0, plate.width, Math.round(h0 * r));
         /* the clean grass of the photo, its last seventh, laid again and again over its own foot, larger as it comes nearer; each band fades in over the last one */
@@ -749,6 +756,7 @@
       ctx.fillText(name, x + 12.5 * m, y + h / 2 + 0.33 * f);
       if (lock) { ctx.translate(x + 12.5 * m + tw + 8 * m, y + h / 2 - 7.7 * m); ctx.scale(0.857 * m, 0.857 * m); ctx.fill(LOCK, 'evenodd'); }
       ctx.restore();
+      return [x, y, w, h];
     }
     function draw(parts = 9) {                                  // « parts »: the rehearsal draws them one after the other
       if (page.i >= 0 && k) {
@@ -767,6 +775,9 @@
       const clipTo = ([x0, y0, x1, y1]) => { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); };
       clipTo(FACE.body); shadows(0); ctx.restore();
       clipTo([FACE.ledge[0], FACE.ledge[1], FACE.ledge[2], FACE.body[1]]); shadows(0.02, false); ctx.restore();
+      /* the shade is lighter on the name of a locked drawer, which stays readable (4.5:1) */
+      const names = new Path2D(); z.forEach((v, i) => { if (!FACE.out[i]) names.rect(...hardware(i)); });
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clip(names); ctx.setTransform(q, 0, 0, q, ox, oy); ctx.globalAlpha = 0.35; shadows(0); ctx.restore();
       if (parts < 2) return;
       /* 2. the openings: the dark, the two sides of the drawer, the cards from the back to the front */
       z.forEach((v, i) => {
@@ -836,9 +847,9 @@
       if (!under.matches) return [0, 0, 1];
       const W = face.clientWidth, fw = box.offsetWidth, [t, , l, r] = FACE.fronts[Math.max(0, i)], foot = (py(t + 2, 1 + FACE.go) - 7.2 - 60) * k;
       if (near.matches) {
-        const c = Math.min(1, (W - 40) / (0.3817 * fw));
-        if (i < 0 || !FACE.out[i]) return [W / 2 - 0.6222 * fw * c, (i < 0 ? 52 : lerp(replyFoot(), face.clientHeight - 0.27 * fw * c, 0.28)) - 36 * k * c, c];
-        return [W / 2 - ((px((l + r) / 2, 1 + FACE.go) - 200) / 4600) * fw, footY() - foot, 1];
+        const lie = flat.matches, c = Math.min(1, (lie && i >= 0 ? 0.5 * W : W - 40) / (0.3817 * fw), lie ? (0.8 * face.clientHeight) / (0.27 * fw) : 1), mid = lie && i >= 0 ? (FACE.out[i] && i % 2 ? 0.245 : 0.75) * W : W / 2;
+        if (i < 0 || !FACE.out[i]) return [mid - 0.6222 * fw * c, (i < 0 ? 0.15 * face.clientHeight : lerp(replyFoot(), face.clientHeight - 0.27 * fw * c, 0.28)) - 36 * k * c, c];
+        return [mid - ((px((l + r) / 2, 1 + FACE.go) - 200) / 4600) * fw, footY() - foot, 1];
       }
       return [W / 2 - 0.6222 * fw, -Math.max(0, i >= 0 && FACE.out[i] ? box.offsetTop + foot - page.h - 20 : box.offsetTop - 24), 1];
     }
@@ -850,7 +861,7 @@
       glide(ms, 0, E.heavy, put);
     }
     let lastW = '';
-    return { z, page, rest, box, fit, load, draw, redraw, slide, riffle, look, get aim() { return aim; }, get k() { return k; }, get width() { return box.offsetWidth; }, resized() { const w = box.offsetWidth + '/' + face.clientWidth; if (w === lastW) return false; lastW = w; return true; } };
+    return { z, page, rest, replyFoot, box, fit, load, draw, redraw, slide, riffle, look, get aim() { return aim; }, get k() { return k; }, get width() { return box.offsetWidth; }, resized() { const w = box.offsetWidth + '/' + face.clientWidth; if (w === lastW) return false; lastW = w; return true; } };
   })();
 
   /* ---------- The page and the answer ---------- */
@@ -874,7 +885,7 @@
     const wasUp = page.i >= 0 && (page.y < page.h - 1 || (RM && begun)), room = face.clientWidth - 24;
     const at = DF.aim;
     page.w = 2 * Math.round(Math.min((718 * DF.box.offsetWidth) / 4600, room, 440) / 2); slot.style.width = `${page.w + 24}px`;
-    let fh = 0, rh = 0;
+    let fh = 0, rh = 0, quote = 0;
     const fc = fiche.cloneNode(true), rc = reply.cloneNode(false);
     fc.style.cssText = 'visibility:hidden;transform:none'; rc.style.cssText = 'visibility:hidden;position:absolute;min-height:0;width:' + reply.clientWidth + 'px';
     slot.append(fc); reply.after(rc);
@@ -882,11 +893,12 @@
       lines(rc, q); rh = Math.max(rh, rc.offsetHeight);
       if (q.none) return;
       fillFiche(q, fc);
-      const nh = $('.fiche-h--next', fc); fh = Math.max(fh, nh.offsetTop + nh.offsetHeight + 12);
+      const nh = $('.fiche-h--next', fc), m = $('mark', fc); fh = Math.max(fh, nh.offsetTop + nh.offsetHeight + 12); quote = Math.max(quote, m.offsetParent.offsetTop + m.offsetTop + m.offsetHeight);
     });
     fc.remove(); rc.remove();
     page.h = Math.ceil(fh); slot.style.height = `${page.h}px`;
     reply.style.minHeight = `${rh}px`;
+    face.style.minHeight = near.matches ? `${DF.replyFoot() + quote + 116}px` : '';      // whatever the size of the letters, the passage quoted stands above its drawer
     DF.fit(); DF.look(at, 0);
     if (page.i >= 0) { DF.rest(page.i); trim(); }
     pageAt(wasUp ? page.rest : page.h);
@@ -894,10 +906,12 @@
     qs.forEach((b) => felt(b, ...LIGNE)); if (begun && shown >= 0) recall(shown);
     DF.draw();
   }
-  /* what the drawer would slice is not printed: the title of the next article shows whole or not at all, its text by whole lines */
+  /* what the drawer would slice is not printed: the title of the next article shows whole or not at all, the texts by whole lines */
   function trim() {
     const nh = $('.fiche-h--next', fiche), nx = $('.fiche-next', fiche), lh = parseFloat(getComputedStyle(nx).lineHeight), seen = page.h - page.rest;
     const whole = seen >= nh.offsetTop + nh.offsetHeight;
+    const bd = $('.fiche-body', fiche), bh = parseFloat(getComputedStyle(bd).lineHeight), out = bd.offsetHeight - Math.floor((seen - bd.offsetTop) / bh + 0.25) * bh;
+    bd.style.clipPath = out > 1 ? `inset(-4px -8px ${out}px)` : '';
     nh.style.visibility = whole ? '' : 'hidden';
     nx.style.cssText = `overflow:hidden;max-height:${whole ? Math.max(0, Math.floor((seen - nx.offsetTop) / lh + 0.25)) * lh : 0}px`;
   }
@@ -917,11 +931,16 @@
       DF.redraw();
     }).then(() => my === pageTurn);
   }
-  let tok = 0, shown = 1, begun = false, hands = false;             // hands: the visitor has chosen something, the demo no longer plays by itself
+  /* the question on the table follows the visitor into the other language; a new visit starts over */
+  let kept = -1;
+  const keep = (i) => { try { sessionStorage.setItem('tiroir-question', i); } catch (e) { /* no storage: the demo plays again */ } };
+  try { if (TWIN) kept = Number(sessionStorage.getItem('tiroir-question') ?? -1); else sessionStorage.removeItem('tiroir-question'); } catch (e) { /* idem */ }
+  let tok = 0, shown = kept < 0 ? 1 : kept, begun = false, hands = kept >= 0;             // hands: the visitor has chosen something, the demo no longer plays by itself
   const say4 = (q, delay) => say(reply, q, delay, 42);
   const press = (i) => qs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
   /* on a phone the questions leave the window when the page arrives: the one that was asked is written again over its answer */
   const recall = (i) => { if (!near.matches) return; $('.crayon', replyQ).textContent = $('.crayon', qs[i]).textContent; felt(replyQ, ...LIGNE); replyQ.classList.remove('is-lu', 'is-out'); replyQ.offsetWidth; replyQ.classList.add('is-lu'); };
+  const seat = (i) => scene.classList.toggle('is-flipped', FACE.out[QA[i].d] > 0 && QA[i].d % 2 === 1);      // the answer, on a phone lying down: right of a drawer of the right column
   /* a question: resolves with true when its answer is on the table, false when another one took over */
   async function choose(i) {
     const my = ++tok, alive = () => my === tok, q = QA[i], was = page.i;
@@ -930,11 +949,12 @@
     live.setAttribute('aria-live', hands ? 'polite' : 'off'); live.textContent = TXT.spoken(q);
     reply.classList.add('is-out'); replyQ.classList.add('is-out');
     if (was >= 0 && was !== q.d) DF.slide(was, FACE.out[was], 460, 150);
+    if (hands && q.d !== 3 && was !== 3 && !DF.z[3]) DF.slide(3, FACE.out[3], 700, 300);      // the demo was to open this one: it has been taken over
     const down = page.i >= 0 && page.y < page.h - 1 ? pageTo(false, RM ? 0 : 260) : sleep(RM ? 0 : 170);
     if (!near.matches || !q.none) DF.look(q.d, 700);
     await down;
     if (!alive()) return false;
-    fiche.classList.remove('is-lu'); recall(i);
+    fiche.classList.remove('is-lu'); seat(i); recall(i);
     if (q.none) {                                                       // a locked drawer: it gives, twice, and stays shut
       page.i = -1; DF.redraw();
       if (near.matches) { DF.look(q.d, 700); if (!RM) await sleep(620); if (!alive()) return false; }
@@ -955,67 +975,80 @@
   /* on a phone, the dresser is under the questions: it comes into the window, its foot on the foot of the window */
   function show() {
     if (!under.matches) return;
-    if (!near.matches) { const y = reply.getBoundingClientRect().top; if (y > innerHeight * 0.3) scrollTo({ top: scrollY + y - 24, behavior: RM ? 'auto' : 'smooth' }); return; }
     const f = face.getBoundingClientRect();
+    if (!near.matches) {                                                // on a tablet the questions stay in sight as long as the page stands under them
+      const foot = f.top + page.h + 96, list = $('.qs').getBoundingClientRect().top, y = foot - list < innerHeight - 24 ? list : reply.getBoundingClientRect().top;
+      if (foot > innerHeight && y > 24) scrollTo({ top: scrollY + y - 24, behavior: RM ? 'auto' : 'smooth' });
+      return;
+    }
     if (f.top < -8 || f.bottom > innerHeight + 8) scrollTo({ top: scrollY + (f.height < innerHeight ? f.bottom - innerHeight : f.top), behavior: RM ? 'auto' : 'smooth' });
   }
   qs.forEach((b, i) => b.addEventListener('click', () => {
-    hands = true;
+    hands = true; keep(i);
     if (i === shown && begun && (QA[i].none || page.y < page.h)) { show(); return; }          // already on the table
     show(); choose(i);
   }));
   /* a link that goes back up brings the header out again: the section then stops under it */
-  $$('a[href="#demo"], a[href="#dossiers"], a[href="#tarif"]').forEach((a) => a.addEventListener('click', () => {
+  $$('a[href="#dossiers"], a[href="#tarif"]').forEach((a) => a.addEventListener('click', () => {
     document.documentElement.classList.toggle('goes-up', $(a.hash).getBoundingClientRect().top < 0);
-  }));
-  /* « Your folders », on a phone: the view goes back to the whole dresser */
-  $$('a[href="#dossiers"]').forEach((a) => a.addEventListener('click', () => {
-    if (!near.matches) return;
-    hands = begun = true; tok++; shown = -1; press(-1);
-    reply.classList.add('is-out'); replyQ.classList.add('is-out'); live.textContent = '';
-    const i = page.i;
-    (i >= 0 && page.y < page.h - 1 ? pageTo(false, 260) : Promise.resolve()).then(() => { if (shown < 0) { page.i = -1; if (i >= 0) DF.slide(i, FACE.out[i], 460); DF.redraw(); } });
-    DF.look(-1, 700);
   }));
   /* The demo plays once by itself: an answer and its page, then the question no folder can answer, then back to the proof. It waits
      while the scene is out of sight or a question is under the pointer or the keyboard; the first click takes over for good. */
   let share = 0;
   new IntersectionObserver((es) => { share = es[es.length - 1].intersectionRatio; }, { threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.8] }).observe(face);
+  /* it can be stopped and started again; the choice holds for the visit, in both languages. The gesture under way ends, nothing else moves */
+  const halt = $('.tour-btn', scene), haltLabel = $('.btn-label', halt);
+  let paused = false;
+  try { paused = sessionStorage.getItem('tiroir-pause') === '1'; } catch (e) { /* no storage: the choice holds for the page */ }
+  const haltAs = () => { halt.classList.toggle('is-paused', paused); haltLabel.textContent = paused ? TXT.play : TXT.pause; halt.setAttribute('aria-label', `${haltLabel.textContent} ${TXT.tour}`); roll(haltLabel); };
+  halt.addEventListener('click', () => {
+    paused = !paused; haltAs();
+    try { sessionStorage.setItem('tiroir-pause', paused ? '1' : '0'); } catch (e) { /* idem */ }
+  });
+  const haltAway = () => { if (document.activeElement === halt) halt.addEventListener('blur', () => { halt.hidden = true; }, { once: true }); else halt.hidden = true; };
   async function reading(ms) {
-    for (let t = 0; t < ms && !hands; t += 120) { await sleep(120); if (share < 0.5 || document.hidden || $('.qs').matches(':hover, :focus-within')) t -= 120; }
+    for (let t = 0; t < ms && !hands; t += 120) { await sleep(120); if (paused || share < 0.5 || document.hidden || $('.qs').matches(':hover, :focus-within')) t -= 120; }
     return !hands;
   }
   async function tour() {
-    if (hands || !(await choose(1)) || !(await reading(6500))) return;
-    if (!(await choose(3)) || !(await reading(4800))) return;
-    choose(1);
+    haltAs(); halt.hidden = false;
+    while (paused && !hands) await sleep(120);
+    if (!hands && (await choose(1)) && (await reading(6500)) && (await choose(3)) && (await reading(4800)) && (await choose(1))) keep(1);
+    haltAway();
   }
   fillFiche(QA[shown]); lines(reply, QA[shown]);
-  if (!RM) { reply.classList.add('is-out'); press(-1); }
+  if (!RM) { reply.classList.add('is-out'); press(kept); }
   /* the big photo is decoded and laid on its canvas once the card of the first screen has landed: 200 ms that nothing on screen waits for */
   const landed = RM || TWIN ? Promise.resolve() : opened.then(() => sleep(2300));
   /* it waits while the page scrolls, unless the scene is about to come in */
   let moved = 0; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
   const busy = () => performance.now() - moved < 240, idle = async () => { while (busy() && face.getBoundingClientRect().top > innerHeight * 1.05) await sleep(60); };
   fontsReady.then(() => {
-    /* the photo keeps its width when a tablet is turned, its frame does not: both are watched */
-    const sizes = new ResizeObserver(() => { if (DF.resized()) { layoutScene(); landed.then(RM ? null : idle).then(DF.load); } });
-    sizes.observe(DF.box); sizes.observe(face);
+    /* the photo keeps its width when a tablet is turned, the column of the questions does not: both are watched (not the frame, whose height is set here) */
+    let wide = innerWidth;
+    const sizes = new ResizeObserver(() => {
+      if (DF.resized()) { layoutScene(); landed.then(RM ? null : idle).then(DF.load); }
+      if (innerWidth !== wide) { wide = innerWidth; if (hands && share >= 0.5) show(); }      // the phone is turned on an answer: it stays in the window
+    });
+    sizes.observe(DF.box); sizes.observe($('.qs'));
     if (RM) { DF.load().then(() => { FACE.out.forEach((v, i) => { DF.z[i] = v; }); DF.look(QA[shown].d, 0); choose(shown); }); return; }
     /* once the first screen has settled, the scene is run through out of sight: the first drawing of an open drawer costs the graphics
        card 50 ms, better spent here than while the page rises. One kind of piece after the other, and not while the page scrolls */
     if (!RM && !TWIN) landed.then(idle).then(DF.load).then(() => sleep(200)).then(async () => {
       const out = () => begun || face.getBoundingClientRect().top < innerHeight;
       const put = (u, up, parts) => { DF.z.forEach((v, i) => { DF.z[i] = FACE.out[i] * u; }); if (up) DF.z[5] = lerp(FACE.out[5], FACE.go, up); page.i = up ? 5 : -1; page.y = page.h * (1 - up); DF.draw(parts); };
-      for (let n = 1; n <= 15; n++) { if (busy()) { put(0, 0); await idle(); } if (out()) break; put(Math.min(1, n / 5), Math.max(0, (n - 5) / 10), n < 5 ? n : 9); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }
-      if (!begun) put(0, 0);
+      let set = false;      // set: the drawers stand where the rehearsal left them, and nobody else has moved them
+      for (let n = 1; n <= 15; n++) { if (busy()) { if (set && !out()) put(0, 0); await idle(); } if (out()) break; set = true; put(Math.min(1, n / 5), Math.max(0, (n - 5) / 10), n < 5 ? n : 9); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }
+      if (set && !begun) put(0, 0);
     });
     /* the scene arrives: the folders Tiroir may read open one after the other, then it answers the first question */
+    let last = null;
     const drawers = new Promise((go) => onView(face, 0.35, () => DF.load().then(() => {
       (near.matches ? [0, 1, 2, 3, 5] : [0, 1, 2, 5]).forEach((i, n) => { if (!begun || page.i !== i) DF.slide(i, FACE.out[i], 700, 60 + n * 120); });
       sleep(near.matches ? 1250 : 620).then(go);
+      sleep(700).then(() => { if (!begun && !DF.z[3]) last = DF.slide(3, FACE.out[3], 700); });      // the demo opens this one; when it does not follow at once, it comes after the others
     })));
-    onView(face, near.matches ? 0.5 : under.matches ? 0.42 : 0.58, () => drawers.then(() => { if (!begun) tour(); }));
+    onView(face, near.matches ? 0.5 : under.matches ? 0.42 : 0.58, () => drawers.then(() => last).then(() => { if (!begun) (kept < 0 ? tour() : choose(kept)); }));
   });
 
   /* ---------- Footer: the dresser of the first screen, larger; the drawer of the brand closes when it has arrived ---------- */
@@ -1043,11 +1076,17 @@
   const form = $('.signup');
   const field = form.email, submit = $('button', form), msg = $('.signup-msg', form), btnLabel = $('.btn-label', submit);
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /* on a phone the keyboard covers the line under the button: what the form says comes into the part of the window that is left */
+  function heard() {
+    const v = window.visualViewport, r = document.createRange(); r.selectNodeContents(msg);
+    const over = r.getBoundingClientRect().bottom + 16 - (v ? v.offsetTop + v.height : innerHeight);
+    if (over > 0) scrollBy({ top: over, behavior: RM ? 'auto' : 'smooth' });
+  }
   function tell(text, kind) {
     msg.className = 'signup-msg' + (kind ? ' is-' + kind : ''); msg.textContent = '';
-    if (kind !== 'done') { msg.textContent = text; return; }
+    if (kind !== 'done') { msg.textContent = text; if (text) requestAnimationFrame(heard); return; }
     const s = document.createElement('span'); s.className = 'crayon'; s.textContent = text; msg.append(s);
-    felt(msg, '.crayon', [0.265, 0.73, 0]); msg.offsetWidth; msg.classList.add('is-lu');
+    felt(msg, '.crayon', [0.265, 0.73, 0]); msg.offsetWidth; msg.classList.add('is-lu'); heard();
   }
   function invalid(text) {
     field.setAttribute('aria-invalid', 'true');
@@ -1055,7 +1094,8 @@
     field.focus();
   }
   field.addEventListener('input', () => {
-    if (field.getAttribute('aria-invalid') === 'true' && EMAIL.test(field.value.trim())) { field.removeAttribute('aria-invalid'); tell('', ''); }
+    const v = field.value.trim();
+    if (field.getAttribute('aria-invalid') === 'true' && (EMAIL.test(v) || (v && msg.textContent === TXT.signup.empty))) { field.removeAttribute('aria-invalid'); tell('', ''); }
   });
   form.addEventListener('focusin', () => form.classList.add('is-used'), { once: true });
   form.addEventListener('submit', async (e) => {
@@ -1079,7 +1119,7 @@
      et « Lire le passage » y mène et le souligne au crayon. Sinon, il dit qu'il ne trouve pas.
      ========================================================= */
   const fForm = $('.faq-form'), fIn = $('#faq-q'), fA = $('.faq-a'), fLive = $('#faq-a');
-  const card = $('.card'), cardA = $('.card-a'), fSrc = $('.faq-src'), fWhere = $('.faq-where'), fEx = $('.faq-ex-row'), fLead = $('.faq-ex-lead');
+  const card = $('.card'), cardQ = $('.card-q'), cardA = $('.card-a'), fSrc = $('.faq-src'), fWhere = $('.faq-where'), fEx = $('.faq-ex-row'), fLead = $('.faq-ex-lead');
   const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const words = (t) => norm(t).split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !/^\d+(er|re|e|st|nd|rd|th)?$/.test(w));
   /* Tiroir répond seulement avec les phrases de la page, citées mot pour mot. Un mot fort suffit, ou deux mots
@@ -1110,7 +1150,7 @@
   }
   function lookup(q) {
     const V = vocab(), known = (w) => STOP.has(w) || V.has(w) || KB.some((e) => e.s.some((k) => stem(w, k)) || e.w.some((k) => stem(w, k)));
-    const ws = words(q).map((w) => (w.length < 5 || known(w) ? w : TXT.faq.near.find((k) => oneOff(w, k)) || w));
+    const all = TXT.faq.same.reduce((t, [re, w]) => t.replace(re, w), norm(q)), ws = words(all).map((w) => (w.length < 5 || known(w) ? w : TXT.faq.near.find((k) => oneOff(w, k)) || w));
     let best = null, top = 0;
     if (ws.some((w) => w.length >= 3 && !known(w))) return null;   // un mot que la page ne contient pas
     for (const e of KB) {
@@ -1123,6 +1163,8 @@
     }
     /* rien que des mots courants (« C'est quoi Tiroir ? », « How much is it? ») : le prix, sinon la phrase qui présente Tiroir */
     if (!best && ws.length && ws.every((w) => STOP.has(w)) && !/\b(where|when|long|month|ou|quand|temps)\b/.test(ws.join(' '))) best = KB.find((e) => e.ids[0] === (/\b(much|combien)\b/.test(ws.join(' ')) ? 'p-prix' : /^(qui|who) (?!.*\bfor\b)/.test(ws.join(' ')) ? 'p-fictif' : 'p-comment'));
+    if (best && best.ids[0] === 'p-essai' && TXT.faq.after.test(all)) best = KB.find((e) => e.ids[0] === 'p-prix');
+    if (best && best.ids[0] === 'p-comment' && TXT.faq.ai.test(all)) best = null;
     return best;
   }
   const clean = (t) => t.replace(/[ \t\r\n]+/g, ' ').trim().replace(/(\d)\s*€/g, `$1${NB}€`);
@@ -1152,6 +1194,7 @@
     drawer(hit ? 'open' : q.trim() ? 'forced' : 'shut');
     if (!hit) { if ((await say(fA, text, 90, 24)) && alive()) showExamples(q.trim() ? TXT.faq.instead : TXT.faq.examples); return; }
     /* the answer: a card that comes out of the drawer of the brand and lands under the question, as on the first screen */
+    cardQ.hidden = fIn.scrollWidth <= fIn.clientWidth + 1; cardQ.textContent = q.trim();      // the field is too short for the question: the card repeats it
     fSrc.href = '#' + hit.ids[0]; fWhere.textContent = hit.where; cardA._say = (cardA._say || 0) + 1; cardA.textContent = text;
     card.style.width = ''; card.classList.remove('is-off');
     if (RM || !end.img.naturalWidth) return;

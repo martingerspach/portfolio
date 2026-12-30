@@ -50,25 +50,25 @@
         order: '(in Order number) 4471-0201.', supplier: '(Tab, Supplier) 20417.', date: '(Tab, Delivery date) 11/05/26.', lines: '(one line per item, then F10)',
         sameWay: '(types the order the way you did)',   // phones: the tag has no room for it, the surtitle says it
         posted: 'Order 4471-0201 posted.', again: 'UNDERSTUDY plays the scene again for each order in the inbox.',
-        vat: 'Supplier 20981 has no tax ID.', stops: 'UNDERSTUDY stops. It holds the order with F6.',
-        last: 'UNDERSTUDY plays the scene again for the last seven orders.', marie: `(at 8:40${NB}a.m., on a note)`,
+        vat: 'Supplier 20981 has no tax ID.', stops: 'UNDERSTUDY stops and holds the order with F6.',
+        last: 'UNDERSTUDY moves on to the last seven orders.', marie: `(at 8:40${NB}a.m., on a sticky note)`,
         toMarie: '(types a question for Marie)', end: `37 orders posted, 1 held for${NB}Marie.`,
       },
       // what screen readers hear of the demo
       note: {
-        first: 'The morning has started: order 4471-0201.',
-        again: 'Playing the scene again for each order in the inbox.',
-        stop: 'Stopped on order 4471-0231: the supplier has no tax ID.',
-        asked: `Asked Marie at 6:14${NB}a.m.`,
-        final: 'Entered 37 purchase orders, held 4471-0231 because supplier 20981 has no tax ID, and asked Marie.',
-        answer: ` At 8:40${NB}a.m., Marie answered on a note: Hold it. I’ll call them.`,
+        first: 'Understudy starts with order 4471-0201.',
+        again: 'It does the same for each order in the inbox.',
+        stop: 'It stops at order 4471-0231 because the supplier has no tax ID.',
+        asked: `It writes to Marie at 6:14${NB}a.m.`,
+        final: 'Understudy entered 37 purchase orders. It put 4471-0231 on hold because supplier 20981 has no tax ID. It asked Marie for the number.',
+        answer: ` Marie answered at 8:40${NB}a.m. on a sticky note: “Hold it. I’ll call them.”`,
       },
       // the stage manager's key: its label, then its accessible name (which starts with the label, WCAG 2.5.3)
-      key: { go: ['Go', 'Go, play the morning'], resume: ['Go', 'Go, resume the performance'], pause: ['Pause', 'Pause the performance'], again: ['Go again', 'Go again, play the morning again'] },
-      lesson: { go: ['Go', 'Go, show the task'], resume: ['Go', 'Go, resume the task'], pause: ['Pause', 'Pause the task'], again: ['Go again', 'Go again, show the task again'] },
+      key: { go: ['Play', 'Play the performance'], resume: ['Play', 'Play the rest of the performance'], pause: ['Pause', 'Pause the performance'], again: ['Replay', 'Replay the performance'] },
+      lesson: { go: ['Play', 'Play the script'], resume: ['Play', 'Play the rest of the script'], pause: ['Pause', 'Pause the script'], again: ['Replay', 'Replay the script'] },
       write: [[0.55, 1.15], [1.3, 1.95], [2.05, 2.45], [2.6, 2.85]],   // Marie's note: when her pencil writes each line, then the initial
-      reply: { bad: 'A work email, please.', ok: 'Thanks. This is a demo, so nothing was sent.' },
-      stub: (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),   // typed on the ticket's stub
+      reply: { bad: 'Enter a valid email address.', ok: `Thanks. This is a fictional product, so nothing was${NB}sent.` },
+      stub: (d) => d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }),   // typed on the ticket's stub
     },
     fr: {
       money: (v) => v.toFixed(2).replace('.', ','),
@@ -103,26 +103,26 @@
       },
       screen: 'L’ÉCRAN',
       sur: {
-        scene: `Scène 1. Service${NB}achats, 6${NB}h.`, menu: `(au menu, tape${NB}1, puis${NB}Entrée)`,
-        order: `(dans N°${NB}de commande) 4471-0201.`, supplier: '(Tab, Fournisseur) 20417.', date: '(Tab, Date de livraison) 05/11/26.', lines: `(une ligne par article, puis${NB}F10)`,
+        scene: `Scène 1. Service${NB}achats, 6${NB}h.`, menu: `(au menu, tape${NB}1 puis${NB}Entrée)`,
+        order: `(dans N°${NB}de commande) 4471-0201.`, supplier: '(Tab, Fournisseur) 20417.', date: '(Tab, Date de livraison) 05/11/26.', lines: `(une ligne par article puis${NB}F10)`,
         sameWay: '(tape la commande comme vous)',
-        posted: 'Commande 4471-0201 validée.', again: `UNDERSTUDY rejoue la scène pour chaque commande à${NB}saisir.`,
-        vat: 'Fournisseur 20981 sans numéro de TVA.', stops: `UNDERSTUDY s’arrête. Il met la commande en attente avec${NB}F6.`,
-        last: 'UNDERSTUDY rejoue la scène pour les sept dernières commandes.', marie: `(à 8${NB}h${NB}40, sur un mot collé à${NB}l’écran)`,
-        toMarie: `(tape une question pour${NB}Marie)`, end: `37 commandes validées, 1 en attente de${NB}Marie.`,
+        posted: 'Commande 4471-0201 validée.', again: `UNDERSTUDY refait la scène pour chaque commande à${NB}saisir.`,
+        vat: 'Fournisseur 20981 sans numéro de TVA.', stops: `UNDERSTUDY s’arrête et met la commande en attente avec${NB}F6.`,
+        last: 'UNDERSTUDY reprend avec les sept dernières commandes.', marie: `(à 8${NB}h${NB}40, sur un mot collé à${NB}l’écran)`,
+        toMarie: `(tape une question pour${NB}Marie)`, end: `37 commandes validées et 1 en${NB}attente.`,
       },
       note: {
-        first: `La matinée commence${NB}: commande 4471-0201.`,
-        again: `Il rejoue la scène pour chaque commande à${NB}saisir.`,
-        stop: `Il s’arrête sur la commande 4471-0231${NB}: le fournisseur n’a pas de numéro de TVA.`,
-        asked: `Question envoyée à${NB}Marie à 6${NB}h${NB}14.`,
-        final: `Understudy a saisi 37 commandes, mis la 4471-0231 en attente (fournisseur 20981 sans numéro de TVA) et posé la question à${NB}Marie.`,
-        answer: ` À 8${NB}h${NB}40, Marie a laissé un mot${NB}: «${NB}Attends, je les appelle.${NB}»`,
+        first: 'Understudy commence par la commande 4471-0201.',
+        again: `Il fait de même pour chaque commande à${NB}saisir.`,
+        stop: 'Il s’arrête sur la commande 4471-0231 parce que le fournisseur n’a pas de numéro de TVA.',
+        asked: `Il écrit à${NB}Marie à 6${NB}h${NB}14.`,
+        final: `Understudy a saisi 37 commandes et mis la 4471-0231 en attente parce que le fournisseur 20981 n’a pas de numéro de TVA. Marie a reçu sa question à 6${NB}h${NB}14.`,
+        answer: ` Elle a répondu à 8${NB}h${NB}40 sur un mot collé à l’écran${NB}: «${NB}Attends, je les appelle.${NB}»`,
       },
-      key: { go: ['Jouer', 'Jouer la matinée'], resume: ['Jouer', 'Jouer la suite de la matinée'], pause: ['Pause', `Pause${NB}: suspendre la représentation`], again: ['Rejouer', 'Rejouer la matinée'] },
-      lesson: { go: ['Jouer', 'Jouer la démonstration'], resume: ['Jouer', 'Jouer la suite de la démonstration'], pause: ['Pause', `Pause${NB}: suspendre la démonstration`], again: ['Rejouer', 'Rejouer la démonstration'] },
+      key: { go: ['Lecture', 'Lecture de la représentation'], resume: ['Lecture', `Lecture${NB}: reprendre la représentation`], pause: ['Pause', `Pause${NB}: suspendre la représentation`], again: ['Revoir', 'Revoir la représentation'] },
+      lesson: { go: ['Lecture', 'Lecture de la démonstration'], resume: ['Lecture', `Lecture${NB}: reprendre la démonstration`], pause: ['Pause', `Pause${NB}: suspendre la démonstration`], again: ['Revoir', 'Revoir la démonstration'] },
       write: [[0.55, 1.2], [1.34, 1.78], [1.9, 2.48], [2.62, 2.85]],
-      reply: { bad: `Indiquez une adresse ${MAIL}${NB}valide.`, ok: `Merci. C’est une démo, rien${NB}n’a${NB}été${NB}envoyé.` },
+      reply: { bad: `Indiquez une adresse ${MAIL}${NB}valide.`, ok: `Merci. Ce produit est fictif et rien${NB}n’a${NB}été${NB}envoyé.` },
       stub: (d) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }),
     },
   }[document.documentElement.lang === 'fr' ? 'fr' : 'en'];
@@ -217,6 +217,8 @@
     // the dimmed page around the window closes it, as a tap outside a menu does
     prog.addEventListener('click', (e) => { if (e.target === prog) prog.close(); });
     for (const a of $$('a', prog)) a.addEventListener('click', () => { goTo = $(a.getAttribute('href')); prog.close(); });
+    // turned sideways, a large phone has the masthead's own links: the programme leaves with its button
+    matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches && prog.open) prog.close(); });
     prog.addEventListener('close', () => {
       if (goTo) { if (!goTo.matches('a, button, input')) goTo.setAttribute('tabindex', '-1'); goTo.focus({ preventScroll: true }); goTo = null; }
       else opener.focus({ preventScroll: true });
@@ -489,17 +491,19 @@
     const typo = $('.typo', page), youTag = $('.tag', you), youArrow = $('.arrow', you);
     const lines = $$('.typo > p', page), marked = lines.filter((l) => l.hasAttribute('data-tick'));
     const ink = inkOn(typo, 'us-blank');
-    let ticks = [], beats = [], ops = [], inks = [], taps = [], pans = [], path = null, T1 = 0, tOut = 0, t = -1, done = false, drawn = [], grain = null;
+    let ticks = [], beats = [], ops = [], inks = [], taps = [], pans = [], path = null, T1 = 0, tOut = 0, tKeys = 0, t = -1, done = false, drawn = [], grain = null;
     let lim = { r: 0, b: 0, key: 0, y0: 0, y1: 1 }, held = false, posed = false;
-    let tickW = 0, tickH = 0, dpr = 1, ox = 0, oy = 0, px0 = 0, py0 = 0, tagW = 52, tagH = 32, hk = 1, compact = false, inView = false;
+    let tickW = 0, tickH = 0, dpr = 1, ox = 0, oy = 0, px0 = 0, py0 = 0, tagW = 52, tagH = 32, hk = 1, compact = false, inView = false, glassY = 0, rush = 0, wait = 0;
     const seen = new Set(), gone = new Set();
 
     /* the glass, cut out of the screen of Act II. Beside the sheet it holds the whole order, 45 columns by 13 rows; over the
        sheet (one column) it is 37 columns wide and 7 rows high, and the close-up moves down with the hand to the lines */
-    const PADX = 1.15, PADY = 0.5, PITCH = 2.15, STACK = matchMedia('(max-width: 900px)');
+    const PADX = 1.15, PADY = 0.5, PITCH = 2.15, STACK = matchMedia('(max-width: 900px)'), SMALL = matchMedia('(max-width: 640px)');
+    // not innerWidth: Android still gives the old width for two frames after a turn
+    const upTo = (w) => matchMedia(`(max-width: ${w}px)`).matches;
     const CUTS = {
-      whole: { cols: 45, rows: 13, seen: 13, opts: 5, menu: 3, cmd: [10, 6, 37], po: [2, 22, 10], sup: [3, 22, 5], date: [4, 22, 8], item: [7, 1, 10], qty: [7, 20, 5], price: [7, 34, 10], total: 9, keys: 11, msg: 12, wait: [36, 7.4], off: 40, rest: [29, 10.4] },
-      close: { cols: 37, rows: 15, seen: 7, opts: 2, menu: 2, cmd: [5, 6, 18], po: [2, 22, 10], sup: [3, 22, 5], date: [4, 22, 8], item: [9, 1, 10], qty: [9, 15, 5], price: [9, 26, 10], total: 11, keys: 13, msg: 14, wait: [30, 0.7], off: 17, rest: [2, 11.1] },
+      whole: { cols: 45, rows: 13, seen: 13, opts: 5, menu: 3, cmd: [10, 6, 37], po: [2, 22, 10], sup: [3, 22, 5], date: [4, 22, 8], item: [7, 1, 10], qty: [7, 20, 5], price: [7, 34, 10], total: 9, keys: 11, msg: 12, wait: [36, 7.4], off: 40, hold: [11.3, 7.9], rest: [36, 0.4] },
+      close: { cols: 37, rows: 15, seen: 7, opts: 2, menu: 2, cmd: [5, 6, 18], po: [2, 22, 10], sup: [3, 22, 5], date: [4, 22, 8], item: [9, 1, 10], qty: [9, 15, 5], price: [9, 26, 10], total: 11, keys: 13, msg: 14, wait: [30, 0.7], off: 17, hold: [2, 10.63], rest: [2, 11.1] },
     };
     let F = CUTS.whole, GC = F.cols, GR = F.rows, SEEN = F.seen;
     const first = { no: '4471-0201', sup: TXT.suppliers[0], date: TXT.date(5), lines: [[TXT.items[0], 120], [TXT.items[1], 400]] };
@@ -578,10 +582,10 @@
       const pr = page.getBoundingClientRect(), lr = lesson.getBoundingClientRect(), gr = glass.getBoundingClientRect(), cs = getComputedStyle(page), R = rng(9);
       const left = parseFloat(cs.paddingLeft), lh = parseFloat(cs.lineHeight) || 27;
       compact = STACK.matches; hk = compact ? 1 : clamp(gc0 / 14, 1, 1.7); you.style.setProperty('--k', hk.toFixed(2)); tagW = youTag.offsetWidth; tagH = youTag.offsetHeight;
-      tickW = Math.ceil(left); tickH = Math.ceil(pr.height); ox = lr.left + scrollX; oy = lr.top + scrollY; px0 = pr.left - lr.left; py0 = pr.top - lr.top;
+      tickW = Math.ceil(left); tickH = Math.ceil(pr.height); ox = lr.left + scrollX; oy = lr.top + scrollY; px0 = pr.left - lr.left; py0 = pr.top - lr.top; glassY = gr.top + scrollY + gr.height * 0.6;
       pencil.style.width = tickW + 'px'; pencil.style.height = tickH + 'px';
       pencil.width = Math.round(tickW * dpr); pencil.height = Math.round(tickH * dpr);
-      const fs = parseFloat(cs.fontSize) || 18, k0 = clamp(fs / 15, 1, 1.6), blank = compact && innerWidth <= 640 ? 19.5 : fs * 2.55;   // the middle of the blanks
+      const fs = parseFloat(cs.fontSize) || 18, k0 = clamp(fs / 15, 1, 1.6), blank = compact && SMALL.matches ? 19.5 : fs * 2.55;   // the middle of the blanks
       const tops = marked.map((el) => el.getBoundingClientRect().top - pr.top);
       ticks = marked.map((el, i) => {
         // neighbouring lines keep air between their ticks
@@ -644,7 +648,7 @@
       }
       // the lines of the order: the close-up moves down with the hand
       if (GR > SEEN) { cam = GR - SEEN; pans.push({ t: at, dur: 0.62, d: cam }); }
-      const y1 = to(at + 0.05, 5, F.item[0] + 1.95, { d: 0.6, miss: 0 });
+      const y1 = to(at + 0.05, ...F.hold, { d: 0.6, miss: 0 });
       strike(at + 0.3, ink.endOf(L(5)), 0.4);
       at = y1 + 0.1;
       let sum = 0;
@@ -658,6 +662,7 @@
         at += 0.12;
       });
       // F10, and the screen's answer
+      tKeys = at - 0.5;
       at = to(at - 0.5, KEYC[1] + F10.length * 0.5, F.keys + 0.3); taps.push(at + 0.04);
       op(at + 0.05, () => gput(F.keys, KEYC[1], F10, 2)); op(at + 0.42, () => { gput(F.keys, KEYC[1], F10, 0); gput(F.msg, 1, TXT.msgPosted(first.no), 1); gcur = null; });
       path.stroke(at + 0.14, 0.42, X(F.rest[0]), Y(F.rest[1]), 0, 0);   // off the line where the answer comes
@@ -674,7 +679,7 @@
         const q = (p) => [p[2] - (p[0] + p[4]) / 2, p[3] - (p[1] + p[5]) / 2];
         path.stroke(a, b - a, dn[4], dn[5], q(dn)[0] / 2, q(dn)[1] / 2);
         path.stroke(b, e - b, up[4], up[5], q(up)[0] / 2, q(up)[1] / 2);
-        beats.push({ t0, a, b, e, el });
+        beats.push({ t0, a, b, e, el, y: oy + dn[1] });
         at = e - 0.03;
       });
       // the task has been shown: the hand leaves the page
@@ -718,7 +723,7 @@
       // on the glass the tag stands to the right of the arrow, off the letters just typed; on the sheet, to its left, off the text
       const over = compact ? mj((tt - beats[0].t0) / 0.4) : mj((p0.x - px0 + 150 * hk) / (110 * hk));
       // phones: the tag fades as the hand leaves, and stays in the glass until it is gone
-      const phone = compact && innerWidth <= 640, stay = phone ? 1 : 1 - over;
+      const phone = compact && SMALL.matches, stay = phone ? 1 : 1 - over;
       let tx = Math.max(sideX(over, tagW + 3 * (hk - 1)) + 13 * (hk - 1) * (1 - over), 6 - ox - x), ty = compact ? 7 + 13 * over : 20 * hk;
       // the tag stays whole in the glass, and off the key at its foot; held back by an edge, it goes under the arrow
       const edge = lim.r + (lim.key - lim.r) * mj((p0.y - lim.y0) / (lim.y1 - lim.y0)) - 4 - tagW, back = (x + tx - edge) * stay;
@@ -729,7 +734,7 @@
       const key = x.toFixed(2) + y.toFixed(2) + tx.toFixed(1) + ty.toFixed(1) + over.toFixed(2) + op + pressed;
       if (key === handKey) return;
       handKey = key;
-      if (compact) youTag.style.opacity = phone ? 1 - over : '';   // then the arrow ticks alone, off the lines
+      if (compact) youTag.style.opacity = phone ? 1 - mj((tt - tKeys) / 0.3) : '';   // phones: the arrow goes on alone, off the keys and the lines
       you.style.opacity = op; you.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       youTag.style.transform = `translate(${Math.round(tx)}px, ${Math.round(ty)}px)`; youArrow.style.transform = pressed < 1 ? `scale(${pressed})` : '';
     }
@@ -753,7 +758,7 @@
     // at the foot of the glass, on the line of the sheet's foot and as far from the sheet as the sheet is from the plate's edge
     function placeKey() {
       const g = glass.getBoundingClientRect(), l = lesson.getBoundingClientRect(), p = page.getBoundingClientRect(), w = key.offsetWidth, h = key.offsetHeight;
-      const r = compact ? g.right - l.left - (innerWidth < 375 ? 4 : 8) : p.left - l.left - Math.max(14, l.right - p.right), b = compact ? g.bottom - l.top + (innerWidth < 360 ? 4 : -4) : p.bottom - l.top;
+      const r = compact ? glass.parentElement.getBoundingClientRect().right - l.left - (upTo(374.98) ? 4 : 8) : p.left - l.left - Math.max(14, l.right - p.right), b = compact ? g.bottom - l.top + (upTo(359.98) ? 4 : upTo(374.98) ? 0 : -4) : p.bottom - l.top;
       key.style.transform = `translate(${Math.round(r - w)}px, ${Math.round(b - h)}px)`; key.style.visibility = 'visible';
       // what is left to the hand's tag: the glass's right edge, and the key's left one lower down
       lim = { r: g.right - l.left, b: (compact ? p.top : g.bottom) - l.top, key: r - w, y0: b - h - (compact ? 3.8 : 2.4) * grh, y1: b - h - (compact ? 2.8 : 1.6) * grh };
@@ -764,7 +769,7 @@
       setTimeout(() => {
         gdirty = true; screenText(gtx, { ch: gch, at: gat, cols: GC, rows: GR, c0: gc0, rh0: grh, dpr });
         const g = gpv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, gpv.width, gpv.height); g.drawImage(gtx, 0, 0);
-        done = posed = held = false; t = 0; drawn = []; handKey = gkey = ''; opIdx = 0; gsweep = 0; draw(0, false);
+        done = posed = held = false; t = rush = wait = 0; drawn = []; handKey = gkey = ''; opIdx = 0; gsweep = 0; draw(0, false);
         page.classList.remove('is-blank'); label(); wake();
       }, RM.matches ? 0 : 320);
     }
@@ -777,17 +782,21 @@
     function frame(dt) {
       if (done) return;
       let next = t + dt;
-      // the glass plays in one go. The ticks alone follow the reader: no line under the window's edge is ticked, and a line
-      // gone past the top is ticked at once
+      // one column: once the glass has gone past the top, the reader is on the sheet, and the rest is typed within a second
+      if (compact && t < beats[0].t0 && scrollY + 64 > glassY) { rush = rush || (beats[0].t0 - t) / 0.8; next = Math.min(t + dt * Math.max(1, rush), beats[0].t0); }
+      // the glass plays in one go. The ticks alone follow the reader: a line under the window's edge is given three seconds to
+      // come up, and a line gone past the top is ticked at once
       if (t >= beats[0].t0 - 0.001) for (const b of beats) {
+        if (!seen.has(b.el) && b.y < scrollY + 64) gone.add(b.el);   // jumped over: the observer never saw it in the window
         if (gone.has(b.el) && t < b.e) next = Math.max(next, b.e);
-        else if (!seen.has(b.el) && !gone.has(b.el) && next > b.t0) { next = Math.max(t, Math.min(next, b.t0)); break; }
+        else if (!seen.has(b.el) && !gone.has(b.el) && next > b.t0 && (wait += dt) < 3) { next = Math.max(t, Math.min(next, b.t0)); break; }
       }
       t = next;
       if (t >= T1) { finish(false); return; }
       draw(t, false);
     }
-    jobs.push({ active: () => !done && !held && t >= 0 && inView, frame });
+    jobs.push({ active: () => !done && !held && t >= 0 && inView && !(prog && prog.open), frame });
+    if (prog) prog.addEventListener('close', wake);
     const lay = () => {
       measure(); build(); placeKey(); drawn = []; handKey = ''; opIdx = 0; gsweep = -9;
       if (done) { t = T1; draw(T1, true); } else if (t >= 0) draw(t, false); else { gmenu(); drawGlass(0); ink.set(inks[0].ca); you.style.opacity = 0; }
@@ -804,8 +813,12 @@
         if (inView) wake();
       }, { rootMargin: '-64px 0px -4% 0px' });
       marked.forEach((el) => io.observe(el));
-      // it starts when the glass is there to be watched
-      watch(glass, (v, e) => { inView = v; if (e.intersectionRatio >= 0.5 && t < 0) { t = 0; label(); } if (v) wake(); }, [0, 0.5]);
+      // it starts when the glass is there to be watched, or, in one column, the sheet (a reader coming back up); it goes on as
+      // long as one of the two is in the window
+      const start = () => { if (t < 0) { t = 0; label(); wake(); } };
+      watch(glass, (v, e) => { if (e.intersectionRatio >= 0.5) start(); }, 0.5);
+      watch(page, (v, e) => { if (compact && e.intersectionRatio >= 0.35) start(); }, 0.35);
+      watch(lesson, (v) => { inView = v; if (v) wake(); });
     });
     let rz = 0;
     new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(lay); }).observe(lesson);
@@ -822,7 +835,7 @@
 
   if (term && canvas && hand) {
     // 80 columns by 24 rows; on phones a terminal of 48 columns, laid out for that width, so a letter keeps its size
-    const PHONE = matchMedia('(max-width: 640px) and (min-height: 480px)');
+    const PHONE = matchMedia('(max-width: 480px), (max-width: 640px) and (min-height: 480px)');
     const ROWS = 24, PITCH = 2.15;   // a row is 2.15 columns high
     let phone = PHONE.matches, COLS = 80, ch = [], at = null;
     let cursor = { r: 20, c: 6, on: true }, dirty = true, switchAt = -1;
@@ -839,7 +852,7 @@
         head: 3, no: 4, item: [9, 10], desc: [21, 26], qty: [50, 5], price: [57, 10], total: [53, 55, 12], list: [5, 6, 226, 13], cells: [3, 15, null, 38] },
       phone: { cols: 48, id: [1, 1], day: null, sys: null, clock: [1, 39], menu: 4, off: 3, cmd: 14, line: [15, 6, 41], label: 1,
         po: [5, 21, 10], sup: [6, 21, 5], name: [6, 27, 21], tax: [7, 21, 14], date: [8, 21, 8], wh: [9, 21, 2],
-        head: 1, no: 2, item: [7, 10], desc: null, qty: [21, 5], price: [31, 10], total: [28, 29, 12], list: [6, 7, 228, 11], cells: [1, 13, null, 35] },
+        head: 1, no: 2, item: [7, 10], desc: null, qty: [21, 5], price: [31, 10], total: [28, 29, 12], list: [6, 7, 228, 4], cells: [1, 13, null, 35] },
     };
     let G = GRIDS.wide, W80 = true;
     const TX = (k) => (W80 ? TXT[k] : TXT.phone[k] ?? TXT[k]);
@@ -984,9 +997,10 @@
         else t = type(t + 0.16, f(G.item), ln[0], 0.064, 2, false);
         op(t + 0.04, () => { if (G.desc) put(12 + i, G.desc[0], pad(ln[1], G.desc[1]), 0); });
         // the hand crosses to the last column and stays there: on the second line the keys run alone, a line lower
+        // (phones: it stays, its tag would cover the total)
         const q = pad(String(ln[2]), 5, true), p = pad(TXT.money(ln[3]), 10, true);
         if (i === 0) { path.reach(t + 0.02, G.price[0] + G.price[1] + 0.6, under(12) + 0.1); }
-        else path.stroke(t - 0.1, 0.3, G.price[0] + G.price[1] + 0.6, under(13) + 0.1, 0.4);
+        else if (!phone) path.stroke(t - 0.1, 0.3, G.price[0] + G.price[1] + 0.6, under(13) + 0.1, 0.4);
         t = type(t + 0.12, f(G.qty), q, 0.085, 2, false);
         t = type(t + 0.1, f(G.price), p, 0.08, 2, false);
         sum += ln[2] * ln[3];
@@ -1051,9 +1065,9 @@
       t += 0.72;
       // back towards F10, slower and slower; it stops above the key, almost presses, thinks better of it
       side(t + 0.05, 'tl'); act(t + 0.12, A.unsure);
-      path.stroke(t, 0.8, K10[0] + 1.4, 20.2, 1.6, 0.1);
-      path.stroke(t + 0.74, 0.3, K10[0] + 0.9, 21.35);
-      path.stroke(t + 1.12, 0.36, K10[0] + 0.2, 20.5);
+      path.stroke(t, 0.8, K10[0] + 1.4, phone ? 20.9 : 20.2, 1.6, 0.1);   // (phones: the tag stays under the total)
+      path.stroke(t + 0.74, 0.3, K10[0] + 0.9, phone ? 21.7 : 21.35);
+      path.stroke(t + 1.12, 0.36, K10[0] + 0.2, phone ? 21.2 : 20.5);
       t += 1.5;
       sur(t - 0.95, '', S.stops); act(t, A.hold);
       t = path.reach(t, ...K6, { pace: 0.9 }); press(t + 0.04);
@@ -1076,7 +1090,7 @@
       sur(t, '', S.last);
       t = burst(t, HELD + 1, 38, 0.24, 0.8, 0.09, [phone ? 24 : 26, 14.2]);
       parks.push({ t: t + 0.05, on: 0 });
-      const rest = phone ? [31, 4.7] : [54, 16.4];   // in a blank of the list: nothing it says is covered
+      const rest = phone ? [31, 4.7] : [Math.min(54, COLS * (1 - (tagWidth(A.done) + 17) / W)), Math.max(16.4, slipAt.y + slipAt.gy + 1)];   // in a blank of the list, under the question: nothing they say is covered
       side(t, phone ? 'tr' : 'br');
       path.reach(t, ...rest); act(t, A.done);
       op(t + 0.2, (when) => { switchAt = when; clockSec = 6 * 3600 + 16 * 60 + 58; listScreen(); cursor.on = false; });
@@ -1091,6 +1105,8 @@
       T_END = NOTE_T + 4.9;
       for (const l of [ops, notes, surs, acts, sides, parks]) l.sort((a, b) => a.t - b.t);
     }
+    // the moments the score turns on, the same ones on both terminals
+    const turns = () => [0, bursts[0].a, bursts[0].b, STOP, ASK0, ASK1, bursts[1].a, bursts[1].b, NOTE_T, T_END];
     // the house: its light goes down a little when the performance stops (house.js listens)
     const house = (v) => dispatchEvent(new CustomEvent('us:house', { detail: v }));
 
@@ -1185,7 +1201,7 @@
       if (parks.length && t >= parks[0].t) { const k = lastAt(parks, t), u = mj((t - parks[k].t) / 0.3); park = parks[k].on ? u : 1 - u; }
       if (park > 0) {
         // phones: under the total; once the question is on the glass, above it, in the blank to the right of the dates
-        const asked = phone && t > ASK1, hx = gx + (asked ? W - tagW - c0 * 0.6 : phone ? c0 : W - tagW - 3 * c0) - x, hy = gy + (asked ? 8.05 : phone ? Math.min(18.6, 21.9 - tagH / rh0) : 18.9) * rh0 - y;
+        const asked = phone && t > ASK1, hx = gx + (asked ? W - tagW - c0 * 0.6 : phone ? c0 : W - tagW - 3 * c0) - x, hy = gy + (asked ? 8.05 : phone ? Math.min(18.6, 21.9 - tagH / rh0) : t > ASK1 ? clamp(slipAt.y + slipAt.gy + 1, 18.9, 23.8 - tagH / rh0) : 18.9) * rh0 - y;
         tx0 += (hx - tx0) * park; ty0 += (hy - ty0) * park;
       }
       const w = presses.some((q) => t >= q && t < q + 0.11) ? 0.84 : 1;
@@ -1343,7 +1359,8 @@
     }
     const lit = () => { canvas.__on = 1; actBox.classList.add('is-lit'); };
     function hold() { playing = false; label(); kick(); }
-    if (goKey) goKey.addEventListener('click', () => (playing ? hold() : play()));
+    // the journal is read aloud once somebody has pressed the key: a performance that starts by itself says nothing
+    if (goKey) goKey.addEventListener('click', () => { if (live) live.setAttribute('aria-live', 'polite'); if (playing) hold(); else play(); });
     // the browser centres a focused control; at the foot of the stage that cuts the screen in half. When the whole stage
     // fits in the window, a keyboard arrival lands on it whole instead.
     const perfEl = $('.perf');
@@ -1366,14 +1383,20 @@
       if (RM.matches) poseEnd(); else draw(0);
       let rz = 0;
       const relay = () => {
-        const was = phone;
+        const was = phone, from = turns(), over = t >= T_END;
         layout(); compose(); reserve();
-        // a phone turned on its side changes terminal: the morning starts again on the other one
-        if (was !== phone) { const go = playing; if (posed || t >= T_END) poseEnd(); else { reset(); advance(0); started = go; playing = go; } }
+        // a phone turned on its side changes terminal: the performance goes on from the same moment, and what is over stays over
+        const to = turns();
+        let k = 0; while (k < from.length - 2 && from[k + 1] <= t) k++;
+        const now = over ? T_END : to[k] + (t - from[k]) * (to[k + 1] - to[k]) / (from[k + 1] - from[k]);
+        if (was !== phone) { reset(); noteIdx = notes.filter((n) => n.t <= now).length; advance(now); switchAt = -1; }
+        t = now;
         draw(0); kick(2);
       };
       new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(relay); }).observe(term);
       watch(term, (v) => { visible = v; if (v) kick(2); });
+      // phones: the screen comes on as it enters the window, so the house is not one empty black
+      watch(term, (v, e) => { if (phone && e.intersectionRatio >= 0.1) lit(); }, 0.1);
       // it starts as soon as a good third of the screen is there: the house is dark, the screen comes on, then the first key
       watch(term, (v) => { if (v && !started && !RM.matches) { lead = 1; play(); } }, 0.35);
       RM.addEventListener('change', () => { if (RM.matches) { if (!started || !playing) poseEnd(); } });
@@ -1388,11 +1411,11 @@
     // the correction has started: the error goes at the first key, it comes back only on a new send
     input.addEventListener('input', () => { if (input.hasAttribute('aria-invalid')) { input.removeAttribute('aria-invalid'); reply.textContent = ''; } });
     // phones: the ticket's foot can be under the window's edge, the answer is brought in
-    const say = (s) => { reply.textContent = s; reply.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); };
+    const say = (s, el = reply) => { reply.style.minHeight = ''; reply.textContent = s; reply.style.minHeight = reply.offsetHeight + 'px'; el.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); };
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (form.classList.contains('is-sent')) return;
-      if (!input.value.trim() || !input.checkValidity()) { input.setAttribute('aria-invalid', 'true'); input.focus({ preventScroll: true }); say(TXT.reply.bad); return; }
+      if (!input.checkValidity() || !/@[^@\s]+\.[^@\s.]{2,}$/.test(input.value.trim())) { input.setAttribute('aria-invalid', 'true'); input.focus({ preventScroll: true }); say(TXT.reply.bad, input); return; }
       input.removeAttribute('aria-invalid');
       say(TXT.reply.ok);
       form.classList.add('is-sent');

@@ -115,6 +115,17 @@ void main(){
       this.c = canvas;
       const gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false });
       if (!gl) throw new Error('no webgl2');
+      this.legs = []; this.P = 0; this.V = 0; this.goal = 0; this.max = 900; this.cap = 80; this.w = 9;
+      this.slack = 0; this.sv = 0; this.slackGoal = 0;
+      this.waits = []; this.raf = 0; this.t = 0; this.held = false;
+      this.build();
+      // a context taken back by the system leaves a white sheet over the page: the story runs on without its thread, which
+      // comes back where it is
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); canvas.style.visibility = 'hidden'; });
+      canvas.addEventListener('webglcontextrestored', () => { canvas.style.visibility = ''; this.build(); this.bufs = null; gl.viewport(0, 0, canvas.width, canvas.height); this.mesh(); this.draw(); });
+    }
+    build() {
+      const gl = this.gl;
       const make = (vs, fs, names) => {
         const p = gl.createProgram();
         [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([t, src]) => { const h = gl.createShader(t); gl.shaderSource(h, src); gl.compileShader(h); gl.attachShader(p, h); });
@@ -134,9 +145,6 @@ void main(){
       this.quad = gl.createVertexArray(); gl.bindVertexArray(this.quad);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      this.legs = []; this.P = 0; this.V = 0; this.goal = 0; this.max = 900; this.cap = 80; this.w = 9;
-      this.slack = 0; this.sv = 0; this.slackGoal = 0;
-      this.waits = []; this.raf = 0; this.t = 0; this.held = false;
     }
     // the canvas covers x0..x0 + w of the page only: the thread never leaves the panel's width
     size(x0, w, h) {
@@ -224,7 +232,7 @@ void main(){
     }
     draw() {
       const { gl, d } = this;
-      if (!d || !this.legs.length) return;
+      if (!d || !this.legs.length || gl.isContextLost()) return;
       gl.clear(gl.COLOR_BUFFER_BIT);
       const taut = 1 - this.slack, { p, u } = this.yarn(), ends = [];
       gl.useProgram(p);

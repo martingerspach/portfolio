@@ -47,7 +47,6 @@
   const COURBE = css.getPropertyValue('--av-ease-standard').trim() || 'cubic-bezier(.2, 0, 0, 1)';
 
   // ---------- Textes : français dans index.html, anglais (États-Unis) dans en.html ----------
-  // Dans la grille, l'anglais écrit l'heure sans « a.m. » (tout s'y passe le matin) ; ailleurs, il le dit.
   // Noms courts des barres étroites (1 100 à 1 399 px, et au téléphone) : ce qu'un chef de chantier écrirait sur son
   // planning mural. La v20 affichait le type (« Nacelle », « Intérieur ») : un engin n'est pas une tâche, et trois
   // « Intérieur » se lisaient comme des doublons.
@@ -55,40 +54,43 @@
   const T = document.documentElement.lang !== 'en' ? {
     chantier: 'Chantier',
     jours: ['mar. 13', 'mer. 14', 'jeu. 15', 'ven. 16'],
+    joursDits: ['mardi', 'mercredi', 'jeudi', 'vendredi'],     // read aloud with each task: its column cannot be heard
     front: ', pluie et vent',
-    heure: (h, m) => h + NB + 'h' + (m ? NB + deux(m) : ''),
     lu: (m) => `Lu à 6${NB}h${NB}${deux(m)}`,
-    emis: ['Météo de samedi soir', `Météo de mardi, 6${NB}h`, 'Planning proposé', `Envoyé à 6${NB}h${NB}02`],
-    etats: { prevue: 'Prévue', surveiller: 'À suivre', abri: 'À l’abri', bloquee: 'Bloquée', menacee: 'Menacée', vent: '(vent)', pluie: '(pluie)', deplacee: 'Reportée à', avancee: 'Avancée', avanceeAbri: 'à l’abri' },
-    titre: (nom, etat) => nom + NB + ': ' + etat,
+    emis: ['Prévisions de samedi soir', `Prévisions de mardi 6${NB}h`, 'Planning proposé', `Envoyé à 6${NB}h${NB}02`],
+    etats: { prevue: 'Prévu*', surveiller: 'À surveiller', abri: 'À l’abri', bloquee: 'Bloqué*', menacee: 'À risque', vent: '(vent)', pluie: '(pluie)', deplacee: 'Reporté*', avancee: 'Avancé*', avanceeAbri: '(à l’abri)' },
+    // un état s'accorde avec sa tâche (« Coulage : bloqué », « Cloisons : avancées ») : l'astérisque reçoit la terminaison
+    accord: (nom, etat) => etat.replace('*', { Charpente: 'e', Plomberie: 'e', 'Électricité': 'e', Pose: 'e', 'Étanchéité': 'e', 'Prédalles': 'es', Cloisons: 'es', Menuiseries: 'es', Fouilles: 'es' }[nom.split(' ')[0]] || ''),
+    titre: (nom, etat, jour) => nom + NB + ': ' + etat.charAt(0).toLowerCase() + etat.slice(1) + (jour ? ' à ' + jour : ''),
     statuts: (i, n) => [
-      `${n.bloquees} tâches menacées, ${n.surveiller} à suivre`,
-      `${n.bloquees} tâches bloquées mercredi, ${n.surveiller} à suivre`,
+      `${n.bloquees} tâches à risque, ${n.surveiller} à surveiller`,
+      `${n.bloquees} tâches bloquées mercredi, ${n.surveiller} à surveiller`,
       `${n.deplacees} tâches reportées, ${n.avancees} avancées. En attente de votre accord.`,
       'Envoyé aux 5 chefs de chantier. Tous l’ont lu.',
     ][i],
     court: {
-      'Montage de la charpente': 'Charpente', 'Bardage façade nord': 'Bardage nord', 'Ferraillage du dallage': 'Ferraillage', 'Ferraillage des longrines': 'Ferraillage',
-      'Bardage façade sud': 'Bardage sud', 'Levage des prédalles R+1': 'Prédalles', 'Coulage de la dalle R+1': 'Coulage',
+      'Charpente métallique': 'Charpente', 'Bardage façade nord': 'Bardage nord', 'Ferraillage du dallage': 'Ferraillage', 'Ferraillage des longrines': 'Ferraillage',
+      'Bardage façade sud': 'Bardage sud', 'Prédalles du plancher R+2': 'Prédalles', 'Coulage de la dalle R+2': 'Coulage',
       'Cloisons du RDC': 'Cloisons', 'Ferraillage des voiles R+2': 'Ferraillage', 'Terrassement VRD': 'VRD',
       'Enduit façade ouest': 'Enduit', 'Plomberie intérieure': 'Plomberie', 'Électricité intérieure': 'Électricité',
-      'Échafaudage, aile B': 'Échafaudage', 'Pose du zinc, aile B': 'Pose zinc', 'Menuiseries intérieures': 'Menuiseries',
+      'Échafaudage, aile B': 'Échafaudage', 'Pose du zinc, aile B': 'Pose du zinc', 'Menuiseries intérieures': 'Menuiseries',
       'Étanchéité toiture-terrasse': 'Étanchéité', 'Fouilles des semelles': 'Fouilles', 'Coulage des semelles': 'Coulage',
       'Coulage des longrines': 'Coulage',
     },
   } : {
     chantier: 'Job site',
     jours: ['Tue 13', 'Wed 14', 'Thu 15', 'Fri 16'],
+    joursDits: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     front: ', rain and wind',
-    heure: (h, m) => h + ':' + deux(m),
     lu: (m) => `Read 6:${deux(m)}`,
     emis: ['Saturday evening forecast', `Tuesday 6${NB}a.m. forecast`, 'Proposed schedule', `Sent at 6:02${NB}a.m.`],
-    etats: { prevue: 'Planned', surveiller: 'Watch', abri: 'Indoors', bloquee: 'Blocked', menacee: 'At risk', vent: '(wind)', pluie: '(rain)', deplacee: 'Moved to', avancee: 'Moved up', avanceeAbri: '(indoors)' },
-    titre: (nom, etat) => nom + ': ' + etat,
+    etats: { prevue: 'Planned', surveiller: 'Watch', abri: 'Indoors', bloquee: 'Blocked', menacee: 'At risk', vent: '(wind)', pluie: '(rain)', deplacee: 'Postponed', avancee: 'Moved up', avanceeAbri: '(indoors)' },
+    accord: (nom, etat) => etat,
+    titre: (nom, etat, jour) => nom + ': ' + etat + (jour ? ' to ' + jour : ''),
     statuts: (i, n) => [
       `${n.bloquees} tasks at risk, ${n.surveiller} to watch`,
       `${n.bloquees} tasks blocked Wednesday, ${n.surveiller} to watch`,
-      `${n.deplacees} tasks pushed back, ${n.avancees} moved up. Waiting for your approval.`,
+      `${n.deplacees} tasks postponed, ${n.avancees}${NB}moved${NB}up. Waiting for your approval.`,
       'Sent to all 5 foremen. Everyone has read it.',
     ][i],
     court: {
@@ -96,12 +98,11 @@
       'South wall siding': 'South siding', '3rd-floor precast planks': 'Planks', '3rd-floor slab pour': 'Slab pour',
       '1st-floor partitions': 'Partitions', '3rd-floor wall rebar': 'Rebar', 'Grading and utilities': 'Grading',
       'West wall stucco': 'Stucco', 'Interior plumbing': 'Plumbing', 'Interior electrical': 'Electrical',
-      'Scaffolding, wing B': 'Scaffolding', 'New zinc roof, wing B': 'New roof', 'Finish carpentry': 'Carpentry',
-      'Flat roof membrane': 'Membrane', 'Footing excavation': 'Excavation', 'Footing pour': 'Pour',
+      'Scaffolding, wing B': 'Scaffolding', 'Zinc roofing, wing B': 'Roofing', 'Finish carpentry': 'Carpentry',
+      'Flat roof membrane': 'Membrane', 'Footing excavation': 'Excavation', 'Footing pour': 'Footings',
       'Grade beam pour': 'Beam pour',
     },
   };
-  const hh = (h) => T.heure(Math.floor(h), Math.round((h % 1) * 60));
 
   // Chantiers dans l'ordre où le front les atteint
   const SITES = S.CHANTIERS.map((c) => ({ ...c, passage: V.passage(c.xy) })).sort((a, b) => a.passage - b.passage);
@@ -145,9 +146,11 @@
     const grille = document.createElement('div');
     grille.className = 'pg';
     let html = `<div class="pg-coin">${T.chantier}</div>` + T.jours.map((j, i) => `<div class="pg-jour"><b>${j}</b>${i === 1 ? `<span class="pg-jour-suf">${T.front}</span>` : ''}</div>`).join('');
+    // for a screen reader: one group per site, its four tasks in a list (the wrappers have no box, the grid sees their cells)
     SITES.forEach((s, i) => {
-      html += `<div class="pg-site" data-site="${s.id}"><b>${s.nom}</b><span class="pg-ville">${s.ville.replace(/^Saint-/, '<i class="long">Saint</i><i class="court">St</i>-')}</span><span class="vu">${T.lu(VUS[i][0])}</span></div>`;
-      for (let j = 0; j < 4; j++) html += `<div class="pg-case" data-site="${s.id}" data-jour="${j}"></div>`;
+      html += `<div class="pg-ligne" role="group" aria-label="${s.nom}, ${s.ville}"><div class="pg-site" data-site="${s.id}"><b>${s.nom}</b><span class="pg-ville">${s.ville.replace(/^Saint-/, '<i class="long">Saint</i><i class="court">St</i>-')}</span><span class="vu">${T.lu(VUS[i][0])}</span></div><div class="pg-ligne" role="list">`;
+      for (let j = 0; j < 4; j++) html += `<div class="pg-case" role="listitem" data-site="${s.id}" data-jour="${j}"></div>`;
+      html += '</div></div>';
     });
     grille.innerHTML = html;
     hote.replaceChildren(grille);
@@ -178,7 +181,7 @@
       const libelle = `<span class="barre-nom"><span class="barre-nom-long">${nom}</span><span class="barre-nom-court" aria-hidden="true">${T.court[t.nom] || S.TYPES[t.type].nom}</span></span>`;
       b.title = t.nom;
       barres.set(t.id, { el: b, libelle, faces: [], t, jour: t.jour });
-      b.style.width = `max(76px, ${(t.fin - t.debut) / (H1 - H0)} * (100% - ${2 * MARGE}px))`;   // never narrower than its words
+      b.style.width = `max(92px, ${(t.fin - t.debut) / (H1 - H0)} * (100% - ${2 * MARGE}px))`;   // never narrower than its words
       caseDe(t.chantier, t.jour).appendChild(b);
       placer(barres.get(t.id));
     }
@@ -198,7 +201,7 @@
         return { y: c.top - R.top + c.height / 2, xh, h: s.passage - 24 + 6 };
       });
       const m = caseDe(SITES[0].id, 1).getBoundingClientRect();
-      geo = { w: R.width, h: R.height, lignes, haut: m.top - R.top, merL: m.width - 2 * MARGE };
+      geo = { w: R.width, h: R.height, lignes, haut: m.top - R.top, merL: m.width - 2 * MARGE, bord: m.right - R.left };
     }
     // Courbe de Catmull-Rom centripète (α = 0,5) -> Bézier cubiques ; points prolongés au-delà de la première et de la dernière ligne
     function courbe(pts) {
@@ -221,7 +224,9 @@
       // prolongement jusqu'au bord haut des cases et au bas de la grille, dans la direction des deux premières/dernières lignes
       const a = pts[0], b = pts[1], z = pts[pts.length - 1], y = pts[pts.length - 2];
       const debut = [a[0] - ((b[0] - a[0]) * (a[1] - geo.haut)) / (b[1] - a[1]), geo.haut];
-      const fin = [z[0] + ((z[0] - y[0]) * (geo.h - z[1])) / (z[1] - y[1]), geo.h];
+      // the foot of the tightened beam stays in Wednesday: past the line, its tip showed as a stray mark in the corner of Thursday
+      const bord = geo.bord - 1 + (decal > 0 ? ((decal - ETAPES[1].faisceau) * geo.merL) / (H1 - H0) : 0);
+      const fin = [Math.min(z[0] + ((z[0] - y[0]) * (geo.h - z[1])) / (z[1] - y[1]), Math.max(z[0], bord)), geo.h];
       return [debut, ...pts, fin];
     }
     // Géométrie du front, sans animation (au montage et quand la grille change de taille)
@@ -268,17 +273,15 @@
 
     // ---------- États des barres ----------
     const ROLES = { bloquee: 'face--bloquee', menacee: 'face--menacee', surveiller: 'face--surveiller', abri: 'face--abri', prevue: 'face--prevue', deplacee: 'face--deplacee', validee: 'face--validee' };
-    // État d'une barre : un préfixe (masqué dans les barres étroites) et l'essentiel ; le texte entier va dans le titre.
-    // Dans une barre étroite, on garde l'essentiel : « Bloquée » (la cause est masquée), l'heure d'un déplacement,
-    // « À suivre » pour une tâche incertaine (sans pourcentage : la page ne montre pas de probabilités).
-    const pre = (p, c) => `<span class="etat-pre">${p} </span>${c}`;
+    // État d'une barre : l'essentiel et un suffixe, masqué dans les barres étroites (« Bloquée », sans la cause) ; le texte
+    // entier va dans le titre. Une tâche incertaine n'a pas de pourcentage : la page ne montre pas de probabilités.
     const suf = (c, x) => `${c}<span class="etat-suf"> ${x}</span>`;
     function texteEtat(t, ev, deplacee, avance) {
-      if (deplacee) return pre(T.etats.deplacee, deplacee);
+      if (deplacee) return T.accord(t.nom, T.etats.deplacee);
       if (ev.etat === 'abri') return T.etats.abri;
-      if (ev.etat === 'bloquee') return suf(avance ? T.etats.menacee : T.etats.bloquee, ev.causes[0] && ev.causes[0].g === 'rafales' ? T.etats.vent : T.etats.pluie);
+      if (ev.etat === 'bloquee') return suf(avance ? T.etats.menacee : T.accord(t.nom, T.etats.bloquee), ev.causes[0] && ev.causes[0].g === 'rafales' ? T.etats.vent : T.etats.pluie);
       if (ev.etat === 'surveiller') return T.etats.surveiller;
-      return T.etats.prevue;
+      return T.accord(t.nom, T.etats.prevue);
     }
     const repli = S.repli(0);
     // paires de l'échange (la tâche bloquée, le travail qui prend sa place), de la première ligne touchée à la dernière
@@ -297,8 +300,8 @@
       const E = ETAPES[etape];
       const deplacements = new Map();
       if (E.repli) for (const mv of repli.moves) {
-        deplacements.set(mv.tache, { vers: mv.vers, texte: hh(S.TACHES.find((t) => t.id === mv.tache).debut) });   // la colonne dit déjà le jour (« jeu. 7 h 30 » était tronqué à 1 440 px)
-        if (mv.echange) deplacements.set(mv.echange.tache, { vers: mv.echange.vers, avance: true, texte: mv.echange.abri ? suf(T.etats.avancee, T.etats.avanceeAbri) : T.etats.avancee });
+        deplacements.set(mv.tache, { vers: mv.vers });   // la colonne dit le jour ; l'heure ne change pas
+        if (mv.echange) deplacements.set(mv.echange.tache, { vers: mv.echange.vers, avance: true, texte: T.accord(mv.echange.nom, mv.echange.abri ? suf(T.etats.avancee, T.etats.avanceeAbri) : T.etats.avancee) });
       }
       let bloquees = 0, surveiller = 0;
       for (const [id, o] of barres) {
@@ -308,8 +311,8 @@
         if (!dep) { if (ev.etat === 'bloquee') bloquees++; if (ev.etat === 'surveiller') surveiller++; }
         // three days ahead a task is at risk, not blocked: an outline; approved, a moved task fills with the signal
         const role = dep ? (ev.etat === 'abri' ? 'abri' : E.envoi ? 'validee' : 'deplacee') : ev.etat === 'bloquee' && E.avance ? 'menacee' : ev.etat;
-        const texte = dep && dep.avance ? dep.texte : texteEtat(o.t, ev, dep && dep.texte, E.avance > 0);
-        o.cible = { jour, role, texte };
+        const texte = dep && dep.avance ? dep.texte : texteEtat(o.t, ev, !!dep, E.avance > 0);
+        o.cible = { jour, role, texte, reporte: !!dep && !dep.avance };
       }
       return { bloquees, surveiller };
     }
@@ -322,11 +325,11 @@
       if (!anime) { o.faces.forEach((f) => f.el.remove()); o.faces = []; }
       else o.faces = o.faces.filter((f) => { if (f.anim && f.anim.playState !== 'finished' && (f.anim.currentTime || 0) < f.retard) { f.anim.cancel(); f.el.remove(); return false; } return true; });
       const dessus = o.faces[o.faces.length - 1];
-      b.title = T.titre(o.t.nom, texteSeul(o.cible.texte));
+      b.title = T.titre(o.t.nom, texteSeul(o.cible.texte), o.cible.reporte && T.joursDits[o.cible.jour]);
       if (dessus && dessus.cle === cle) return;
       if (dessus) dessus.el.setAttribute('aria-hidden', 'true');
       const el = document.createElement('div'); el.className = 'face ' + (ROLES[o.cible.role] || '');
-      el.innerHTML = `${o.libelle}<span class="barre-etat">${o.cible.texte}</span>`;
+      el.innerHTML = `${o.libelle}<span class="barre-etat">${o.cible.texte}<span class="sr">, ${T.joursDits[o.cible.jour]}</span></span>`;
       const f = { el, cle, anim: null, retard: delai }; o.faces.push(f); b.appendChild(el);
       if (!anime) return;
       const p = PENTE, de = sens > 0 ? `polygon(-${2 * p}px 0, -${p}px 0, 0px 100%, -${2 * p}px 100%)` : `polygon(100% 0, calc(100% + ${2 * p}px) 0, calc(100% + ${2 * p}px) 100%, calc(100% + ${p}px) 100%)`;

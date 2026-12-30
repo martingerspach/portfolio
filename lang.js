@@ -13,8 +13,9 @@
   if (framed()) html.classList.add('is-framed');
 
   // one short cross-fade between the twins, and only between them
+  // (none in Safari: its page process crashed on it, on every try with Iris)
   function fade() {
-    if (calm) return null;
+    if (calm || /^Apple/.test(navigator.vendor)) return null;
     var s = document.createElement('style');
     s.textContent = '@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.22s}';
     document.head.appendChild(s);
@@ -72,7 +73,10 @@
   if (once) addEventListener('load', function () { setTimeout(function () { once.remove(); }, 600); });
   if (!kept.place) return;
   try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
-  var mine = true, stop = function () { mine = false; };
+  var mine = true, stop = function () {
+    mine = false;
+    try { history.scrollRestoration = 'auto'; } catch (e) { /* older browsers */ }   // leaving and coming back finds the place again
+  };
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { addEventListener(n, stop, { passive: true, once: true }); });
   function restore() {
     if (!mine) return;

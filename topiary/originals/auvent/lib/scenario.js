@@ -9,7 +9,7 @@
   const C = A.carte;
   // Noms des chantiers et des tâches, les seuls textes de ce fichier que la page montre : français, puis anglais (en.html).
   // En France le RDC est au sol ; aux États-Unis c'est le « first floor », et R+1 le « second floor ». La dalle et les prédalles
-  // R+1 couvrent le R+1 : ce sont celles du « third floor », où montent ensuite les voiles R+2.
+  // R+2 portent les voiles R+2 : tout ce niveau est le « third floor ».
   const bi = document.documentElement.lang !== 'en' ? (fr) => fr : (fr, en) => en;
 
   const JOURS = [
@@ -58,12 +58,12 @@
 
   // Tâches de la semaine : chantier, type, libellé, jour (0 = mardi), début et fin (heures)
   const TACHES = [
-    ['nazaire', 'levage', bi('Montage de la charpente', 'Steel erection'), 0, 7.5, 16],
+    ['nazaire', 'levage', bi('Charpente métallique', 'Steel erection'), 0, 7.5, 16],
     ['nazaire', 'nacelle', bi('Bardage façade nord', 'North wall siding'), 1, 7.5, 16],
     ['nazaire', 'ferraillage', bi('Ferraillage du dallage', 'Slab-on-grade rebar'), 2, 7.5, 16],
     ['nazaire', 'nacelle', bi('Bardage façade sud', 'South wall siding'), 3, 7.5, 16],
-    ['bateliers', 'levage', bi('Levage des prédalles R+1', '3rd-floor precast planks'), 0, 7.5, 16],
-    ['bateliers', 'coulage', bi('Coulage de la dalle R+1', '3rd-floor slab pour'), 1, 7, 13],
+    ['bateliers', 'levage', bi('Prédalles du plancher R+2', '3rd-floor precast planks'), 0, 7.5, 16],
+    ['bateliers', 'coulage', bi('Coulage de la dalle R+2', '3rd-floor slab pour'), 1, 7, 13],
     ['bateliers', 'interieur', bi('Cloisons du RDC', '1st-floor partitions'), 2, 7.5, 16],
     ['bateliers', 'ferraillage', bi('Ferraillage des voiles R+2', '3rd-floor wall rebar'), 3, 7.5, 16],
     ['cholet', 'terrassement', bi('Terrassement VRD', 'Grading and utilities'), 0, 7.5, 16],
@@ -71,7 +71,7 @@
     ['cholet', 'interieur', bi('Plomberie intérieure', 'Interior plumbing'), 2, 7.5, 16],
     ['cholet', 'interieur', bi('Électricité intérieure', 'Interior electrical'), 3, 7.5, 16],
     ['angers', 'couverture', bi('Échafaudage, aile B', 'Scaffolding, wing B'), 0, 7.5, 16],
-    ['angers', 'couverture', bi('Pose du zinc, aile B', 'New zinc roof, wing B'), 1, 7.5, 16],
+    ['angers', 'couverture', bi('Pose du zinc, aile B', 'Zinc roofing, wing B'), 1, 7.5, 16],
     ['angers', 'interieur', bi('Menuiseries intérieures', 'Finish carpentry'), 2, 7.5, 16],
     ['angers', 'etancheite', bi('Étanchéité toiture-terrasse', 'Flat roof membrane'), 3, 7.5, 16],
     ['laval', 'terrassement', bi('Fouilles des semelles', 'Footing excavation'), 0, 7.5, 16],

@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Understudy</title>
+<title>Understudy, an AI agent for old software with no API</title>
 <meta name="description" content="Understudy watches a task once, then runs it every morning in software with no API. A fictional product designed by Martin Gerspach.">
 <meta property="og:locale" content="en_US">
 <link rel="alternate" hreflang="en" href="index.html">
@@ -17,9 +17,9 @@
 <link rel="preload" href="fonts/courier-prime-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/cover-2400.webp" imagesrcset="img/cover-1200.webp 1200w, img/cover-2400.webp 2400w" imagesizes="(max-width: 760px) 250vw, 100vw">
 <script>document.documentElement.classList.add('js', 'preload')</script>
-<link rel="stylesheet" href="understudy.css?v=20261227b">
+<link rel="stylesheet" href="understudy.css?v=20261230f">
 <script>(function (d) { var h = d.documentElement; if (!d.fonts || !d.fonts.load) return; h.classList.add('fonts-wait'); var done = function () { h.classList.remove('fonts-wait'); }; /* the empty chair, asked for with the photo: if it is here with the fonts (or a quarter of a second later), the page opens on the empty room */ var pic = new Image(), chair = new Promise(function (ok) { if (h.classList.contains('is-twin') || matchMedia('(prefers-reduced-motion: reduce)').matches) return ok(); pic.onload = function () { if (h.classList.contains('fonts-wait')) h.classList.add('room'); ok(); }; pic.onerror = ok; d.fonts.load('400 16px "Caslon Text"').then(function () { setTimeout(ok, 250); }, ok); pic.sizes = '(max-width: 760px) 138vw, 55vw'; pic.srcset = 'img/chair-1200.webp 660w, img/chair-2400.webp 1320w'; }); Promise.all(['400 16px "Caslon Display"', '400 16px "Caslon Text"', '400 16px "Courier Prime"', '700 16px "Courier Prime"'].map(function (f) { return d.fonts.load(f); }).concat(chair)).then(done, done); setTimeout(done, 3000); })(document)</script>
-<script src="understudy.js?v=20261226h" defer></script>
+<script src="understudy.js?v=20261230g" defer></script>
 <script src="light.js?v=20261226c" defer></script>
 <script src="house.js?v=20261226f" defer></script>
 </head>
@@ -39,10 +39,10 @@
     <a href="#act-1">The script</a>
     <a href="#morning">The performance</a>
   </nav>
-  <a class="mast-logo" href="#top" aria-label="Understudy, back to the cover"><svg viewBox="0 0 5884 1090" aria-hidden="true"><use href="#us-word-sm"/></svg></a>
+  <a class="mast-logo" href="#top" aria-label="Understudy, back to top"><svg viewBox="0 0 5884 1090" aria-hidden="true"><use href="#us-word-sm"/></svg></a>
   <div class="mast-end">
     <div class="mast-nav mast-nav--r">
-      <a class="btn btn--small" href="#tickets">Book a rehearsal</a>
+      <a class="btn btn--small" href="#tickets">Book a trial run</a>
     </div>
     <div class="lang" role="group" aria-label="Language">
       <span class="lang__on" aria-current="true" lang="en">EN</span>
@@ -65,7 +65,7 @@
         <li><a href="#tickets"><span>Tickets</span><span>Pricing and booking</span></a></li>
       </ol>
     </nav>
-    <a class="btn" href="#tickets" data-prog-link>Book a rehearsal</a>
+    <a class="btn" href="#tickets" data-prog-link>Book a trial run</a>
   </div>
 </dialog>
 
@@ -77,8 +77,8 @@
   <div class="bill">
     <h1 id="cover-title"><span class="l">Show it once.</span> <span class="l">It runs the task every morning.</span></h1>
     <div class="bill-row">
-      <p class="cover-sub">Understudy learns a routine in software with no API, then plays it back before anyone gets in.</p>
-      <a class="btn" href="#morning">Watch a morning</a>
+      <p class="cover-sub">Understudy is an AI agent for old software with no API. The&nbsp;task is done before anyone gets&nbsp;in.</p>
+      <a class="btn" href="#morning">Watch the demo</a>
     </div>
   </div>
   <div class="stage">
@@ -96,7 +96,7 @@
   </div>
   <aside class="slip" aria-label="Program insert">
     <p>At this performance, the role of</p>
-    <span class="typed">Purchasing clerk</span>
+    <span class="typed">Purchasing Clerk</span>
     <p>will be played by</p>
     <span class="typed" data-name>Understudy</span>
   </aside>
@@ -107,7 +107,7 @@
   <div class="lesson" data-lesson>
   <header class="act-head">
     <h2 id="a1-title"><span class="act-no">Act I</span> <span class="act-name">The script</span></h2>
-    <p class="act-lead">You do the task once. Understudy writes it down as a script, and you check off each line.</p>
+    <p class="act-lead">You do the task once. Understudy writes it down as a script and you check off each line.</p>
   </header>
   <div class="tube" aria-hidden="true"><canvas data-glass></canvas></div>
   <div class="script">
@@ -128,11 +128,11 @@
         <p class="cue">THE SCREEN</p>
         <p class="par" data-tick>Order <span class="nw">4471-0201</span> posted.</p>
         <p class="dir" data-tick>UNDERSTUDY plays the scene again for each order in the inbox.</p>
-        <p class="dir" data-tick>If the screen refuses an order, UNDERSTUDY holds it and asks Marie.</p>
+        <p class="dir" data-tick>If the screen rejects an order, UNDERSTUDY holds it and asks Marie.</p>
       </div>
     </article>
   </div>
-    <button class="cue-key lesson-key" type="button" data-lesson-key aria-label="Go, show the task">Go</button>
+    <button class="cue-key lesson-key" type="button" data-lesson-key aria-label="Play the script">Play</button>
     <div class="hand hand--you" aria-hidden="true" data-you>
       <svg class="arrow" viewBox="-1 -1 14 21" width="14" height="21"><path d="M0 0V16.2L4 12.4L6.7 18.6L9.3 17.4L6.7 11.4H11.7Z"/></svg>
       <p class="tag"><b>You</b></p>
@@ -144,7 +144,7 @@
 <section class="act act--2" id="act-2" aria-labelledby="a2-title">
   <header class="act-head">
     <h2 id="a2-title"><span class="act-no">Act II</span> <span class="act-name">The performance</span></h2>
-    <p class="act-lead">At six every morning, the script plays in the real software.</p>
+    <p class="act-lead">Understudy runs this script in your software every morning at&nbsp;six.</p>
   </header>
   <div class="perf" id="morning">
     <p class="surtitle" aria-hidden="true" data-surtitle><span><span class="who" data-who></span><span data-line>Scene 1. Purchasing, 6:00&nbsp;a.m.</span></span></p>
@@ -152,7 +152,7 @@
       <canvas aria-hidden="true" data-screen width="1008" height="650"></canvas>
       <div class="wings" aria-hidden="true" data-wings>
         <canvas class="trail" data-trail></canvas>
-        <div class="ask" data-ask><p class="ask-to">To Marie, 6:14&nbsp;a.m.</p><p>I held order <span class="nw">4471-0231.</span></p><p>Supplier 20981 has no tax&nbsp;ID. Should I post the order&nbsp;anyway?</p></div>
+        <div class="ask" data-ask><p class="ask-to">To Marie, 6:14&nbsp;a.m.</p><p>I put order <span class="nw">4471-0231</span> on&nbsp;hold.</p><p>Supplier 20981 has no tax&nbsp;ID. Do&nbsp;you have&nbsp;it?</p></div>
         <div class="postit" data-postit><svg class="scrawl" viewBox="-3.0 2.5 177.1 139.6"><!--postit--><defs><linearGradient id="pw0g" gradientUnits="userSpaceOnUse" x1="-8.98" x2="3.02" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw0" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw0g)"/></mask><linearGradient id="pw1g" gradientUnits="userSpaceOnUse" x1="-3.61" x2="8.39" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw1" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw1g)"/></mask><linearGradient id="pw2g" gradientUnits="userSpaceOnUse" x1="4.43" x2="16.43" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw2" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw2g)"/></mask><linearGradient id="pw3g" gradientUnits="userSpaceOnUse" x1="113.28" x2="125.28" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pw3" maskUnits="userSpaceOnUse" x="-2.98" y="2.52" width="177.11" height="139.6"><rect x="-2.98" y="2.52" width="177.11" height="139.6" fill="url(#pw3g)"/></mask></defs><g mask="url(#pw0)" data-x="3.02 132.81"><image href="img/note-0.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw1)" data-x="8.39 144.29"><image href="img/note-1.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw2)" data-x="16.43 108.17"><image href="img/note-2.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><g mask="url(#pw3)" data-x="125.28 168.13"><image href="img/note-3.webp" x="-3.0" y="2.5" width="177.1" height="139.6"/></g><!--/postit--></svg></div>
         <div class="hand" data-hand>
           <svg class="arrow" viewBox="-1 -1 14 21" width="14" height="21"><path d="M0 0V16.2L4 12.4L6.7 18.6L9.3 17.4L6.7 11.4H11.7Z"/></svg>
@@ -161,9 +161,9 @@
       </div>
     </div>
     <div class="desk">
-      <button class="cue-key" type="button" data-go aria-label="Go, play the morning" aria-describedby="journal-live">Go</button>
+      <button class="cue-key" type="button" data-go aria-label="Play the performance" aria-describedby="journal-live">Play</button>
     </div>
-    <p class="sr" id="journal-live" aria-live="polite" data-live>Ready at 6:00&nbsp;a.m. with 38 orders in the inbox.</p>
+    <p class="sr" id="journal-live" aria-live="off" data-live>It is 6:00&nbsp;a.m. and there are 38 purchase orders in the inbox.</p>
   </div>
 </section>
 
@@ -171,16 +171,16 @@
 <section class="morning" id="tickets" aria-labelledby="t-title">
   <figure class="still">
     <img src="img/morning-us-2400.webp?v=2" srcset="img/morning-us-1200.webp?v=2 1200w, img/morning-us-1600.webp?v=2 1600w, img/morning-us-2400.webp?v=2 2400w" sizes="(max-width: 999px) 150vh, max(100vw, 220vh)" width="2400" height="976" fetchpriority="low" decoding="async"
-      alt="The same office later that morning, in cold daylight. The screen shows the finished list of orders in green, the held one lit, and a yellow note on its corner reads: Hold it. I’ll call them. M.">
+      alt="The same office later that morning, in cold daylight. The green screen lists the orders, with the one on hold highlighted. A yellow note on its corner reads “Hold it. I’ll call them. M.”">
   </figure>
   <form class="ticket" data-form novalidate>
     <div class="ticket-body">
       <h2 id="t-title">Show it <span class="nw">one task</span> this week.</h2>
-      <p class="price" id="price">$390 a month for each task. The first rehearsal is free.</p>
+      <p class="price" id="price">$390 a month per task. Your trial run is&nbsp;free.</p>
       <div class="field">
         <label for="email">Work email</label>
-        <input id="email" name="email" type="email" autocomplete="email" required spellcheck="false" aria-describedby="price reply">
-        <button class="btn" type="submit">Book a rehearsal</button>
+        <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="send" required spellcheck="false" aria-describedby="price reply">
+        <button class="btn" type="submit">Book a trial run</button>
       </div>
       <p class="reply" id="reply" role="status" data-reply></p>
     </div>
@@ -197,9 +197,9 @@
       <div><dt>Understudy</dt><dd>Itself</dd></div>
       <div><dt>Marie</dt><dd>Accounts payable</dd></div>
       <div><dt>Also appearing</dt><dd><span class="nw">SAP GUI</span>, <span class="nw">Sage 100</span>, Citrix, <span class="nw">Oracle Forms</span></dd></div>
-      <div><dt>Venue</dt><dd>A machine inside <span class="nw">your network</span></dd></div>
+      <div><dt>Venue</dt><dd>A machine <span class="nw">on your network</span></dd></div>
     </dl>
-    <p class="credits-end">A fictional product, designed by <span class="nw">Martin Gerspach.</span> <a class="link" href="#top">Back to top</a></p>
+    <p class="credits-end">A fictional product designed by <span class="nw">Martin Gerspach.</span> <a class="link" href="#top">Back to top</a></p>
   </footer>
 </section>
 

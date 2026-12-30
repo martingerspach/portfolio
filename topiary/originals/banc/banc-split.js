@@ -9,7 +9,7 @@
 // pages (9 et 4) sont ceux de la démonstration.
 //
 // Le film n'avance que dans la boucle : il s'arrête avec la pause, hors écran et onglet caché.
-import { createSchool, whenMono, P } from './banc-school.js?v=5';
+import { createSchool, whenMono, P } from './banc-school.js?v=6';
 
 const params = new URLSearchParams(location.search);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -19,7 +19,7 @@ const T_FACTS = 0.6;                    // s après le partage : les faits s'éc
 const PER_CHAR = 0.009;                 // s par caractère
 const T_VERDICT = P('verdict', 2.7);    // s après le partage : les deux bancs sont formés, Banc tranche
 
-export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause, onScreen }) {
+export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause }) {
   const sec = document.getElementById('recoupement');
   if (!sec) return;
   window.__bancSplit = true;            // la page a son script : la classe « js » posée en tête peut rester
@@ -90,13 +90,13 @@ export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause, onScree
       const cx = small ? W / 2 : mid(f), cy = (f[1] + f[3]) / 2;
       const lim = Math.min(cx - (small ? 24 : 40), dist / 2 - 14);
       const lid = small && i ? (figs[0][3] + f[1]) / 2 : top, floor = small && !i ? (f[3] + figs[1][1]) / 2 : low;
-      return { cx, cy: (cy + (lid + floor) / 2) / 2, rx: small ? W * 0.4 : Math.min((f[2] - f[0]) / 2 + 150, lim * 0.86), ry: Math.min(cy - lid, floor - cy) - size * (small ? 0.14 : 0.5) };
+      return { cx, cy: (cy + (lid + floor) / 2) / 2, rx: small ? Math.min(W * 0.4, W / 2 - 40) : Math.min((f[2] - f[0]) / 2 + 150, lim * 0.86), ry: Math.min(cy - lid, floor - cy) - size * (small ? 0.14 : 0.5) };
     });
     // un seul banc, avant le partage : une ellipse qui enveloppe les deux places
     const [a, b] = rings, half = (low - top) / 2, cy = (top + low) / 2;
-    const one = small ? { cx: W / 2, cy, rx: W * 0.4, ry: half * 0.8 } : { cx: W / 2, cy, rx: Math.min((b.cx - a.cx) / 2 + a.rx, W / 2 - 60), ry: half * 0.7 };
+    const one = small ? { cx: W / 2, cy, rx: Math.min(W * 0.4, W / 2 - 40), ry: half * 0.8 } : { cx: W / 2, cy, rx: Math.min((b.cx - a.cx) / 2 + a.rx, W / 2 - 60), ry: half * 0.7 };
     // après : un anneau pour toute la section. Le devant du banc est plus épais que le fond, le chiffre est un peu au-dessus du milieu
-    const last = small ? { cx: W / 2, cy, rx: W * 0.42, ry: half - 26, thick: 0.5, far: 0.8 } : { cx: W / 2, cy: cy - 6, rx: Math.min(W * P('lrx', 0.375), 780), ry: half - size * P('lry', 0.45), thick: P('lth', 0.7), far: P('lfar', 0.4) };
+    const last = small ? { cx: W / 2, cy, rx: W / 2 - 41, ry: half - 26, thick: 0.5, far: 0.8 } : { cx: W / 2, cy: cy - 6, rx: Math.min(W * P('lrx', 0.375), 780), ry: half - size * P('lry', 0.45), thick: P('lth', 0.7), far: P('lfar', 0.4) };
     // le trajet des deux chiffres
     const st = sec.style, on = [n[1][0], n[1][1], n[1][2], u[1][3]];
     const slide = small ? cy - (on[1] + on[3]) / 2 : W / 2 - mid(on), dx = small ? 0 : slide, dy = small ? slide : 0;
@@ -114,8 +114,8 @@ export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause, onScree
   const digit = (i) => {
     // hors du film, là où il se posera
     if (!film) return phase < 2 ? [geo.figs[i][0] - 4, geo.figs[i][1] - 4, geo.figs[i][2] + 4, geo.figs[i][3] + 4] : geo.ends[i];
-    const s = sec.getBoundingClientRect(), a = rel(nums[i].getBoundingClientRect(), s), b = rel(units[i].getBoundingClientRect(), s), p = geo.small ? -2 : 4;
-    return phase >= 2 && !i ? [a[0] - p, a[1] - p, a[2] + p, a[3] + p] : [Math.min(a[0], b[0]) - p, a[1] - p, Math.max(a[2], b[2]) + p, b[3] + p];
+    const s = sec.getBoundingClientRect(), a = rel(nums[i].getBoundingClientRect(), s), b = rel(units[i].getBoundingClientRect(), s), p = geo.small ? -2 : 4, x = geo.small ? 8 : 4;
+    return phase >= 2 && !i ? [a[0] - p, a[1] - p, a[2] + p, a[3] + p] : [Math.min(a[0], b[0]) - x, a[1] - p, Math.max(a[2], b[2]) + x, b[3] + p];
   };
   function rects() {
     const { W, H, small, q, capT } = geo, far = 6000, f = small ? 18 : 30;
@@ -128,7 +128,7 @@ export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause, onScree
   // avant le partage, un seul banc ; ensuite un par réponse ; au verdict, un seul de nouveau
   function aim(opts) {
     if (!school || !geo) return;
-    const { rings, one, last, small } = geo, base = { dir: -1, rz: small ? 100 : 250, sq: 0.84 };
+    const { rings, one, last, small } = geo, base = { dir: -1, rz: small ? 100 : 250, sq: 0.84, flank: small ? 0.4 : 1 };
     if (phase < 1) school.set([{ ...base, ...one, thick: 0.8, far: 0.6 }], opts);
     else if (phase < 2) school.set(rings.map((r) => ({ ...base, ...r, thick: small ? 0.5 : 0.72, far: 0.7, speed: 1.1, sq: 0.94 })), opts);
     else school.set([{ ...base, ...last, speed: 1.1 }], opts);
@@ -219,13 +219,13 @@ export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause, onScree
     if (!running || isPaused() || !visible || document.hidden) { last = 0; return; }
     raf = requestAnimationFrame(loop);
     if (!last) { last = now; return; }
-    const dt = Math.min(now - last, 40) / 1000;
+    const real = Math.min(now - last, 250) / 1000, dt = Math.min(real, 0.04);      // the words follow the clock, even on a slow screen
     last = now;
     // le banc entier se voit un instant (420 ms à l'écran) avant de se partager
     if (!started && wantAt && now - wantAt >= 420 && school.ready()) start();
-    school.step(dt);
+    school.step(dt, real);
     school.render();
-    tickFilm(dt);
+    tickFilm(real);
   }
   function wake() { if (school && running && !isPaused() && visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); }
 
@@ -249,21 +249,34 @@ export function mountSplit({ texts, isReduced, cssOn, isPaused, onPause, onScree
   }
   const near = new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); mount(); } }, { rootMargin: '900px 0px' });
   Promise.resolve(window.__gl).then(() => near.observe(sec));       // never before the worker has opened WebGL (index.html)
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; onScreen(es[0].intersectionRatio > 0.3 && running && !failed); wake(); }, { threshold: [0, 0.3] }).observe(sec);
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; wake(); }).observe(sec);
   document.addEventListener('visibilitychange', wake);
 
   // le film part quand la scène est bien à l'écran, et y reste : un passage au défilement ne le lance pas
   if (forced < 0 && armed) {
+    const half = P('seuil', 0.5);
+    // half of the scene, or two thirds of a window too low to show half of it (400 % zoom, split screen)
+    const seen = (e) => e.isIntersecting && e.intersectionRect.height >= Math.min(e.boundingClientRect.height * half - 1, innerHeight * 0.66);
     const io = new IntersectionObserver((es) => {
       if (started) { io.disconnect(); return; }
-      if (!es[0].isIntersecting) { wantAt = 0; return; }
+      if (!seen(es[es.length - 1])) { wantAt = 0; return; }
+      if (wantAt) return;
       mount();
       // en pause (ou sans banc), l'état final est posé d'un coup
       if (isPaused() || !school) { start(); io.disconnect(); return; }
       wantAt = performance.now();
       wake();
-    }, { threshold: P('seuil', 0.5) });
+    }, { threshold: [0.1, 0.2, 0.3, 0.4, half] });
     io.observe(stage);
+    // passed without a stop, or reached from below: the answer is there, nothing waits for a film that will not play
+    let gone = 0;
+    const past = new IntersectionObserver((es) => {
+      const e = es[es.length - 1];
+      clearTimeout(gone);
+      if (started) { past.disconnect(); return; }
+      if (e.isIntersecting && e.intersectionRatio < 0.5 && e.boundingClientRect.top < 0) gone = setTimeout(() => { if (!started) { mount(); pose(2); } }, 120);
+    }, { threshold: [0, 0.1, 0.5] });
+    past.observe(stage);
   }
 
   // la pause est celle de la page ; mise avant le partage, la scène à l'écran : l'état final, sans mouvement

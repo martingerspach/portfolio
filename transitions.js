@@ -227,8 +227,12 @@
   }
   // a live landing in a copy: never a second live page (it would load again); its first screen when it is
   // still at its top, else the page's own ground
-  const shotOf = (p, vw) => (vw <= 760 ? `media/${p.id}/m-01.webp`
-    : p.id === 'topiary' ? 'media/coil/topiary-site-hero.webp' : `media/coil/${p.id}-hero.webp`);
+  // (two languages for the landings; Topiary's own site has one)
+  const shotOf = (p, vw) => {
+    const l = p.id !== 'topiary' && document.documentElement.lang === 'fr' ? '-fr' : '';
+    return vw <= 760 ? `media/${p.id}/m-01${l}.webp`
+      : p.id === 'topiary' ? 'media/coil/topiary-site-hero.webp' : `media/coil/${p.id}-hero${l}.webp`;
+  };
   function snapFrames(ctx, srcRoot, cloneRoot) {
     const a = $$('iframe', srcRoot), b = $$('iframe', cloneRoot);
     const p = ctx.from && ctx.from.p;

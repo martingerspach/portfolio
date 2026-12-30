@@ -343,8 +343,8 @@ function lightBg(gate) {
       boxes: doc.map((b) => [b[0], b[1] - (b[6] === 1 ? 0 : b[6] ? held : sy), b[2], b[3], b[4], b[5] * fk]),
     };
   };
-  // ce que la nappe descend sous l'arc ; au téléphone, les filets du pied la relaient aussitôt
-  const footH = () => sag + innerHeight * (innerWidth <= 700 ? 0.06 : 0.12);
+  // ce que la nappe descend sous l'arc ; au téléphone et sur tablette debout, les filets du pied la relaient aussitôt
+  const footH = () => sag + innerHeight * (innerWidth <= 700 || (innerWidth <= 1100 && innerHeight > innerWidth) ? 0.06 : 0.12);
   const passAt = () => {
     if (!passing()) return null;
     // le fil occupe de 20 à 76,5 % de sa vue : elle est posée pour qu'il parte de la piste et finisse sur la barre
@@ -440,7 +440,7 @@ function footBg() {
   const msgBox = () => { if (!said.textContent) return null; const rg = document.createRange(); rg.selectNodeContents(said); return relBox(host, rg); };
   // les boîtes se mesurent quand le pied change de taille ou que le message change, jamais dans la boucle
   let box = null;
-  const read = () => ({ title: relBox(host, $('.ft .h2')), text: relBox(host, $('.ft .lead')), field: relBox(host, $('.ft .field')), primary: relBox(host, $('.ft .field .btn')), bar: relBox(host, $('.ft-bar')), msg: msgBox() });
+  const read = () => ({ title: relBox(host, $('.ft .h2')), text: relBox(host, $('.ft .lead')), field: relBox(host, $('.ft .field')), bar: relBox(host, $('.ft-bar')), msg: msgBox() });
   const bg = livingBg(horizon, host, () => (box ??= read()), undefined, { from: 0.3, moved: () => { box = null; }, sent: () => (foot.sent ? (NOW() - foot.sent) / 1000 : -1) });
   foot.said = () => { box = null; };
   if (bg) foot.draw = bg.draw;

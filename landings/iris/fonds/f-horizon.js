@@ -4,7 +4,7 @@
 // d'étapes dans l'exécution de la page, aux teintes de leurs types : écriture (ambre), lecture (vert), modèle (bleu).
 // 26 décembre 2026 : la sortie est le miroir de l'entrée. Les mêmes filets s'ouvrent jusqu'au bord droit de la fenêtre, du
 // haut au bas, avec entre eux une nappe faible et striée ; le plus haut contourne la boîte du titre.
-// 30 décembre 2026 : au téléphone, un seul geste sur l'axe de la page. Les filets descendent de toute la largeur de l'arc, prennent
+// 30 décembre 2026 : au téléphone et sur tablette debout, un seul geste sur l'axe de la page. Les filets descendent de toute la largeur de l'arc, prennent
 // le relais des caustiques, se resserrent au-dessus du titre, passent derrière les mots, entrent dans le champ par le haut et
 // s'ouvrent sous le bouton : l'entrée et la sortie sont en miroir.
 // Une inscription acceptée lance une impulsion le long de la lumière (ctx.sent() : secondes depuis l'envoi) ; le message du
@@ -149,7 +149,8 @@ const ease = (x) => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x
 
 function scene(W, H, B, t, sent) {
   const f = B.field;
-  const phone = f.w > W * 0.8;
+  // au téléphone, et sur une tablette debout, la lumière descend au lieu de traverser
+  const phone = f.w > W * 0.8 || (W <= 1100 && B.bar.y - f.y - f.h > 170);
   // la lumière entre (600 ms), traverse le champ (250 ms), s'ouvre (900 ms)
   const eIn = ease((t - 0.1) / 0.6), eFan = ease((t - 0.95) / 0.9);
   let lit = ease((t - 0.62) / 0.33);
@@ -182,7 +183,7 @@ function scene(W, H, B, t, sent) {
   } else {
     // la lumière descend de l'arc, se resserre au-dessus du titre, passe derrière les mots et entre dans le champ par le haut ;
     // elle ressort par la face du bas, sous le bouton
-    const p = B.primary, xo = p.x + p.w * 0.5, yo = f.y + f.h, T = B.title;
+    const xo = f.x + f.w * 0.5, yo = f.y + f.h, T = B.title;
     // les filets sont là dès que l'arc se lève ; le reste suit, de la jonction au champ
     const X = Math.max(60, T.y - 62);
     tree = [-X, xo, W * 0.5 * Math.pow((X + 60) / X, 1.7), f.y]; side = [T.y, B.text.y + B.text.h]; grow = [X + 190 + (f.y - X) * eIn, 1];

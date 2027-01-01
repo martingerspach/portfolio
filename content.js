@@ -55,16 +55,6 @@ window.CONTENT = {
    "frames": [
     "media/coil/weft-couverture.webp"
    ]
-  },
-  "fortyfold": {
-   "frames": [
-    "media/coil/fortyfold-couverture.webp"
-   ]
-  },
-  "isochromat": {
-   "frames": [
-    "media/coil/isochromat-couverture.webp"
-   ]
   }
  },
  "coil": {
@@ -133,18 +123,6 @@ window.CONTENT = {
    800,
    1024,
    1280
-  ],
-  "media/coil/fortyfold-couverture.webp": [
-   640,
-   800,
-   1024,
-   1280
-  ],
-  "media/coil/isochromat-couverture.webp": [
-   640,
-   800,
-   1024,
-   1280
   ]
  },
  "live": {
@@ -158,9 +136,7 @@ window.CONTENT = {
   "redline": "media/coil/redline-vivante.mp4",
   "iris": "media/coil/iris-vivante.mp4",
   "glossa": "media/coil/glossa-vivante.mp4",
-  "weft": "media/coil/weft-vivante.mp4",
-  "fortyfold": "media/coil/fortyfold-vivante.mp4",
-  "isochromat": "media/coil/isochromat-vivante.mp4"
+  "weft": "media/coil/weft-vivante.mp4"
  },
  "play": [
   {

@@ -192,18 +192,6 @@ window.FR = {
       role: 'Évolution de la marque, design, code, SEO', scope: ['Charte de marque', 'Site', 'SEO'],
       tools: ['Astro', 'Hub’eau et PVGIS', 'Relief IGN'],
     },
-    isochromat: {
-      kind: 'Landing page SaaS', nature: 'marque fictive', tag: 'Marque fictive, concept personnel',
-      short: "Une caméra qui montre les contraintes dans les pièces en plastique transparent avant qu’elles cassent.",
-      role: 'Marque, textes, design, code', scope: ["Identité", "Landing page", "Démo interactive"],
-      tools: ["WebGL", "Simulation de contraintes", "Lumière polarisée en code"],
-    },
-    fortyfold: {
-      kind: 'Landing page SaaS', nature: 'marque fictive', tag: 'Marque fictive, concept personnel',
-      short: "Un seul casque, quarante prix. La page les compare livraison comprise.",
-      role: 'Marque, textes, design, code', scope: ["Identité", "Landing page", "Démo interactive"],
-      tools: ["Lancer de rayons en code", "WebGL", "Ressorts simulés"],
-    },
     weft: {
       kind: 'Landing page SaaS', nature: 'marque fictive', tag: 'Marque fictive, concept personnel',
       short: 'Des agents IA qui font les tâches hebdomadaires d’une équipe, sur un fond de satin tissé en temps réel avec WebGL.',

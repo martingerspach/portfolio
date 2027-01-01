@@ -590,8 +590,6 @@
     // violet-800 (1.32:1 from the dark page), the pink of the half-tones and the violet of the tags, kept rare (at 8 %
     // it read as confetti). Name 8.0 and 13.7:1 on the plate tones; darks 1.82:1 apart
     glossa: { text: '#FFFAFB', c: [['#9E0B2E', .54, 1], ['#3A1A5C', .28, 1], ['#E8829A', .14, 0], ['#5B2BB0', .04, 0]] },
-    isochromat: { text: '#EFEFED', c: [['#222425', .48, 1], ['#3A3E40', .30, 1], ['#C3C8C8', .18, 0], ['#5FA8A0', .04, 0]] },
-    fortyfold: { text: '#ECEAE6', c: [['#24272C', .48, 1], ['#3C3F44', .28, 1], ['#A3A5A9', .16, 0], ['#FF6A1F', .08, 0]] },
     // the satin's deep green lifted to 1.30:1 from the landing's ground (#0d100f, or the squares would cut its title),
     // two lighter greens of the silk, the sage thread, and the apricot kept rare, as on the page (the eyelet, the
     // approvals). Name 12.8, 9.9 and 7.5:1 on the plate tones; darks 1.48:1 apart

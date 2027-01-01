@@ -162,19 +162,6 @@ window.PROJECTS = [
     reveal: 'lift',          // its reel frame is the brand cover, not the page
   },
   {
-    id: 'fortyfold',
-    name: 'Fortyfold',
-    kind: 'SaaS landing page', nature: 'fictional brand',
-    tag: 'Fictional brand, my own concept',
-    short: "One pair of headphones, forty prices. The page compares them with delivery included.",
-    year: '2026',
-    role: 'Brand, copywriting, design, code',
-    scope: ["Identity", "Landing page", "Interactive demo"],
-    tools: ["Path tracing in code", "WebGL", "Simulated springs"],
-    sites: { en: 'landings/fortyfold/index.html?lang=en', fr: 'landings/fortyfold/index.html?lang=fr' },
-    reveal: 'lift',          // its reel frame is the brand cover, not the page
-  },
-  {
     id: 'tiroir',
     name: 'Tiroir',
     kind: 'SaaS landing page', nature: 'fictional brand',
@@ -198,19 +185,6 @@ window.PROJECTS = [
     scope: ['Identity', 'Landing page', 'Interactive demo'],
     tools: ['WebGL2', 'Boids', 'Glyph rendering'],
     sites: { en: 'topiary/originals/banc/en.html', fr: 'topiary/originals/banc/index.html' },
-    reveal: 'lift',          // its reel frame is the brand cover, not the page
-  },
-  {
-    id: 'isochromat',
-    name: 'Isochromat',
-    kind: 'SaaS landing page', nature: 'fictional brand',
-    tag: 'Fictional brand, my own concept',
-    short: "A camera that shows the stress inside clear plastic parts before they crack.",
-    year: '2026',
-    role: 'Brand, copywriting, design, code',
-    scope: ["Identity", "Landing page", "Interactive demo"],
-    tools: ["WebGL", "Stress simulation", "Polarized light in code"],
-    sites: { en: 'landings/isochromat/index.html?lang=en', fr: 'landings/isochromat/index.html?lang=fr' },
     reveal: 'lift',          // its reel frame is the brand cover, not the page
   },
   {

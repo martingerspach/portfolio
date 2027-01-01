@@ -1,0 +1,12 @@
+draw: Tombola du Saltmarsh Rowing Club
+names: 1204
+list: 5b13b7363d836512dafa42fd63bb7acf5e3c5b22f44ea8dd3ee013477879fbd2
+sealed: 2026-12-10T09:00:00Z
+round: 34765012
+due: 2026-12-12T18:00:00Z
+signature: 85afae57ac511e5484c3c3204c5751e9139adea76b61434c834a1d807ce5aec79097ea6a13babe80a63e3afef88a2cae
+number: 7ac8214b3bec13a0a5bdad80a6d717574f281e42bc9cf4a4bff1a70a06922aa5
+drawn: 1047 Leila Oduya
+reserve: 0369 Teo Nash
+reserve: 0511 Omar Moreau
+sheet: b53ed1155d524d162313b5e9c02ec0f184871840b29a5eb483c308066d2e99cd

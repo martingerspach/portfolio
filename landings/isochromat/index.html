@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Isochromat: see which part will break</title>
+<script src="../../frame.js?v=20270101"></script>
+<meta name="description" content="Isochromat is a camera with a polarising filter for production lines. It measures the stress locked in every clear part and pulls the ones that would break.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060606">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/isochromat-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/hero.webp" media="(min-aspect-ratio: 85/100)" fetchpriority="high">
+<link rel="preload" as="image" href="img/hero-tall.webp" media="(max-aspect-ratio: 8499/10000)" fetchpriority="high">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sign" viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M0 0L32 0Q27.03 0 22.43 1.9Q17.84 3.81 14.32 7.32Q10.81 10.84 8.9 15.43Q7 20.03 7 25Q7 29.97 8.9 34.57Q10.81 39.16 14.32 42.68Q17.84 46.19 22.43 48.1Q27.03 50 32 50Q36.97 50 41.57 48.1Q46.16 46.19 49.68 42.68Q53.19 39.16 55.1 34.57Q57 29.97 57 25Q57 20.03 55.1 15.43Q53.19 10.84 49.68 7.32Q46.16 3.81 41.57 1.9Q36.97 0 32 0L64 0L64 64L0 64L0 0ZM32 0Q34.78 0 37.36 1.07Q39.93 2.13 41.9 4.1Q43.87 6.07 44.93 8.64Q46 11.22 46 14Q46 16.78 44.93 19.36Q43.87 21.93 41.9 23.9Q39.93 25.87 37.36 26.93Q34.78 28 32 28Q29.22 28 26.64 26.93Q24.07 25.87 22.1 23.9Q20.13 21.93 19.07 19.36Q18 16.78 18 14Q18 11.22 19.07 8.64Q20.13 6.07 22.1 4.1Q24.07 2.13 26.64 1.07Q29.22 0 32 0Z"/></symbol>
+  <symbol id="word" viewBox="0 0 620.20 75.00"><path fill="currentColor" fill-rule="evenodd" d="M8.3 16.6Q9.95 16.6 11.48 15.97Q13 15.34 14.17 14.17Q15.34 13 15.97 11.48Q16.6 9.95 16.6 8.3Q16.6 6.65 15.97 5.12Q15.34 3.6 14.17 2.43Q13 1.26 11.48 0.63Q9.95 0 8.3 0Q6.65 0 5.12 0.63Q3.6 1.26 2.43 2.43Q1.26 3.6 0.63 5.12Q0 6.65 0 8.3Q0 9.95 0.63 11.48Q1.26 13 2.43 14.17Q3.6 15.34 5.12 15.97Q6.65 16.6 8.3 16.6ZM16.3 73.6L16.3 21L0.3 21L0.3 73.6L16.3 73.6ZM41.95 73.7Q47.4 75 55 75Q61.5 75 66.8 73.95Q72.1 72.9 75.8 70.75Q79.5 68.6 81.45 65.45Q83.4 62.3 83.4 58.1Q83.4 53.3 81.05 50.25Q78.7 47.2 74.6 45.55Q70.5 43.9 65.4 43.2L48.5 40.8Q45.7 40.4 44.1 39.35Q42.5 38.3 42.5 36.4Q42.5 34.8 43.7 33.6Q44.9 32.4 47.4 31.75Q49.9 31.1 53.7 31.1Q57.7 31.1 60.25 31.75Q62.8 32.4 64.15 33.55Q65.5 34.7 65.8 36.2L81.4 36.2Q80.8 31.5 77.75 28.05Q74.7 24.6 68.85 22.7Q63 20.8 53.9 20.8Q47.4 20.8 42.35 22Q37.3 23.2 33.9 25.35Q30.5 27.5 28.75 30.5Q27 33.5 27 37.1Q27 43.4 31.65 47Q36.3 50.6 46.1 52L61.7 54.2Q64.9 54.7 66.3 55.9Q67.7 57.1 67.7 58.8Q67.7 60.6 66.35 61.9Q65 63.2 62.2 63.95Q59.4 64.7 55.1 64.7Q50.5 64.7 47.6 63.9Q44.7 63.1 43.2 61.7Q41.7 60.3 41.2 58.6L25.6 58.6Q26 61.9 27.75 64.9Q29.5 67.9 33 70.15Q36.5 72.4 41.95 73.7ZM103.9 71.6Q111.2 75 121.4 75Q127.5 75 132.65 73.75Q137.8 72.5 141.75 70.15Q145.7 67.8 148.45 64.45Q151.2 61.1 152.6 56.9Q154 52.7 154 47.9Q154 39.8 150.1 33.7Q146.2 27.6 138.95 24.2Q131.7 20.8 121.4 20.8Q115.3 20.8 110.2 22.05Q105.1 23.3 101.15 25.65Q97.2 28 94.45 31.35Q91.7 34.7 90.25 38.85Q88.8 43 88.8 47.9Q88.8 56 92.7 62.1Q96.6 68.2 103.9 71.6ZM121.4 57.8Q125.18 57.8 128.67 56.64Q132.16 55.47 134.84 53.32Q137.51 51.17 138.95 48.36Q140.4 45.54 140.4 42.5Q140.4 39.46 138.95 36.64Q137.51 33.83 134.84 31.68Q132.16 29.53 128.67 28.36Q125.18 27.2 121.4 27.2Q117.62 27.2 114.13 28.36Q110.64 29.53 107.96 31.68Q105.29 33.83 103.85 36.64Q102.4 39.46 102.4 42.5Q102.4 45.54 103.85 48.36Q105.29 51.17 107.96 53.32Q110.64 55.47 114.13 56.64Q117.62 57.8 121.4 57.8ZM174.3 71.55Q181.6 75 191.8 75Q200.8 75 207.25 72.65Q213.7 70.3 217.55 66.05Q221.4 61.8 222.4 56.2L206.4 56.2Q204.7 59.5 201.1 61.65Q197.5 63.8 191.7 63.8Q186.2 63.8 182.5 61.75Q178.8 59.7 176.9 56.1Q175 52.5 175 47.8Q175 45.1 175.7 42.65Q176.4 40.2 177.7 38.25Q179 36.3 181 34.9Q183 33.5 185.7 32.75Q188.4 32 191.7 32Q195.6 32 198.55 32.95Q201.5 33.9 203.5 35.65Q205.5 37.4 206.4 39.7L222.4 39.7Q221.4 33.8 217.55 29.6Q213.7 25.4 207.2 23.1Q200.7 20.8 191.8 20.8Q185.7 20.8 180.6 22.05Q175.5 23.3 171.55 25.7Q167.6 28.1 164.85 31.4Q162.1 34.7 160.65 38.9Q159.2 43.1 159.2 47.9Q159.2 55.9 163.1 62Q167 68.1 174.3 71.55ZM229.6 2.2L229.6 73.6L245.1 73.6L245.1 48Q245.1 43.6 247 40.05Q248.9 36.5 252.35 34.5Q255.8 32.5 260.5 32.5Q267.5 32.5 270.7 36.45Q273.9 40.4 273.9 47.4L273.9 73.6L289.4 73.6L289.4 44.4Q289.4 36.8 286.75 31.55Q284.1 26.3 279.1 23.55Q274.1 20.8 267 20.8Q261.4 20.8 256.85 22.35Q252.3 23.9 249 26.85Q246.78 28.84 245.1 31.53L245.1 2.2L229.6 2.2ZM299 22.2L299 73.6L314.5 73.6L314.5 53.8Q314.5 48.5 316.6 44.45Q318.7 40.4 322.5 38.05Q326.3 35.7 331.3 35.7L337.7 35.7L337.7 22.2L332.9 22.2Q327.6 22.2 323.75 23.9Q319.9 25.6 317.35 29.4Q315.71 31.85 314.5 35.38L314.5 22.2L299 22.2ZM356.6 71.6Q363.9 75 374.1 75Q380.2 75 385.35 73.75Q390.5 72.5 394.45 70.15Q398.4 67.8 401.15 64.45Q403.9 61.1 405.3 56.9Q406.7 52.7 406.7 47.9Q406.7 39.8 402.8 33.7Q398.9 27.6 391.65 24.2Q384.4 20.8 374.1 20.8Q368 20.8 362.9 22.05Q357.8 23.3 353.85 25.65Q349.9 28 347.15 31.35Q344.4 34.7 342.95 38.85Q341.5 43 341.5 47.9Q341.5 56 345.4 62.1Q349.3 68.2 356.6 71.6ZM374.1 57.8Q377.88 57.8 381.37 56.64Q384.86 55.47 387.54 53.32Q390.21 51.17 391.65 48.36Q393.1 45.54 393.1 42.5Q393.1 39.46 391.65 36.64Q390.21 33.83 387.54 31.68Q384.86 29.53 381.37 28.36Q377.88 27.2 374.1 27.2Q370.32 27.2 366.83 28.36Q363.34 29.53 360.66 31.68Q357.99 33.83 356.55 36.64Q355.1 39.46 355.1 42.5Q355.1 45.54 356.55 48.36Q357.99 51.17 360.66 53.32Q363.34 55.47 366.83 56.64Q370.32 57.8 374.1 57.8ZM414.1 22.2L414.1 73.6L429.6 73.6L429.6 46.2Q429.6 41.9 431.2 38.85Q432.8 35.8 435.55 34.15Q438.3 32.5 441.8 32.5Q446.4 32.5 449.05 35.5Q451.7 38.5 451.7 45L451.7 73.6L467.2 73.6L467.2 46.2Q467.2 41.9 468.75 38.85Q470.3 35.8 473.05 34.15Q475.8 32.5 479.3 32.5Q482.4 32.5 484.65 33.85Q486.9 35.2 488.1 37.95Q489.3 40.7 489.3 45L489.3 73.6L504.7 73.6L504.7 42.8Q504.7 35.9 502.35 31Q500 26.1 495.55 23.45Q491.1 20.8 484.9 20.8Q480.5 20.8 476.3 22.2Q472.1 23.6 468.9 26.6Q466.88 28.5 465.57 31.15Q464.63 28.64 463.05 26.75Q460.5 23.7 456.65 22.25Q452.8 20.8 448.2 20.8Q444.1 20.8 440.15 22.1Q436.2 23.4 433.05 26.35Q431.05 28.22 429.6 30.87L429.6 22.2L414.1 22.2ZM517.7 70.9Q523.1 75 532.6 75Q538.9 75 543.85 73.4Q548.8 71.8 552.4 68.6Q554.82 66.45 556.6 63.63L556.6 73.6L571.3 73.6L571.3 39.9Q571.3 33.5 568.25 29.25Q565.2 25 559.1 22.9Q553 20.8 543.7 20.8Q535.3 20.8 529.1 22.65Q522.9 24.5 519.25 28.05Q515.6 31.6 514.7 36.9L530.1 36.9Q530.8 33.9 534.15 32.45Q537.5 31 543.4 31Q547.3 31 550.1 31.75Q552.9 32.5 554.4 34Q555.9 35.5 555.9 37.6L555.9 37.7Q555.9 39.4 554.75 40.45Q553.6 41.5 551.1 41.8L532.6 43.9Q525.8 44.6 521.3 46.7Q516.8 48.8 514.55 52Q512.3 55.2 512.3 59.7Q512.3 66.8 517.7 70.9ZM545.05 63.3Q541.8 64.4 538 64.4Q533.2 64.4 530.65 62.75Q528.1 61.1 528.1 58Q528.1 55.6 529.8 54.15Q531.5 52.7 535 52.2L548.7 50.4Q552.5 49.8 554.7 49.2Q555.33 49.03 555.9 48.82L555.9 50.5Q555.9 53.3 554.55 55.85Q553.2 58.4 550.75 60.3Q548.3 62.2 545.05 63.3ZM592.55 69.45Q597.1 73.6 604.8 73.6L620.2 73.6L620.2 63L611.1 63Q607.5 63 605.45 61Q603.4 59 603.4 55.2L603.4 32.7L620.2 32.7L620.2 22.2L603.4 22.2L603.4 8.3L588 8.3L588 22.2L576.4 22.2L576.4 32.7L588 32.7L588 57.9Q588 65.3 592.55 69.45Z"/></symbol></svg>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<header class="head" id="head" data-tone="night">
+  <a class="brand" href="#top" data-n="brand" aria-label="Isochromat, top of the page"><svg class="brand__sign" aria-hidden="true"><use href="#sign"/></svg><svg class="brand__word" aria-hidden="true"><use href="#word"/></svg></a>
+  <nav class="nav" data-n="nav" aria-label="Sections"><a class="line" href="#line" data-t="nav.station">Inspection</a><a class="line" href="#install" data-t="nav.install">Installation</a><a class="line" href="#price" data-t="nav.price">Price</a></nav>
+  <div class="lang" role="group" data-n="lang" aria-label="Language"><button class="line" type="button" lang="en" data-lang="en" aria-pressed="true" title="English">EN</button><button class="line" type="button" lang="fr" data-lang="fr" aria-pressed="false" title="Français">FR</button></div>
+  <a class="line head__send" href="#part" data-t="cta">Send us a part</a>
+</header>
+
+<main id="main">
+<!-- One law for the light: each time the page goes from dark to light or back, the next scene comes up over the last one under the slanted edge of a filter,
+     while both stand still. Its place in the page is where it is complete, so every link and every Page Down lands on a finished picture. -->
+
+<!-- 1. The black sheet, with the photograph seen through it. The words stand under the bridge, where nothing is lit -->
+<section class="hero act" id="top" aria-labelledby="t1">
+  <div class="pinned"><div class="still"><picture><source media="(max-aspect-ratio: 8499/10000)" srcset="img/hero-tall.webp"><img src="img/hero.webp" data-n="hero" alt="Close-up of the bridge of clear safety glasses between two polarising filters. The plastic glows silver. Bands of colour tighten around one point beside the nose." fetchpriority="high"></picture><canvas data-print="hero" aria-hidden="true"></canvas></div>
+    <div class="say say--foot">
+      <h1 id="t1" data-t="h1">See which part<br>will break</h1>
+      <p class="lead" data-t="lead">Isochromat is a camera with a polarising filter. It measures the stress locked in every clear part on your line and pulls the ones that would break.</p>
+      <a class="btn" href="#part"><span data-t="cta">Send us a part</span></a>
+    </div></div>
+</section>
+
+<!-- 2. The sheet has gone: same photograph, plain light, and the words in the other corner -->
+<section class="bare act cover" id="plain" aria-labelledby="t2"><div class="sheet"><div class="held"><div class="pinned">
+  <div class="still"><picture><source media="(max-aspect-ratio: 8499/10000)" srcset="img/bare-tall.webp"><img src="img/bare.webp" data-n="bare" alt="The same glasses in plain light. The plastic is clear and no fault shows."></picture></div>
+  <div class="say say--top">
+    <h2 id="t2" data-t="h2bare">Without the filter<br>nothing shows</h2>
+    <p class="lead" data-t="bare">These are the same glasses in plain light. The stress inside only appears in polarised light.</p>
+  </div>
+</div></div></div></section>
+
+<!-- 3. The control station -->
+<section class="desk act cover" id="line" aria-labelledby="t3" data-tab="live"><div class="sheet"><div class="held"><div class="pinned">
+    <div class="desk__head"><h2 id="t3" data-t="h2line">Every part is measured as it passes</h2><p class="lead" data-t="line">You set the limit. Any part over it is blown off the belt before packing.</p></div>
+    <div class="desk__work" id="desk">
+      <div class="desk__bar">
+        <div class="tabs" role="tablist" data-n="tabs" aria-label="Inspection station">
+          <i class="tabs__on" aria-hidden="true"></i>
+          <button type="button" role="tab" id="tab-live" aria-controls="live" aria-selected="true" data-t="tab.live">Live</button>
+          <button type="button" role="tab" id="tab-pulled" aria-controls="pulled" aria-selected="false" tabindex="-1" data-t="tab.pulled">Pulled</button>
+          <button type="button" role="tab" id="tab-causes" aria-controls="causes" aria-selected="false" tabindex="-1" data-t="tab.causes">Causes</button>
+          <button type="button" role="tab" id="tab-report" aria-controls="report" aria-selected="false" tabindex="-1" data-t="tab.report">Report</button>
+        </div>
+        <p class="desk__line" data-t="line3">Example: safety glasses on line 3</p>
+        <p class="desk__clock" id="clock"></p>
+        <button type="button" class="run" id="run"><span></span></button>
+      </div>
+      <div class="desk__body">
+        <div class="desk__sheet"><svg aria-hidden="true"><use href="#word"/></svg><p data-t="stamp">Sample report for 29 December 2026</p></div>
+        <div class="scope"><picture><source media="(max-width: 900px) and (min-height: 561px), (max-width: 560px)" srcset="img/scope-tall.webp"><img src="img/scope.webp" alt="" loading="lazy"></picture><canvas id="scope" role="img" data-n="scope" aria-label="Safety glasses pass under the camera one by one. Pair 0417 shows tight rings beside the nose."></canvas><i class="mark" id="mark" aria-hidden="true"></i><svg class="leads" id="leads" aria-hidden="true"></svg><ol class="count" id="count" aria-hidden="true"></ol></div>
+
+        <div class="row" id="row" role="listbox" tabindex="0" data-n="row" aria-label="Latest pairs measured"></div>
+        <div class="panel panel--live" role="tabpanel" id="live" aria-labelledby="tab-live">
+          <canvas class="strip" id="strip" aria-hidden="true"></canvas>
+          <div class="read" aria-live="off">
+            <p class="read__no"><span data-t="frame">Pair</span> <b id="no"></b></p>
+            <p class="read__mpa"><b id="mpa"></b> <span>MPa</span></p>
+            <div class="read__words"><p class="read__say" id="verdict"></p><p class="read__why" id="why"></p></div>
+          </div>
+          <div class="gate">
+            <p class="gate__name" id="limit-name" data-t="limit">Limit</p>
+            <div class="gate__track" id="track"><i class="gate__under"></i><i class="gate__over"></i><div class="gate__grip" id="limit" role="slider" tabindex="0" data-n="limit" aria-label="Stress limit" aria-valuemin="2" aria-valuemax="6.5" aria-valuenow="4" aria-valuetext=""><b></b></div></div>
+            <p class="gate__sum"><span id="passed"></span><span id="blown"></span></p>
+          </div>
+          <div class="press"><p><span data-t="cooling">Cooling time</span> <b><i data-cool></i> <span data-t="seconds">s</span></b></p><button type="button" class="btn btn--desk" data-cure><span></span></button></div>
+        </div>
+
+        <div class="panel panel--pulled" role="tabpanel" id="pulled" aria-labelledby="tab-pulled" hidden>
+          <div class="told"><p class="told__no" id="told-no"></p><p class="told__why" id="told-why"></p><button type="button" class="line told__lower" id="lower"></button></div>
+          <div class="proofs" id="proofs" role="listbox" tabindex="0" data-n="proofs" aria-label="Pulled pairs"></div>
+        </div>
+
+        <div class="panel panel--causes" role="tabpanel" id="causes" aria-labelledby="tab-causes" hidden>
+          <div class="kinds" id="kinds" role="radiogroup" aria-labelledby="tab-causes"></div>
+          <div class="cure"><div class="cure__say"><p id="remedy" aria-live="polite"></p><button type="button" class="line" id="see"></button></div><p class="cure__time"><span data-t="cooling">Cooling time</span> <b><i data-cool></i> <span data-t="seconds">s</span></b></p><button type="button" class="btn btn--desk" data-cure><span></span></button></div>
+        </div>
+
+        <div class="panel panel--report" role="tabpanel" id="report" aria-labelledby="tab-report" hidden>
+          <div class="told"><p class="told__no" id="lines"></p><p class="told__why" id="sodium"></p></div>
+          <div class="record"><dl id="record"></dl><button type="button" class="btn btn--desk" id="print"><span data-t="print">Print the report</span></button></div>
+        </div>
+      </div>
+    </div>
+</div></div></div></section>
+
+<!-- 4. The filter leaves the belt, and the camera draws back: the machine around the pairs, then ten minutes of pairs. One belt, one canvas (thread.js) -->
+<section class="thread act cover" id="install" aria-labelledby="t4"><div class="sheet"><div class="held"><div class="pinned">
+  <canvas class="belt" id="belt" aria-hidden="true"></canvas>
+  <div class="plan rig">
+    <div class="rig__head"><h2 id="t4" data-t="h2rig">It fits on the line<br>you already have</h2><p class="lead" data-t="rig">We clamp it to your conveyor in a day. Nothing is welded and the line keeps its speed.</p></div>
+    <div class="rig__sheet"><!--rig--><svg viewBox="-1600 -430 3200 1056" style="--h:1056" role="img" data-n="rig" aria-label="Side view and top view of the camera gantry clamped to a conveyor. The camera hangs 160 millimetres above the belt. The light shines up through a 60 millimetre gap between two belts. The air jet stands 320 millimetres further on and faces a bin. Only pair 0417 is in colour under the filter.">
+<defs><path id="frame" d="M41.7 27.1L40.2 27.2L38.0 27.2L34.6 26.9L31.8 26.5L29.3 26.0L27.6 25.5L26.4 25.0L23.8 24.0L21.8 22.9L20.4 22.0L19.0 21.0L17.0 19.3L15.9 18.2L14.8 17.0L12.9 14.5L11.5 12.1L10.5 10.0L9.5 7.2L8.8 4.4L8.3 1.5L8.0 0.5L7.8 -0.1L7.5 -0.7L6.8 -1.8L6.6 -2.1L5.6 -3.0L5.2 -3.4L4.2 -3.9L3.3 -4.2L2.4 -4.4L1.3 -4.6L0.4 -4.6L-1.3 -4.6L-1.9 -4.5L-3.0 -4.3L-3.7 -4.1L-4.6 -3.7L-5.3 -3.3L-6.1 -2.6L-6.8 -1.9L-7.1 -1.4L-7.5 -0.7L-8.1 0.6L-8.3 1.7L-8.5 2.8L-9.1 5.6L-9.7 7.6L-10.2 9.2L-10.9 10.9L-11.4 11.9L-12.5 13.8L-13.4 15.2L-14.8 16.9L-15.9 18.2L-17.0 19.3L-17.9 20.1L-19.7 21.5L-21.0 22.4L-21.2 22.5L-21.3 22.6L-22.2 23.1L-22.4 23.2L-22.7 23.4L-23.5 23.8L-25.1 24.6L-27.0 25.2L-28.5 25.7L-28.9 25.8L-29.0 25.9L-30.4 26.2L-31.8 26.5L-33.0 26.7L-36.0 27.1L-37.6 27.2L-40.2 27.2L-41.6 27.2L-44.2 26.9L-46.7 26.5L-48.7 26.0L-51.1 25.2L-53.2 24.3L-54.5 23.6L-55.3 23.1L-56.9 22.0L-58.7 20.5L-59.9 19.3L-61.6 17.3L-63.1 15.1L-64.3 13.0L-65.0 11.5L-65.7 9.8L-66.7 6.6L-67.1 4.9L-67.6 2.3L-67.7 1.5L-67.9 0.2L-68.0 -0.9L-68.2 -1.9L-68.4 -2.8L-68.9 -4.0L-69.6 -5.2L-70.0 -5.7L-70.5 -6.1L-71.5 -6.8L-72.5 -7.2L-72.9 -7.3L-73.2 -7.4L-73.4 -7.6L-73.5 -7.8L-73.6 -8.1L-73.6 -16.6L-73.6 -16.9L-73.5 -17.1L-73.3 -17.3L-72.9 -17.4L-69.6 -17.6L-67.5 -17.8L-63.9 -18.3L-61.6 -18.7L-58.4 -19.2L-54.6 -19.6L-50.6 -19.9L-45.3 -20.0L-40.6 -20.0L-34.7 -19.9L-34.6 -19.9L-29.9 -19.6L-25.5 -19.2L-24.0 -19.0L-23.1 -18.9L-19.6 -18.3L-16.1 -17.5L-13.9 -16.8L-13.5 -16.5L-11.6 -15.8L-8.0 -13.9L-6.4 -13.2L-4.6 -12.5L-3.6 -12.2L-3.0 -12.0L-2.0 -11.8L-0.9 -11.6L0.3 -11.6L2.1 -11.8L4.6 -12.5L6.4 -13.2L8.0 -13.9L10.6 -15.3L13.5 -16.5L13.9 -16.8L16.1 -17.5L19.0 -18.2L23.1 -18.9L25.5 -19.2L29.9 -19.6L34.8 -19.9L40.6 -20.0L45.3 -20.0L50.6 -19.9L54.7 -19.6L58.4 -19.2L61.6 -18.7L62.6 -18.5L67.5 -17.8L69.6 -17.6L72.8 -17.4L73.2 -17.3L73.5 -17.1L73.6 -16.7L73.6 -7.9L73.4 -7.6L73.2 -7.4L72.9 -7.3L72.5 -7.2L71.6 -6.8L71.1 -6.6L70.3 -6.0L69.9 -5.6L69.4 -5.0L68.8 -3.8L68.4 -2.6L68.1 -1.4L67.7 1.6L67.0 5.4L66.0 8.9L65.1 11.3L64.3 13.0L63.4 14.6L62.2 16.5L61.2 17.8L59.9 19.3L58.0 21.1L56.9 22.0L55.9 22.7L54.5 23.6L53.2 24.3L50.9 25.3L49.2 25.9L47.9 26.2L45.6 26.7L44.1 26.9L41.7 27.1ZM-38.0 22.4L-39.5 22.4L-41.1 22.4L-42.6 22.3L-44.1 22.1L-45.4 21.9L-46.9 21.5L-48.3 21.1L-49.4 20.7L-50.3 20.3L-51.8 19.5L-52.9 18.9L-54.0 18.1L-55.0 17.2L-55.8 16.4L-56.8 15.4L-57.6 14.4L-58.5 13.2L-59.2 12.0L-60.3 9.8L-60.8 8.5L-61.2 7.0L-61.6 5.4L-62.0 3.8L-62.2 2.0L-62.4 0.1L-62.4 -1.8L-62.4 -2.9L-62.2 -4.1L-62.0 -5.2L-61.6 -6.1L-61.1 -7.1L-60.6 -7.7L-60.0 -8.5L-59.4 -9.1L-58.6 -9.7L-57.7 -10.3L-56.8 -10.8L-55.1 -11.5L-52.7 -12.2L-50.3 -12.7L-47.5 -13.2L-44.2 -13.5L-39.8 -13.6L-35.3 -13.6L-32.0 -13.5L-28.0 -13.1L-24.6 -12.5L-22.2 -11.9L-20.9 -11.5L-19.8 -11.1L-19.0 -10.7L-17.9 -10.1L-17.0 -9.5L-16.1 -8.7L-15.3 -7.9L-14.7 -7.0L-14.2 -5.9L-13.8 -4.3L-13.5 -3.2L-13.4 -1.9L-13.4 -0.4L-13.6 1.4L-14.0 3.2L-14.4 4.9L-15.0 6.8L-15.6 8.3L-16.4 9.9L-17.2 11.3L-18.0 12.5L-19.0 13.8L-20.0 15.0L-20.9 15.8L-22.2 17.0L-23.1 17.6L-24.3 18.5L-25.7 19.3L-26.9 19.9L-28.4 20.5L-30.0 21.0L-31.5 21.5L-33.1 21.8L-34.6 22.1L-36.3 22.3L-38.0 22.4ZM41.1 22.4L39.4 22.4L37.4 22.4L35.6 22.2L34.0 22.0L32.4 21.7L30.8 21.3L29.0 20.7L27.9 20.3L26.4 19.6L25.0 18.9L23.4 17.9L22.3 17.0L21.1 16.0L20.2 15.2L19.2 14.0L18.4 13.0L17.4 11.6L16.4 9.9L15.6 8.3L15.0 6.9L14.4 4.9L14.0 3.3L13.6 1.1L13.4 -0.4L13.4 -1.8L13.5 -3.2L13.8 -4.4L14.3 -6.1L14.8 -7.0L15.3 -7.9L16.1 -8.7L17.0 -9.5L18.6 -10.5L19.8 -11.1L20.9 -11.5L23.4 -12.3L26.5 -12.9L30.0 -13.3L33.5 -13.5L37.7 -13.6L42.3 -13.5L45.9 -13.3L49.0 -13.0L51.7 -12.5L53.9 -11.9L56.1 -11.1L57.0 -10.7L58.0 -10.1L58.6 -9.7L59.4 -9.0L60.0 -8.5L60.6 -7.7L61.2 -7.0L61.6 -6.0L62.0 -5.0L62.3 -3.9L62.4 -2.9L62.4 -1.8L62.4 -0.0L62.2 1.8L62.0 3.4L61.7 5.3L61.4 6.5L60.9 8.2L60.4 9.4L59.8 10.8L59.2 12.0L58.5 13.2L57.6 14.4L57.0 15.2L56.2 16.1L55.2 17.0L53.5 18.5L52.2 19.3L51.3 19.8L50.2 20.3L48.9 20.8L47.7 21.3L46.4 21.6L44.0 22.1L42.6 22.3L41.1 22.4Z"/></defs>
+<path class="obj" d="M-2600 0H-42A12 12 0 0 1 -42 24H-64"/>
+<path class="obj" d="M-2600 8H-64V66H-2600"/>
+<path class="thin" d="M-45.4 12a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM-104 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-264 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-424 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-584 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-744 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-904 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-1064 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-1224 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-1384 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-1544 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-1704 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-1864 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-2024 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-2184 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-2344 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-2504 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+<path class="obj" d="M2600 0H42A12 12 0 0 0 42 24H64"/>
+<path class="obj" d="M2600 8H64V66H2600"/>
+<path class="thin" d="M38.6 12a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM226 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM386 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM546 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM706 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM866 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1026 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1186 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1346 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1506 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1666 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1826 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM1986 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM2146 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM2306 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM2466 37a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+<path class="obj part" d="M-2473 -5H-2327V0H-2473Z"/>
+<path class="obj part" d="M-2313 -5H-2167V0H-2313Z"/>
+<path class="obj part" d="M-2153 -5H-2007V0H-2153Z"/>
+<path class="obj part" d="M-1993 -5H-1847V0H-1993Z"/>
+<path class="obj part" d="M-1833 -5H-1687V0H-1833Z"/>
+<path class="obj part" d="M-1673 -5H-1527V0H-1673Z"/>
+<path class="obj part" d="M-1513 -5H-1367V0H-1513Z"/>
+<path class="obj part" d="M-1353 -5H-1207V0H-1353Z"/>
+<path class="obj part" d="M-1193 -5H-1047V0H-1193Z"/>
+<path class="obj part" d="M-1033 -5H-887V0H-1033Z"/>
+<path class="obj part" d="M-873 -5H-727V0H-873Z"/>
+<path class="obj part" d="M-713 -5H-567V0H-713Z"/>
+<path class="obj part" d="M-553 -5H-407V0H-553Z"/>
+<path class="obj part" d="M-233 -5H-87V0H-233Z"/>
+<path class="obj part" d="M87 -5H233V0H87Z"/>
+<path class="obj part" d="M247 -5H393V0H247Z"/>
+<path class="obj part" d="M407 -5H553V0H407Z"/>
+<path class="obj part" d="M567 -5H713V0H567Z"/>
+<path class="obj part" d="M727 -5H873V0H727Z"/>
+<path class="obj part" d="M887 -5H1033V0H887Z"/>
+<path class="obj part" d="M1047 -5H1193V0H1047Z"/>
+<path class="obj part" d="M1207 -5H1353V0H1207Z"/>
+<path class="obj part" d="M1367 -5H1513V0H1367Z"/>
+<path class="obj part" d="M1527 -5H1673V0H1527Z"/>
+<path class="obj part" d="M1687 -5H1833V0H1687Z"/>
+<path class="obj part" d="M1847 -5H1993V0H1847Z"/>
+<path class="obj part" d="M2007 -5H2153V0H2007Z"/>
+<path class="obj part" d="M2167 -5H2313V0H2167Z"/>
+<path class="obj part" d="M2327 -5H2473V0H2327Z"/>
+<path class="cut" d="M-80 87L-77 84M-78 92L-70 84M-71 92L-63 84M-64 92L-56 84M-57 92L-49 84M-50 92L-42 84M-43 92L-35 84M-36 92L-30 86M30 89L35 84M34 92L42 84M41 92L49 84M48 92L56 84M55 92L63 84M62 92L70 84M69 92L77 84M76 92L80 88M-80 94L-78 92M-80 101L-72 93M-80 108L-72 100M-80 115L-72 107M-80 122L-72 114M-80 129L-72 121M-80 136L-72 128M-80 143L-72 135M-80 150L-72 142M-80 157L-72 149M-78 162L-72 156M72 96L76 92M72 103L80 95M72 110L80 102M72 117L80 109M72 124L80 116M72 131L80 123M72 138L80 130M72 145L80 137M72 152L80 144M72 159L80 151M76 162L80 158M-80 164L-78 162M-79 170L-71 162M-72 170L-64 162M-65 170L-57 162M-58 170L-50 162M-51 170L-43 162M-44 170L-36 162M-37 170L-29 162M-30 170L-22 162M-23 170L-15 162M-16 170L-8 162M-9 170L-1 162M-2 170L6 162M5 170L13 162M12 170L20 162M19 170L27 162M26 170L34 162M33 170L41 162M40 170L48 162M47 170L55 162M54 170L62 162M61 170L69 162M68 170L76 162M75 170L80 165"/>
+<path class="obj" d="M-80 84H-30V92H-72V162H72V92H30V84H80V170H-80Z"/>
+<path class="thin" d="M-16 146H16V154H-16Z"/>
+<path class="ink" d="M-38 76H38V80H-38Z"/>
+<path class="thin" d="M-88 66V104H-80M88 66V104H80"/>
+<path class="obj solid" d="M130 -380H170V30H130Z"/>
+<path class="thin" d="M143 -380V-2M157 -380V-2"/>
+<path class="obj solid" d="M112 -2H188V72H112Z"/>
+<path class="thin" d="M119 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM119 58a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM171 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM171 58a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"/>
+<path class="obj solid" d="M90 -352H130V-312H90Z"/>
+<path class="thin" d="M104 -332a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
+<path class="cut" d="M-90 -379L-89 -380M-90 -372L-82 -380M-83 -372L-75 -380M-76 -372L-68 -380M-69 -372L-61 -380M-62 -372L-54 -380M-55 -372L-47 -380M-48 -372L-40 -380M-41 -372L-33 -380M-34 -372L-26 -380M-27 -372L-19 -380M-20 -372L-12 -380M-13 -372L-5 -380M-6 -372L2 -380M1 -372L9 -380M8 -372L16 -380M15 -372L23 -380M22 -372L30 -380M29 -372L37 -380M36 -372L44 -380M43 -372L51 -380M50 -372L58 -380M57 -372L65 -380M64 -372L72 -380M71 -372L79 -380M78 -372L86 -380M85 -372L90 -377M-90 -365L-83 -372M-90 -358L-82 -366M-90 -351L-82 -359M-90 -344L-82 -352M-90 -337L-82 -345M-90 -330L-82 -338M-90 -323L-82 -331M-90 -316L-82 -324M-90 -309L-82 -317M-90 -302L-82 -310M-90 -295L-82 -303M-90 -288L-82 -296M-90 -281L-82 -289M-90 -274L-82 -282M-90 -267L-82 -275M-90 -260L-82 -268M-90 -253L-82 -261M-90 -246L-82 -254M-90 -239L-82 -247M-90 -232L-82 -240M-90 -225L-82 -233M-90 -218L-82 -226M-90 -211L-82 -219M-90 -204L-82 -212M-90 -197L-82 -205M-90 -190L-82 -198M-90 -183L-82 -191M-90 -176L-82 -184M-87 -172L-82 -177M82 -369L85 -372M82 -362L90 -370M82 -355L90 -363M82 -348L90 -356M82 -341L90 -349M82 -334L90 -342M82 -327L90 -335M82 -320L90 -328M82 -313L90 -321M82 -306L90 -314M82 -299L90 -307M82 -292L90 -300M82 -285L90 -293M82 -278L90 -286M82 -271L90 -279M82 -264L90 -272M82 -257L90 -265M82 -250L90 -258M82 -243L90 -251M82 -236L90 -244M82 -229L90 -237M82 -222L90 -230M82 -215L90 -223M82 -208L90 -216M82 -201L90 -209M82 -194L90 -202M82 -187L90 -195M82 -180L90 -188M82 -173L90 -181M88 -172L90 -174M-90 -169L-87 -172M-88 -164L-80 -172M-81 -164L-73 -172M-74 -164L-66 -172M-67 -164L-59 -172M-60 -164L-52 -172M-53 -164L-48 -169M48 -167L53 -172M52 -164L60 -172M59 -164L67 -172M66 -164L74 -172M73 -164L81 -172M80 -164L88 -172M87 -164L90 -167"/>
+<path class="obj" d="M-90 -380H90V-164H48V-172H82V-372H-82V-172H-48V-164H-90Z"/>
+<path class="obj" d="M-32 -354H32V-268H-32ZM-24 -268H24V-228H-24ZM-20 -228H20L16 -214H-16Z"/>
+<path class="thin" d="M-24 -256H24M-24 -240H24M-32 -340H32"/>
+<path class="ink" d="M-44 -164H44V-160H-44Z"/>
+<path class="obj solid" d="M170 -318H236V-196H170Z"/>
+<path class="thin" d="M180 -306H226V-272H180Z"/>
+<path class="obj" d="M236 -300H248V-338H260M236 -257H252V-234H260M236 -214H248V-130H260"/>
+<path class="obj wide" d="M22 62H54V78H250V89H260"/>
+<path class="thin" d="M-310 24V66M-330 24V66"/>
+<path class="obj solid" d="M-334 0V-24H-306V0"/>
+<path class="obj solid" d="M-325 -9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"/>
+<path class="ink" d="M-322 -9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+<path class="obj solid" d="M-416 20H-224V128H-416Z"/>
+<path class="thin" d="M-416 20H-224V27H-416Z"/>
+<text class="part-name" data-t="rig.jet" x="-320" y="-38" text-anchor="middle">Air jet</text>
+<text class="part-name" data-t="rig.bin" x="-320" y="78" dy=".36em" text-anchor="middle">Bin</text>
+<path class="dim" d="M1010 -40H880"/>
+<path class="tip" d="M880 -40L893.0 -37.4L893.0 -42.6Z"/>
+<path class="dim" d="M-540 -40H-670"/>
+<path class="tip" d="M-670 -40L-657.0 -37.4L-657.0 -42.6Z"/>
+<path class="axis" d="M0 -414V-390.64M0 -374.64V-351.28M0 -335.28V-311.92M0 -295.92V-272.56M0 -256.56V-233.2M0 -217.2V-193.84M0 -177.84V-154.48M0 -138.48V-115.12M0 -99.12V-75.76M0 -59.76V-36.4M0 -20.4V2.96M0 18.96V42.32M0 58.32V81.68M0 97.68V121.04M0 137.04V160.4M0 176.4V199.76M0 215.76V239.12M0 255.12V278.48M0 294.48V317.84M0 333.84V357.2M0 373.2V396.56M0 412.56V435.92M0 451.92V475.28M0 491.28V514.64M0 530.64V554"/>
+<path class="axis" d="M0 -384.4v5M0 -344.1v5M0 -303.8v5M0 -263.5v5M0 -223.3v5M0 -183.0v5M0 -142.7v5M0 -102.4v5M0 -62.1v5M0 -21.8v5M0 18.5v5M0 58.7v5M0 99.0v5M0 139.3v5M0 179.6v5M0 219.9v5M0 260.2v5M0 300.5v5M0 340.7v5M0 381.0v5M0 421.3v5M0 461.6v5M0 501.9v5M0 542.2v5"/>
+<g class="lit"><path class="ink" d="M-73 -5.5H73V0.5H-73Z"/></g>
+<path class="dim" d="M-90 -396H170M-90 -384V-402M170 -384V-402"/>
+<path class="tip" d="M-90 -396L-77.0 -393.4L-77.0 -398.6ZM170 -396L157.0 -398.6L157.0 -393.4Z"/>
+<text x="40.0" y="-403" text-anchor="middle">260</text>
+<path class="dim" d="M-128 -380V0M-94 -380H-134M-100 0H-134"/>
+<path class="tip" d="M-128 -380L-125.4 -367.0L-130.6 -367.0ZM-128 0L-130.6 -13.0L-125.4 -13.0Z"/>
+<text x="-137" y="-190.0" dy=".36em" text-anchor="end">380</text>
+<path class="dim" d="M-128 0V170M-84 170H-134"/>
+<path class="tip" d="M-128 0L-125.4 13.0L-130.6 13.0ZM-128 170L-130.6 157.0L-125.4 157.0Z"/>
+<text x="-137" y="118" dy=".36em" text-anchor="end">170</text>
+<path class="dim" d="M-62 -160V0"/>
+<path class="tip" d="M-62 -160L-59.4 -147.0L-64.6 -147.0ZM-62 0L-64.6 -13.0L-59.4 -13.0Z"/>
+<text x="-53" y="-82" dy=".36em" text-anchor="start">160</text>
+<path class="dim" d="M-30 50H30M-30 28V56M30 28V56"/>
+<path class="tip" d="M-30 50L-17.0 52.6L-17.0 47.4ZM30 50L17.0 47.4L17.0 52.6Z"/>
+<text x="0.0" y="43" text-anchor="middle"></text>
+<text class="gap" x="0" y="50" dy=".36em" text-anchor="middle">60</text>
+<path class="obj" d="M-2600 284H-30V524H-2600"/>
+<path class="thin" d="M-2600 272H-64V284M-2600 536H-64V524"/>
+<path class="obj" d="M2600 284H30V524H2600"/>
+<path class="thin" d="M2600 272H64V284M2600 536H64V524"/>
+<g class="row"><use href="#frame" x="-2400" y="400"/><use href="#frame" x="-2240" y="400"/><use href="#frame" x="-2080" y="400"/><use href="#frame" x="-1920" y="400"/><use href="#frame" x="-1760" y="400"/><use href="#frame" x="-1600" y="400"/><use href="#frame" x="-1440" y="400"/><use href="#frame" x="-1280" y="400"/><use href="#frame" x="-1120" y="400"/><use href="#frame" x="-960" y="400"/><use href="#frame" x="-800" y="400"/><use href="#frame" x="-640" y="400"/><use href="#frame" x="-480" y="400"/><use href="#frame" x="-160" y="400"/><use href="#frame" x="160" y="400"/><use href="#frame" x="320" y="400"/><use href="#frame" x="480" y="400"/><use href="#frame" x="640" y="400"/><use href="#frame" x="800" y="400"/><use href="#frame" x="960" y="400"/><use href="#frame" x="1120" y="400"/><use href="#frame" x="1280" y="400"/><use href="#frame" x="1440" y="400"/><use href="#frame" x="1600" y="400"/><use href="#frame" x="1760" y="400"/><use href="#frame" x="1920" y="400"/><use href="#frame" x="2080" y="400"/><use href="#frame" x="2240" y="400"/><use href="#frame" x="2400" y="400"/></g>
+<path class="obj solid" d="M-334 232H-306V260H-334ZM-326 260L-322 270H-318L-314 260"/>
+<path class="hid" d="M-320 276V285.583M-320 291.083V300.667M-320 306.167V315.75M-320 321.25V330.833M-320 336.333V345.917M-320 351.417V361M-320 366.5V376.083M-320 381.583V391.167M-320 396.667V406.25M-320 411.75V421.333M-320 426.833V436.417M-320 441.917V451.5M-320 457V466.583M-320 472.083V481.667M-320 487.167V496.75M-320 502.25V511.833M-320 517.333V526.917M-320 532.417V542"/>
+<path class="obj" d="M-416 544H-224V624H-416ZM-410 550H-230V618H-410Z"/>
+<use class="row" href="#frame" transform="translate(-322 582) rotate(-9)"/>
+<path class="cut" d="M130 227L133 224M130 234L140 224M130 241L147 224M130 248L154 224M130 255L161 224M130 262L168 224M135 264L170 229M142 264L170 236M149 264L170 243M156 264L170 250M163 264L170 257"/>
+<path class="obj" d="M130 224H170V264H130Z"/>
+<path class="cut" d="M130 549L135 544M130 556L142 544M130 563L149 544M130 570L156 544M130 577L163 544M130 584L170 544M137 584L170 551M144 584L170 558M151 584L170 565M158 584L170 572M165 584L170 579"/>
+<path class="obj" d="M130 544H170V584H130Z"/>
+<path class="hid" d="M136 266V275.316M136 280.816V290.132M136 295.632V304.947M136 310.447V319.763M136 325.263V334.579M136 340.079V349.395M136 354.895V364.211M136 369.711V379.026M136 384.526V393.842M136 399.342V408.658M136 414.158V423.474M136 428.974V438.289M136 443.789V453.105M136 458.605V467.921M136 473.421V482.737M136 488.237V497.553M136 503.053V512.368M136 517.868V527.184M136 532.684V542M164 266V275.316M164 280.816V290.132M164 295.632V304.947M164 310.447V319.763M164 325.263V334.579M164 340.079V349.395M164 354.895V364.211M164 369.711V379.026M164 384.526V393.842M164 399.342V408.658M164 414.158V423.474M164 428.974V438.289M164 443.789V453.105M164 458.605V467.921M164 473.421V482.737M164 488.237V497.553M164 503.053V512.368M164 517.868V527.184M164 532.684V542M-90 300H-80.0417M-74.5417 300H-64.5833M-59.0833 300H-49.125M-43.625 300H-33.6667M-28.1667 300H-18.2083M-12.7083 300H-2.75M2.75 300H12.7083M18.2083 300H28.1667M33.6667 300H43.625M49.125 300H59.0833M64.5833 300H74.5417M80.0417 300H90M-90 508H-80.0417M-74.5417 508H-64.5833M-59.0833 508H-49.125M-43.625 508H-33.6667M-28.1667 508H-18.2083M-12.7083 508H-2.75M2.75 508H12.7083M18.2083 508H28.1667M33.6667 508H43.625M49.125 508H59.0833M64.5833 508H74.5417M80.0417 508H90M-90 300V309.75M-90 315.25V325M-90 330.5V340.25M-90 345.75V355.5M-90 361V370.75M-90 376.25V386M-90 391.5V401.25M-90 406.75V416.5M-90 422V431.75M-90 437.25V447M-90 452.5V462.25M-90 467.75V477.5M-90 483V492.75M-90 498.25V508M90 300V309.75M90 315.25V325M90 330.5V340.25M90 345.75V355.5M90 361V370.75M90 376.25V386M90 391.5V401.25M90 406.75V416.5M90 422V431.75M90 437.25V447M90 452.5V462.25M90 467.75V477.5M90 483V492.75M90 498.25V508"/>
+<path class="ink" d="M-84 346H84V462H-84Z"/>
+<path class="dim" d="M-320 208H0M-320 228V202"/>
+<path class="tip" d="M-320 208L-307.0 210.6L-307.0 205.4ZM0 208L-13.0 205.4L-13.0 210.6Z"/>
+<text x="-160.0" y="201" text-anchor="middle">320</text>
+<path class="dim" d="M-73 580H73M-73 466V586M73 466V586"/>
+<path class="tip" d="M-73 580L-60.0 582.6L-60.0 577.4ZM73 580L60.0 577.4L60.0 582.6Z"/>
+<text x="0.0" y="602" text-anchor="middle">146</text>
+<path class="dim" d="M240 284V550"/>
+<path class="tip" d="M240 284L242.6 297.0L237.4 297.0ZM240 524L237.4 511.0L242.6 511.0Z"/>
+<text x="240" y="570" text-anchor="middle">240</text>
+</svg><!--/rig-->
+      <ul class="needs"><li class="needs__power" data-t="need.power">100 to 240 V, 300 W</li><li class="needs__signal" data-t="need.signal">24 V signal to your PLC</li><li class="needs__air" data-t="need.air">6 bar compressed air</li><li class="needs__belt" data-t="need.belt">Needs a 60 mm gap between two belts</li></ul>
+    </div>
+    <p class="rig__note" data-t="rig.note">Dimensions in millimetres</p>
+  </div>
+  <div class="price" id="price" role="group" aria-labelledby="t5">
+    <h2 id="t5" data-t="h2price">$1,500 a month<br>for each line</h2>
+    <p class="lead" data-t="hour"><span>The camera, software and installation are included.</span> <span>Here are ten minutes of output: 200 pairs with 5 pulled.</span></p>
+    <div class="price__act"><a class="btn btn--ink" href="#part"><span data-t="cta">Send us a part</span></a><p class="price__note" data-t="price.note">Example price for a fictional product</p></div>
+  </div>
+</div></div></div></section>
+
+<!-- 5. The rows roll away and the part of the visitor comes on the same carpet: whole, in plain light, over the paper of the scene before -->
+<section class="yours act" id="part" aria-labelledby="t6"><div class="pinned">
+  <picture class="part" data-still="clear"><img src="img/bottle-clear.webp" alt="" loading="lazy"></picture>
+  <div class="say say--top say--part">
+    <h2 id="t6" data-t="h2part">Which part <br>don’t you trust?</h2>
+    <fieldset class="parts"><legend class="sr" data-t="legend">Choose a part</legend>
+      <label><input type="radio" name="part" id="p-bottle" value="bottle" checked><span data-t="p.bottle">Bottle</span></label>
+      <label><input type="radio" name="part" id="p-glasses" value="glasses"><span data-t="p.glasses">Safety glasses</span></label>
+      <label><input type="radio" name="part" id="p-lens" value="lens"><span data-t="p.lens">Lens</span></label>
+      <label><input type="radio" name="part" id="p-syringe" value="syringe"><span data-t="p.syringe">Syringe</span></label>
+      <label><input type="radio" name="part" id="p-phone" value="phone"><span data-t="p.phone">Phone screen</span></label>
+      <label><input type="radio" name="part" id="p-other" value="other"><span data-t="p.other">Something else</span></label>
+    </fieldset>
+    <a class="btn btn--ink to-form" id="to-form" href="#send"><span></span></a>
+  </div>
+</div></section>
+
+<!-- 6. The filter comes back over the part: its fault, and the form beside it. Wide screens: the edge stops across the part and the question keeps the clear side.
+     On its side, a phone or a low window: the form takes the place of the question. Held upright: the part goes up under the header, and the form has the foot of the screen (site.js, data-last) -->
+<section class="night act cover" id="send" aria-labelledby="t7"><div class="sheet"><div class="held"><div class="pinned">
+  <picture class="part" data-still="lit"><img src="img/bottle.webp" alt="" loading="lazy"></picture>
+  <svg class="find__lead" aria-hidden="true"><path class="under"/><path/><circle r="2.5"/></svg>
+  <p class="find" id="find" aria-live="polite"></p>
+  <div class="say--send">
+    <div class="send__say"><h2 id="t7"></h2><p class="lead" data-t="box">We post you a box. Put three samples in it and send it back. The analysis is free and takes five working days.</p></div>
+    <form class="ask" novalidate>
+      <label for="mail" data-t="mail">Your work email</label>
+      <div class="ask__row"><input id="mail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="ask-msg"><button class="btn" type="submit"><span data-t="ask">Request a box</span></button></div>
+      <div class="ask__foot"><p class="ask__msg" id="ask-msg" role="status"></p><p class="ask__more"><a class="line" href="#desk" id="sample" data-t="sample">See a sample report</a></p></div>
+    </form>
+    <!-- once the box is asked for, this stands in for all of the above, at the same place -->
+    <div class="sent" id="sent" role="group" aria-labelledby="sent-title" tabindex="-1" inert><h2 id="sent-title"></h2><p class="lead" id="sent-text"></p><button type="button" class="btn" id="sent-again"><span></span></button></div>
+  </div>
+</div></div></div></section>
+
+<!-- 7. The name, alone. The light comes back, then the filter rises halfway: one glass, two lights -->
+<section class="name act cover" id="name"><div class="sheet"><div class="held"><div class="pinned">
+  <picture class="word"><source media="(max-aspect-ratio: 8499/10000)" width="1580" height="1533" sizes="min(calc(100vw - 40px), 66vh)" srcset="img/name-rows-clear-720.webp 720w, img/name-rows-clear-1080.webp 1080w, img/name-rows-clear-1560.webp 1560w"><img src="img/name-clear-1312.webp" width="3942" height="524" sizes="92vw" srcset="img/name-clear-800.webp 800w, img/name-clear-1312.webp 1312w, img/name-clear-1760.webp 1760w, img/name-clear-2624.webp 2624w, img/name-clear-3520.webp 3520w" alt="" loading="lazy" decoding="sync"></picture>
+</div></div></div></section>
+<section class="end act cover" id="end"><div class="sheet"><div class="held"><div class="pinned">
+  <picture class="word"><source media="(max-aspect-ratio: 8499/10000)" width="1580" height="1533" sizes="min(calc(100vw - 40px), 66vh)" srcset="img/name-rows-720.webp 720w, img/name-rows-1080.webp 1080w, img/name-rows-1560.webp 1560w"><img src="img/name-1312.webp" width="3942" height="524" sizes="92vw" srcset="img/name-800.webp 800w, img/name-1312.webp 1312w, img/name-1760.webp 1760w, img/name-2624.webp 2624w, img/name-3520.webp 3520w" data-n="word" alt="Isochromat" loading="lazy" decoding="sync"></picture>
+  <footer class="foot"><nav data-n="foot" aria-label="Footer"><a class="line" href="#line" data-t="nav.station">Inspection</a><a class="line" href="#install" data-t="nav.install">Installation</a><a class="line" href="#price" data-t="nav.price">Price</a></nav><p data-t="credit">A fictional product by Martin Gerspach</p></footer>
+</div></div></div></section>
+</main>
+<script type="module" src="site.js"></script>
+</body>
+</html>

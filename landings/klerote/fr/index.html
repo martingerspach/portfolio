@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klerote, le tirage au sort que chacun peut vérifier</title>
+<script src="../../../frame.js?v=20270101"></script>
+<meta name="description" content="Klerote tire au sort les gagnants de vos tombolas avec une liste scellée et un nombre public. Chacun peut refaire le calcul et retrouver les mêmes noms.">
+<meta property="og:title" content="Klerote, le tirage au sort que chacun peut vérifier"><meta property="og:description" content="Klerote tire au sort les gagnants de vos tombolas avec une liste scellée et un nombre public. Chacun peut refaire le calcul et retrouver les mêmes noms.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/noto-serif-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/klerote-figures.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<noscript><style>.head { position: absolute; } .needs-js { display: none !important; } .script { position: static !important; visibility: visible !important; opacity: 1 !important; display: block !important; } .proof__m { display: block !important; }</style></noscript>
+</head>
+<body>
+<a class="skip" href="#desk">Aller à la démo</a>
+
+<header class="head" data-head data-tone="top"><span class="head__ink" aria-hidden="true"></span><div class="head__in"><a class="brand" href="#top">Klerote</a><nav class="head__nav" aria-label="Menu principal"><a href="#seal">Le principe</a><a href="#desk">Démo</a><a href="#price">Tarifs</a><a href="#questions">Questions</a></nav><a class="head__lang" href="../index.html" hreflang="en" lang="en" data-lang="en">English</a><a class="head__go" href="#start">Créer un tirage</a></div></header>
+
+<main id="top">
+<!-- night: the water, then the wait -->
+<section class="hero" aria-labelledby="h1">
+  <picture class="hero__pic" data-water="hero"><source media="(max-width: 640px)" srcset="../img/hero-tall.webp"><img src="../img/hero.webp" alt="Des anneaux d’encre claire flottent sur une eau noire. L’un d’eux est rouge." width="2688" height="2500" fetchpriority="high"></picture>
+  <h1 class="hero__t" id="h1">Un tirage au sort<br>vérifiable par tous</h1>
+  <div class="hero__foot">
+    <p class="hero__p">Scellez la liste et un nombre public désignera le gagnant. Ici, chaque anneau est un nom et le rouge a gagné.</p>
+    <div class="hero__do"><a class="btn" href="#start">Créer un tirage</a><a class="btn btn--line" href="#desk" data-golive>Lancer un tirage d’essai</a><p class="hero__next" data-next-round>Prochain nombre public à <span class="n" data-nt></span></p></div>
+  </div>
+</section>
+
+<section class="seal screen" id="seal" aria-labelledby="h-seal">
+  <div class="wrap">
+    <h2 class="t seal__t" id="h-seal">La liste est scellée <br>avant que le nombre existe</h2>
+    <p class="hours">57<br class="hand"> he<span class="hours__u">u</span>res</p>
+    <ol class="times">
+      <li class="time"><p class="time__d"><time datetime="2026-12-10T09:00Z" data-say-as="week">Jeudi 10 décembre, 09:00 UTC</time></p><h3 class="h">La liste est close</h3><p>Nous publions son empreinte, un code qui change si une seule lettre est modifiée.</p></li>
+      <li class="time"><p class="time__d"><time datetime="2026-12-10T09:00Z" data-say-as="after">Vendredi 11 décembre</time></p><h3 class="h">Tout le monde attend</h3><p>Un club d’aviron a choisi ce délai pour sa tombola. Vous fixez le vôtre.</p></li>
+      <li class="time"><p class="time__d"><time datetime="2026-12-12T18:00Z" data-say-as="week">Samedi 12 décembre, 18:00 UTC</time></p><h3 class="h">Le nombre public sort</h3><p>Il vient du réseau drand et désigne Leila Oduya parmi 1 204 noms.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- the day comes up behind the desk -->
+<section class="work screen" id="desk" aria-labelledby="h-desk">
+  <h2 class="wrap t" id="h-desk">Suivez un tirage du début à la fin</h2>
+  <div class="day" data-day>
+    <div class="wrap">
+      <div class="desk" data-desk data-phase="drawn" data-tab="draw">
+        <p class="desk__title"><span data-f="title">Tombola du Saltmarsh Rowing Club</span><span class="desk__status n" data-f="status"></span><button type="button" class="link desk__back" data-back>Retour à la tombola</button></p>
+
+        <div class="desk__bath" data-bath data-face="draw" data-cover="0" data-was="0" role="img" aria-label="">
+          <div class="lay lay--list" data-lay="list"><picture><source media="(max-width: 640px)" srcset="../img/list-small.webp"><img src="../img/list.webp" alt="" width="1760" height="1248" loading="lazy"></picture></div>
+          <div class="lay lay--draw" data-lay="draw"><picture><source media="(max-width: 640px)" srcset="../img/bath-small.webp"><img src="../img/bath.webp" alt="" width="1760" height="1248" loading="lazy"></picture></div>
+          <canvas class="lay lay--ring" data-ring></canvas>
+          <div class="veil" data-veil><canvas class="veil__paper" data-paper aria-hidden="true"></canvas>
+            <div class="veil__say"><p class="count__n" data-f="left"></p><p class="count__p">secondes avant la sortie du nombre</p><p class="count__a">Connexion à drand</p><p class="count__s" data-f="bath">Le tirage n’a pas eu lieu</p></div>
+            <div class="fin" data-fin></div>
+          </div>
+        </div>
+        <p class="desk__read"><span class="desk__n n" data-f="readn"></span><span data-f="read"></span><button type="button" class="link desk__open" data-open>Ouvrir l’affiche</button><button type="button" class="link desk__back" data-back>Retour à la tombola</button></p>
+
+        <div class="tabs" role="tablist" aria-label="Les étapes du tirage"><span class="tabs__ind" data-ind aria-hidden="true"></span><button type="button" role="tab" id="tab-list" aria-controls="pan-list" data-tab="list">Liste</button><button type="button" role="tab" id="tab-seal" aria-controls="pan-seal" data-tab="seal">Sceau</button><button type="button" role="tab" id="tab-draw" aria-controls="pan-draw" data-tab="draw" aria-selected="true">Tirage</button><button type="button" role="tab" id="tab-file" aria-controls="pan-file" data-tab="file">Preuve</button></div>
+
+        <div class="desk__pans">
+          <div class="pan" role="tabpanel" id="pan-list" aria-labelledby="tab-list" data-panel="list">
+            <div class="pan__in" data-in-list>
+              <div class="pan__b pan__b--list">
+                <label class="find"><span class="sr">Chercher un nom ou un billet</span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M13.6 13.6L18 18M15.5 8.75a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 0 1 13.5 0z" fill="none" stroke="currentColor"/></svg><input type="search" data-find placeholder="Chercher un nom ou un billet" autocomplete="off" spellcheck="false"></label>
+                <p class="cap n pan__count" data-found role="status"></p>
+                <div class="list" data-list role="listbox" tabindex="0" aria-label="Noms de la liste"><div class="list__rows" data-rows></div></div>
+              </div>
+              <div class="pan__act"><button type="button" class="btn btn--line" data-own>Essayer avec votre liste</button></div>
+            </div>
+            <div class="pan__in pan__own" data-in-own>
+              <div class="pan__b">
+                <div class="own__top"><label class="cap" for="own">Un nom par ligne</label><button type="button" class="link" data-example>Essayer un exemple</button><label class="link own__file"><input type="file" class="sr" accept=".csv,.tsv,.txt,.xls,.xlsx,.ods,text/csv,text/plain" data-csv>Ouvrir un fichier</label></div>
+                <textarea id="own" data-names spellcheck="false" autocomplete="off" placeholder="Collez une colonne de tableur ou tapez les noms ici" aria-describedby="own-say"></textarea>
+                <div class="own__say"><p class="cap" id="own-say" data-names-say role="status"></p><div class="own__pick" data-pick></div></div>
+              </div>
+              <div class="pan__act"><button type="button" class="btn" data-sealown>Lancer l’essai</button><button type="button" class="btn btn--line" data-own>Annuler</button></div>
+            </div>
+          </div>
+
+          <div class="pan" role="tabpanel" id="pan-seal" aria-labelledby="tab-seal" data-panel="seal">
+            <div class="pan__in"><div class="pan__b">
+              <div class="pan__top"><p class="cap n" data-f="counted"></p><h3 class="pan__name">Liste scellée</h3></div>
+              <div class="pan__mid"><p class="cap">Empreinte de la liste</p><div data-hex="print" data-square></div></div>
+              <dl class="facts"><div><dt>Scellée</dt><dd class="n" data-f="sealed"></dd></div><div><dt data-f="dueword">Tirage</dt><dd class="n" data-f="due"></dd></div></dl>
+            </div><div class="pan__act"><button type="button" class="btn btn--line" data-goto="file">Vérifier le tirage</button></div></div>
+          </div>
+
+          <div class="pan is-open" role="tabpanel" id="pan-draw" aria-labelledby="tab-draw" data-panel="draw" tabindex="-1">
+            <div class="pan__in when when--drawn" data-mode="case"><div class="pan__b">
+              <div class="pan__top"><p class="cap n" data-f="wincap"></p><p class="pan__name" data-f="winner">Leila Oduya</p></div>
+              <div class="pan__mid"><p class="cap">Nombre public du tour n° <span class="n" data-f="round">34 765 012</span></p><!-- where the screen is short, the number is folded on this line --><button type="button" class="link num__b" data-num data-hide="Masquer" aria-expanded="false" aria-controls="num">Afficher</button><div class="hex" id="num" role="img" aria-label="7ac8214b3bec13a0a5bdad80a6d717574f281e42bc9cf4a4bff1a70a06922aa5" data-hex="number" data-square><span class="hex__c">7ac8</span><span class="hex__c">214b</span><span class="hex__c">3bec</span><span class="hex__c">13a0</span><span class="hex__c">a5bd</span><span class="hex__c">ad80</span><span class="hex__c">a6d7</span><span class="hex__c">1757</span><span class="hex__c">4f28</span><span class="hex__c">1e42</span><span class="hex__c">bc9c</span><span class="hex__c">f4a4</span><span class="hex__c">bff1</span><span class="hex__c">a70a</span><span class="hex__c">0692</span><span class="hex__c">2aa5</span></div></div>
+              <dl class="facts"><div><dt>Suppléant 1</dt><dd><span data-f="res1">Teo Nash</span><span class="facts__n n" data-f="resn1">0369</span></dd></div><div><dt>Suppléant 2</dt><dd><span data-f="res2">Omar Moreau</span><span class="facts__n n" data-f="resn2">0511</span></dd></div></dl>
+              <button type="button" class="link num__go" data-goto="file">Vérifier le tirage</button>
+            </div><div class="pan__act"><button type="button" class="btn when-case" data-live>Lancer un tirage d’essai</button><a class="btn when-live" href="#start">Créer un tirage</a><button type="button" class="btn btn--line when-live" data-live>Refaire un essai</button></div></div>
+
+            <div class="pan__in when when--wait"><div class="pan__b">
+              <div class="pan__top"><p class="cap">&nbsp;</p><p class="pan__name">En attente</p></div>
+              <div class="pan__mid"><p class="cap">&nbsp;</p><div data-hex="number" data-square></div></div>
+            </div><p class="pan__act pan__note">Personne ne peut choisir ce nombre, pas même nous.</p></div>
+
+            <div class="pan__in when when--ink"><div class="pan__b">
+              <div class="pan__top"><p class="cap n" data-f="inkcap"></p><p class="pan__name">Le nombre est sorti</p></div>
+              <div class="pan__mid"><p class="cap">Nombre public du tour n° <span class="n" data-f="round">34 765 012</span></p><div data-hex="number" data-square></div></div>
+            </div><p class="pan__act pan__note">Il déplace les anneaux et colore le gagnant en rouge.</p></div>
+
+            <div class="pan__in when when--offline"><div class="pan__b">
+              <div class="pan__top"><p class="cap">drand n’a pas répondu</p><p class="pan__name">Pas de nombre</p></div>
+              <p class="pan__p">Vérifiez votre connexion et réessayez. Klerote n’invente jamais de nombre.</p>
+            </div><div class="pan__act"><button type="button" class="btn" data-live>Réessayer</button><button type="button" class="btn btn--line" data-replay><span>Revoir le tirage du <time datetime="2026-12-12T18:00Z" data-say-as="day">12 décembre</time></span></button></div></div>
+          </div>
+
+          <div class="pan" role="tabpanel" id="pan-file" aria-labelledby="tab-file" data-panel="file">
+            <div class="pan__in"><div class="pan__b">
+              <div class="pan__top"><p class="cap n" data-f="filecap"></p><p class="pan__name" data-f="filestate"></p></div>
+              <ul class="checks" aria-live="polite"><li data-c="print"><span>Liste</span><span class="n" data-f="vlist"></span><span data-res></span></li><li data-c="number"><span>Nombre</span><span class="n" data-f="vnum"></span><span data-res></span></li><li data-c="names"><span>Noms</span><span data-f="vnames"></span><span data-res></span></li><li data-c="sheet"><span>Affiche</span><span class="n"><span data-f="count">1 204</span> anneaux, un par nom</span><span data-res></span></li></ul>
+              <p class="saves"><button type="button" class="link" data-save="list">Enregistrer la liste</button><button type="button" class="link" data-save="file"><span class="save">Enregistrer </span>le tirage</button><button type="button" class="link" data-save="poster"><span class="save">Enregistrer </span>l’affiche</button></p>
+            </div><div class="pan__act"><button type="button" class="btn" data-check>Vérifier le tirage</button><button type="button" class="btn btn--line" data-alter aria-pressed="false">Changer une lettre</button></div></div>
+          </div>
+        </div>
+        <p class="sr" data-say role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- the day comes by the ink: its first edge passes under the desk while it leaves -->
+<div class="paper">
+<div class="ground" data-dawn aria-hidden="true"><picture><source media="(max-width: 640px)" srcset="../img/dawn-tall.webp"><img src="../img/dawn.webp" alt="" width="2432" height="768" loading="lazy"></picture></div>
+<section class="part screen" id="check" aria-labelledby="h-check">
+  <div class="wrap proof" data-script>
+    <div class="lead"><h2 class="t" id="h-check">Vérifiez sans passer par nous</h2><p>Ce script Python demande le nombre à drand et refait le tirage. Il ne repère pas un nom oublié : faites circuler la liste avant de la sceller.</p></div>
+    <div class="proof__h"><p class="cap" id="h-prints">Il affiche l’empreinte de la liste et les noms tirés</p><button type="button" class="link needs-js" data-show="Masquer le script" aria-expanded="false" aria-controls="script">Afficher le script</button></div>
+    <div class="proof__m">
+      <div class="out" role="group" aria-labelledby="h-prints"><p class="out__p"><span>5b13b7363d836512</span><span>dafa42fd63bb7acf</span><span>5e3c5b22f44ea8dd</span><span>3ee013477879fbd2</span></p><p class="out__w">1047 Leila Oduya</p><p class="out__r"><span>0369 Teo Nash</span> <span>0511 Omar Moreau</span></p></div>
+      <div class="script" id="script" tabindex="-1"><pre>import hashlib, json, struct, sys
+from urllib.request import urlopen
+
+def sha(x):
+    return hashlib.sha256(x).digest()
+def read(name):
+    try:
+        return open(name, "rb").read()
+    except OSError:
+        sys.exit(f"Il manque {name}.")
+
+data = read("klerote-list.txt")
+draw = read("klerote-draw.txt").decode()
+names = data.decode().splitlines()
+seal = sha(data).hex()
+print(seal)</pre><pre>rows = [r.split(": ", 1)
+        for r in draw.splitlines()
+        if ": " in r]
+turn = dict(rows)
+if seal != turn.get("list"):
+    sys.exit("Cette liste ne "
+             "correspond pas à "
+             "klerote-draw.txt.")
+seats = sum(r[0] in ("drawn", "reserve")
+            for r in rows)
+
+drand = (
+    "https://api.drand.sh/"
+    "52db9ba70e0cc0f6eaf7803dd07447a1"
+    "f5477735fd3f661792ba94600c84e971")
+link = f"{drand}/public/{turn['round']}"
+try:
+    page = urlopen(link, timeout=20)
+except OSError:
+    sys.exit("drand n’a pas répondu.")
+number = json.load(page)["randomness"]</pre><pre>mix = f"klerote/1\n{seal}\n{number}"
+key = sha(mix.encode()) + b"draw\0\0\0"
+run = b"".join(sha(key + bytes([i]))
+               for i in range(16))
+r = iter(struct.unpack("&gt;128I", run))
+for i in range(seats):
+    left = len(names) - i
+    fair = 2**32 - 2**32 % left
+    while (d := next(r)) &gt;= fair: pass
+    j = i + d % left
+    won, names[j] = names[j], names[i]
+    print(won)</pre></div>
+    </div>
+    <p class="saves proof__f"><span>À enregistrer dans le même dossier :</span><a class="link" href="../files/klerote-list.txt" download>la liste</a><a class="link" href="../files/fr/klerote-draw.txt" download>le tirage</a><a class="link" href="../files/fr/klerote_check.py" download>le script</a><a class="link" href="https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34765012" rel="noopener" target="_blank">Voir le nombre sur drand</a></p>
+  </div>
+</section>
+
+<section class="part screen" id="posters" aria-labelledby="h-posters">
+  <div class="wrap split wall" data-wall>
+    <h2 class="t wall__t" id="h-posters">Chaque tirage<br class="narrow"> a son affiche</h2>
+    <figure class="poster" data-poster>
+      <div class="poster__water" data-pour><img src="../img/poster-places.webp" alt="Affiche du tirage : des anneaux d’encre claire sur une eau noire, les gagnants en rouge" width="1240" height="1754" loading="lazy"></div>
+      <figcaption class="poster__b" aria-live="polite"><p class="poster__big" data-p="big">Huit places</p><p class="poster__small" data-p="small">Familles 15, 3, 54, 47, 23, 55, 16 et 14</p><div class="poster__f"><div><p data-p="title"><span class="nb">Places en crèche,</span> <span class="nb">Alder Street</span></p><p data-p="date">16 nov. 2026, 12:00 UTC</p><p data-p="round">drand, tour n° 34 009 012</p></div><div data-p="print"><div class="hex" role="img" aria-label="e3ce89ef9ab163a4fd2eb8cdadcf47697e9601f26423d89624c385118eb2a619"><span class="hex__c">e3ce</span><span class="hex__c">89ef</span><span class="hex__c">9ab1</span><span class="hex__c">63a4</span><span class="hex__c">fd2e</span><span class="hex__c">b8cd</span><span class="hex__c">adcf</span><span class="hex__c">4769</span><span class="hex__c">7e96</span><span class="hex__c">01f2</span><span class="hex__c">6423</span><span class="hex__c">d896</span><span class="hex__c">24c3</span><span class="hex__c">8511</span><span class="hex__c">8eb2</span><span class="hex__c">a619</span></div></div></div></figcaption>
+    </figure>
+    <div class="wall__row" data-row></div>
+    <fieldset class="cases" data-cases><legend class="sr">Choisir un tirage</legend><span class="cases__ind" data-case-ind aria-hidden="true"></span><label class="case"><input type="radio" name="case" value="places" checked><span class="case__k">Places en crèche</span><span class="case__s">57 familles, 8 places</span></label><label class="case"><input type="radio" name="case" value="give"><span class="case__k">Jeu-concours</span><span class="case__s">86 commentaires, 3 casques</span></label><label class="case"><input type="radio" name="case" value="jury"><span class="case__k">Jury citoyen</span><span class="case__s">240 volontaires, 12 jurés</span></label><label class="case"><input type="radio" name="case" value="raffle"><span class="case__k">Tombola</span><span class="case__s">1 204 billets, un canot</span></label><label class="case"><input type="radio" name="case" value="ballot"><span class="case__k">Places de concert</span><span class="case__s">18 400 demandes, 600 places</span></label></fieldset>
+  </div>
+</section>
+
+<section class="part screen price" id="price" aria-labelledby="h-price">
+  <!-- the ink of the poster runs down to the last price: src/ink.js -->
+  <canvas class="price__ink" data-ink aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 class="t" id="h-price">Le prix dépend du nombre de noms</h2>
+    <ul class="tiers"><li class="tier"><span class="tier__p">0 €</span> <span class="tier__n">Jusqu’à 100 noms</span><span class="tier__l" data-tier-line="0" aria-hidden="true"></span></li><li class="tier"><span class="tier__p">29 €</span> <span class="tier__n">Jusqu’à 5 000 noms</span><span class="tier__l" data-tier-line="1" aria-hidden="true"></span></li><li class="tier"><span class="tier__p">190 €</span> <span class="tier__n">Jusqu’à 100 000 noms</span><span class="tier__l" data-tier-line="2" aria-hidden="true"></span></li></ul>
+    <div class="price__f"><a class="btn price__go" href="#start">Créer un tirage</a><p class="price__b">Chaque prix vaut pour un tirage, fichiers de preuve et affiche A3 compris.</p></div>
+  </div>
+</section>
+
+<section class="part screen" id="questions" aria-labelledby="h-q">
+  <div class="wrap faq"><h2 class="t" id="h-q">Questions des organisateurs</h2><div class="faq__l"><details name="faq" open><summary>Qui produit le nombre public ?<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.15 6.35L8 11.2l4.85-4.85-.7-.7L8 9.8 3.85 5.65z" fill="currentColor"/></svg></summary><p>Le réseau drand, géré par des universités et des entreprises. Il publie un nombre à chaque tour et aucun membre ne peut le produire seul.</p></details><details name="faq"><summary>Puis-je attendre un nombre qui m’arrange ?<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.15 6.35L8 11.2l4.85-4.85-.7-.7L8 9.8 3.85 5.65z" fill="currentColor"/></svg></summary><p>Non. L’heure du tirage est fixée quand vous scellez la liste, avant que le nombre existe.</p></details><details name="faq"><summary>Faut-il publier les noms ?<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.15 6.35L8 11.2l4.85-4.85-.7-.7L8 9.8 3.85 5.65z" fill="currentColor"/></svg></summary><p>Non. Vous pouvez sceller des numéros de billet. Chaque participant retrouvera le sien.</p></details></div></div>
+</section>
+
+<!-- the night falls through the marble, under the questions -->
+<div class="fall" data-dusk aria-hidden="true"><picture><source media="(max-width: 640px) and (max-aspect-ratio: 64/100)" srcset="../img/fall-tall.webp"><img src="../img/fall.webp" alt="" width="2432" height="512" loading="lazy"></picture></div>
+</div>
+
+<section class="start screen" id="start" aria-labelledby="h-start">
+  <div class="start__water" data-pool aria-hidden="true"><picture><source media="(max-width: 640px) and (max-aspect-ratio: 64/100)" srcset="../img/water-tall.webp"><img src="../img/water.webp" alt="" width="2432" height="1280" loading="lazy"></picture></div>
+  <div class="wrap split start__in" data-start>
+    <h2 class="t start__t" id="h-start" data-start-title>Nommez le tirage<br> et fixez l’heure</h2>
+    <div class="sheet" data-ticket><div class="sheet__b"><div class="sheet__k"><i class="sheet__s"></i><p>Empreinte de ce tirage</p><div data-t-print></div></div><p class="sheet__n" data-t="name">Votre tirage</p><div class="sheet__f"><p class="n" data-t="when"></p><p class="n" data-t="tier">Jusqu’à 100 noms, 0 €</p><p class="n" data-t="round"></p></div></div></div>
+    <div class="start__l">
+      <form class="form" data-form novalidate>
+        <div class="field"><label for="f-title">Nom du tirage</label><input id="f-title" name="title" type="text" autocomplete="off" placeholder="Tombola du club" aria-describedby="e-title"><p class="field__e" id="e-title" data-err></p></div>
+        <div class="field"><label for="f-mail">Votre e-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nom@club.org" aria-describedby="e-mail"><p class="field__e" id="e-mail" data-err></p></div>
+        <div class="field"><span class="label" id="l-date">Date et heure</span><div class="cal" data-cal><input type="hidden" name="date"><button type="button" class="cal__b n" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="l-date v-date" aria-describedby="e-date"><span data-v id="v-date"></span></button><div class="cal__pop" data-pop role="dialog" aria-labelledby="l-date"></div></div><p class="field__e" id="e-date" data-err></p></div>
+        <fieldset class="field"><legend>Nombre maximum de noms</legend><div class="seg"><label><input type="radio" name="tier" value="0" checked><span>100</span></label><label><input type="radio" name="tier" value="1"><span>5 000</span></label><label><input type="radio" name="tier" value="2"><span>100 000</span></label></div></fieldset>
+        <div class="form__do"><button type="submit" class="btn">Créer un tirage</button><p class="form__say" data-t-say role="status">Klerote est un produit fictif. Ce formulaire n’envoie rien.</p></div>
+      </form>
+      <div class="done" data-done tabindex="-1" inert><p class="done__n n" data-t="next"></p><div class="done__do"><button type="button" class="btn" data-add>Essayer avec votre liste</button><button type="button" class="btn btn--line" data-ics>Ajouter à votre agenda</button><button type="button" class="link" data-change>Modifier le tirage</button></div><p class="done__p">Klerote est un produit fictif. Rien n’a été envoyé.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <picture class="foot__pic" data-water="foot"><source media="(max-width: 640px)" srcset="../img/foot-tall.webp"><source media="(max-width: 1100px) and (max-aspect-ratio: 1/1)" srcset="../img/foot-tablet.webp"><img src="../img/foot.webp" alt="Klerote en grandes lettres posées sur une eau noire. Des anneaux d’encre flottent devant." width="2688" height="1867" loading="lazy"></picture>
+  <div class="wrap foot__in"><nav class="foot__nav" aria-label="Pied de page"><a href="#seal">Le principe</a><a href="#desk">Démo</a><a href="#check">Vérifier un tirage</a><a href="#price">Tarifs</a><a href="#questions">Questions</a></nav><p class="foot__p"><span>Un produit fictif de Martin Gerspach</span><span>Les tirages sont inventés mais les nombres de drand sont réels.</span></p></div>
+</footer>
+
+<script type="application/json" id="klerote-text">{"lang":"fr","dates":"fr-FR","numbers":"fr-FR","root":"../","js":{"drawn_on":"Tirage du {date}","drawn_today":"Essai de {time}","not_drawn":"Pas de tirage","today":"Aujourd’hui à {time}","gap_seconds":"{n} s","gap_days":"{d} jours et {h} heures","count":"{n} noms","found_none":"Aucun résultat dans la liste","found_one":"1 nom trouvé","found":"{n} noms trouvés","row_won":"Gagnant","row_reserve":"Suppléant {n}","ring_first":"Tiré en premier","ring_reserve":"Suppléant {n}","ring_not":"Non tiré","ring_out":"Cet anneau est hors de l’image","off_bath":"Le tirage n’a pas eu lieu","late_bath":"Le nombre est en retard","no_gl":"Ce navigateur ne peut pas afficher les anneaux","read_off":"Les anneaux restent sous la feuille","none":"Aucun","wait_cap":"Nombre attendu à {time}","ink_cap":"Publié à {time}","say_drawn":"Le nom tiré est {name}.","say_sealed":"La liste est scellée. Connexion à drand.","say_due":"Le nombre est prévu à {time}.","say_off":"drand n’a pas répondu. Le tirage n’a pas eu lieu.","own_help":"Les noms restent sur cette page. Rien n’est envoyé.","own_count_one":"1 nom","own_count":"{n} noms","own_few":"Écrivez au moins deux noms, un par ligne.","own_many":"La démo accepte 5 000 noms au plus. Raccourcissez la liste.","own_unread":"Ce fichier ne contient pas de texte lisible. Prenez un fichier CSV ou texte.","dup_one":"{name} apparaît aux lignes {a} et {b}.","dup_more":"{name} apparaît {k} fois à partir de la ligne {a}.","dup_many":"{n} lignes sont des doublons.","dup_drop":"Retirer le doublon","dup_drops":"Retirer les doublons","dup_keep":"Garder les deux","dup_keeps":"Tout garder","dup_first":"Retirez ou gardez d’abord les doublons.","dup_kept":"{n} noms avec les doublons","file_idle":"À vérifier","file_run":"Vérification","file_ok":"Tout correspond","file_cap":"La preuve ligne par ligne","check_idle":"À vérifier","check_run":"En cours","print_ok":"Même empreinte","print_no":"Empreinte différente : {a}","names_ok":"Mêmes noms, même ordre","names_no":"{name} aurait gagné","alter":"Changer une lettre","alter_back":"Remettre la lettre","say_ok":"Tout correspond.","say_no":"Au moins une ligne ne correspond pas.","copied":"Copié","copy":"Copier","days":["Lu","Ma","Me","Je","Ve","Sa","Di"],"month_prev":"Mois précédent","month_next":"Mois suivant","time":"Heure","earlier":"Une demi-heure plus tôt","later":"Une demi-heure plus tard","done":"Valider","pick_day":"Choisir un jour","your_draw":"Votre tirage","two":"Deux","three":"Trois","err_name":"Donnez un nom au tirage.","err_mail":"Indiquez votre adresse e-mail.","err_mail_bad":"Complétez l’adresse, par exemple nom@club.org.","err_when":"Choisissez une date et une heure.","ics":"Tirage : {name}","replay":"Vous revoyez le tirage du {date}","title_again":"Tombola du club (essai)","title_replay":"Tombola du club (déjà tirée)","title_own":"Votre liste (essai)","word_drawn":"Tirage","word_due":"Tirage prévu","unknown":"Pas encore connu","round":"drand, tour n° {n}","round_next":"Le prochain tour de drand","winner_cap":"Billet gagnant n° {n}","row_not":"Non tiré","read_point":"Survolez un anneau pour voir son nom","read_touch":"Touchez un anneau pour voir son nom","read_list":"{n} anneaux, un par nom","read_list_one":"1 anneau pour 1 nom","read_none":"Un anneau par nom","read_seal":"Anneaux couverts jusqu’à la sortie du nombre","read_sealed":"Anneaux couverts jusqu’à la sortie du nombre","read_ink":"Le nombre déplace les anneaux","read_file":"L’affiche terminée au format A3","close":"Fermer","read_odd":"L’affiche que donnerait la liste modifiée","cover_replay":"{date}<br>{time}","alt_list":"La liste : {n} anneaux d’encre claire sur une eau noire et calme, un par nom. Aucun n’est rouge.","alt_seal":"Une feuille de papier couvre les anneaux. Leurs formes ressortent en relief.","alt_draw":"Le tirage : {n} anneaux d’encre claire déplacés par le nombre. L’anneau de {name} est rouge.","alt_file":"L’affiche terminée : le nom {name} et des anneaux d’encre claire dont un est rouge.","alt_ink":"La feuille se lève et l’encre se met à bouger.","own_column":"Où sont les noms ?","own_line":"La ligne entière","own_head":"La première ligne « {x} » a été prise pour un en-tête.","own_head_keep":"C’est un nom","own_windows":"Vérifiez que les accents sont bien passés.","own_excel":"C’est un fichier Excel. Enregistrez-le en CSV ou collez la colonne ici.","number_ok":"Même nombre que drand","number_no":"Nombre différent de drand","number_off":"drand n’a pas répondu","file_part":"À confirmer","file_no":"Ne correspond pas","sheet_ok":"Même affiche au pixel près","sheet_no":"Différente à {n} %","file_cap_alter":"Billet {n} scellé au nom de {name}","say_part":"La liste et les noms correspondent, mais drand n’a pas répondu.","example":"Ada Achterberg\nIvo Harrow\nNoor Rahimi\nTilda Abara\nGil Castellan\nEdda Cormack\nSelma Mbeki\nViggo Dunmore\nJuno Zielinski\nPriya Quill\nMads Lovell\nYara Whitlock\nCelia Lindqvist\nOtto Brandvold\n","tiers":["Jusqu’à 100 noms, 0 €","Jusqu’à 5 000 noms, 29 €","Jusqu’à 100 000 noms, 190 €"],"no_round":"Pas encore de nombre","time_in":"Heure ({zone})","err_time":"Écrivez par exemple 18:00 ou 18 h.","err_long":"60 caractères au plus.","err_one":"Un champ est vide.","err_two":"Deux champs sont vides.","err_three":"Trois champs sont vides.","err_fix":"Un champ est à corriger.","err_fixes":"{n} champs sont à corriger.","due_real":"Vrai tirage le {date}","not_sealed":"Pas encore scellée","title_try":"{name} (essai)","winner_try":"Billet gagnant de l’essai : n° {n}","own_over":"Votre tirage accepte {max} noms au plus, mais la liste en a {n}.","next_over":"Pour {n} noms, choisissez « {tier} ».","next_add":"D’ici là, essayez avec votre liste.","next_see":"D’ici là, essayez avec vos {n} noms.","carried":"Vos {n} noms sont toujours là.","ink_cap_on":"Publié le {date}","decides":"Désigné par drand, tour n° {n}","find":"Chercher un nom ou un billet","find_line":"Chercher un nom ou une ligne","line":"ligne {n}","winner_line":"Ligne gagnante de l’essai : {n}","file_cap_line":"Ligne {n} scellée au nom de {name}","err_past":"Choisissez une heure à venir.","err_day":"Choisissez un jour à venir.","first_day":"1er"},"case":{"places":{"kind":"Places en crèche","size":"57 familles, 8 places","title":"Places en crèche, Alder Street","big":"Huit places","small":"Familles {names}"},"give":{"kind":"Jeu-concours","size":"86 commentaires, 3 casques","title":"Jeu-concours, Moth Radio","big":"Trois gagnants","small":"{names}"},"jury":{"kind":"Jury citoyen","size":"240 volontaires, 12 jurés","title":"Jury citoyen, River Ash","big":"Douze jurés","small":"{names} et huit autres"},"raffle":{"kind":"Tombola","size":"1 204 billets, un canot","title":"Tombola du Saltmarsh Rowing Club","big":"","small":"Suppléants : {names}"},"ballot":{"kind":"Places de concert","size":"18 400 demandes, 600 places","title":"Places de concert, Corrin Hall","big":"600 places","small":"L’anneau rouge est la demande {n}, la première des 600 tirées"}},"poster":{"round":"drand, tour n° {n}","and":"{a} et {b}"},"start":{"title":"Nommez le tirage<br> et fixez l’heure","done":"La date<br> est fixée","add":"Essayer avec votre liste","see":"Essayer avec votre liste"},"raffle":"Tombola du Saltmarsh Rowing Club","seconds":["secondes avant la sortie du nombre","seconde avant la sortie du nombre"],"unknown":"pas encore connu"}</script>
+<script src="../js/entries.js" defer></script>
+<script src="../js/cases.js" defer></script>
+<script src="../js/klerote-core.js" defer></script>
+<script src="../js/recipe.js" defer></script>
+<script src="../js/sheet.js" defer></script>
+<script src="../js/poster.js" defer></script>
+<script src="../js/night.js" defer></script>
+<script src="../js/desk.js" defer></script>
+<script src="../js/ink.js" defer></script>
+<script src="../js/end.js" defer></script>
+<script src="../js/page.js" defer></script>
+</body>
+</html>

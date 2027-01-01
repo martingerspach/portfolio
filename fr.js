@@ -192,6 +192,18 @@ window.FR = {
       role: 'Évolution de la marque, design, code, SEO', scope: ['Charte de marque', 'Site', 'SEO'],
       tools: ['Astro', 'Hub’eau et PVGIS', 'Relief IGN'],
     },
+    isochromat: {
+      kind: 'Landing page SaaS', nature: 'marque fictive', tag: 'Marque fictive, concept personnel',
+      short: "Une caméra qui montre les contraintes dans les pièces en plastique transparent avant qu’elles cassent.",
+      role: 'Marque, textes, design, code', scope: ["Identité", "Landing page", "Démo interactive"],
+      tools: ["WebGL", "Simulation de contraintes", "Lumière polarisée en code"],
+    },
+    fortyfold: {
+      kind: 'Landing page SaaS', nature: 'marque fictive', tag: 'Marque fictive, concept personnel',
+      short: "Un seul casque, quarante prix. La page les compare livraison comprise.",
+      role: 'Marque, textes, design, code', scope: ["Identité", "Landing page", "Démo interactive"],
+      tools: ["Lancer de rayons en code", "WebGL", "Ressorts simulés"],
+    },
     weft: {
       kind: 'Landing page SaaS', nature: 'marque fictive', tag: 'Marque fictive, concept personnel',
       short: 'Des agents IA qui font les tâches hebdomadaires d’une équipe, sur un fond de satin tissé en temps réel avec WebGL.',
@@ -248,6 +260,16 @@ window.FR = {
   },
 
   play: {
+    "fortyfold-pendule": { title: "Le dernier part", note: "Cinq casques pendent en rang, comme les billes d’un pendule de Newton. L’orange frappe et s’arrête, trois frémissent, le dernier part." },
+    "isochromat-hero": { title: "Isochromat, haut de page", note: "Des lunettes de sécurité en plastique transparent, vues entre deux filtres polarisants. Les couleurs montrent les contraintes, calculées à partir du spectre de la lumière. Isochromat est une caméra fictive de contrôle industriel." },
+    "fortyfold-archive-tunnel": { title: "Fortyfold, le tunnel", note: "Une file de casques identiques se perd dans l’orange, et la caméra avance d’un casque par boucle. Cette scène fermait la première version de la page. Ses 216 images ont été calculées à nouveau pour en faire un film." },
+    "isochromat-objet": { title: "Isochromat, l’étiquette", note: "L’étiquette pendue à ce cintre est un filtre polarisant. Un souffle la balance, mais les couleurs ne bougent pas avec elle : elles sont dans le plastique, là où un manteau tirerait sur le crochet. Contraintes et balancement calculés, marque fictive." },
+    "klerote-peigne": { title: "Le peigne", note: "L’encre coule, le peigne ne bouge pas : les gouttes entrent rondes et ressortent en pétales. L’écoulement visqueux autour des aiguilles est calculé, sans aucune image filmée." },
+    "isochromat-fourchette": { title: "Isochromat, la fourchette", note: "Un palet transparent descend le long d’une vitre et force le passage devant les dents d’une fourchette. Chaque dent plie, se colore, lâche et vibre. La chute, les vibrations et les contraintes sont calculées." },
+    "fortyfold-devanture-croix": { title: "Fortyfold, l’orange s’arrête", note: "Fortyfold compare quarante prix du même casque. Ici, les casques descendent cran par cran et forment les deux o du nom. Les gris passent. L’orange, le moins cher, s’arrête dans fold." },
+    "fortyfold-hero": { title: "Fortyfold, haut de page", note: "Le même casque, vendu à quarante prix dans quarante pays. L’orange est le moins cher une fois livré. L’image est calculée par un moteur de rendu écrit pour la page. Fortyfold est un comparateur fictif." },
+    "fortyfold-tour": { title: "Le tour du casque orange", note: "La paire la moins chère de Fortyfold, marque fictive, tourne dans la lumière de son site. Elle est symétrique, un demi-tour suffit donc à boucler ; les 360 images sont toutes calculées, aucune n’est interpolée." },
+    "klerote-pied": { title: "Klerote, le billet et le nom", note: "Le billet gaufré se couche sur l’eau noire. Ses dix courbes restent à la surface, deviennent l’encre du bain, et le nom se dresse derrière elles." },
     'topiary-souffle': { title: 'Topiary, le mot soufflé', note: 'En haut du site de Topiary, le mot se brise en éclats au passage du pointeur puis se recompose. Le relief et les éclats sont dessinés en temps réel avec WebGL.' },
     'redline-hero': { title: 'Redline, haut de page', note: 'Sur un panneau d’affichage la nuit, un curseur remplace un mot interdit par la charte puis rend au soleil son orange uni. Il cite la règle à chaque correction. Redline est un outil fictif qui vérifie que les fichiers respectent la charte d’une marque.' },
     'tiroir-couverture': { title: 'Tiroir, couverture animée', note: 'Le ciel est un mur bleu dans lequel s’ouvre un tiroir. Le tiroir se referme puis se rouvre et la réponse en sort surlignée. Tiroir est un outil fictif qui cherche dans les fichiers d’une entreprise.' },

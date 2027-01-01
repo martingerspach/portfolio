@@ -1228,7 +1228,7 @@
       if (p.film) { $('#pvTabFilm').textContent = p.film.tab; film.setAttribute('aria-label', p.film.title); }
       if (!p.sites || !frame.getAttribute('src')) return;
       let w = null, there = false;
-      try { w = frame.contentWindow; there = !!(w.__LANG && w.document.querySelector(`a[data-lang="${I18N.lang}"]`)); } catch (e) { w = null; }
+      try { w = frame.contentWindow; there = !!(w.__LANG && w.document.querySelector(`[data-lang="${I18N.lang}"]`)); } catch (e) { w = null; }
       if (there) w.postMessage({ type: 'portfolio:lang', lang: I18N.lang }, location.origin);
       else if (w) w.location.replace(new URL(p.site, location.href).href);
     };

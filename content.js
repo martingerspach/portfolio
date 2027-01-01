@@ -55,20 +55,97 @@ window.CONTENT = {
    "frames": [
     "media/coil/weft-couverture.webp"
    ]
+  },
+  "fortyfold": {
+   "frames": [
+    "media/coil/fortyfold-couverture.webp"
+   ]
+  },
+  "isochromat": {
+   "frames": [
+    "media/coil/isochromat-couverture.webp"
+   ]
   }
  },
  "coil": {
-  "media/coil/topiary-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/aleau-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/auvent-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/quart-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/tiroir-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/banc-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/understudy-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/redline-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/iris-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/glossa-couverture.webp": [640, 800, 1024, 1280],
-  "media/coil/weft-couverture.webp": [640, 800, 1024, 1280]
+  "media/coil/topiary-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/aleau-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/auvent-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/quart-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/tiroir-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/banc-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/understudy-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/redline-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/iris-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/glossa-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/weft-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/fortyfold-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ],
+  "media/coil/isochromat-couverture.webp": [
+   640,
+   800,
+   1024,
+   1280
+  ]
  },
  "live": {
   "topiary": "media/coil/topiary-vivante.mp4",
@@ -81,9 +158,25 @@ window.CONTENT = {
   "redline": "media/coil/redline-vivante.mp4",
   "iris": "media/coil/iris-vivante.mp4",
   "glossa": "media/coil/glossa-vivante.mp4",
-  "weft": "media/coil/weft-vivante.mp4"
+  "weft": "media/coil/weft-vivante.mp4",
+  "fortyfold": "media/coil/fortyfold-vivante.mp4",
+  "isochromat": "media/coil/isochromat-vivante.mp4"
  },
  "play": [
+  {
+   "id": "fortyfold-pendule",
+   "w": 1440,
+   "h": 810,
+   "kind": "motion",
+   "title": "The last one leaves",
+   "note": "Five headphones hang in a row like a Newton’s cradle. The orange pair knocks and stops, three barely stir, and the last one leaves.",
+   "project": "fortyfold",
+   "src": "media/play/fortyfold-pendule-poster.webp",
+   "small": "media/play/fortyfold-pendule-poster-s.webp",
+   "video": "media/play/fortyfold-pendule.mp4",
+   "videoS": "media/play/fortyfold-pendule-s.mp4",
+   "loop": true
+  },
   {
    "id": "topiary-souffle",
    "src": "media/play/topiary-souffle-poster.webp",
@@ -117,6 +210,20 @@ window.CONTENT = {
    "title": "Redline, home page",
    "note": "On a billboard at night, a word the brand bans is retyped, then the sun gets its flat orange back. A cursor names the rule each time. Redline is a fictional tool that checks files against a brand book.",
    "project": "redline"
+  },
+  {
+   "id": "isochromat-hero",
+   "w": 2560,
+   "h": 1600,
+   "kind": "site",
+   "title": "Isochromat, home page",
+   "note": "Clear plastic safety glasses seen between two polarizing filters. The colors show stress and are computed from the spectrum of light. Isochromat is a fictional inspection camera for factories.",
+   "project": "isochromat",
+   "src": "media/play/isochromat-hero.webp",
+   "small": "media/play/isochromat-hero-s.webp",
+   "mid": "media/play/isochromat-hero-m.webp",
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "tiroir-couverture",
@@ -252,6 +359,20 @@ window.CONTENT = {
    "project": "weft"
   },
   {
+   "id": "fortyfold-archive-tunnel",
+   "w": 1440,
+   "h": 900,
+   "kind": "motion",
+   "title": "Fortyfold, the tunnel",
+   "note": "A line of identical headphones runs off into the orange while the camera moves forward one pair per loop. This scene closed the first version of the page. All 216 frames were rendered again to turn it into a film.",
+   "project": "fortyfold",
+   "src": "media/play/fortyfold-archive-tunnel-poster.webp",
+   "small": "media/play/fortyfold-archive-tunnel-poster-s.webp",
+   "video": "media/play/fortyfold-archive-tunnel.mp4",
+   "videoS": "media/play/fortyfold-archive-tunnel-s.mp4",
+   "loop": true
+  },
+  {
    "id": "understudy-fantome",
    "src": "media/play/understudy-fantome-poster.webp",
    "small": "media/play/understudy-fantome-poster-s.webp",
@@ -286,6 +407,34 @@ window.CONTENT = {
    "project": "quart"
   },
   {
+   "id": "isochromat-objet",
+   "w": 1440,
+   "h": 1440,
+   "kind": "motion",
+   "title": "Isochromat, the tag",
+   "note": "The tag on this hanger is a polarizing filter. A breath of air sets it swinging, but the colors stay where they are: they belong to the plastic, where a coat would pull on the hook. The stress and the swing are computed, the brand is fictional.",
+   "project": "isochromat",
+   "src": "media/play/isochromat-objet-poster.webp",
+   "small": "media/play/isochromat-objet-poster-s.webp",
+   "video": "media/play/isochromat-objet.mp4",
+   "videoS": "media/play/isochromat-objet-s.mp4",
+   "loop": true
+  },
+  {
+   "id": "klerote-peigne",
+   "w": 1200,
+   "h": 1200,
+   "kind": "motion",
+   "title": "The comb",
+   "note": "The ink runs and the comb stays still: drops go in round and come out as petals. The slow flow around the needles is computed, with no footage behind it.",
+   "project": "klerote",
+   "src": "media/play/klerote-peigne-poster.webp",
+   "small": "media/play/klerote-peigne-poster-s.webp",
+   "video": "media/play/klerote-peigne.mp4",
+   "videoS": "media/play/klerote-peigne-s.mp4",
+   "loop": true
+  },
+  {
    "id": "methode-methode-1600",
    "src": "media/methode/poster.webp",
    "small": "media/methode/poster.webp",
@@ -313,6 +462,20 @@ window.CONTENT = {
    "project": "tiroir"
   },
   {
+   "id": "fortyfold-devanture-croix",
+   "w": 1440,
+   "h": 1080,
+   "kind": "motion",
+   "title": "Fortyfold, the orange one stays",
+   "note": "Fortyfold compares forty prices for the same headphones. Here they drop through the name one notch at a time and make both of its o’s. The grey pairs go by. The orange pair, the cheapest, stops in fold.",
+   "project": "fortyfold",
+   "src": "media/play/fortyfold-devanture-croix-poster.webp",
+   "small": "media/play/fortyfold-devanture-croix-poster-s.webp",
+   "video": "media/play/fortyfold-devanture-croix.mp4",
+   "videoS": "media/play/fortyfold-devanture-croix-s.mp4",
+   "loop": true
+  },
+  {
    "id": "glossa-aqueduc",
    "src": "media/play/glossa-aqueduc-poster.webp",
    "small": "media/play/glossa-aqueduc-poster-s.webp",
@@ -328,6 +491,20 @@ window.CONTENT = {
    "title": "Glossa, aqueduct",
    "note": "Text travels from the code to every language the way water crosses an aqueduct. On the right, Glossa finds four new strings and drafts them.",
    "project": "glossa"
+  },
+  {
+   "id": "isochromat-fourchette",
+   "w": 1440,
+   "h": 1080,
+   "kind": "motion",
+   "title": "Isochromat, the fork",
+   "note": "A clear puck slides down a wall and forces its way past the tines of a fork. Each tine bends, fills with color, lets go and rings. The fall, the vibration and the stress are all computed.",
+   "project": "isochromat",
+   "src": "media/play/isochromat-fourchette-poster.webp",
+   "small": "media/play/isochromat-fourchette-poster-s.webp",
+   "video": "media/play/isochromat-fourchette.mp4",
+   "videoS": "media/play/isochromat-fourchette-s.mp4",
+   "loop": true
   },
   {
    "id": "mj-09-grille-suisse-foret",
@@ -373,6 +550,20 @@ window.CONTENT = {
    "title": "Redline, animated cover",
    "note": "The red line under the name tilts. A cursor picks it up and straightens it, and the wet street reflects the fix.",
    "project": "redline"
+  },
+  {
+   "id": "fortyfold-hero",
+   "w": 2560,
+   "h": 1600,
+   "kind": "site",
+   "title": "Fortyfold, home page",
+   "note": "One pair of headphones, forty prices in forty countries. The orange one costs least once delivered. The image comes from a renderer written for this page. Fortyfold is a fictional price comparison site.",
+   "project": "fortyfold",
+   "src": "media/play/fortyfold-hero.webp",
+   "small": "media/play/fortyfold-hero-s.webp",
+   "mid": "media/play/fortyfold-hero-m.webp",
+   "sw": 640,
+   "mw": 1280
   },
   {
    "id": "iris-pied",
@@ -461,6 +652,20 @@ window.CONTENT = {
    "title": "Topiary, animated cover",
    "note": "The dot on the i grows into leaves and fills a square. A blade cuts a ball out of it and the ball drops back onto the i.",
    "project": "topiary"
+  },
+  {
+   "id": "fortyfold-tour",
+   "w": 1080,
+   "h": 1350,
+   "kind": "motion",
+   "title": "Once around the orange pair",
+   "note": "The cheapest pair from Fortyfold, a fictional brand, turns in the light of its own website. The pair is symmetrical, so half a turn closes the loop. All 360 frames are rendered, none interpolated.",
+   "project": "fortyfold",
+   "src": "media/play/fortyfold-tour-poster.webp",
+   "small": "media/play/fortyfold-tour-poster-s.webp",
+   "video": "media/play/fortyfold-tour.mp4",
+   "videoS": "media/play/fortyfold-tour-s.mp4",
+   "loop": true
   },
   {
    "id": "understudy-acte2",
@@ -596,6 +801,23 @@ window.CONTENT = {
    "project": "redline",
    "videoS": "media/play/redline-panneau-s.mp4",
    "endS": "media/play/redline-panneau-end-s.webp"
+  },
+  {
+   "id": "klerote-pied",
+   "w": 1440,
+   "h": 900,
+   "kind": "site",
+   "title": "Klerote, the ticket and the name",
+   "note": "The embossed ticket lies down on black water. Its ten raised lines stay on the surface and become the ink of the bath, and the name stands up behind them.",
+   "project": "klerote",
+   "src": "media/play/klerote-pied-poster.webp",
+   "small": "media/play/klerote-pied-poster-s.webp",
+   "video": "media/play/klerote-pied.mp4",
+   "videoS": "media/play/klerote-pied-s.mp4",
+   "loop": true,
+   "once": true,
+   "end": "media/play/klerote-pied-end.webp",
+   "endS": "media/play/klerote-pied-end-s.webp"
   },
   {
    "id": "quart-machine",
